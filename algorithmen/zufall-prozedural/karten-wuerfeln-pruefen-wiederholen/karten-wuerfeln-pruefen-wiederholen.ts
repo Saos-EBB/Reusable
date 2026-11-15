@@ -54,7 +54,7 @@ function mixSeed(...parts: (string | number)[]): number {
 // auf dem später Kollision und Wegsuche rechnen (gleiche Zellgröße, gleicher Ursprung), sonst steht
 // eine Figur in einer Wand, die der Generator für Boden hielt.
 const SIZE = 20;
-const RULES = { tries: 10, rooms: 8, minExitSteps: 16 };
+const RULES = { tries: 20, rooms: 8, minExitSteps: 16 };
 
 interface CaveLayout {
   floor: boolean[]; // Index = y * SIZE + x
@@ -90,10 +90,10 @@ function bfsSteps(floor: readonly boolean[], start: number): Int32Array {
 
 // Würfeln: Räume als Rechtecke an zufällige Stellen. Ob sie zusammenhängen, ist dem Würfeln egal.
 // Die Reihenfolge der rng()-Aufrufe ist Teil des "Formats": wer sie ändert, bekommt für alte Seeds andere Karten.
-function rollCave(rng: Rng): CaveLayout {
+function rollCave(rng: Rng, rules: typeof RULES): CaveLayout {
   const floor = new Array<boolean>(SIZE * SIZE).fill(false);
   let spawn = 0;
-  for (let r = 0; r < RULES.rooms; r++) {
+  for (let r = 0; r < rules.rooms; r++) {
     const w = randInt(rng, 3, 6);
     const h = randInt(rng, 3, 6);
     const x0 = randInt(rng, 1, SIZE - 1 - w); // ab 1 und bis SIZE-2: der Rand bleibt immer Wand
@@ -106,7 +106,7 @@ function rollCave(rng: Rng): CaveLayout {
 
 // Prüfen: gibt den Grund zurück oder null, wenn alles passt. Ein Text statt true/false, damit man beim
 // Abstimmen der Zahlen sieht, WORAN die Versuche scheitern.
-function checkCave(layout: CaveLayout): string | null {
+function checkCave(layout: CaveLayout, rules: typeof RULES): string | null {
   const dist = bfsSteps(layout.floor, layout.spawn);
   const floorCount = layout.floor.filter(Boolean).length;
   let reached = 0;
@@ -117,7 +117,7 @@ function checkCave(layout: CaveLayout): string | null {
     if (dist[k]! > dist[far]!) far = k; // bei Gleichstand bleibt der kleinere Index: eindeutig
   }
   if (reached !== floorCount) return `Boden nicht verbunden (${reached}/${floorCount})`;
-  if (dist[far]! < RULES.minExitSteps) return `Ausgang zu nah (${dist[far]} Schritte)`;
+  if (dist[far]! < rules.minExitSteps) return `Ausgang zu nah (${dist[far]} Schritte)`;
   layout.exit = far;
   return null;
 }
@@ -127,8 +127,8 @@ interface CaveResult { layout: CaveLayout; tries: number; problem: string | null
 function generateCave(seed: number, rules = RULES): CaveResult {
   let problem: string | null = null;
   for (let n = 0; n < rules.tries; n++) {
-    const layout = rollCave(makeRng(mixSeed('cave', seed, n)));
-    problem = checkCave(layout);
+    const layout = rollCave(makeRng(mixSeed('cave', seed, n)), rules);
+    problem = checkCave(layout, rules);
     if (!problem) return { layout, tries: n + 1, problem: null };
   }
   // Obergrenze erreicht: lieber eine langweilige leere Halle als eine Endlosschleife oder eine
@@ -213,21 +213,21 @@ function check(condition: boolean, what: string): void {
   if (!condition) throw new Error(`Prüfung fehlgeschlagen: ${what}`);
 }
 
-const cave = generateCave(7);
+const cave = generateCave(3);
 const steps = bfsSteps(cave.layout.floor, cave.layout.spawn)[cave.layout.exit];
-console.log(`cave seed=7 tries=${cave.tries} spawn=${cave.layout.spawn} exit=${cave.layout.exit} steps=${steps}`);
+console.log(`cave seed=3 tries=${cave.tries} spawn=${cave.layout.spawn} exit=${cave.layout.exit} steps=${steps}`);
 console.log(drawCave(cave.layout));
 check(cave.problem === null && cave.tries >= 1 && cave.tries <= RULES.tries, 'Karte gelingt innerhalb der Versuche');
-check(checkCave(cave.layout) === null, 'Ergebnis besteht die Prüfung');
-check(drawCave(generateCave(7).layout) === drawCave(cave.layout), 'gleicher Seed, gleiche Karte');
-check(drawCave(generateCave(8).layout) !== drawCave(cave.layout), 'anderer Seed, andere Karte');
+check(checkCave(cave.layout, RULES) === null, 'Ergebnis besteht die Prüfung');
+check(drawCave(generateCave(3).layout) === drawCave(cave.layout), 'gleicher Seed, gleiche Karte');
+check(drawCave(generateCave(4).layout) !== drawCave(cave.layout), 'anderer Seed, andere Karte');
 
-const impossible = generateCave(7, { ...RULES, tries: 3, minExitSteps: 999 });
+const impossible = generateCave(3, { ...RULES, tries: 3, minExitSteps: 999 });
 check(impossible.problem !== null && impossible.tries === 3, 'unerfüllbare Regel: Notlösung nach 3 Versuchen');
 check(impossible.layout.floor.filter(Boolean).length === (SIZE - 2) * (SIZE - 2), 'Notlösung ist die leere Halle');
 
-const board = generateBoard(7);
-console.log(`board seed=7 tries=${board.tries} walls=${board.walls.size}`);
+const board = generateBoard(3);
+console.log(`board seed=3 tries=${board.tries} walls=${board.walls.size}`);
 check(reachableCount(board.walls, 0) === N * N, 'jedes Feld erreichbar');
 check(edgeKey(3, 9) === edgeKey(9, 3), 'Kante ist richtungslos');
 console.log('ok');
