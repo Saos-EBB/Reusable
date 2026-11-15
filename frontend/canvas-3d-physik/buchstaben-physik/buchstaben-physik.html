@@ -1,0 +1,36 @@
+<!--
+Buchstaben als Physik-Körper fallen lassen: Seite zum Ausprobieren
+
+Wozu:      Ein Schriftzug, der nach drei Klicks zerbricht. Die Buchstaben fallen, prallen ab, stoßen
+           sich gegenseitig und lassen sich danach mit der Maus herumschieben.
+Ablauf:    1. Der Schriftzug steht als normaler Text im HTML (lesbar ohne JavaScript, für Screenreader per aria-label).
+           2. Das Skript zerlegt ihn in ein <span> pro Buchstabe und übernimmt den Rest.
+           3. Klick 1 und 2 schütteln (CSS-Klasse), Klick 3 lässt los.
+Herkunft:  SAOS.ME: JavaScript/SaosAnimation.js; kev.dev: src/contact/contact-physics.ts;
+           YourBrand: frontend/lib/physics/letterPhysics.ts
+Braucht:   buchstaben-physik.css und buchstaben-physik.js im selben Ordner. Die .js entsteht aus der .ts:
+             npx tsc --target es2022 --module es2022 buchstaben-physik.ts
+Starten:   .js bauen (siehe oben), dann diese Datei im Browser öffnen (geht auch direkt von der Festplatte).
+Geprüft:   ja, am 2026-11-15 mit Playwright (Chromium headless): drei Klicks, Buchstaben landen am Boden und bleiben
+           im Fenster, Mausbewegung schiebt sie an, Zurücksetzen bringt sie heim; keine Konsolenfehler
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Buchstaben-Physik</title>
+  <link rel="stylesheet" href="buchstaben-physik.css">
+</head>
+<body>
+  <main>
+    <!-- role=button + tabindex: der Schriftzug ist klickbar, also auch per Tastatur erreichbar machen. -->
+    <h1 id="logo" class="logo" role="button" tabindex="0" aria-label="Zerbrich mich">ZERBRICH MICH</h1>
+    <p class="hint">Dreimal klicken. Danach mit der Maus durch die Buchstaben fahren.</p>
+    <button id="reset" type="button">Zurücksetzen</button>
+  </main>
+  <!-- defer: läuft erst, wenn das DOM steht. Klassisches Skript (kein type=module), damit die Seite
+       auch per Doppelklick von der Festplatte funktioniert. -->
+  <script src="buchstaben-physik.js" defer></script>
+</body>
+</html>

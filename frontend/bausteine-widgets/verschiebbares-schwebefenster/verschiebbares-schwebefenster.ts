@@ -27,11 +27,17 @@
 type Token = { type: 'num'; value: number } | { type: 'op'; value: string };
 
 function tokenize(source: string): Token[] | null {
-  // Schöne Zeichen der Tasten (× ÷ −) auf die üblichen abbilden, Leerzeichen entfernen.
-  const text = source.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/\s+/g, '');
+  // Schöne Zeichen der Tasten (× ÷ −) auf die üblichen abbilden.
+  const text = source.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
   const tokens: Token[] = [];
   let i = 0;
   while (i < text.length) {
+    // Leerzeichen ZWISCHEN Token überspringen, nicht vorab alle löschen (so das Original):
+    // sonst wird aus "2 3" stillschweigend 23.
+    if (/\s/.test(text[i]!)) {
+      i += 1;
+      continue;
+    }
     // Komma oder Punkt als Dezimaltrenner; "5," (noch beim Tippen) und ",5" sind erlaubt.
     const number = /^\d+(?:[.,]\d*)?|^[.,]\d+/.exec(text.slice(i));
     if (number) {
@@ -293,7 +299,10 @@ function mountFloatingCalculator(root: HTMLElement): void {
 // ---------- Start: im Browser verdrahten, in Node rechnen ----------
 
 if (typeof document !== 'undefined') {
-  mountFloatingCalculator(document.querySelector<HTMLElement>('.calc')!);
+  // Nur verdrahten, wenn die Seite das Markup hat. So lässt sich die Datei auch nur wegen
+  // evaluate() importieren (siehe verschiebbares-schwebefenster.tsx).
+  const root = document.querySelector<HTMLElement>('.calc');
+  if (root) mountFloatingCalculator(root);
 } else {
   const same = (actual: unknown, expected: unknown): void => {
     if (JSON.stringify(actual) !== JSON.stringify(expected)) throw new Error(`${JSON.stringify(actual)} !== ${JSON.stringify(expected)}`);

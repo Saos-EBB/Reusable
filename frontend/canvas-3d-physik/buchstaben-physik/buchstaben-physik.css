@@ -1,0 +1,95 @@
+/*
+Buchstaben-Physik: Styles
+
+Wozu:      Macht die einzelnen Buchstaben per Transform verschiebbar und liefert das Schütteln vor dem Bruch.
+Ablauf:    1. `.letter` ist inline-block, sonst wirkt `transform` auf Inline-Elemente nicht.
+           2. `.shake` läuft als kurze Keyframe-Animation auf dem ganzen Schriftzug.
+           3. `.returning` blendet den Rückweg in die Ruhelage weich über.
+Herkunft:  SAOS.ME: JavaScript/SaosAnimation.js (Schütteln vor dem Bruch); kev.dev: src/contact/contact-physics.ts (Transform statt position:fixed)
+Braucht:   buchstaben-physik.html, buchstaben-physik.ts
+Starten:   wird von buchstaben-physik.html eingebunden.
+Geprüft:   ja, am 2026-11-15 zusammen mit der HTML-Datei in Playwright (Chromium headless)
+*/
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  /* Die fallenden Buchstaben ragen kurz über den Rand; ohne das erscheinen Scrollbalken und
+     das Fenster ändert dabei seine Breite. */
+  overflow: hidden;
+  background: #14121a;
+  color: #f2efe8;
+  font-family: system-ui, sans-serif;
+}
+
+main {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 1rem;
+  height: 60%;
+}
+
+.logo {
+  margin: 0;
+  font-size: clamp(2rem, 8vw, 5rem);
+  line-height: 1;
+  cursor: pointer;
+  user-select: none; /* Mehrfachklick soll nichts markieren */
+  white-space: nowrap;
+}
+
+.logo:focus-visible {
+  outline: 2px solid #9fd8ff;
+  outline-offset: 0.3em;
+}
+
+.letter {
+  display: inline-block; /* transform wirkt nicht auf display:inline */
+  /* Eigene Ebene pro Buchstabe: der Browser verschiebt dann nur noch fertige Texturen. */
+  will-change: transform;
+  /* Leerzeichen behalten ihre Breite, obwohl sie allein in einem inline-block stehen. */
+  white-space: pre;
+}
+
+.logo.shake {
+  animation: shake 0.35s ease-in-out;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px) rotate(-1deg); }
+  40% { transform: translateX(7px) rotate(1deg); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(3px); }
+}
+
+/* Nur beim Zurücksetzen: während der Physik darf KEINE Transition aktiv sein, sie würde jede
+   Positionsänderung pro Frame verschleppen. */
+.letter.returning {
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.hint {
+  margin: 0;
+  opacity: 0.6;
+}
+
+button {
+  font: inherit;
+  padding: 0.4em 1em;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Wer Bewegung reduziert haben will, bekommt kein Schütteln; das Skript lässt dann auch die Physik weg. */
+@media (prefers-reduced-motion: reduce) {
+  .logo.shake { animation: none; }
+  .letter.returning { transition: none; }
+}

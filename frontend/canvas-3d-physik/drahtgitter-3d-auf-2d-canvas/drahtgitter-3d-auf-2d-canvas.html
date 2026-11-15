@@ -1,0 +1,44 @@
+<!--
+3D-Drahtgitter auf 2D-Canvas: Seite zum Ausprobieren
+
+Wozu:      Zeigt den Renderer aus drahtgitter-3d-auf-2d-canvas.ts mit einem Torus: ziehen dreht,
+           Mausrad zoomt, der Regler schneidet das Modell auf.
+Ablauf:    1. Die Canvas bekommt feste Pixelmaße; die Farbe der Linien kommt aus dem CSS-Token --wire-hue.
+           2. Das Skript sucht #wire, #auto und #cut und hängt sich daran.
+Herkunft:  Renderder: .idea/html5canvasAnimations/renderer.js (dort mit Schädel-Modell)
+Braucht:   drahtgitter-3d-auf-2d-canvas.js im selben Ordner. Sie entsteht aus der .ts:
+             npx tsc --target es2022 --module es2022 drahtgitter-3d-auf-2d-canvas.ts
+Starten:   .js bauen (siehe oben), dann diese Datei im Browser öffnen (geht auch direkt von der Festplatte).
+Geprüft:   ja, am 2026-11-15 mit Playwright (Chromium headless): Linien werden gezeichnet, Ziehen und Regler wirken;
+           keine Konsolenfehler
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Drahtgitter auf 2D-Canvas</title>
+  <style>
+    :root { color-scheme: dark light; }
+    body { margin: 0; display: grid; place-items: center; min-height: 100vh; background: #05070b; color: #cfd6df; font: 15px system-ui, sans-serif; }
+    /* Der Renderer liest den Farbton von hier: Theme ändern heißt nur dieses Token ändern. */
+    #wire { --wire-hue: 210; max-width: 100%; touch-action: none; cursor: grab; }
+    .controls { display: flex; gap: 1rem; align-items: center; }
+    @media (prefers-color-scheme: light) {
+      body { background: #f4f1ea; color: #222; }
+      #wire { --wire-hue: 280; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <!-- width/height sind die Zeichenpixel. Nur per CSS skaliert würde das Bild unscharf. -->
+    <canvas id="wire" width="640" height="480" aria-label="Drehbares Drahtgitter eines Torus"></canvas>
+    <div class="controls">
+      <button id="auto" type="button">Automatisch drehen</button>
+      <label>Schnitt <input id="cut" type="range" min="0" max="100" value="100"></label>
+    </div>
+  </main>
+  <script src="drahtgitter-3d-auf-2d-canvas.js" defer></script>
+</body>
+</html>

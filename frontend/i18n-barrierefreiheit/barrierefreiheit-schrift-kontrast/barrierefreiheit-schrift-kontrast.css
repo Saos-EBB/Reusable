@@ -1,0 +1,106 @@
+/*
+ * Schriftgröße und hoher Kontrast als Nutzereinstellung (CSS-Teil)
+ *
+ * Wozu:      Zwei Attribute am <html>-Element schalten die ganze Seite um: `data-text-size` vergrößert alle
+ *            Schriften im gleichen Verhältnis, `data-contrast="high"` tauscht die Farb-Tokens aus.
+ * Ablauf:    1. Alle Größen stehen in `rem`, also relativ zur Schriftgröße von <html>.
+ *            2. `html[data-text-size]` setzt diese eine Größe in Prozent. Alles andere wächst mit.
+ *            3. Alle Farben kommen aus Custom Properties. `html[data-contrast="high"]` überschreibt sie.
+ *            4. Wer im Betriebssystem „mehr Kontrast“ eingestellt hat, bekommt die Tokens ohne Klick.
+ * Herkunft:  YourBrand: frontend/app/globals.css (`.text-lg *`, `.high-contrast`), frontend/app/layout.tsx
+ *            (`textScale` als Prozentwert am <html>, die sauberere Fassung)
+ * Braucht:   nichts. Gehört zu barrierefreiheit-schrift-kontrast.html und .ts
+ * Starten:   barrierefreiheit-schrift-kontrast.html im Browser öffnen (siehe dort).
+ * Geprüft:   ja, am 2026-11-15 mit Playwright/Chromium über die HTML-Datei: berechnete Schriftgrößen
+ *            16 → 18 → 20 px, Überschrift bleibt größer als Fließtext, Textfarbe wechselt auf #000.
+ */
+
+:root {
+  --color-bg: #f6f4ef;
+  --color-surface: #ffffff;
+  --color-text: #2b2b33;
+  --color-muted: #6b6b76;
+  --color-border: #d5d2c8;
+  --color-accent: #3d5afe;
+  --color-on-accent: #ffffff;
+}
+
+/* --- Schriftgröße ---------------------------------------------------------------------------------
+   Prozent statt px: 100 % ist die Größe, die der Nutzer im BROWSER eingestellt hat. `font-size: 16px`
+   würde diese Einstellung überschreiben. */
+html { font-size: 100%; }
+html[data-text-size='large'] { font-size: 112.5%; }
+html[data-text-size='xl'] { font-size: 125%; }
+
+/* FALLSTRICK (so stand es im Original, nicht nachmachen):
+     .text-lg * { font-size: 1.125rem !important; }
+   Das setzt JEDES Element auf dieselbe Größe. Überschriften, Kleingedrucktes und Knöpfe sind danach
+   gleich groß, die Abstufung ist weg, und wegen !important lässt sich keine Stelle mehr ausnehmen.
+   Mit rem-Größen und einem Prozentwert am <html> bleibt das Verhältnis erhalten. Voraussetzung: im
+   restlichen CSS stehen keine px-Schriftgrößen. */
+
+/* --- Kontrast -------------------------------------------------------------------------------------
+   Eigene Tokens statt Filter. Schwarz auf Weiß hat ein Kontrastverhältnis von 21:1. */
+html[data-contrast='high'] {
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-text: #000000;
+  --color-muted: #1f1f1f;
+  --color-border: #000000;
+  --color-accent: #0000c8;
+}
+
+/* Systemeinstellung „Kontrast erhöhen“ als Vorgabe, solange der Nutzer in der App nicht ausdrücklich
+   „normal“ gewählt hat. Die Werte müssen wiederholt werden, Selektor und Media Query lassen sich in
+   CSS nicht zu einer Regel verbinden. */
+@media (prefers-contrast: more) {
+  html:not([data-contrast='normal']) {
+    --color-bg: #ffffff;
+    --color-surface: #ffffff;
+    --color-text: #000000;
+    --color-muted: #1f1f1f;
+    --color-border: #000000;
+    --color-accent: #0000c8;
+  }
+}
+
+/* FALLSTRICK (Original):
+     .high-contrast { filter: contrast(1.5); }
+   Ein Filter verstärkt nur, was schon da ist: Hellgrau auf Weiß bleibt schwer lesbar, Fotos werden
+   mit verfälscht. Außerdem macht `filter` das Element zum Bezugsrahmen für `position: fixed`:
+   fixierte Leisten und Dialoge darin scrollen plötzlich mit. Als Notbehelf brauchbar, als Lösung nicht. */
+
+/* --- Beispielseite: nur rem und Tokens -------------------------------------------------------------- */
+body {
+  margin: 0;
+  padding: 2rem 1rem;
+  font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; /* gut unterscheidbare Buchstabenformen */
+  line-height: 1.6;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+main { max-width: 36rem; margin: 0 auto; }
+h1 { font-size: 1.75rem; line-height: 1.2; }
+h2 { font-size: 1.25rem; }
+small { font-size: 0.875rem; color: var(--color-muted); }
+
+.segmented { display: flex; border: 1px solid var(--color-border); border-radius: 0.75rem; overflow: hidden; }
+.segmented button { flex: 1; border: 0; border-right: 1px solid var(--color-border); border-radius: 0; }
+.segmented button:last-child { border-right: 0; }
+
+button, select {
+  min-height: 2.75rem; /* 44 px bei Normalgröße: Mindestmaß für Finger */
+  padding: 0.5rem 1rem;
+  font: inherit; /* Formularelemente erben die Schrift sonst NICHT */
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  cursor: pointer;
+}
+/* Der gedrückte Zustand hängt am ARIA-Attribut. So können Aussehen und Ansage nicht auseinanderlaufen. */
+button[aria-pressed='true'] { color: var(--color-on-accent); background: var(--color-accent); }
+:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+
+.row { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1rem 0; }
+.preview { padding: 1rem; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 0.75rem; }

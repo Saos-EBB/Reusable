@@ -1,0 +1,40 @@
+<!--
+Chat-Liste: Seite zum Ausprobieren
+
+Wozu:      Gerüst für die Chat-Ansicht: scrollende Liste mit Sentinel am Ende, Knopf „nach unten“,
+           Knopf „Ältere laden“ und Eingabezeile.
+Ablauf:    1. #list ist das einzige scrollende Element; #bottom (Sentinel) ist sein letztes Kind.
+           2. #older ist das erste Kind der Liste, neue alte Nachrichten werden direkt dahinter eingefügt.
+           3. #to-bottom liegt außerhalb der Liste, damit er beim Scrollen stehen bleibt.
+Herkunft:  YourBrand: frontend/app/(app)/chat/[id]/page.tsx (dort als React-Seite)
+Braucht:   chat-scroll-und-optimistisches-senden.css und .js im selben Ordner. Die .js entsteht aus der .ts:
+             npx tsc --target es2022 --module es2022 chat-scroll-und-optimistisches-senden.ts
+Starten:   .js bauen (siehe oben), dann diese Datei im Browser öffnen (geht auch direkt von der Festplatte).
+           Nachricht „fail“ senden zeigt den Fehlerfall; in der Konsole: chatDemo.receive("Hallo")
+Geprüft:   ja, am 2026-11-15 mit Playwright (Chromium headless), siehe Kopf der .ts; keine Konsolenfehler
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat-Liste</title>
+  <link rel="stylesheet" href="chat-scroll-und-optimistisches-senden.css">
+</head>
+<body>
+  <main class="chat">
+    <!-- role=log: Screenreader lesen neu angehängte Nachrichten vor, ohne den Fokus zu verschieben. -->
+    <div id="list" class="list" role="log" aria-label="Nachrichten">
+      <button id="older" class="older" type="button" hidden>Ältere laden</button>
+      <!-- Sentinel: leer, aber mit 1px Höhe (siehe CSS). Bleibt immer das letzte Kind. -->
+      <div id="bottom" class="sentinel" aria-hidden="true"></div>
+    </div>
+    <button id="to-bottom" class="to-bottom" type="button" hidden aria-label="Zur neuesten Nachricht">↓</button>
+    <form id="form" class="composer" autocomplete="off">
+      <input id="input" type="text" placeholder="Nachricht" aria-label="Nachricht" maxlength="2000">
+      <button type="submit">Senden</button>
+    </form>
+  </main>
+  <script src="chat-scroll-und-optimistisches-senden.js" defer></script>
+</body>
+</html>

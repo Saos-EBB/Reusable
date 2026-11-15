@@ -1,0 +1,61 @@
+<!--
+  Schriftgröße, hoher Kontrast und Leichte Sprache als Nutzereinstellung (Seite)
+
+  Wozu:      Eine Einstellungsseite mit drei Schaltern und einer Vorschau. Die Seite selbst enthält keine
+             Logik: Das Skript setzt Attribute am <html>-Element, das CSS reagiert darauf.
+  Ablauf:    1. Das Skript steht im <head> OHNE defer und setzt die gespeicherten Attribute sofort,
+                noch bevor der Browser etwas zeichnet (kein Umspringen beim Laden).
+             2. Knöpfe tragen `aria-pressed`; die Gruppe hat `role="group"` und eine Beschriftung.
+             3. Texte mit `data-i18n` werden beim Sprachwechsel ausgetauscht.
+             4. Die Vorschau zeigt Überschrift, Fließtext und Kleingedrucktes nebeneinander, damit man
+                sieht, dass die Abstufung erhalten bleibt.
+  Herkunft:  YourBrand: frontend/app/(app)/settings/page.tsx (Abschnitt Barrierefreiheit)
+  Braucht:   barrierefreiheit-schrift-kontrast.css und das aus der .ts erzeugte Skript:
+             npx tsc --target es2022 barrierefreiheit-schrift-kontrast.ts
+  Starten:   Skript wie oben erzeugen, dann diese Datei im Browser öffnen (file:// genügt).
+  Geprüft:   ja, am 2026-11-15 mit tsc 6.0 + Playwright/Chromium: keine Konsolenfehler; Klick auf „Sehr groß“
+             → Fließtext 20 px, aria-pressed wandert; „Hoher Kontrast“ → Textfarbe rgb(0, 0, 0);
+             „Leichte Sprache“ an/aus stellt die vorherige Sprache (en) wieder her; Einstellungen
+             überleben ein Neuladen.
+-->
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Barrierefreiheit</title>
+    <link rel="stylesheet" href="barrierefreiheit-schrift-kontrast.css" />
+    <script src="barrierefreiheit-schrift-kontrast.js"></script>
+  </head>
+  <body>
+    <main>
+      <h1 data-i18n="title">Darstellung</h1>
+
+      <p id="size-label" data-i18n="size">Schriftgröße</p>
+      <div class="segmented" role="group" aria-labelledby="size-label">
+        <button type="button" data-text-size="normal" aria-pressed="true" data-i18n="sizeNormal">Normal</button>
+        <button type="button" data-text-size="large" aria-pressed="false" data-i18n="sizeLarge">Groß</button>
+        <button type="button" data-text-size="xl" aria-pressed="false" data-i18n="sizeXl">Sehr groß</button>
+      </div>
+
+      <div class="row">
+        <button type="button" id="contrast" aria-pressed="false" data-i18n="contrast">Hoher Kontrast</button>
+        <button type="button" id="easy" aria-pressed="false" data-i18n="easy">Leichte Sprache</button>
+        <label>
+          <span data-i18n="language">Sprache</span>
+          <select id="lang">
+            <option value="de">Deutsch</option>
+            <option value="en">English</option>
+            <option value="de_easy">Leichte Sprache</option>
+          </select>
+        </label>
+      </div>
+
+      <section class="preview" aria-labelledby="preview-title">
+        <h2 id="preview-title" data-i18n="preview">Vorschau</h2>
+        <p data-i18n="previewText">Hier siehst du, wie Texte mit deinen Einstellungen aussehen.</p>
+        <small data-i18n="previewSmall">Kleingedrucktes bleibt kleiner als der Fließtext.</small>
+      </section>
+    </main>
+  </body>
+</html>

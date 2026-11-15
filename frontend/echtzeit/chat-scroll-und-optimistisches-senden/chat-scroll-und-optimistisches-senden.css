@@ -1,0 +1,126 @@
+/*
+Chat-Liste: Styles
+
+Wozu:      Layout einer Chat-Ansicht, in der nur die Nachrichtenliste scrollt, plus die Zustände einer
+           Nachricht (gesendet, unterwegs, fehlgeschlagen).
+Ablauf:    1. `.chat` füllt die Fensterhöhe als Spalte; `.list` nimmt den Rest und scrollt.
+           2. `.sentinel` hat 1px Höhe, damit der IntersectionObserver etwas zu beobachten hat.
+           3. `.to-bottom` schwebt über der Liste; `.pending` und `.failed` färben eigene Nachrichten.
+Herkunft:  YourBrand: frontend/app/(app)/chat/[id]/page.tsx (dort mit Tailwind-Klassen)
+Braucht:   chat-scroll-und-optimistisches-senden.html
+Starten:   wird von der HTML-Datei eingebunden.
+Geprüft:   ja, am 2026-11-15 zusammen mit der HTML-Datei in Playwright (Chromium headless)
+*/
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #101216;
+  color: #e9ecef;
+  font: 15px/1.4 system-ui, sans-serif;
+}
+
+.chat {
+  position: relative; /* Bezug für den schwebenden Knopf */
+  display: flex;
+  flex-direction: column;
+  /* dvh statt vh: auf Mobilgeräten zählt 100vh die eingeklappte Adressleiste mit, die Eingabezeile
+     läge dann unter dem Rand. Die erste Zeile ist der Rückfall für ältere Browser. */
+  height: 100vh;
+  height: 100dvh;
+  max-width: 34rem;
+  margin: 0 auto;
+}
+
+.list {
+  flex: 1;
+  /* Ohne min-height: 0 schrumpft ein Flex-Kind nie unter seine Inhaltshöhe: die Liste würde
+     wachsen statt zu scrollen. */
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.75rem;
+  /* Scroll-Verankerung des Browsers aus. Sie würde beim Voranstellen selbst ausgleichen, aber nur
+     in Chrome und Firefox; zusammen mit dem Ausgleich im Skript gäbe es dort die doppelte Korrektur. */
+  overflow-anchor: none;
+  /* Am Ende der Liste nicht in die Seite "durchscrollen". */
+  overscroll-behavior: contain;
+}
+
+.msg {
+  max-width: 80%;
+  padding: 0.4rem 0.7rem;
+  border-radius: 0.9rem;
+  background: #23272e;
+  overflow-wrap: anywhere; /* lange Links sprengen sonst die Blase */
+  /* Flex-Kinder schrumpfen sonst, wenn die Liste voll ist, statt sie scrollen zu lassen. */
+  flex-shrink: 0;
+}
+
+.msg.them { align-self: flex-start; }
+.msg.me { align-self: flex-end; background: #2b5cd6; }
+
+/* Unterwegs: sichtbar, aber zurückgenommen. */
+.msg.pending { opacity: 0.55; }
+
+.msg.failed {
+  background: #7a2230;
+  cursor: pointer;
+}
+.msg.failed::after {
+  content: " · nicht gesendet, antippen";
+  font-size: 0.8em;
+  opacity: 0.8;
+}
+
+.sentinel {
+  /* Ein Element ganz ohne Fläche wird nicht in jedem Browser zuverlässig als "sichtbar" gemeldet. */
+  height: 1px;
+  flex-shrink: 0;
+}
+
+.older {
+  align-self: center;
+  flex-shrink: 0;
+}
+
+.to-bottom {
+  position: absolute;
+  right: 1rem;
+  bottom: 4.5rem; /* über der Eingabezeile */
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+}
+
+/* `hidden` verliert gegen jede eigene display-Regel. Mit dieser Zeile gewinnt es wieder. */
+[hidden] { display: none !important; }
+
+.composer {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-top: 1px solid #2a2f37;
+}
+
+.composer input {
+  flex: 1;
+  min-width: 0;
+  /* Unter 16px zoomt iOS beim Fokussieren in die Seite hinein. */
+  font-size: 16px;
+}
+
+button, input {
+  font: inherit;
+  color: inherit;
+  background: #1a1d23;
+  border: 1px solid #343a44;
+  border-radius: 999px;
+  padding: 0.45rem 0.9rem;
+}
+
+button { cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: default; }
