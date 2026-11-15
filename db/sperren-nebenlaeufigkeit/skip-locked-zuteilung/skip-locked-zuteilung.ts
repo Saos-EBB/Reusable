@@ -49,7 +49,8 @@ async function assignKeys(tx: PoolClient, orderItemId: number, productId: number
     // Der Wurf rollt die ganze Auslieferung zurück, auch die eben markierten Keys werden wieder frei.
     // Ein neuer Versuch ist gefahrlos, wenn die Zahlung davor einen Idempotenz-Schlüssel trägt.
     if (rows.length < quantity) throw new NotEnoughKeys(`nur ${rows.length} von ${quantity} Keys frei`);
-    return rows.map((r) => r.code);
+    // RETURNING hat keine garantierte Reihenfolge (das ORDER BY gilt nur für die Auswahl), daher hier sortieren.
+    return rows.map((r) => r.code).sort();
 }
 
 /** Auslieferung einer Bestellposition. `beforeCommit` gibt es nur, damit die Demo die Sperre halten kann. */
@@ -85,12 +86,15 @@ async function main(): Promise<void> {
         const aLocked = new Promise<void>((resolve) => { aHasLocks = resolve; });
         const a = deliver(201, 2, 2, async () => { aHasLocks(); await aHolds; });
         await aLocked;
-        const b = await deliver(202, 2, 2);          // kehrt zurück, obwohl A noch nicht committet hat
-        assert.deepEqual(b, ['P2-3', 'P2-4'], 'B überspringt die von A gesperrten Keys');
+        try {
+            const b = await deliver(202, 2, 2);      // kehrt zurück, obwohl A noch nicht committet hat
+            assert.deepEqual(b, ['P2-3', 'P2-4'], 'B überspringt die von A gesperrten Keys');
 
-        // 3) C will zwei, frei und ungesperrt ist nur noch einer: Fehler, und der eine bleibt frei.
-        await assert.rejects(deliver(203, 2, 2), NotEnoughKeys);
-        releaseA();
+            // 3) C will zwei, frei und ungesperrt ist nur noch einer: Fehler, und der eine bleibt frei.
+            await assert.rejects(deliver(203, 2, 2), NotEnoughKeys);
+        } finally {
+            releaseA();                              // sonst hängt das Aufräumen an A's offener Transaktion
+        }
         assert.deepEqual(await a, ['P2-1', 'P2-2']);
         const free = await pool.query(`SELECT code FROM license_keys WHERE product_id = 2 AND assigned_at IS NULL`);
         assert.deepEqual(free.rows, [{ code: 'P2-5' }], 'Rollback von C hat nichts halb vergeben');

@@ -1,0 +1,70 @@
+# Nächtliches Backup als kleiner Sidecar-Container (die Einbindung in Docker Compose)
+#
+# Wozu:      Neben der Datenbank läuft ein zweiter Container aus DEMSELBEN Postgres-Image. Er hat damit pg_dump
+#            in der passenden Version und führt nur ein eingehängtes Shell-Skript aus. Kein eigenes Image,
+#            kein cron auf dem Host.
+# Ablauf:    1. `db` startet und wird per Healthcheck als bereit gemeldet.
+#            2. `backup` startet danach mit dem Skript als entrypoint (ersetzt den Postgres-Start des Images).
+#            3. Das Skript schläft bis BACKUP_TIME, sichert DB und Uploads nach ./backups, löscht Altes.
+# Herkunft:  shop00: deploy/compose.yml (Dienst backup), deploy/backup.sh
+# Braucht:   Docker Compose v2, Image postgres:16-alpine, daneben backup-sidecar-container.sh.
+# Starten:   POSTGRES_PASSWORD=... docker compose -f backup-sidecar-container.yml up -d
+#            sofort einmal sichern: docker compose -f backup-sidecar-container.yml run --rm -e BACKUP_ONCE=1 backup
+# Geprüft:   syntax, am 2026-11-15 mit `POSTGRES_PASSWORD=x docker compose -f backup-sidecar-container.yml config -q`
+#            (kein Docker-Daemon in der Prüfumgebung, Container liefen nicht)
+
+name: backup-sidecar-demo
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: app
+      # ${VAR:?Meldung}: Compose bricht mit der Meldung ab, statt mit leerem Passwort zu starten.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD fehlt}
+      POSTGRES_DB: app
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "app", "-d", "app"]
+      interval: 5s
+      retries: 20
+
+  # Hier nur als Platzhalter für die Anwendung, die in das Upload-Volume schreibt.
+  app:
+    image: alpine:3.20
+    command: ["sleep", "infinity"]
+    volumes:
+      - uploads:/uploads
+
+  backup:
+    # Gleiche Hauptversion wie `db`: pg_dump verweigert das Sichern eines NEUEREN Servers.
+    image: postgres:16-alpine
+    restart: unless-stopped
+    # entrypoint überschreiben, sonst startet das Image einen zweiten Datenbankserver.
+    entrypoint: ["/bin/sh", "/backup.sh"]
+    environment:
+      DB_HOST: db
+      POSTGRES_USER: app
+      POSTGRES_DB: app
+      # pg_dump liest PGPASSWORD selbst; so steht das Passwort in keiner Befehlszeile (`ps`).
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      # Ohne TZ rechnet der Container in UTC und "3 Uhr" ist 4 oder 5 Uhr Ortszeit.
+      # (Alpine: das Postgres-Image bringt tzdata mit; bei nacktem Alpine vorher `apk add tzdata`.)
+      TZ: Europe/Berlin
+      BACKUP_TIME: "03:00"
+      KEEP_DAYS: "14"
+    volumes:
+      - ./backup-sidecar-container.sh:/backup.sh:ro
+      # Bind-Mount statt benanntem Volume: die Sicherungen liegen als normale Dateien auf dem Host
+      # und lassen sich mit rsync wegkopieren.
+      - ./backups:/backups
+      # Nur lesend: ein Fehler im Backup-Skript kann die Originaldateien nicht beschädigen.
+      - uploads:/uploads:ro
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  uploads:
