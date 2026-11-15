@@ -1,4 +1,4 @@
-"""
+r"""
 Vereinigung, Schnitt und Differenz mit HashSet
 
 Wozu:      Fragen wie "wer steht in beiden Listen?", "wer fehlt in der zweiten?" oder "alle aus
