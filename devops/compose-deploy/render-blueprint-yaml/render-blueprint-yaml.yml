@@ -1,0 +1,94 @@
+# Render-Blueprint (render.yaml) für einen Node-Webservice
+#
+# Wozu:      Der Hoster Render liest diese Datei aus dem Repo und legt daraus den Dienst an: Region, Tarif,
+#            Build- und Startbefehl, Umgebungsvariablen. So steht die Einrichtung im Repo statt nur in
+#            einem Dashboard, und ein zweiter Dienst (Staging) entsteht aus derselben Beschreibung.
+# Ablauf:    1. Datei als `render.yaml` in die Wurzel des Repos legen.
+#            2. Im Render-Dashboard "New → Blueprint" und das Repo wählen. Render fragt dabei alle Werte
+#               ab, die mit `sync: false` markiert sind.
+#            3. Jeder Push auf den Branch baut und startet neu. Änderungen an dieser Datei übernimmt
+#               Render beim nächsten Sync.
+# Herkunft:  monorepo/backend/xxx: render.yaml
+# Braucht:   Konto bei Render; Node-Projekt mit `npm run build`, das nach dist/ baut
+# Starten:   kein lokaler Befehl. Die Datei muss im Repo `render.yaml` heißen (der Name hier folgt nur der
+#            Ablageregel des Nachschlagewerks).
+# Geprüft:   syntax, am 2026-11-15: mit Python/PyYAML geladen und die Struktur per Assertion geprüft
+#            (jede Variable hat genau eins von value/sync/fromDatabase). Nicht bei Render eingespielt;
+#            die Schlüsselnamen gegen die Blueprint-Spezifikation vor dem Einsatz noch einmal abgleichen.
+#
+# Fallstricke:
+#   - Ins Repo gehören nur unkritische Werte. Alles Geheime bekommt `sync: false`: Render kennt dann nur
+#     den Namen und fragt den Wert beim Anlegen ab. Achtung: abgefragt wird nur beim ERSTEN Anlegen; eine
+#     später ergänzte `sync: false`-Variable muss man im Dashboard selbst setzen.
+#   - Auch Hostnamen der Datenbank, Datenbank- und Benutzernamen sind keine Werte fürs Repo. Im Original
+#     standen sie im Klartext. Besser: die Datenbank im Blueprint mit anlegen und per `fromDatabase`
+#     verweisen (unten), dann steht gar nichts davon in der Datei.
+#   - YAML-Zahlen in Anführungszeichen ("5432"): Umgebungsvariablen sind Zeichenketten.
+#   - `PORT` nicht selbst setzen. Render gibt ihn vor, die Anwendung muss auf `process.env.PORT` und auf
+#     0.0.0.0 lauschen.
+#   - Im Startbefehl dieses Projekts läuft KEINE Migration (dort von Hand). Sollen Migrationen automatisch
+#     laufen, entweder `startCommand: node dist/migrate.js && node dist/main` oder (bezahlte Tarife)
+#     `preDeployCommand`. Bei mehreren Instanzen braucht die Migration eine Sperre in der Datenbank.
+#   - `npm install` im Build installiert auch devDependencies nur, solange NODE_ENV beim Build nicht
+#     production ist; fehlt beim Build plötzlich der TypeScript-Compiler, liegt es daran. `npm ci` ist
+#     reproduzierbarer als `npm install`.
+#   - Tarif `free`: der Dienst schläft nach einigen Minuten ohne Anfrage ein, die erste Anfrage danach
+#     dauert lange. Für Cron, Queues oder WebSockets ungeeignet.
+#   - Ältere Blueprints schreiben `env: node`; der heutige Schlüssel heißt `runtime`.
+
+services:
+  - type: web
+    name: example-backend
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: node dist/main
+    healthCheckPath: /health # erst wenn der Pfad 200 liefert, schaltet Render auf die neue Version um
+    envVars:
+      # --- unkritisch: darf im Repo stehen
+      - key: NODE_ENV
+        value: production
+
+      # --- Datenbank: Verweis statt Klartext
+      - key: DB_HOST
+        fromDatabase:
+          name: example-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: example-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: example-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: example-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: example-db
+          property: password
+
+      # --- Secrets und umgebungsabhängige Adressen: Wert nur im Dashboard
+      - key: JWT_SECRET
+        sync: false
+      - key: APP_ENCRYPTION_KEY
+        sync: false
+      - key: MAIL_API_KEY
+        sync: false
+      - key: PAYMENT_SECRET_KEY
+        sync: false
+      - key: PAYMENT_WEBHOOK_SECRET
+        sync: false
+      - key: APP_URL # Adresse des Frontends, z. B. https://app.example.com
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+
+databases:
+  - name: example-db
+    region: frankfurt # gleiche Region wie der Dienst, sonst läuft jede Abfrage über das öffentliche Netz
+    plan: free

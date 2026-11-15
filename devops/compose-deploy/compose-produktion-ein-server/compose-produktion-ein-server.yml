@@ -1,0 +1,154 @@
+# Produktions-Compose für einen Server: Caddy, API, Worker, Frontend, DB, Redis
+#
+# Wozu:      Eine kleine Anwendung (API mit Cron und Socket, Hintergrund-Worker, Next.js-Frontend, Postgres,
+#            Redis, hochgeladene Dateien auf der Platte) soll auf EINEM günstigen Server laufen, mit HTTPS
+#            und einem einzigen Befehl zum Starten und Aktualisieren.
+# Ablauf:    1. Pflichtwerte kommen aus einer `.env` neben der Datei; fehlt einer, bricht Compose ab.
+#            2. Postgres und Redis starten, beide mit Healthcheck und Volume.
+#            3. API und Worker sind dasselbe Image mit unterschiedlichem Befehl; ihre Umgebung steht einmal
+#               als YAML-Anker.
+#            4. Das Frontend bekommt die öffentlichen Adressen beim BUILD (args), nicht zur Laufzeit.
+#            5. Caddy ist als einziger Dienst nach außen offen, holt das Zertifikat selbst und verteilt
+#               nach Pfad (siehe gleichnamige .conf = Caddyfile).
+# Herkunft:  shop00: deploy/compose.yml, deploy/.env.example, docs/deploy.md
+# Braucht:   Docker Compose v2, Images postgres:16-alpine, redis:7-alpine, caddy:2-alpine; eigene Dockerfiles
+#            in ../backend und ../frontend; daneben `Caddyfile` und `.env`
+# Starten:   docker compose -f compose.yml --env-file .env up -d --build
+#            (dieselbe Zeile nach `git pull` zum Aktualisieren)
+# Geprüft:   syntax, am 2026-11-15 mit `docker compose -f <datei> config -q` (mit und ohne Pflichtvariablen:
+#            ohne bricht es mit der Meldung ab). Kein Docker-Daemon in der Prüfumgebung, nicht gestartet.
+#
+# Warum ein Server und kein Funktions-Hosting (so in der Deploy-Doku des Projekts begründet): API und Worker
+# laufen dauerhaft (Cron jede Minute, Queue, Socket), die Fotos liegen auf einer Festplatte, und das
+# Login-Cookie (SameSite=Lax) verlangt, dass Frontend und API zur selben Site gehören. Hinter einem
+# Reverse-Proxy auf einer Domain ist das von selbst erfüllt.
+#
+# Die .env dazu (nie committen, Secrets mit `openssl rand -hex 32`):
+#   SITE_ADDRESS=shop.example.com          # zum lokalen Test ohne Zertifikat: SITE_ADDRESS=:80
+#   PUBLIC_URL=https://shop.example.com
+#   POSTGRES_PASSWORD=…  JWT_SECRET=…  APP_ENCRYPTION_KEY=…
+#   PAYMENT_SECRET_KEY=  PAYMENT_PUBLISHABLE_KEY=  MAIL_API_KEY=     # optional
+#
+# Fallstricke:
+#   - `${VAR:?Meldung}`: Pflichtwert, Abbruch mit Meldung wenn leer. `${VAR:-}`: optional, leer ist erlaubt
+#     (ohne `:-` warnt Compose bei jeder fehlenden Variable).
+#   - `environment: *anker` übernimmt den Block ganz. Braucht ein Dienst zusätzliche Werte, stattdessen
+#     `environment: { <<: *anker, EXTRA: "1" }` schreiben.
+#   - Zahlen und true/false in `environment` in Anführungszeichen setzen, sonst macht YAML daraus Typen
+#     und Compose meckert oder wandelt um.
+#   - Redis mit `--appendonly yes` und Volume, sobald mehr als ein Cache darin liegt (hier die Job-Queue).
+#     Sonst sind wartende Jobs nach einem Neustart weg.
+#   - Next.js backt `NEXT_PUBLIC_*` beim Build in das JavaScript ein. Als Laufzeit-Umgebung kommen sie zu
+#     spät. Ändert sich die Domain, muss das Frontend-Image neu gebaut werden.
+#   - Schalter für Entwicklungs-Hintertüren (Demo-Login, Schein-Bezahlung) hier fest auf "aus" schreiben und
+#     NICHT aus der .env lesen. Dann kann eine kopierte Entwickler-.env sie nicht einschalten.
+#   - API und Worker starten beide mit der Migration davor. Das geht nur gut, weil das Migrationsprogramm
+#     eine Sperre in der Datenbank nimmt (pg_advisory_lock); ohne Sperre nur EINEN Dienst migrieren lassen.
+#   - Nur Caddy hat `ports:`. Datenbank und Redis sind von außen nicht erreichbar. Achtung: von Docker
+#     veröffentlichte Ports gehen an einer ufw-Firewall vorbei.
+#   - Volume `caddy_data` nicht weglassen: darin liegen die Zertifikate. Ohne es holt Caddy bei jedem
+#     Neuanlegen neue und läuft in die Ratenbegrenzung der Zertifizierungsstelle.
+#   - Der Verschlüsselungsschlüssel gehört mit ins Backup; ohne ihn sind verschlüsselte Spalten verloren.
+#     Das nächtliche Backup selbst ist ein eigener Eintrag (devops/backup/backup-sidecar-container).
+
+name: shop # fest, sonst hängt der Projektname (und damit die Volume-Namen) am Ordnernamen
+
+x-backend-env: &backend-env
+  NODE_ENV: production
+  PORT: "4200"
+  DB_HOST: db
+  DB_PORT: "5432"
+  DB_NAME: shop
+  DB_USER: shop
+  DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD fehlt}
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  APP_URL: ${PUBLIC_URL:?PUBLIC_URL fehlt}
+  CORS_ORIGIN: ${PUBLIC_URL}
+  JWT_SECRET: ${JWT_SECRET:?JWT_SECRET fehlt}
+  APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:?APP_ENCRYPTION_KEY fehlt}
+  PAYMENT_SECRET_KEY: ${PAYMENT_SECRET_KEY:-}
+  MAIL_API_KEY: ${MAIL_API_KEY:-}
+  UPLOAD_DIR: /uploads
+  # Entwicklungs-Hintertüren: in Produktion hart aus, nicht konfigurierbar
+  DEV_LOGIN: "false"
+  DEV_PAYMENTS: "off"
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: shop
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: shop
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "shop", "-d", "shop"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis_data:/data
+    healthcheck: # im Original fehlte er (dort nur service_started); mit ihm wartet die API wirklich
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+  api:
+    build: ../backend # dessen CMD: Migration, dann Server
+    restart: unless-stopped
+    environment: *backend-env
+    volumes:
+      - uploads:/uploads
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  # Dasselbe Image, anderer Befehl. Kein Upload-Volume: der Worker braucht es nicht.
+  worker:
+    build: ../backend
+    restart: unless-stopped
+    command: ["sh", "-c", "node dist/cli/migrate && node dist/worker"]
+    environment: *backend-env
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  web:
+    build:
+      context: ../frontend
+      args: # Build-Zeit! Das Dockerfile braucht je ein passendes ARG + ENV.
+        NEXT_PUBLIC_API_URL: /api/v1 # relativ: gleiche Domain, der Proxy verteilt
+        NEXT_PUBLIC_WS_URL: ${PUBLIC_URL}
+        NEXT_PUBLIC_PAYMENT_KEY: ${PAYMENT_PUBLISHABLE_KEY:-}
+    restart: unless-stopped
+    environment:
+      # Nur vom Next-Server benutzt (Server-Rendering, Rewrites): interne Adresse im Compose-Netz.
+      BACKEND_INTERNAL_URL: http://api:4200
+      SITE_URL: ${PUBLIC_URL}
+    depends_on: [api]
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?SITE_ADDRESS fehlt} # das Caddyfile liest sie als {$SITE_ADDRESS}
+    ports:
+      - "${HTTP_PORT:-80}:80" # Port 80 braucht Caddy auch für die Zertifikatsprüfung und die Umleitung
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on: [web, api]
+
+volumes:
+  pg_data:
+  redis_data:
+  uploads:
+  caddy_data:

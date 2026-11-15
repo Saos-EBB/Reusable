@@ -17,7 +17,8 @@
  *            resetRunner.js: zwei Schritte nacheinander, ohne Gruppe)
  * Braucht:   Linux/macOS (Prozessgruppen gibt es unter Windows so nicht), Node 22
  * Starten:   node prozessgruppe-starten-und-stoppen.js
- * Geprüft:   ja, am 2026-11-15 mit `node prozessgruppe-starten-und-stoppen.js` (Linux, Node 22)
+ * Geprüft:   ja, am 2026-11-15 mit `node prozessgruppe-starten-und-stoppen.js` (Linux, Node 22, in einem
+ *            Container ohne aufräumenden init-Prozess, siehe Fallstrick "Zombies")
  *
  * Fallstricke:
  *   - Ein Chunk von stdout ist keine Zeile: er kann mitten in einer Zeile enden. Deshalb Rest aufheben
@@ -30,6 +31,11 @@
  *   - spawn meldet "Programm nicht gefunden" über das Ereignis "error", nicht über "exit". Das Original
  *     behandelt das nicht und bliebe dann für immer "aktiv"; hier wird der Zustand auch dort zurückgesetzt.
  *   - Ein Ereignis namens "error" ohne Listener lässt einen EventEmitter werfen. Darum heißt es hier "failed".
+ *   - Zombies: Signal 0 gelingt auch, wenn in der Gruppe nur noch tote, nicht abgeholte Prozesse stehen.
+ *     Verwaiste Enkel holt normalerweise PID 1 ab. In einem Container, dessen PID 1 das nicht tut (kein
+ *     `docker run --init` / tini), bleiben sie als Zombie liegen und `groupAlive` meldet dauerhaft true.
+ *     Das zweite SIGKILL schadet dann nicht, aber eine Warteschleife "bis die Gruppe weg ist" endet nie.
+ *     Die Demo zählt deshalb über /proc nur die Mitglieder, die kein Zombie sind.
  *   - Ein Prozess, der selbst setsid() aufruft (Daemon), verlässt die Gruppe und wird nicht mehr getroffen.
  */
 
@@ -134,7 +140,22 @@ module.exports = { GroupRunner, groupAlive };
 if (require.main === module) {
   const assert = require('node:assert/strict');
   const { once } = require('node:events');
+  const fs = require('node:fs');
   const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  // Nur für die Demo (Linux): wirklich laufende Mitglieder der Gruppe, Zombies nicht mitgezählt.
+  // /proc/<pid>/stat: "pid (name) zustand ppid pgrp ..."; der Name darf Klammern enthalten, darum ab der letzten ')'.
+  const runningMembers = (pgid) =>
+    fs.readdirSync('/proc').filter((entry) => {
+      if (!/^\d+$/.test(entry)) return false;
+      try {
+        const stat = fs.readFileSync(`/proc/${entry}/stat`, 'utf8');
+        const [state, , pgrp] = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
+        return Number(pgrp) === pgid && state !== 'Z';
+      } catch {
+        return false; // Prozess zwischen readdir und Lesen beendet
+      }
+    }).length;
 
   const script = `
     echo "Logs: run-logs/demo"
@@ -162,9 +183,10 @@ if (require.main === module) {
     assert.equal(runner.isActive(), false);
     // Das Skript ist weg, der sture Enkel lebt noch: genau der Fall, für den es die Gruppe braucht.
     assert.equal(groupAlive(pid), true);
+    assert.equal(runningMembers(pid), 2); // sh mit dem trap und dessen sleep
 
     await sleep(900); // Schonfrist + etwas Luft
-    assert.equal(groupAlive(pid), false);
+    assert.equal(runningMembers(pid), 0); // SIGKILL hat auch den sturen Enkel erwischt
 
     // Programm existiert nicht: 'failed' statt hängendem "aktiv"
     const failed = once(runner, 'failed');

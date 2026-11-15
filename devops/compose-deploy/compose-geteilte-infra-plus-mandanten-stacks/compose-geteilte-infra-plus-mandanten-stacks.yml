@@ -1,0 +1,224 @@
+# Docker Compose: geteilte Infrastruktur plus ein Compose-Projekt pro Mandant
+#
+# Wozu:      Mehrere Mandanten (eigene Marke, eigene Daten) sollen auf einem Rechner laufen, ohne dass jeder
+#            sein eigenes Postgres, Redis und MinIO mitbringt. Die Infrastruktur läuft einmal; jeder Mandant
+#            ist ein eigenes Compose-Projekt mit eigener Datenbank, eigenen Ports und eigenen Secrets.
+# Ablauf:    1. Dokument 1 (Infra) startet Postgres, Redis, MinIO und den Standard-Stack in einem Netz mit
+#               FESTEM Namen.
+#            2. Dokument 2 (Mandant) beschreibt init + api + worker + web und hängt sich an dieses Netz als
+#               `external: true` an. So erreicht es die Infra-Dienste über deren Dienstnamen.
+#            3. Der Projektname des Mandanten-Stacks enthält den Slug (`name: tenant-${TENANT_SLUG}`): gleiche
+#               Datei, beliebig viele unabhängige Projekte.
+#            4. Ein Skript (gleichnamige .sh) vergibt Ports, erzeugt Secrets und ruft compose mit zwei
+#               `--env-file` auf: geteilte Zugangsdaten + Mandanten-Datei.
+# Herkunft:  YourBrand: docker-compose.yml, docker-compose.tenant.yml, scripts/tenant.sh, tenants/README.md
+# Braucht:   Docker Compose v2 (geprüft mit `docker compose` 2.x: nur `config`), Images postgres:16, redis:7,
+#            minio; eigenes Backend- und Frontend-Image
+# Starten:   Diese Datei enthält ZWEI YAML-Dokumente (getrennt durch `---`), weil das Nachschlagewerk eine
+#            Datei pro Sprache hat. Compose will zwei Dateien: Dokument 1 als `compose.yml`, Dokument 2 als
+#            `compose.tenant.yml` speichern. Dann:
+#              docker compose up -d --wait db redis minio
+#              ./compose-geteilte-infra-plus-mandanten-stacks.sh up acme
+# Geprüft:   syntax, am 2026-11-15: beide Dokumente getrennt mit `docker compose -f <teil> config -q`
+#            (mit gesetzten Variablen), dazu der Fall "TENANT_SLUG fehlt" → Abbruch mit der Meldung.
+#            Kein Docker-Daemon in der Prüfumgebung, die Stacks sind hier nicht gelaufen.
+#
+# Fallstricke:
+#   - `name:` fest setzen. Ohne ihn ist der Projektname der Ordnername. Wird der Ordner umbenannt, hält
+#     Compose die laufenden Container für ein fremdes Projekt, legt neue (leere!) Volumes an und stolpert
+#     über die festen Containernamen.
+#   - Das Netz braucht einen festen `name:`, sonst heißt es `<projekt>_<netz>` und der Mandanten-Stack
+#     findet es nicht.
+#   - `${VAR:?Meldung}` bricht ab, wenn die Variable fehlt oder leer ist. Wichtig beim Slug: ohne ihn würde
+#     sonst still ein zweiter Stack auf der Standard-Datenbank starten.
+#   - Der Slug heißt hier bewusst TENANT_SLUG und nicht TENANT: die geteilte .env setzt TENANT=default für
+#     den Standard-Stack und wird auch dem Mandanten-Stack übergeben.
+#   - Einmal-Container (Bucket anlegen, Datenbank anlegen): `restart: "no"` und bei den Abhängigen
+#     `condition: service_completed_successfully`. Dauerläufer dagegen mit `service_healthy`.
+#   - `docker compose up --wait` wertet einen beendeten Container als Fehler, auch bei Exit-Code 0. Darum
+#     startet man die Dauerläufer mit `--wait` und den Einmal-Container getrennt ohne.
+#   - Die Mandanten-.env wird als `/app/.env` in den Container gelegt und verdeckt dort die .env des
+#     Standard-Mandanten aus dem Code-Mount. Kein fremdes Secret ist im Container sichtbar.
+#   - Anonymes Volume `/app/node_modules` neben dem Code-Mount `./backend:/app`: sonst verdeckt der (leere
+#     oder für ein anderes Betriebssystem gebaute) Ordner vom Host die im Image installierten Pakete.
+#   - Dienstnamen mit Unterstrich taugen nicht als S3-Endpunkt: das AWS-SDK lehnt solche Hostnamen ab.
+#     Postgres und Redis prüfen das nicht. Einfach überall Namen ohne Unterstrich nehmen.
+#   - Feste `container_name` gehen im Mandanten-Stack nur mit dem Slug im Namen, sonst kollidieren sie.
+
+# ===== Dokument 1: compose.yml (geteilte Infrastruktur + Standard-Stack) ================================
+name: platform
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-app}
+      POSTGRES_USER: ${DB_USER:?DB_USER fehlt (.env)}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD fehlt (.env)}
+    ports:
+      - "127.0.0.1:5432:5432" # nur für lokale Werkzeuge, nicht ins Netz
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # $$ statt $: Compose soll die Variable nicht ersetzen, die Shell im Container tut es.
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  minio:
+    image: minio/minio:latest # für Produktion eine feste Version eintragen
+    restart: unless-stopped
+    command: server /data
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?MINIO_ROOT_USER fehlt (.env)}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD fehlt (.env)}
+    volumes:
+      - miniodata:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  # Einmal-Container: legt den Bucket des Standard-Stacks an und endet. MC_HOST_<alias> richtet den
+  # Alias per Variable ein, ein eigenes `mc alias set` entfällt.
+  minio-init:
+    image: minio/mc:latest
+    restart: "no"
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MC_HOST_local: http://${MINIO_ROOT_USER}:${MINIO_ROOT_PASSWORD}@minio:9000
+    entrypoint: ["/bin/sh", "-c", "mc mb -p local/app-media"]
+
+  # Standard-Stack, hier nur das Backend. Er nutzt dieselbe Infra wie die Mandanten.
+  api:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    environment:
+      TENANT: ${TENANT:-default}
+      DB_HOST: db
+      DB_NAME: ${DB_NAME:-app}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      REDIS_HOST: redis
+      S3_ENDPOINT: http://minio:9000
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+
+volumes:
+  pgdata:
+  miniodata:
+
+networks:
+  default:
+    name: platform_net # fester Name: daran hängen sich die Mandanten-Stacks
+
+---
+# ===== Dokument 2: compose.tenant.yml (ein Mandant; nicht direkt aufrufen, sondern über das Skript) =====
+name: tenant-${TENANT_SLUG:?TENANT_SLUG fehlt - das Skript benutzen}
+
+# Geteilte Umgebung als YAML-Anker. `x-…`-Schlüssel auf oberster Ebene ignoriert Compose, sie sind genau
+# dafür da. `<<: *backend-env` mischt die Einträge ein; Schlüssel daneben ergänzen oder überschreiben sie.
+x-backend-env: &backend-env
+  TENANT: ${TENANT_SLUG}
+  # Bewusst KEIN DB_NAME und kein Bucket: die Anwendung leitet beide aus dem Slug ab. So kann ein
+  # Mandant nicht durch eine falsche Variable auf fremden Daten landen.
+  DB_HOST: db
+  DB_USER: ${DB_USER}
+  DB_PASSWORD: ${DB_PASSWORD}
+  REDIS_HOST: redis
+  S3_ENDPOINT: http://minio:9000
+  S3_ACCESS_KEY_ID: ${MINIO_ROOT_USER}
+  S3_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
+  # Vom Browser aus gesehene Adressen: veröffentlichter Port dieses Mandanten.
+  APP_URL: http://localhost:${FRONTEND_PORT:?FRONTEND_PORT fehlt (tenants/<slug>/.env)}
+  CORS_ORIGIN: http://localhost:${FRONTEND_PORT}
+  # Secrets (JWT, Verschlüsselungsschlüssel, Zahlungsanbieter) stehen NICHT hier, sondern in /app/.env.
+
+# Auch ganze Dienst-Bausteine lassen sich so teilen (Image, Build, Mounts).
+x-backend: &backend
+  image: platform-backend:local
+  build:
+    context: ./backend
+  volumes:
+    - ./backend:/app
+    - /app/node_modules
+    - ./tenants/${TENANT_SLUG}/.env:/app/.env:ro
+
+services:
+  # Einmal-Container: legt Datenbank, Schema und Bucket des Mandanten an. Muss idempotent sein, er läuft
+  # bei jedem `up`.
+  init:
+    <<: *backend
+    command: node dist/tenant-init.js
+    restart: "no"
+    environment:
+      <<: *backend-env
+
+  api:
+    <<: *backend
+    container_name: tenant-${TENANT_SLUG}-api
+    restart: unless-stopped
+    environment:
+      <<: *backend-env
+      SEED_USERS: ${SEED_USERS:-20} # optionaler Wert mit Vorgabe
+    ports:
+      - "${BACKEND_PORT:?BACKEND_PORT fehlt (tenants/<slug>/.env)}:3000"
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+  # Gleiches Image, anderer Befehl.
+  worker:
+    <<: *backend
+    restart: unless-stopped
+    command: node dist/worker.js
+    environment:
+      <<: *backend-env
+    depends_on:
+      init:
+        condition: service_completed_successfully
+
+  web:
+    image: platform-frontend:local
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    environment:
+      # Browser → veröffentlichter Port; Server-zu-Server → Containername im gemeinsamen Netz.
+      # Der Dienstname "api" wäre dort mehrdeutig: im Netz gibt es ihn einmal pro Projekt.
+      PUBLIC_API_URL: http://localhost:${BACKEND_PORT}/api
+      INTERNAL_API_URL: http://tenant-${TENANT_SLUG}-api:3000
+    ports:
+      - "${FRONTEND_PORT}:3001"
+    depends_on:
+      - api
+
+networks:
+  default:
+    name: platform_net
+    external: true # nicht anlegen, nur anhängen; fehlt das Netz, scheitert `up` mit klarer Meldung
