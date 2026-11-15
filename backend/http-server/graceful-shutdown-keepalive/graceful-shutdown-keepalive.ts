@@ -11,7 +11,7 @@
  * Ablauf:    1. keepAliveTimeout von Node GRÖSSER als das des Proxys (Node 65 s; nginx-Upstream kürzer),
  *               damit immer der Proxy die Verbindung schließt. headersTimeout > keepAliveTimeout.
  *            2. SIGTERM-Handler: Flag setzen, server.close() aufrufen (keine neuen Verbindungen, Leerlauf zu).
- *            3. Ab dem Flag bekommt jede Antwort `Connection: close`: Node schließt die Verbindung nach
+ *            3. Ab dem Flag bekommt jede Antwort `Connection: close` (auch die der gerade laufenden Requests): Node schließt die Verbindung nach
  *               dieser Antwort, der Proxy nimmt für den nächsten Request eine andere Instanz.
  *            4. Sind alle Verbindungen zu, aufräumen (DB-Pool, Queues) und beenden. Notbremse per Timer.
  * Herkunft:  YourBrand: backend/src/main.ts (SIGTERM, Connection: close, keepAliveTimeout),
@@ -22,7 +22,7 @@
  */
 import assert from 'node:assert/strict'
 import { Agent, createServer, request } from 'node:http'
-import type { IncomingMessage, RequestListener, Server } from 'node:http'
+import type { IncomingMessage, RequestListener, Server, ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
 
 export type ShutdownOptions = {
@@ -34,10 +34,13 @@ export type ShutdownOptions = {
 
 export function createGracefulServer(handler: RequestListener, opts: ShutdownOptions = {}): Server {
   let shuttingDown = false
+  const pending = new Set<ServerResponse>() // Antworten, die noch nicht fertig sind
 
   const server = createServer((req, res) => {
     // Vor dem Handler setzen, damit es für JEDE Antwort gilt, auch für Fehlerantworten.
     if (shuttingDown) res.setHeader('Connection', 'close')
+    pending.add(res)
+    res.on('close', () => pending.delete(res))
     handler(req, res)
   })
 
@@ -50,6 +53,10 @@ export function createGracefulServer(handler: RequestListener, opts: ShutdownOpt
   // `once`: ein zweites SIGTERM fällt auf das Standardverhalten zurück und beendet sofort.
   process.once('SIGTERM', () => {
     shuttingDown = true
+    // Requests, die beim Signal schon liefen, brauchen den Header auch: Sonst bleibt ihre Verbindung
+    // nach der Antwort offen und der Proxy schickt weiter. (Das Original setzte ihn nur für Requests,
+    // die nach dem Signal ankamen.) Sind die Header schon raus (Streaming), ist es dafür zu spät.
+    for (const res of pending) if (!res.headersSent) res.setHeader('Connection', 'close')
     const force = setTimeout(() => process.exit(1), opts.forceAfterMs ?? 8_000)
     force.unref() // der Timer selbst soll den Prozess nicht am Leben halten
     // close(): nimmt keine neuen Verbindungen an und schließt Leerlauf-Verbindungen (seit Node 19).
@@ -120,7 +127,8 @@ async function demo() {
 
   await closed
   await new Promise((r) => setImmediate(r))
-  // Ohne den Header bliebe die Verbindung nach der Antwort bis zu 65 s (keepAliveTimeout) offen.
+  // Ohne den Header bliebe die Verbindung nach der Antwort bis zu 65 s (keepAliveTimeout) offen und
+  // nähme weiter Requests an (mit Node 22 nachgemessen); close() wäre erst danach fertig.
   assert.ok(Date.now() - signalAt < 2_000, 'Server muss kurz nach dem letzten Request zu sein')
   assert.equal(cleanedUp, true)
   await assert.rejects(get('/'), /ECONNREFUSED/) // neue Verbindungen werden nicht mehr angenommen

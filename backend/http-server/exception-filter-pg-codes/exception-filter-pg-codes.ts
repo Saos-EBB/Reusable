@@ -119,8 +119,11 @@ class DemoController {
 class AppModule {}
 
 async function demo() {
+  // Nests Logger hängt den Kontext ('Http') als letztes Argument an; bei error steht davor der Stack.
   const logged: { level: string; line: string; stack?: string }[] = []
-  const capture = (level: string) => (line: string, stack?: string) => { logged.push({ level, line, stack }) }
+  const capture = (level: string) => (line: string, ...rest: string[]) => {
+    logged.push({ level, line, stack: rest.length > 1 ? rest[0] : undefined })
+  }
   const logger: LoggerService = { log: capture('log'), error: capture('error'), warn: capture('warn'), debug: capture('debug') }
 
   const app = await NestFactory.create(AppModule, { logger })
@@ -156,7 +159,7 @@ async function demo() {
   const unknownRoute = await get('/nicht-da')
   assert.equal(unknownRoute.status, 404) // auch Nests eigene 404 läuft durch den Filter
 
-  const boom = await get('/boom', { 'x-request-id': 'böse\nzeile' }) // passt nicht zum Muster → neue UUID
+  const boom = await get('/boom', { 'x-request-id': 'x | 200 | user:admin' }) // passt nicht zum Muster → neue UUID
   assert.equal(boom.status, 500)
   assert.match(boom.headers.get('x-request-id') ?? '', /^[0-9a-f-]{36}$/)
   assert.equal(logged.at(-1)?.level, 'error')
