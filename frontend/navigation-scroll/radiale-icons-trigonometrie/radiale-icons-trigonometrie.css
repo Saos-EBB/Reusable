@@ -1,0 +1,67 @@
+/*
+ * Icons auf einem Kreisbogen um einen Button anordnen (CSS-Teil)
+ *
+ * Wozu:      Ein runder Knopf in der Ecke fächert beim Klick mehrere Icons auf einem Viertelkreis auf.
+ *            Das CSS stellt alle Icons deckungsgleich auf den Knopf; wohin jedes fährt, schreibt das
+ *            Skript als zwei Custom Properties (`--dx`, `--dy`) an das Icon.
+ * Ablauf:    1. Knopf und Icons sind `position: fixed` und haben feste Größen aus Variablen.
+ *            2. Geschlossen: Icons liegen unsichtbar unter dem Knopf (`visibility: hidden`).
+ *            3. Offen (`.radial[data-open]`): jedes Icon wird um `--dx`/`--dy` verschoben; eine
+ *               Transition macht daraus das Auffächern.
+ * Herkunft:  SAOS.ME: CSS/animations.css (Social-Kreis); Rechnung: JavaScript/SocialButton.js
+ * Braucht:   nichts. Gehört zu radiale-icons-trigonometrie.html und .ts
+ * Starten:   radiale-icons-trigonometrie.html im Browser öffnen (siehe dort).
+ * Geprüft:   ja, am 2026-11-15 mit Playwright/Chromium über die HTML-Datei.
+ */
+
+:root {
+  --btn-size: 44px;
+  --icon-size: 40px;
+  --btn-offset: 20px; /* Abstand des Knopfs von der Ecke */
+}
+
+body { margin: 0; min-height: 100vh; font-family: system-ui, sans-serif; color: #1d1d22; background: #fbfaf7; }
+p { margin: 0; padding: 6rem 1.5rem; }
+
+.radial-toggle {
+  position: fixed; top: var(--btn-offset); left: var(--btn-offset); z-index: 2;
+  width: var(--btn-size); height: var(--btn-size);
+  border: 0; border-radius: 50%;
+  color: #fff; background: #b4532a; font-size: 1.25rem; cursor: pointer;
+}
+
+.radial { margin: 0; padding: 0; list-style: none; }
+
+.radial a {
+  position: fixed; z-index: 1;
+  /* Ausgangslage: Mittelpunkt des Icons = Mittelpunkt des Knopfs. `left`/`top` meinen die linke obere
+     ECKE des Icons, deshalb muss die halbe Icon-Größe abgezogen werden. Vergisst man das, sitzt der
+     ganze Fächer um eine halbe Icon-Breite nach rechts unten versetzt. */
+  left: calc(var(--btn-offset) + var(--btn-size) / 2 - var(--icon-size) / 2);
+  top: calc(var(--btn-offset) + var(--btn-size) / 2 - var(--icon-size) / 2);
+  /* border-box: Der Rahmen zählt zur Größe. Sonst wäre das Icon 2 px breiter als --icon-size und
+     säße 1 px neben der Mitte. */
+  box-sizing: border-box; width: var(--icon-size); height: var(--icon-size);
+  display: grid; place-items: center;
+  border-radius: 50%;
+  color: #1d1d22; background: #fff; border: 1px solid #dcd9d0; text-decoration: none; font-weight: 700;
+
+  opacity: 0;
+  /* visibility statt nur opacity: Unsichtbare Links wären sonst per Tab erreichbar und klickbar.
+     Die Verzögerung hält sie sichtbar, bis das Einfahren fertig ist. */
+  visibility: hidden;
+  transition: transform 0.3s ease, opacity 0.3s ease, visibility 0s linear 0.3s;
+}
+
+.radial[data-open] a {
+  /* transform statt left/top animieren: kein Neu-Layout pro Bild. */
+  transform: translate(var(--dx, 0px), var(--dy, 0px));
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s; /* beim Öffnen sofort sichtbar */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .radial a { transition: none; }
+}
+:focus-visible { outline: 2px solid #1d1d22; outline-offset: 2px; }

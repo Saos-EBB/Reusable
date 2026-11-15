@@ -1,0 +1,39 @@
+<!--
+  Icons auf einem Kreisbogen um einen Button anordnen (Seite)
+
+  Wozu:      Markup für einen Knopf, der eine Liste von Links kreisförmig um sich auffächert.
+  Ablauf:    1. Ein <button> mit `aria-expanded` und `aria-controls`.
+             2. Eine gewöhnliche Liste mit Links. Ohne Skript und CSS wäre sie eine normale Linkliste.
+             3. Das Skript berechnet für jeden Link einen Punkt auf dem Bogen und setzt `data-open`.
+  Herkunft:  SAOS.ME: index.html (Social-Kreis), JavaScript/SocialButton.js
+  Braucht:   radiale-icons-trigonometrie.css und das aus der .ts erzeugte Skript:
+             npx tsc --target es2022 radiale-icons-trigonometrie.ts
+  Starten:   Skript wie oben erzeugen, dann diese Datei im Browser öffnen und auf den Knopf klicken.
+  Geprüft:   ja, am 2026-11-15 mit tsc 6.0 + Playwright/Chromium: keine Konsolenfehler; nach dem Klick liegen
+             alle fünf Icon-Mittelpunkte im Abstand des Radius (25 % der kürzeren Fensterseite) vom
+             Knopf-Mittelpunkt, das erste genau rechts, das letzte genau darunter; nach Verkleinern des
+             Fensters stimmt der neue Radius; zweiter Klick schließt.
+-->
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Icons auf einem Kreisbogen</title>
+    <link rel="stylesheet" href="radiale-icons-trigonometrie.css" />
+    <script src="radiale-icons-trigonometrie.js" defer></script>
+  </head>
+  <body>
+    <button class="radial-toggle" type="button" aria-label="Links anzeigen" aria-expanded="false" aria-controls="radial-links">
+      ＋
+    </button>
+    <ul class="radial" id="radial-links">
+      <li><a href="https://example.com/a" aria-label="Erster Link">A</a></li>
+      <li><a href="https://example.com/b" aria-label="Zweiter Link">B</a></li>
+      <li><a href="https://example.com/c" aria-label="Dritter Link">C</a></li>
+      <li><a href="https://example.com/d" aria-label="Vierter Link">D</a></li>
+      <li><a href="https://example.com/e" aria-label="Fünfter Link">E</a></li>
+    </ul>
+    <p>Klick auf den Knopf oben links fächert die Links auf einem Viertelkreis auf.</p>
+  </body>
+</html>

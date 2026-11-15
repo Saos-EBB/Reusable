@@ -1,0 +1,39 @@
+<!--
+  Aktiven Nav-Link per IntersectionObserver setzen (Scrollspy): Markup
+
+  Wozu:      One-Pager mit fester Navigation. Der Link der gerade gelesenen Sektion ist hervorgehoben.
+  Ablauf:    1. Jeder Nav-Link zeigt per `href="#id"` auf eine Sektion mit dieser id.
+             2. Das Skript leitet die beobachteten Sektionen aus diesen Links ab.
+             3. Aktiver Link: Klasse `is-active` und `aria-current="location"`.
+  Herkunft:  cv: js/main.js (setupNavActive)
+  Braucht:   scrollspy-aktiver-nav-link.css und scrollspy-aktiver-nav-link.js (liegen daneben).
+  Starten:   Datei im Browser öffnen.
+  Geprüft:   ja, am 2026-11-15 mit Playwright 1.63 (headless Chromium), siehe .js.
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scrollspy</title>
+  <link rel="stylesheet" href="scrollspy-aktiver-nav-link.css">
+</head>
+<body>
+<nav class="nav" aria-label="Seitenabschnitte">
+  <a class="nav-link" href="#start">Start</a>
+  <a class="nav-link" href="#projekte">Projekte</a>
+  <a class="nav-link" href="#werdegang">Werdegang</a>
+  <a class="nav-link" href="#kontakt">Kontakt</a>
+</nav>
+
+<main>
+  <section id="start"><h1>Start</h1><p>Scrollen: der hervorgehobene Link wandert mit.</p></section>
+  <section id="projekte"><h2>Projekte</h2></section>
+  <section id="werdegang"><h2>Werdegang</h2></section>
+  <section id="kontakt"><h2>Kontakt</h2></section>
+</main>
+
+<!-- defer: das Skript läuft erst, wenn die Sektionen im DOM stehen. -->
+<script src="scrollspy-aktiver-nav-link.js" defer></script>
+</body>
+</html>

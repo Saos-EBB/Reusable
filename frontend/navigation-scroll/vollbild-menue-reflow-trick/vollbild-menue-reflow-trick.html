@@ -1,0 +1,38 @@
+<!--
+  Vollbild-Menü per Button ein-/ausblenden: Markup
+
+  Wozu:      Ein runder Knopf in der Seitenmitte öffnet ein Menü über die ganze Seite.
+  Ablauf:    1. Der Knopf trägt aria-expanded und aria-controls, damit Hilfstechnik den Zustand kennt.
+             2. Das Menü startet mit `hidden`: geschlossen ist es nicht im Tab-Kreis.
+             3. Jeder Eintrag hat `--i` (laufende Nummer) für die gestaffelte Verzögerung im CSS.
+  Herkunft:  SAOS.ME: JavaScript/SaosButton.js, CSS/animations.css
+  Braucht:   vollbild-menue-reflow-trick.css und vollbild-menue-reflow-trick.js (liegen daneben).
+  Starten:   Datei im Browser öffnen.
+  Geprüft:   ja, am 2026-11-15 mit Playwright 1.63 (headless Chromium), siehe .js.
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vollbild-Menü</title>
+  <link rel="stylesheet" href="vollbild-menue-reflow-trick.css">
+</head>
+<body>
+<button id="menuButton" class="menu-button" type="button" aria-expanded="false" aria-controls="menu">Menü</button>
+
+<nav id="menu" class="menu" aria-label="Hauptmenü" hidden>
+  <div class="menu-item" style="--i: 0"><a href="#about">Über mich</a></div>
+  <div class="menu-item" style="--i: 1"><a href="#journey">Werdegang</a></div>
+  <div class="menu-item" style="--i: 2"><a href="#contact">Kontakt</a></div>
+</nav>
+
+<main>
+  <h1 id="about">Seite</h1>
+  <p id="journey">Inhalt hinter dem Menü.</p>
+  <p id="contact">Kontakt.</p>
+</main>
+
+<script src="vollbild-menue-reflow-trick.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+/*
+ * Mobile App-Hülle: klebender TopNav oben, fixer BottomNav unten, Sidebar am Desktop (Styles)
+ *
+ * Wozu:      Eine App soll am Handy wie eine native App aussehen (Leiste oben, Tabs unten) und am
+ *            Desktop eine Seitenleiste haben. Alle drei Navigationen stehen immer im DOM; welche man
+ *            sieht, entscheidet allein der Breakpoint. Kein JavaScript, kein Umbau beim Drehen des Geräts.
+ * Ablauf:    1. `.shell` ist eine Flex-Zeile: Sidebar | Spalte mit TopNav, Inhalt, Footer.
+ *            2. Unter 768 px: Sidebar `display: none`, TopNav `sticky`, BottomNav `fixed`.
+ *            3. Ab 768 px: Sidebar sichtbar und klebend, TopNav und BottomNav `display: none`.
+ *            4. Inhalt und Footer bekommen unten Abstand in Höhe der BottomNav.
+ * Herkunft:  YourBrand: frontend/components/nav/TopNav.tsx, BottomNav.tsx, DesktopSidebar.tsx,
+ *            frontend/app/(app)/layout.tsx (dort als Tailwind-Klassen: `md:hidden`, `pb-20 md:pb-0`, `mb-16 md:mb-0`)
+ * Braucht:   nichts. Gehört zu topnav-bottomnav-mobil.html, .ts und .tsx.
+ * Starten:   siehe .html.
+ * Geprüft:   ja, am 2026-11-15 mit Playwright 1.63 (headless Chromium), siehe .ts.
+ *
+ * Fallstricke:
+ *  - `sticky` belegt Platz im Fluss, `fixed` nicht. Die TopNav schiebt den Inhalt von selbst nach
+ *    unten, die BottomNav liegt ÜBER dem Inhalt: ohne Abstand am <main> ist die letzte Zeile verdeckt.
+ *  - `display: none` nimmt die versteckte Navigation auch aus dem Tab-Kreis und für Screenreader
+ *    weg. Mit `visibility` oder `opacity` versteckt gäbe es jede Navigation dreifach.
+ *  - z-index-Staffel festlegen und einhalten: Navigation 50, Dialoge und Sheets darüber (60+).
+ *  - Der Home-Balken am iPhone liegt über dem unteren Rand: Safe-Area als padding-bottom der BottomNav.
+ */
+
+:root {
+  --topnav-h: 4rem;
+  --bottomnav-h: 4rem;
+  --bg: #14161a;
+  --bar: #1d2026;
+  --fg: #e9e9ee;
+  --muted: #9aa0ab;
+  --accent: #7cc4ff;
+  --line: #ffffff24;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+.shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.shell-column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0; /* sonst sprengt breiter Inhalt (Tabellen, lange Wörter) die Spalte */
+}
+
+/* ---------- TopNav (nur Handy) ---------- */
+
+.topnav {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--topnav-h);
+  padding-inline: 1rem;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bar) 80%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+/* ---------- Inhalt ---------- */
+
+.shell-main {
+  flex: 1;
+  padding: 1rem;
+  /* Platz für die fixe BottomNav samt Safe-Area */
+  padding-bottom: calc(var(--bottomnav-h) + env(safe-area-inset-bottom, 0px) + 1rem);
+}
+
+.shell-footer {
+  margin-bottom: calc(var(--bottomnav-h) + env(safe-area-inset-bottom, 0px));
+  padding: 1rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+/* ---------- BottomNav (nur Handy) ---------- */
+
+.bottomnav {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 50;
+  /* border-box + feste Höhe: Rahmen und Safe-Area zählen mit, die Leiste ist genau so hoch wie der Abstand am Inhalt. */
+  box-sizing: border-box;
+  height: calc(var(--bottomnav-h) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  border-top: 1px solid var(--line);
+  border-radius: 1rem 1rem 0 0;
+  background: color-mix(in srgb, var(--bar) 90%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.bottomnav ul {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- Sidebar (nur Desktop) ---------- */
+
+.sidebar {
+  display: none;
+}
+
+.sidebar ul {
+  margin: 0;
+  padding: 0.75rem;
+  list-style: none;
+}
+
+/* ---------- Einträge (in allen Navigationen dieselbe Klasse) ---------- */
+
+.nav-item {
+  position: relative; /* Anker für den Zähler */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  min-width: 3rem; /* Fingerfläche */
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.75rem;
+  color: var(--muted);
+  font-size: 0.625rem; /* Mini-Label unter dem Symbol */
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.nav-item svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+}
+
+/* Aktiv: Farbe UND gefülltes Symbol. Farbe allein erkennt nicht jeder. */
+.nav-item[aria-current='page'] {
+  color: var(--accent);
+}
+
+.nav-item[aria-current='page'] svg {
+  fill: currentColor;
+}
+
+.nav-badge {
+  position: absolute;
+  top: 0;
+  right: 0.25rem;
+  min-width: 1rem;
+  padding-inline: 0.25rem;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1rem;
+  text-align: center;
+}
+
+/* ---------- Desktop ---------- */
+
+@media (min-width: 768px) {
+  .topnav,
+  .bottomnav {
+    display: none;
+  }
+
+  .sidebar {
+    display: block;
+    flex-shrink: 0;
+    position: sticky; /* bleibt stehen, während die Spalte daneben scrollt */
+    top: 0;
+    width: 14rem;
+    height: 100vh;
+    overflow-y: auto;
+    border-right: 1px solid var(--line);
+    background: var(--bar);
+  }
+
+  /* Die fixe Leiste gibt es hier nicht mehr, also auch keinen Abstand dafür. */
+  .shell-main {
+    padding-bottom: 1rem;
+  }
+
+  .shell-footer {
+    margin-bottom: 0;
+  }
+
+  /* In der Sidebar stehen Symbol und Text nebeneinander. */
+  .sidebar .nav-item {
+    flex-direction: row;
+    gap: 0.75rem;
+    padding: 0.625rem 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  .sidebar .nav-badge {
+    position: static;
+    margin-left: auto;
+  }
+}

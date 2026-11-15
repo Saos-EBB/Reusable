@@ -1,0 +1,71 @@
+<!--
+  Klebender Shop-Header mit Safe-Area und zweiter klebender Filterleiste darunter: Markup
+
+  Wozu:      Header und Filterleiste bleiben beim Scrollen gestapelt oben stehen.
+  Ablauf:    1. <header class="shop-header"> mit Marke, Textlinks (ein <nav>) und Symbolen.
+             2. Darunter die Produktliste; ihre erste Zeile ist die klebende Filterleiste.
+             3. Pills filtern die Karten über data-category.
+  Herkunft:  shop00: frontend/app/(app)/layout.tsx, frontend/app/(app)/shop/ShopView.tsx
+  Braucht:   sticky-header-safe-area-gestapelt.css und die aus sticky-header-safe-area-gestapelt.ts erzeugte .js:
+             npx tsc --target es2022 --module es2022 sticky-header-safe-area-gestapelt.ts
+  Starten:   nach dem Übersetzen `python3 -m http.server` im Ordner, dann
+             http://localhost:8000/sticky-header-safe-area-gestapelt.html
+  Geprüft:   ja, am 2026-11-15 mit Playwright 1.63 (headless Chromium), siehe .ts.
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <!-- viewport-fit=cover: ohne das ist env(safe-area-inset-top) immer 0. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Shop</title>
+  <link rel="stylesheet" href="sticky-header-safe-area-gestapelt.css">
+</head>
+<body>
+<header class="shop-header">
+  <div class="shop-header-inner">
+    <a class="shop-brand" href="#">Marke</a>
+    <nav class="shop-links" aria-label="Shop">
+      <a href="#" aria-current="page">Shop</a>
+      <a href="#">Über mich</a>
+    </nav>
+    <div class="shop-icons">
+      <a class="icon-link" href="#" aria-label="Warenkorb, 2 Artikel">🛍<span class="cart-count" aria-hidden="true">2</span></a>
+    </div>
+  </div>
+</header>
+
+<main class="shop-list">
+  <h1>Alle Stücke</h1>
+  <div class="filter-bar">
+    <nav class="pills" aria-label="Kategorie">
+      <button class="pill" type="button" data-filter="" aria-pressed="true">Alle</button>
+      <button class="pill" type="button" data-filter="hats" aria-pressed="false">Mützen</button>
+      <button class="pill" type="button" data-filter="scarves" aria-pressed="false">Schals</button>
+      <button class="pill" type="button" data-filter="toys" aria-pressed="false">Kuscheltiere</button>
+      <button class="pill" type="button" data-filter="bags" aria-pressed="false">Taschen</button>
+    </nav>
+  </div>
+  <ul class="cards">
+    <li class="card" data-category="hats">Mütze A</li>
+    <li class="card" data-category="hats">Mütze B</li>
+    <li class="card" data-category="scarves">Schal A</li>
+    <li class="card" data-category="scarves">Schal B</li>
+    <li class="card" data-category="toys">Hase</li>
+    <li class="card" data-category="toys">Bär</li>
+    <li class="card" data-category="bags">Tasche A</li>
+    <li class="card" data-category="bags">Tasche B</li>
+    <li class="card" data-category="hats">Mütze C</li>
+    <li class="card" data-category="scarves">Schal C</li>
+    <li class="card" data-category="toys">Fuchs</li>
+    <li class="card" data-category="bags">Tasche C</li>
+    <li class="card" data-category="hats">Mütze D</li>
+    <li class="card" data-category="scarves">Schal D</li>
+    <li class="card" data-category="toys">Eule</li>
+    <li class="card" data-category="bags">Tasche D</li>
+  </ul>
+</main>
+
+<script type="module" src="sticky-header-safe-area-gestapelt.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!--
+  Header und Footer als Rand-Leisten, die nur am Seitenrand oder bei Maus an der Kante erscheinen (Seite)
+
+  Wozu:      Langer One-Pager, auf dem Kopf- und Fußleiste nur dann zu sehen sind, wenn man sie braucht:
+             am Anfang bzw. Ende der Seite, oder wenn der Mauszeiger an die obere bzw. untere
+             Bildschirmkante fährt (wie eine automatisch ausgeblendete Browser-Leiste).
+  Ablauf:    1. <header> und <footer> tragen die gemeinsame Klasse `edge-bar` und liegen fix über der Seite.
+             2. Der Header startet schon im Markup mit `is-visible`: Beim Laden steht man oben, und die
+                Leiste soll nicht erst nach dem Skript erscheinen.
+             3. Das Skript schaltet nur die Klasse `is-visible` an beiden Leisten.
+  Herkunft:  kev.dev: index.html (`.site-header`, `.footer--floating`), src/scroll/edge-nav.ts
+  Braucht:   rand-leisten-header-footer.css und das aus der .ts erzeugte Skript:
+             npx tsc --target es2022 rand-leisten-header-footer.ts
+  Starten:   Skript wie oben erzeugen, dann diese Datei im Browser öffnen, scrollen und mit der Maus an die
+             obere oder untere Fensterkante fahren.
+  Geprüft:   ja, am 2026-11-15 mit tsc 6.0 + Playwright/Chromium: keine Konsolenfehler; oben ist nur der
+             Header sichtbar, in der Seitenmitte keiner von beiden, Maus an der oberen Kante zeigt den
+             Header, an der unteren den Footer, „Zeiger verlässt das Fenster“ blendet aus, am Seitenende
+             steht der Footer; unsichtbare Leisten haben visibility: hidden.
+-->
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rand-Leisten</title>
+    <link rel="stylesheet" href="rand-leisten-header-footer.css" />
+    <script src="rand-leisten-header-footer.js" defer></script>
+  </head>
+  <body>
+    <header class="edge-bar site-header is-visible">
+      <strong>Beispiel</strong>
+      <nav aria-label="Hauptnavigation">
+        <a href="#about">Über mich</a>
+        <a href="#projects">Projekte</a>
+        <a href="#contact">Kontakt</a>
+      </nav>
+    </header>
+
+    <main>
+      <section><h1>Start</h1><p>Scrollen: Die Kopfleiste verschwindet nach den ersten 10 % der Seite.</p></section>
+      <section id="about"><h2>Über mich</h2><p>Maus an die obere oder untere Fensterkante: Die Leiste kommt.</p></section>
+      <section id="projects"><h2>Projekte</h2></section>
+      <section id="contact"><h2>Kontakt</h2></section>
+    </main>
+
+    <footer class="edge-bar site-footer">
+      <span>© Beispiel</span>
+      <nav aria-label="Rechtliches"><a href="#impressum">Impressum</a><a href="#datenschutz">Datenschutz</a></nav>
+    </footer>
+  </body>
+</html>

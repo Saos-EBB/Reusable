@@ -1,0 +1,45 @@
+/*
+ * Stabile Viewport-Höhe am Handy: welche Einheit wofür (CSS-Teil)
+ *
+ * Wozu:      „Volle Bildschirmhöhe“ ist am Handy nicht eindeutig, weil die Adressleiste ein- und ausfährt.
+ *            CSS kennt dafür vier Einheiten. Welche man nimmt, hängt davon ab, womit das Element
+ *            zusammenpassen muss.
+ * Ablauf:    1. `svh` (small): Höhe bei AUSGEFAHRENER Leiste. Für Inhalte, die ohne Scrollen ganz
+ *               sichtbar sein sollen.
+ *            2. `vh` / `lvh` (large): Höhe bei EINGEFAHRENER Leiste. Ändert sich beim Scrollen nicht.
+ *               Für alles, was an Scroll-Positionen ausgerichtet ist.
+ *            3. `dvh` (dynamic): folgt der Leiste live. Nur für kleine, fixe Elemente.
+ *            4. Innerhalb einer zusammengehörigen Scroll-Strecke nie zwei davon mischen.
+ * Herkunft:  kev.dev: src/style.css (Hero mit `100svh`, angeheftete Szenen mit `100vh`)
+ * Braucht:   nichts. JS-Seite: mobile-viewport-hoehe.ts
+ * Starten:   In eine Seite einbinden und die Klassen vergeben; am Handy oder im Geräte-Modus ansehen.
+ * Geprüft:   ja, am 2026-11-15 mit Playwright/Chromium in einer Testseite (alle drei Klassen ergeben dort
+ *            die Fensterhöhe, keine Konsolenfehler). Der Unterschied zwischen den Einheiten zeigt sich
+ *            nur mit echter Adressleiste und wurde nicht gemessen.
+ */
+
+body { margin: 0; }
+
+/* Erster Bildschirm: Überschrift und Knopf sollen beim Laden vollständig zu sehen sein, auch wenn die
+   Adressleiste noch da ist. Mit 100vh läge die Unterkante hinter der Leiste. */
+.hero {
+  min-height: 100vh; /* Rückfall für Browser ohne svh (vor 2022) */
+  min-height: 100svh;
+}
+
+/* Szene, die beim Scrollen angeheftet wird (sticky/pin) und deren Länge ein Skript berechnet.
+   Das Skript rechnet mit der 100vh-Sonde aus mobile-viewport-hoehe.ts, also MUSS hier auch vh stehen.
+   Stünde hier svh, wäre die Szene um die Höhe der Adressleiste kürzer als die berechnete Strecke,
+   und alles dahinter säße um diesen Betrag daneben. */
+.pinned-scene {
+  position: sticky; top: 0;
+  height: 100vh;
+}
+
+/* Fixes Element, das immer genau den sichtbaren Bereich füllen soll (Menü über der ganzen Seite).
+   dvh ändert sich WÄHREND des Scrollens. In normalem Seitenfluss würde das den Inhalt darunter bei
+   jedem Wischen verschieben; in einem fixen Element stört es niemanden. */
+.fullscreen-sheet {
+  position: fixed; inset: 0 0 auto 0;
+  height: 100dvh;
+}

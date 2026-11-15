@@ -1,0 +1,213 @@
+/*
+ * Klebender Shop-Header mit Safe-Area und zweiter klebender Filterleiste darunter: Styles
+ *
+ * Wozu:      Zwei Leisten sollen beim Scrollen oben stehen bleiben: der Header und direkt darunter die
+ *            Filterleiste der Produktliste. Die zweite braucht als `top` genau die Höhe der ersten,
+ *            und die ist am Handy größer (Textlinks in einer zweiten Zeile) als am Desktop.
+ * Ablauf:    1. `--header-h` steht EINMAL in :root, mit zwei Werten je Breakpoint.
+ *            2. Header: `position: sticky; top: 0`, die Safe-Area als padding-top.
+ *            3. Die Textlinks sind dasselbe <nav>; am Handy rutscht es per flex-wrap in eine zweite Zeile.
+ *            4. Filterleiste: `sticky`, top = Safe-Area + --header-h, z-index unter dem Header.
+ *            5. Kategorie-Pills scrollen waagrecht statt umzubrechen.
+ * Herkunft:  shop00: frontend/app/(app)/layout.tsx (Header), frontend/app/(app)/shop/ShopView.tsx (Filterleiste)
+ * Braucht:   nichts (das Original nutzt Tailwind-Klassen; hier reines CSS).
+ *            Gehört zu sticky-header-safe-area-gestapelt.html, .ts und .tsx.
+ * Starten:   siehe .html.
+ * Geprüft:   ja, am 2026-11-15 mit Playwright 1.63 (headless Chromium), siehe .ts.
+ *
+ * Fallstricke:
+ *  - `sticky` klebt nur innerhalb seines Elternelements. Die Filterleiste löst sich, sobald ihr
+ *    Elternblock (die Produktliste) aus dem Bild scrollt. Das ist hier gewollt.
+ *  - Ein Vorfahre mit `overflow: hidden/auto` macht `sticky` wirkungslos (er wird zum Scroll-Container).
+ *  - Im Original steht die Header-Höhe als Zahl in zwei Dateien (7.25rem / 4.5rem). Ändert sich der
+ *    Header, klafft eine Lücke oder die Leisten überlappen. Hier: eine Variable, und das Skript
+ *    misst zusätzlich nach.
+ *  - Im Original klebt der Header mit `top: env(safe-area-inset-top)`. Dann scrollt der Inhalt im
+ *    Streifen neben der Notch sichtbar durch. Besser: `top: 0` und die Safe-Area als Innenabstand,
+ *    so reicht der Hintergrund bis zum Bildschirmrand.
+ */
+
+:root {
+  --row-h: 4.5rem; /* Zeile mit Marke und Symbolen */
+  --links-h: 2.75rem; /* zweite Zeile am Handy */
+  --header-h: calc(var(--row-h) + var(--links-h));
+  --page-bg: #1b1320;
+  --page-fg: #efe6dc;
+  --line: #ffffff26;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --header-h: var(--row-h); /* Desktop: alles in einer Zeile */
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--page-bg);
+  color: var(--page-fg);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+/* ---------- Header ---------- */
+
+.shop-header {
+  position: sticky;
+  top: 0;
+  z-index: 30; /* über der Filterleiste (20): beim Übergang darf sie nicht über den Header rutschen */
+  padding-top: env(safe-area-inset-top, 0px); /* braucht viewport-fit=cover im <meta viewport> */
+  border-bottom: 1px solid var(--line);
+  /* halb durchsichtig + Weichzeichner; ohne backdrop-filter-Unterstützung bleibt es 90 % deckend und lesbar */
+  background: color-mix(in srgb, var(--page-bg) 90%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.shop-header-inner {
+  display: flex;
+  flex-wrap: wrap; /* erlaubt die zweite Zeile am Handy */
+  align-items: center;
+  column-gap: 1.5rem;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+.shop-brand {
+  display: flex;
+  align-items: center;
+  height: var(--row-h);
+  font-size: 1.5rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.shop-icons {
+  display: flex;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.icon-link {
+  position: relative; /* Anker für den Zähler */
+  display: grid;
+  place-items: center;
+  width: 2.75rem; /* 44 px: Mindestgröße für Finger */
+  height: 2.75rem;
+  border-radius: 50%;
+  color: inherit;
+  text-decoration: none;
+}
+
+.cart-count {
+  position: absolute;
+  top: 0.1rem;
+  right: 0.1rem;
+  min-width: 1.25rem;
+  padding-inline: 0.25rem;
+  box-sizing: border-box;
+  border-radius: 999px;
+  background: #d9b36c;
+  color: #1b1320;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+/* Handy: eigene Zeile unter Marke und Symbolen (order 3, volle Breite). */
+.shop-links {
+  order: 3;
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  height: var(--links-h);
+}
+
+.shop-links a {
+  color: inherit;
+  opacity: 0.7;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.shop-links a[aria-current='page'] {
+  opacity: 1;
+  box-shadow: 0 2px 0 #d9b36c;
+}
+
+/* Desktop: dasselbe <nav> steht zwischen Marke und Symbolen. */
+@media (min-width: 768px) {
+  .shop-links {
+    order: 0;
+    flex-basis: auto;
+    height: var(--row-h);
+  }
+}
+
+/* ---------- Filterleiste ---------- */
+
+.shop-list {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: 0 1.25rem 6rem;
+}
+
+.filter-bar {
+  position: sticky;
+  /* --header-total setzt das Skript (gemessene Höhe). Ohne Skript gilt die Rechnung aus den Variablen. */
+  top: var(--header-total, calc(env(safe-area-inset-top, 0px) + var(--header-h)));
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  /* negativer Außenabstand + gleicher Innenabstand: der Hintergrund reicht bis zum Rand, der Inhalt bleibt in der Spalte */
+  margin-inline: -1.25rem;
+  padding: 0.75rem 1.25rem;
+  background: color-mix(in srgb, var(--page-bg) 90%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.pills {
+  display: flex;
+  flex: 1;
+  gap: 0.5rem;
+  min-width: 0; /* ohne das schrumpft ein Flex-Kind nicht unter seine Inhaltsbreite und overflow greift nie */
+  overflow-x: auto;
+}
+
+.pill {
+  flex-shrink: 0;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pill[aria-pressed='true'] {
+  background: var(--page-fg);
+  color: var(--page-bg);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  height: 14rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+}

@@ -1,0 +1,36 @@
+<!--
+  Header beim Scrollen aus- und einblenden (Seite)
+
+  Wozu:      Eine beliebige Unterseite einer statischen Website. Sie enthält KEINEN Header im Markup:
+             Das Skript fügt ihn ein. So steht die Navigation an einer einzigen Stelle und nicht als
+             Kopie in jeder HTML-Datei.
+  Ablauf:    1. Stylesheet und Skript einbinden (Skript mit `defer`, es braucht den <body>).
+             2. Das Skript setzt den Header vor den Seiteninhalt, markiert den Link der aktuellen Datei
+                und blendet den Header je nach Scrollrichtung aus und ein.
+  Herkunft:  SAOS.ME: JavaScript/Header.js und die HTML-Seiten, die es einbinden
+  Braucht:   header-ausblenden-beim-scrollen.css und das aus der .ts erzeugte Skript:
+             npx tsc --target es2022 header-ausblenden-beim-scrollen.ts
+  Starten:   Skript wie oben erzeugen, dann diese Datei im Browser öffnen und scrollen.
+  Geprüft:   ja, am 2026-11-15 mit tsc 6.0 + Playwright/Chromium: keine Konsolenfehler; Header wird
+             eingefügt, der Link dieser Datei trägt aria-current="page"; runterscrollen versteckt den
+             Header (Unterkante bei 0), 4 px hoch ändern nichts, 100 px hoch zeigen ihn, ganz oben ist er
+             immer da; Tab-Fokus in den versteckten Header holt ihn zurück.
+-->
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Header aus- und einblenden</title>
+    <link rel="stylesheet" href="header-ausblenden-beim-scrollen.css" />
+    <script src="header-ausblenden-beim-scrollen.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <section><h1>Abschnitt 1</h1><p>Runterscrollen: Der Header fährt weg. Hochscrollen: Er kommt zurück.</p></section>
+      <section><h2>Abschnitt 2</h2></section>
+      <section><h2>Abschnitt 3</h2></section>
+      <section><h2>Abschnitt 4</h2></section>
+    </main>
+  </body>
+</html>

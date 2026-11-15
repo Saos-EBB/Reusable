@@ -1,0 +1,117 @@
+/*
+ * Vollbild-Menü per Button ein-/ausblenden: Styles
+ *
+ * Wozu:      Drei Zustände der Einträge: Ausgang (durchsichtig, nach oben versetzt), `open`
+ *            (sichtbar, federnd herein) und `closing` (schneller, ohne Federn hinaus). Der Knopf
+ *            wandert beim Öffnen in die Ecke und dreht sich.
+ * Ablauf:    1. `.menu` liegt fest über der ganzen Seite, Einträge mittig untereinander.
+ *            2. `.menu-item`: Ausgangszustand + Transition fürs Hereinkommen.
+ *            3. `.menu-item.open`: Zielzustand, pro Eintrag um 50 ms gestaffelt (--i aus dem Markup).
+ *            4. `.menu-item.closing`: gleiche Werte wie der Ausgang, aber eigene Kurve und Dauer.
+ * Herkunft:  SAOS.ME: CSS/animations.css (#saosBtn.open, #navItems, .nav-item, .nav-item.open/.closing)
+ * Braucht:   nichts. Gehört zu vollbild-menue-reflow-trick.html und .js.
+ * Starten:   siehe .html.
+ * Geprüft:   ja, am 2026-11-15 mit Playwright 1.63 (headless Chromium), siehe .js.
+ */
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font: 16px/1.5 system-ui, sans-serif;
+  background: #111;
+  color: #eee;
+}
+
+main {
+  padding: 5rem 16px;
+}
+
+/* ---------- Knopf ---------- */
+
+.menu-button {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 200; /* über dem Menü, sonst kommt man nicht mehr ans Schließen */
+  width: 6rem;
+  height: 6rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: #111;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  /* top/left zu animieren löst Layout aus. Für ein einzelnes Element in Ordnung; bei vielen lieber nur transform. */
+  transition: top 0.4s ease, left 0.4s ease, transform 0.4s ease;
+}
+
+/* Offen: klein in die Ecke oben rechts, um 180° gedreht. calc(100% - …) hält Abstand zum Rand. */
+.menu-button.open {
+  top: 2.25rem;
+  left: calc(100% - 2.25rem);
+  transform: translate(-50%, -50%) scale(0.5) rotate(180deg);
+}
+
+/* ---------- Menü ---------- */
+
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  background: #111e;
+}
+
+/* Das hidden-Attribut verliert gegen jedes eigene `display`. Ohne diese Regel bliebe das Menü trotz hidden sichtbar. */
+.menu[hidden] {
+  display: none;
+}
+
+.menu-item {
+  opacity: 0;
+  transform: translateY(-60px);
+  transition:
+    opacity 0.35s ease,
+    /* y > 1 in der Kurve = schießt übers Ziel hinaus und federt zurück */
+    transform 0.45s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.menu-item.open {
+  opacity: 1;
+  transform: none;
+  transition-delay: calc(var(--i, 0) * 50ms); /* nur beim Öffnen gestaffelt */
+}
+
+/* Eigene Klasse statt „einfach open entfernen“: der Rückweg bekommt eine andere Kurve und Dauer. */
+.menu-item.closing {
+  opacity: 0;
+  transform: translateY(-60px);
+  transition:
+    opacity 0.2s ease-in,
+    transform 0.2s ease-in;
+}
+
+.menu-item a {
+  color: inherit;
+  font-size: clamp(1.4rem, 6vw, 2.4rem);
+  text-decoration: none;
+}
+
+.menu-item a:hover,
+.menu-item a:focus-visible {
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-button,
+  .menu-item,
+  .menu-item.open,
+  .menu-item.closing {
+    transition: none;
+  }
+}

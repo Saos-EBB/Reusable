@@ -1,0 +1,124 @@
+/*
+ * Header und Footer am Handy: beim Runterscrollen weg, beim Hochscrollen zurück (Styles)
+ *
+ * Wozu:      Das Skript entscheidet nur, OB eine Leiste sichtbar ist (Klasse `is-visible`).
+ *            WIE sie verschwindet, steht allein hier: am Handy (`html.lite`) gleitet sie um ihre
+ *            eigene Höhe aus dem Bild. Ein Desktop-Layout könnte mit derselben Klasse z. B. nur
+ *            die Deckkraft ändern, ohne dass das Skript davon weiß.
+ * Ablauf:    1. Grundzustand ohne `html.lite`: Leisten fest und sichtbar (Desktop, kein JS).
+ *            2. `html.lite .bar`: versteckt = translateY(±100%) + visibility: hidden.
+ *            3. `html.lite .bar.is-visible`: transform weg, visibility sofort sichtbar.
+ *            4. Der Inhalt bekommt oben und unten Abstand in Leistenhöhe.
+ * Herkunft:  kev.dev: src/style.css (.site-header, .footer--floating und deren `.lite`-Regeln)
+ * Braucht:   nichts. Gehört zu rand-leisten-mobil-mit-hysterese.html und .ts.
+ * Starten:   siehe .html.
+ * Geprüft:   ja, am 2026-11-15 mit Playwright 1.63 (headless Chromium), siehe .ts.
+ */
+
+:root {
+  --bar-height: 2.75rem;
+  --bar-slide: 0.38s;
+  --page-bg: #101014;
+  --page-fg: #e8e6e1;
+}
+
+body {
+  margin: 0;
+  background: var(--page-bg);
+  color: var(--page-fg);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+/* `fixed` belegt keinen Platz im Fluss: ohne diesen Abstand läge der erste und letzte Inhalt unter den Leisten. */
+main {
+  padding-block: calc(var(--bar-height) + env(safe-area-inset-top, 0px)) calc(var(--bar-height) + env(safe-area-inset-bottom, 0px));
+}
+
+section {
+  min-height: 90vh;
+  padding: 1.5rem 16px;
+  border-bottom: 1px solid #ffffff22;
+}
+
+.bar {
+  position: fixed;
+  inset-inline: 0;
+  z-index: 50;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: var(--bar-height);
+  padding-inline: 16px;
+  white-space: nowrap; /* eine Zeile: die Leiste soll schmal bleiben, sonst frisst sie den Platz, den sie freigeben soll */
+  font-size: 0.8rem;
+  /* halb durchsichtig + Weichzeichner: der Inhalt scheint durch, bleibt aber lesbar */
+  background: color-mix(in srgb, var(--page-bg) 82%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+.bar--top {
+  top: 0;
+  /* Notch: Hintergrund reicht bis zum Rand, der Inhalt beginnt darunter */
+  padding-top: env(safe-area-inset-top, 0px);
+  border-bottom: 1px solid #ffffff29;
+}
+
+.bar--bottom {
+  bottom: 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  border-top: 1px solid #ffffff29;
+}
+
+.bar a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.bar-links {
+  display: flex;
+  gap: 0.9rem;
+}
+
+/* ---------- Handy: Leisten gleiten ---------- */
+
+/*
+ * Versteckt. translateY(100%) bezieht sich auf die eigene Höhe, die Leiste darf also beliebig hoch sein.
+ * transform statt top/bottom: läuft auf dem Compositor und löst kein Layout aus.
+ * visibility: hidden nimmt die Links aus der Tab-Reihenfolge; sonst landet der Tastaturfokus auf
+ * einer Leiste, die außerhalb des Bildes liegt. Die Verzögerung (0s linear <Dauer>) schaltet
+ * visibility erst NACH dem Hinausgleiten um, sonst wäre die Leiste sofort weg und nichts gleitet.
+ */
+html.lite .bar {
+  visibility: hidden;
+  transition:
+    transform var(--bar-slide) cubic-bezier(0.2, 0.7, 0.2, 1),
+    visibility 0s linear var(--bar-slide);
+}
+
+html.lite .bar--top {
+  transform: translateY(-100%);
+}
+
+html.lite .bar--bottom {
+  transform: translateY(100%);
+}
+
+/* Sichtbar: visibility ohne Verzögerung, damit die Leiste schon beim Hereingleiten zu sehen ist. */
+html.lite .bar.is-visible {
+  transform: none;
+  visibility: visible;
+  transition:
+    transform var(--bar-slide) cubic-bezier(0.2, 0.7, 0.2, 1),
+    visibility 0s linear;
+}
+
+/* Wer Bewegung reduziert haben will, bekommt die Leisten ohne Gleiten ein- und ausgeschaltet. */
+@media (prefers-reduced-motion: reduce) {
+  html.lite .bar,
+  html.lite .bar.is-visible {
+    transition: none;
+  }
+}

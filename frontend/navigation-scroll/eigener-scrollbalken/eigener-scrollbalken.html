@@ -1,0 +1,37 @@
+<!--
+  Eigener Scroll-Fortschrittsbalken statt nativer Scrollbar (Seite)
+
+  Wozu:      Zeigt das Markup: eine Spur mit einem Daumen, mehr nicht. Die Seite scrollt nativ
+             (Mausrad, Touch, Tastatur, Bild-ab), der Balken liest nur mit.
+  Ablauf:    1. <div class="scrollbar"> mit einem <div class="scrollbar-thumb"> liegt irgendwo im <body>.
+             2. `aria-hidden="true"`: Für Screenreader ist der Balken Dekoration. Scrollen per Tastatur
+                funktioniert ohnehin ohne ihn.
+             3. Das Skript verschiebt den Daumen und reagiert auf Ziehen.
+  Herkunft:  kev.dev: src/scroll/progress.ts, src/aggressive/page-scrollbar.ts
+  Braucht:   eigener-scrollbalken.css und das aus der .ts erzeugte Skript:
+             npx tsc --target es2022 eigener-scrollbalken.ts
+  Starten:   Skript wie oben erzeugen, dann diese Datei im Browser öffnen.
+  Geprüft:   ja, am 2026-11-15 mit tsc 6.0 + Playwright/Chromium: keine Konsolenfehler; Scrollen ans Ende
+             schiebt den Daumen ans untere Ende der Spur; Ziehen des Daumens mit der Maus (auch seitlich
+             aus dem Daumen heraus) scrollt die Seite; bei kurzer Seite ist der Balken versteckt.
+-->
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Eigener Scrollbalken</title>
+    <link rel="stylesheet" href="eigener-scrollbalken.css" />
+    <script src="eigener-scrollbalken.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <section><h1>Abschnitt 1</h1><p>Scrollen oder den Strich am rechten Rand ziehen.</p></section>
+      <section><h2>Abschnitt 2</h2></section>
+      <section><h2>Abschnitt 3</h2></section>
+      <section><h2>Abschnitt 4</h2></section>
+    </main>
+
+    <div class="scrollbar" aria-hidden="true"><div class="scrollbar-thumb"></div></div>
+  </body>
+</html>

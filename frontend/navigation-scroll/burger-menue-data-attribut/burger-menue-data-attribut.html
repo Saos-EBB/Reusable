@@ -1,0 +1,51 @@
+<!--
+  Klappmenü am Handy über `data-open` und reines CSS, wichtigster Knopf bleibt immer sichtbar (Seite)
+
+  Wozu:      Markup für einen klebenden Kopf, dessen Navigation am Handy zusammenklappt, während der
+             wichtigste Knopf der Seite (hier: Lebenslauf laden) immer einen Klick entfernt bleibt.
+  Ablauf:    1. <nav id="site-nav"> enthält nur die Seitenlinks.
+             2. Der Hauptknopf und der Burger liegen daneben in .actions, also außerhalb der Klappliste.
+             3. Der Burger nennt mit `aria-controls` das gesteuerte Element und mit `aria-expanded` dessen Zustand.
+             4. Das Skript setzt `data-open` an der <nav>; alles Sichtbare regelt das CSS.
+  Herkunft:  monorepo/frontend/b2b-cv: lib/site/SiteChrome.tsx
+  Braucht:   burger-menue-data-attribut.css und das aus der .ts erzeugte Skript:
+             npx tsc --target es2022 burger-menue-data-attribut.ts
+  Starten:   Skript wie oben erzeugen, diese Datei im Browser öffnen, Fenster schmaler als 768 px ziehen.
+  Geprüft:   ja, am 2026-11-15 mit tsc 6.0 + Playwright/Chromium: keine Konsolenfehler; bei 390 px ist die
+             Navigation versteckt und der Hauptknopf sichtbar; Klick auf den Burger öffnet (aria-expanded
+             "true"), Escape und Klick auf einen Link schließen; bei 1200 px ist der Burger unsichtbar.
+-->
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Klappmenü</title>
+    <link rel="stylesheet" href="burger-menue-data-attribut.css" />
+    <script src="burger-menue-data-attribut.js" defer></script>
+  </head>
+  <body>
+    <header class="site-head">
+      <a class="brand" href="#start">Beispiel</a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Hauptnavigation">
+        <a class="nav-link" href="#start" aria-current="page">Start</a>
+        <a class="nav-link" href="#projekte">Projekte</a>
+        <a class="nav-link" href="#kontakt">Kontakt</a>
+      </nav>
+
+      <div class="actions">
+        <a class="cta" href="#lebenslauf">Lebenslauf ↓</a>
+        <!-- aria-label, weil drei leere <span> keinen Namen ergeben -->
+        <button class="burger" type="button" aria-label="Menü" aria-expanded="false" aria-controls="site-nav">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <h1 id="start">Start</h1>
+      <p>Fenster schmal ziehen: Die drei Links klappen ein, der Knopf „Lebenslauf“ bleibt.</p>
+    </main>
+  </body>
+</html>

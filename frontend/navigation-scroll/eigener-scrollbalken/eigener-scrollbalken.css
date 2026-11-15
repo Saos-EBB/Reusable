@@ -1,0 +1,49 @@
+/*
+ * Eigener Scroll-Fortschrittsbalken statt nativer Scrollbar (CSS-Teil)
+ *
+ * Wozu:      Die Scrollbar des Browsers sieht je nach System anders aus und lässt sich kaum gestalten.
+ *            Hier wird sie nur UNSICHTBAR gemacht; gescrollt wird weiter ganz normal. Ein eigener, fest
+ *            positionierter Balken zeigt den Fortschritt.
+ * Ablauf:    1. Native Scrollbar verstecken (zwei Regeln, weil es zwei Browser-Familien gibt).
+ *            2. `.scrollbar` ist eine fixe Spur am rechten Rand, `.scrollbar-thumb` der Daumen darin.
+ *            3. Das Skript schreibt nur `transform: translateY(…)` auf den Daumen.
+ * Herkunft:  kev.dev: src/style.css (`.scrollbar`, `.scrollbar-thumb`, Regeln zum Verstecken)
+ * Braucht:   nichts. Gehört zu eigener-scrollbalken.html und .ts
+ * Starten:   eigener-scrollbalken.html im Browser öffnen (siehe dort).
+ * Geprüft:   ja, am 2026-11-15 mit Playwright/Chromium über die HTML-Datei.
+ */
+
+/* Firefox und neue Chromium-Versionen */
+html { scrollbar-width: none; }
+/* Safari und ältere Chromium-Versionen. Beide Regeln sind nötig. */
+html::-webkit-scrollbar { display: none; }
+/* NICHT `overflow: hidden` am body: Das würde das Scrollen selbst abschalten. */
+
+body { margin: 0; font-family: system-ui, sans-serif; line-height: 1.6; color: #1d1d22; background: #fbfaf7; }
+main { max-width: 40rem; margin: 0 auto; padding: 2rem 1.25rem; }
+section { min-height: 90vh; }
+
+.scrollbar {
+  position: fixed; top: 0.75rem; bottom: 0.75rem; right: 0.25rem;
+  width: 0.75rem; /* Spur breiter als der sichtbare Strich: leichter zu treffen */
+  z-index: 100;
+}
+/* Das Skript setzt `hidden`, wenn es nichts zu scrollen gibt. Eine eigene display-Regel an .scrollbar
+   würde das Attribut überstimmen; mit dieser Zeile ist man davor sicher. */
+.scrollbar[hidden] { display: none; }
+
+.scrollbar-thumb {
+  width: 100%; height: 4rem;
+  /* Sichtbar ist nur ein 3 px breiter Strich in der Mitte; die Greiffläche ist die ganze Breite. */
+  background: linear-gradient(#6a6a73, #6a6a73) center / 3px 100% no-repeat;
+  border-radius: 2px;
+  cursor: grab;
+  /* Ohne das deutet der Browser das Ziehen mit dem Finger als Scroll-Geste und bricht die
+     Pointer-Ereignisse ab (`pointercancel`). */
+  touch-action: none;
+  /* transform wird bei jedem Scroll-Ereignis geändert: eigene Ebene, kein Neu-Layout. */
+  will-change: transform;
+}
+.scrollbar-thumb:hover,
+.scrollbar-thumb:active { background-image: linear-gradient(#b4532a, #b4532a); }
+.scrollbar-thumb:active { cursor: grabbing; }

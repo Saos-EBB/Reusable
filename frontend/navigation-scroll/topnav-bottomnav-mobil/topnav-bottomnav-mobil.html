@@ -1,0 +1,52 @@
+<!--
+  Mobile App-Hülle: klebender TopNav oben, fixer BottomNav unten, Sidebar am Desktop (Markup)
+
+  Wozu:      Gerüst einer App-Seite mit drei Navigationen, von denen je nach Breite eine bzw. zwei sichtbar sind.
+  Ablauf:    1. <aside class="sidebar"> (Desktop), <header class="topnav"> und <nav class="bottomnav"> (Handy).
+             2. Die Einträge stehen nicht dreimal im Markup: das Skript füllt jede Liste mit
+                `data-nav-list` aus EINER Liste von Einträgen.
+             3. Seitenwechsel sind hier Hash-Links (#/chat), damit das Beispiel ohne Server-Routen auskommt.
+  Herkunft:  YourBrand: frontend/components/nav/TopNav.tsx, BottomNav.tsx, DesktopSidebar.tsx, frontend/app/(app)/layout.tsx
+  Braucht:   topnav-bottomnav-mobil.css und die aus topnav-bottomnav-mobil.ts erzeugte .js:
+             npx tsc --target es2022 --module es2022 topnav-bottomnav-mobil.ts
+  Starten:   nach dem Übersetzen `python3 -m http.server` im Ordner, dann
+             http://localhost:8000/topnav-bottomnav-mobil.html (Fensterbreite ändern: unter/über 768 px)
+  Geprüft:   ja, am 2026-11-15 mit Playwright 1.63 (headless Chromium), siehe .ts.
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>App-Hülle</title>
+  <link rel="stylesheet" href="topnav-bottomnav-mobil.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <!-- Jede Navigation hat ein eigenes aria-label, sonst hört man dreimal nur „Navigation“. -->
+    <nav aria-label="Seitenleiste"><ul data-nav-list></ul></nav>
+  </aside>
+
+  <div class="shell-column">
+    <header class="topnav">
+      <strong>Marke</strong>
+      <a class="nav-item" href="#/settings" aria-label="Einstellungen">⚙</a>
+    </header>
+
+    <main class="shell-main">
+      <h1 id="page-title">Start</h1>
+      <p>Inhalt …</p>
+      <div style="height: 150vh"></div>
+      <p id="last-line">Letzte Zeile: muss über der unteren Leiste lesbar bleiben.</p>
+    </main>
+
+    <footer class="shell-footer">© Beispiel · Impressum · Datenschutz</footer>
+  </div>
+
+  <nav class="bottomnav" aria-label="Untere Leiste"><ul data-nav-list></ul></nav>
+</div>
+
+<script type="module" src="topnav-bottomnav-mobil.js"></script>
+</body>
+</html>

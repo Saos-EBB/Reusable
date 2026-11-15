@@ -1,0 +1,68 @@
+/*
+ * Aktiven Nav-Link per IntersectionObserver setzen (Scrollspy): Styles
+ *
+ * Wozu:      Feste Navigation, hervorgehobener aktiver Link, Sektionen hoch genug für das Beobachtungsband.
+ * Ablauf:    1. `.nav` klebt oben.
+ *            2. `.nav-link.is-active` bekommt Farbe und Unterstrich.
+ *            3. Sektionen: Mindesthöhe und `scroll-margin-top` in Höhe der Navigation.
+ * Herkunft:  cv: js/main.js (setupNavActive); die Styles sind für das Beispiel neu geschrieben.
+ * Braucht:   nichts. Gehört zu scrollspy-aktiver-nav-link.html und .js.
+ * Starten:   siehe .html.
+ * Geprüft:   ja, am 2026-11-15 mit Playwright 1.63 (headless Chromium), siehe .js.
+ */
+
+:root {
+  --nav-height: 3rem;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  font: 16px/1.5 system-ui, sans-serif;
+  color: #1c1c1c;
+}
+
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  height: var(--nav-height);
+  padding-inline: 16px;
+  overflow-x: auto; /* am Handy lieber seitlich wischen als umbrechen */
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+}
+
+.nav-link {
+  color: #666;
+  text-decoration: none;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent; /* immer da, damit beim Aktivieren nichts springt */
+}
+
+.nav-link.is-active {
+  color: #111;
+  border-bottom-color: currentColor;
+}
+
+section {
+  /* Hoch genug, dass jede Sektion (auch die letzte) das Band in der Fenstermitte erreicht. */
+  min-height: 100vh;
+  padding: 1.5rem 16px;
+  box-sizing: border-box;
+  border-bottom: 1px solid #eee;
+  /* Sprungziel nicht unter der klebenden Navigation verstecken. */
+  scroll-margin-top: var(--nav-height);
+}

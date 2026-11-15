@@ -1,0 +1,41 @@
+<!doctype html>
+<!--
+  Filter, Sortierung und Seite in der URL halten (Seite zum Vanilla-Beispiel)
+
+  Wozu:      Gerüst für filter-in-der-url.ts: Kategorie-Knöpfe, Sortier-Auswahl, Liste, Seitenzahlen.
+             Die Seite selbst hat keinen Zustand; alles steht in der Adresszeile (?category=toys&sort=price&page=2).
+  Ablauf:    1. Stylesheet und Skript einbinden (Skript mit defer, es sucht die Elemente per id).
+             2. Das Skript füllt #pills, #list und #pager aus der URL.
+             3. Ausprobieren: filtern, Adresse kopieren, in neuem Tab öffnen: gleiche Auswahl.
+  Herkunft:  shop00: frontend/app/(app)/shop/ShopView.tsx (dort als React-Komponente)
+  Braucht:   filter-in-der-url.css, filter-in-der-url.js (entsteht aus filter-in-der-url.ts)
+  Starten:   npx tsc --target es2022 --module es2022 filter-in-der-url.ts, dann diese Datei im Browser öffnen
+  Geprüft:   ja, am 2026-11-15 mit Playwright (headless Chromium), keine Konsolenfehler
+-->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Filter in der URL</title>
+  <link rel="stylesheet" href="filter-in-der-url.css">
+  <script defer src="filter-in-der-url.js"></script>
+</head>
+<body>
+  <main class="shop">
+    <h1>Stücke</h1>
+    <div class="shop__bar">
+      <!-- aria-pressed statt einer Klasse: der Zustand ist für Screenreader derselbe wie für das CSS -->
+      <nav id="pills" class="shop__pills" aria-label="Kategorie"></nav>
+      <label>Sortierung
+        <select id="sort">
+          <option value="new">Neueste</option>
+          <option value="price">Preis</option>
+        </select>
+      </label>
+    </div>
+    <!-- aria-busy zeigt "lädt"; die alte Liste bleibt solange stehen, damit nichts springt -->
+    <ul id="list" class="shop__list" aria-live="polite" aria-busy="true"></ul>
+    <nav id="pager" class="shop__pager" aria-label="Seiten"></nav>
+  </main>
+</body>
+</html>

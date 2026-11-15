@@ -1,0 +1,57 @@
+/*
+ * Header und Footer als Rand-Leisten (CSS-Teil)
+ *
+ * Wozu:      Auf einem langen One-Pager sollen Kopf- und Fußleiste nicht dauernd im Bild stehen. Beide
+ *            sind fix und unsichtbar; die Klasse `is-visible` (vom Skript gesetzt) blendet sie ein.
+ * Ablauf:    1. Grundzustand: `opacity: 0`, `visibility: hidden`, `pointer-events: none`.
+ *            2. `.is-visible`: alles drei zurück auf sichtbar.
+ *            3. Die Transition blendet `opacity` weich und schaltet `visibility` zeitversetzt: beim
+ *               Einblenden sofort, beim Ausblenden erst NACH dem Fade.
+ * Herkunft:  kev.dev: src/style.css (`.site-header`, `.footer--floating`, `--edge-nav-fade`)
+ * Braucht:   nichts. Gehört zu rand-leisten-header-footer.html und .ts
+ * Starten:   rand-leisten-header-footer.html im Browser öffnen (siehe dort).
+ * Geprüft:   ja, am 2026-11-15 mit Playwright/Chromium über die HTML-Datei.
+ */
+
+:root {
+  --edge-nav-fade: 0.25s ease; /* eine Stelle für die Dauer; das Skript kennt sie nicht */
+}
+
+body { margin: 0; font-family: system-ui, sans-serif; line-height: 1.6; color: #1d1d22; background: #fbfaf7; }
+main { max-width: 40rem; margin: 0 auto; padding: 5rem 1.25rem; }
+section { min-height: 100vh; }
+
+.edge-bar {
+  position: fixed; left: 0; right: 0; z-index: 150;
+  display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
+  padding: 1rem 2rem;
+  background: #ffffff;
+
+  opacity: 0;
+  /* opacity allein reicht nicht: Eine durchsichtige Leiste liegt weiter über der Seite, fängt Klicks ab
+     und ihre Links sind per Tab erreichbar. `visibility: hidden` nimmt sie wirklich heraus. */
+  visibility: hidden;
+  pointer-events: none;
+  /* Ausblenden: opacity läuft 0.25 s, visibility springt erst DANACH um (Verzögerung = Fade-Dauer).
+     Ohne die Verzögerung wäre die Leiste sofort weg und man sähe keinen Fade. */
+  transition: opacity var(--edge-nav-fade), visibility 0s linear 0.25s;
+}
+.edge-bar.is-visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  /* Einblenden: visibility sofort, sonst bliebe die Leiste während des Fades unsichtbar. */
+  transition: opacity var(--edge-nav-fade), visibility 0s linear;
+}
+
+.site-header { top: 0; border-bottom: 1px solid #dcd9d0; }
+.site-footer { bottom: 0; border-top: 1px solid #dcd9d0; font-size: 0.875rem; }
+
+.edge-bar nav { display: flex; gap: 1.5rem; }
+.edge-bar a { color: #6a6a73; text-decoration: none; }
+.edge-bar a:hover { color: #1d1d22; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Kein Fade: sofort da, sofort weg. */
+  .edge-bar, .edge-bar.is-visible { transition: none; }
+}

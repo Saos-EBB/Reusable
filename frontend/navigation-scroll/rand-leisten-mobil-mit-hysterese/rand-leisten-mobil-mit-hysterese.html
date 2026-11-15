@@ -1,0 +1,56 @@
+<!--
+  Header und Footer am Handy: beim Runterscrollen weg, beim Hochscrollen zurück (Markup)
+
+  Wozu:      Auf dem Handy gibt es kein Hover und wenig Platz. Kopf- und Fußleiste gleiten beim
+             Runterscrollen aus dem Bild und kommen zurück, sobald man ein Stück hochscrollt
+             (so wie die Adressleiste mobiler Browser).
+  Ablauf:    1. Beide Leisten sind `position: fixed` und liegen über dem Inhalt.
+             2. Das Skript setzt am <html> die Klasse `lite` (schmal oder ohne Hover) und schaltet
+                an den Leisten die Klasse `is-visible`.
+             3. Das CSS schiebt eine Leiste ohne `is-visible` um ihre eigene Höhe aus dem Bild.
+             4. Ohne Skript und am Desktop fehlt `lite`: dann stehen beide Leisten einfach fest da.
+  Herkunft:  kev.dev: src/scroll/edge-nav.ts (initDirectionalNav), src/style.css (.lite .site-header, .lite .footer--floating)
+  Braucht:   rand-leisten-mobil-mit-hysterese.css und die aus rand-leisten-mobil-mit-hysterese.ts erzeugte .js:
+             npx tsc --target es2022 --module es2022 rand-leisten-mobil-mit-hysterese.ts
+  Starten:   nach dem Übersetzen `python3 -m http.server` im Ordner, dann
+             http://localhost:8000/rand-leisten-mobil-mit-hysterese.html (Fenster schmal ziehen oder Handy-Ansicht der DevTools)
+  Geprüft:   ja, am 2026-11-15 mit Playwright 1.63 (headless Chromium, 390x844 und 1280x800), siehe .ts.
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <!-- viewport-fit=cover: erst damit liefert env(safe-area-inset-*) im CSS echte Werte (Notch, Home-Balken). -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Leisten folgen der Scroll-Richtung</title>
+  <link rel="stylesheet" href="rand-leisten-mobil-mit-hysterese.css">
+</head>
+<body>
+
+<header class="bar bar--top" data-bar="top">
+  <a class="bar-brand" href="#top">Marke</a>
+  <nav class="bar-links" aria-label="Hauptnavigation">
+    <a href="#one">Eins</a>
+    <a href="#two">Zwei</a>
+    <a href="#three">Drei</a>
+  </nav>
+</header>
+
+<main id="top">
+  <section id="intro"><h1>Langer One-Pager</h1><p>Runterscrollen: beide Leisten gleiten weg. Ein Stück hochscrollen: beide kommen zurück.</p></section>
+  <section id="one"><h2>Eins</h2><p>Inhalt …</p></section>
+  <section id="two"><h2>Zwei</h2><p>Inhalt …</p></section>
+  <section id="three"><h2>Drei</h2><p>Ganz unten bleibt die Fußleiste stehen, auch wenn man zuletzt nach unten gescrollt hat.</p></section>
+</main>
+
+<footer class="bar bar--bottom" data-bar="bottom">
+  <span>© Beispiel</span>
+  <nav class="bar-links" aria-label="Rechtliches">
+    <a href="#impressum">Impressum</a>
+    <a href="#datenschutz">Datenschutz</a>
+  </nav>
+</footer>
+
+<script type="module" src="rand-leisten-mobil-mit-hysterese.js"></script>
+</body>
+</html>
