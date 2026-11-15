@@ -1,0 +1,55 @@
+<!--
+  Schwebendes, verschiebbares Fenster (Taschenrechner): Markup
+
+  Wozu:      Ein runder Knopf klebt in einer Ecke; ein Klick öffnet an derselben Stelle ein Panel.
+             Knopf und Panel lassen sich ziehen.
+  Ablauf:    1. Ein Wrapper .calc ist fest positioniert (left/bottom setzt das Skript).
+             2. Darin liegen Knopf und Panel; immer genau eines ist sichtbar (hidden).
+             3. Das Panel hat einen Griff zum Ziehen, ein Eingabefeld, die Ergebniszeile und die Tasten.
+  Herkunft:  shop00: frontend/components/shop/admin/PocketCalculator.tsx
+  Braucht:   verschiebbares-schwebefenster.css und die aus verschiebbares-schwebefenster.ts erzeugte .js:
+             npx tsc --target es2022 --module es2022 verschiebbares-schwebefenster.ts
+  Starten:   nach dem Übersetzen `python3 -m http.server` im Ordner, dann
+             http://localhost:8000/verschiebbares-schwebefenster.html
+  Geprüft:   ja, am 2026-11-15 mit Playwright 1.63 (headless Chromium), siehe .ts.
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schwebender Rechner</title>
+  <link rel="stylesheet" href="verschiebbares-schwebefenster.css">
+</head>
+<body>
+<main>
+  <h1>Seite mit schwebendem Rechner</h1>
+  <p>Der Knopf unten links lässt sich ziehen. Ein Klick öffnet den Rechner.</p>
+</main>
+
+<div class="calc">
+  <button type="button" class="calc-fab" aria-label="Taschenrechner öffnen" title="Taschenrechner (zum Verschieben ziehen)">±</button>
+
+  <!-- role="dialog" ohne aria-modal: der Rest der Seite bleibt bedienbar, der Rechner schwebt nur darüber. -->
+  <section class="calc-panel" role="dialog" aria-label="Taschenrechner" hidden>
+    <header class="calc-grip">
+      <span aria-hidden="true">⠿</span>
+      <button type="button" class="calc-close" aria-label="Schließen">×</button>
+    </header>
+    <!-- type="text", nicht "number": ein Zahlenfeld nimmt weder Rechenzeichen noch Klammern an. -->
+    <input class="calc-input" type="text" aria-label="Rechnung" autocomplete="off" spellcheck="false">
+    <!-- aria-live: das Zwischenergebnis wird beim Tippen vorgelesen. -->
+    <output class="calc-result" aria-live="polite"></output>
+    <div class="calc-keys">
+      <button type="button" data-key="C">C</button><button type="button" data-key="(">(</button><button type="button" data-key=")">)</button><button type="button" data-key=" ÷ ">÷</button>
+      <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button><button type="button" data-key=" × ">×</button>
+      <button type="button" data-key="4">4</button><button type="button" data-key="5">5</button><button type="button" data-key="6">6</button><button type="button" data-key=" − ">−</button>
+      <button type="button" data-key="1">1</button><button type="button" data-key="2">2</button><button type="button" data-key="3">3</button><button type="button" data-key=" + ">+</button>
+      <button type="button" data-key=" %">%</button><button type="button" data-key="0">0</button><button type="button" data-key=",">,</button><button type="button" data-key="=" class="equals">=</button>
+    </div>
+  </section>
+</div>
+
+<script type="module" src="verschiebbares-schwebefenster.js"></script>
+</body>
+</html>

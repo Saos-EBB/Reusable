@@ -1,0 +1,94 @@
+/*
+ * Schwebendes, verschiebbares Fenster (Taschenrechner): Gestaltung
+ *
+ * Wozu:      Der Wrapper schwebt fest über der Seite; Knopf und Panel teilen seine untere linke Ecke.
+ * Ablauf:    1. .calc ist position: fixed; left/bottom kommen als Inline-Stil vom Skript.
+ *            2. touch-action: none auf den Ziehflächen, damit der Browser die Geste nicht als Scrollen nimmt.
+ *            3. Tastenfeld als Raster mit vier Spalten.
+ * Herkunft:  shop00: frontend/components/shop/admin/PocketCalculator.tsx (dort als Tailwind-Klassen)
+ * Braucht:   nichts. Gehört zu verschiebbares-schwebefenster.html und .ts.
+ * Starten:   siehe verschiebbares-schwebefenster.html.
+ * Geprüft:   ja, am 2026-11-15 mit Playwright 1.63 (headless Chromium), siehe .ts.
+ */
+
+body { margin: 0; padding: 2rem; font-family: system-ui, sans-serif; min-height: 150vh; }
+
+.calc {
+  position: fixed;
+  left: 16px;      /* Startwerte; das Skript überschreibt sie als Inline-Stil */
+  bottom: 16px;
+  /* Über Dialogen und Menüs der Seite. Einen festen Wert wählen und dokumentieren, statt 9999 zu raten. */
+  z-index: 220;
+}
+
+[hidden] { display: none !important; }
+
+.calc-fab,
+.calc-grip {
+  /* Pflicht für Ziehen mit dem Finger: Ohne das deutet der Browser die Bewegung als Scrollen oder
+     Zoomen, schickt pointercancel und das Ziehen bricht nach wenigen Pixeln ab. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.calc-fab {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid #c9c5d0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.2);
+  font-size: 1.4rem;
+  cursor: grab;
+}
+.calc-fab:active, .calc-grip:active { cursor: grabbing; }
+
+.calc-panel {
+  display: grid;
+  gap: 0.6rem;
+  width: 18rem;
+  /* Auf sehr schmalen Schirmen nicht breiter als das Fenster. */
+  max-width: 100vw;
+  box-sizing: border-box;
+  padding: 0.75rem;
+  border: 1px solid #c9c5d0;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 0.3);
+}
+
+.calc-grip { display: flex; justify-content: space-between; align-items: center; color: #79747e; cursor: grab; }
+.calc-close { width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: none; font-size: 1.2rem; cursor: pointer; }
+
+.calc-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #c9c5d0;
+  border-radius: 0.75rem;
+  font: inherit;
+  font-size: 1.25rem; /* ab 16 px zoomt iOS beim Fokus nicht hinein */
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+/* Feste Höhe: die Zeile ist oft leer (unvollständige Eingabe), das Panel soll dabei nicht hüpfen. */
+.calc-result { display: block; min-height: 1.4em; text-align: right; color: #49454f; font-variant-numeric: tabular-nums; }
+
+.calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; }
+.calc-keys button {
+  height: 3rem; /* 48 px: gut zu treffen */
+  border: 0;
+  border-radius: 0.75rem;
+  background: #ece6f0;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.calc-keys button:active { transform: scale(0.95); }
+.calc-keys .equals { background: #5b3fd6; color: #fff; }
+
+.calc button:focus-visible, .calc-input:focus-visible { outline: 2px solid #5b3fd6; outline-offset: 2px; }
