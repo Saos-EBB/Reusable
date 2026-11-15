@@ -94,7 +94,7 @@ export async function renderOg({ name, headline, facts = [] }: { name: string; h
               {facts.map((fact, i) => (
                 // Punkt + Text sind zwei Kinder: wieder display: flex.
                 <div key={i} style={{ display: 'flex' }}>
-                  {i > 0 ? <span style={{ marginRight: 28, color: GRID }}>·</span> : null}
+                  {i > 0 ? <span style={{ marginRight: 28 }}>·</span> : null}
                   {fact}
                 </div>
               ))}
@@ -136,7 +136,7 @@ export default function Image() {
  * Damit die Karte überall erscheint:
  * - `metadataBase` im Root-Layout setzen (export const metadata = { metadataBase: new URL('https://example.com') }).
  *   Plattformen verlangen eine absolute Bild-Adresse; ohne metadataBase warnt Next beim Bauen und
- *   setzt in Produktion eine Adresse ein, die oft nicht stimmt.
+ *   nimmt ersatzweise eine Adresse an (z. B. http://localhost:3000), die in Produktion nicht stimmt.
  * - Eine opengraph-image.tsx gilt für ihren Ordner und alle Unterrouten, bis eine tiefere sie ersetzt.
  * - Für X/Twitter dieselbe Datei als twitter-image.tsx ablegen oder dort re-exportieren.
  * - Plattformen merken sich Vorschaubilder lange. Nach Änderungen mit deren Prüfwerkzeug neu abrufen lassen.
