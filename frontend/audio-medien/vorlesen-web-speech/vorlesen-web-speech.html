@@ -1,0 +1,42 @@
+<!doctype html>
+<!--
+  Vorlese-Knopf mit der Sprachausgabe des Browsers (Demo-Seite)
+
+  Wozu:      Zeigt den Knopf aus vorlesen-web-speech.ts an zwei Texten. Jeder Knopf nennt über
+             data-read-aloud den Selektor des Textes, den er vorliest.
+  Ablauf:    1. Die Knöpfe stehen mit `hidden` im HTML. Das Skript blendet sie nur ein, wenn der Browser
+                die Sprachausgabe kennt. Ohne Skript oder ohne Unterstützung sieht man keinen toten Knopf.
+             2. Klick liest vor, zweiter Klick stoppt, Klick auf den anderen Knopf wechselt den Text.
+  Herkunft:  YourBrand: frontend/components/assist/ReadAloud.tsx
+  Braucht:   vorlesen-web-speech.css und vorlesen-web-speech.js (aus der .ts-Datei erzeugt).
+  Starten:   npx tsc --target es2022 --module es2022 vorlesen-web-speech.ts
+             python3 -m http.server 8080   # http://localhost:8080/vorlesen-web-speech.html
+  Geprüft:   ja, am 2026-11-15 mit Playwright (Chromium headless, Attrappe für speechSynthesis),
+             keine Konsolenfehler. Echte Tonausgabe nicht geprüft.
+-->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vorlesen</title>
+  <link rel="stylesheet" href="vorlesen-web-speech.css">
+</head>
+<body>
+  <h1>Vorlesen</h1>
+  <label>Sprache der Oberfläche
+    <select id="locale">
+      <option value="de">Deutsch</option>
+      <option value="de_easy">Leichte Sprache</option>
+      <option value="en">English</option>
+    </select>
+  </label>
+
+  <p id="text-1">Hier kannst du dein Profil ausfüllen. Du entscheidest selbst, was andere sehen.</p>
+  <button class="read-aloud" type="button" data-read-aloud="#text-1" hidden>Vorlesen</button>
+
+  <p id="text-2">Wenn du Hilfe brauchst, drück auf das Fragezeichen.</p>
+  <button class="read-aloud" type="button" data-read-aloud="#text-2" hidden>Vorlesen</button>
+
+  <script type="module" src="vorlesen-web-speech.js"></script>
+</body>
+</html>

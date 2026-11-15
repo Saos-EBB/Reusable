@@ -1,0 +1,63 @@
+<!--
+  Diagramme als reines SVG: Demo-Seite
+
+  Wozu:      Gerüst für Auswertungs-Karten. Jede Karte hat einen Kopf (Titel, Umschalter Diagramm/Tabelle)
+             und eine Zeichenfläche .plot, deren Breite das Skript misst.
+  Ablauf:    1. Die Karten stehen leer im HTML; das Skript zeichnet in .plot.
+             2. Das Raster verteilt die Karten; jede Zeichenfläche zeichnet sich bei Größenänderung neu.
+             3. Der Knopf .toggle tauscht das Diagramm gegen eine Tabelle mit denselben Zahlen.
+  Herkunft:  YourBrand: frontend/components/analytics/charts.tsx, frontend/components/analytics/AnalyticsSection.tsx
+  Braucht:   svg-diagramme-ohne-bibliothek.css und die aus svg-diagramme-ohne-bibliothek.ts erzeugte .js:
+             npx tsc --target es2022 --module es2022 svg-diagramme-ohne-bibliothek.ts
+  Starten:   nach dem Übersetzen `python3 -m http.server` im Ordner, dann
+             http://localhost:8000/svg-diagramme-ohne-bibliothek.html
+  Geprüft:   ja, am 2026-11-15 mit Playwright 1.63 (headless Chromium), siehe .ts.
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Auswertung</title>
+  <link rel="stylesheet" href="svg-diagramme-ohne-bibliothek.css">
+</head>
+<body>
+<main class="dashboard">
+  <!-- Kennzahl-Kachel: große Zahl als Text, Verlaufslinie nur als Beiwerk daneben. -->
+  <section class="card kpi">
+    <p class="label">Besuche (14 Tage)</p>
+    <div class="kpi-row"><p class="value">3.028</p><span id="kpi-spark"></span></div>
+    <p class="label"><b>+18 %</b> zur Vorperiode</p>
+  </section>
+
+  <section class="card wide" id="visits">
+    <header><h2>Besuche pro Tag</h2><button type="button" class="toggle" aria-pressed="false">Tabelle</button></header>
+    <div class="plot"></div>
+  </section>
+
+  <section class="card" id="orders">
+    <header>
+      <h2>Bestellungen</h2>
+      <button type="button" class="toggle" aria-pressed="false">Tabelle</button>
+    </header>
+    <!-- Legende als Text mit Farbfeld: die Farbe allein darf nie die Zuordnung tragen. -->
+    <ul class="legend">
+      <li><i style="background:var(--viz-1)"></i>Neu</li>
+      <li><i style="background:var(--viz-2)"></i>Wiederkehrend</li>
+    </ul>
+    <div class="plot"></div>
+  </section>
+
+  <section class="card" id="funnel">
+    <header><h2>Weg zur Bestellung</h2><button type="button" class="toggle">Tabelle</button></header>
+    <div class="plot"></div>
+  </section>
+
+  <section class="card wide" id="heat">
+    <header><h2>Aufrufe nach Wochentag und Stunde</h2><button type="button" class="toggle" aria-pressed="false">Tabelle</button></header>
+    <div class="plot"></div>
+  </section>
+</main>
+<script type="module" src="svg-diagramme-ohne-bibliothek.js"></script>
+</body>
+</html>

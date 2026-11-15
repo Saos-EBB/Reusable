@@ -1,0 +1,101 @@
+/*
+ * Mehrstufiges Formular (Wizard): Gestaltung
+ *
+ * Wozu:      Fortschrittsbalken aus Segmenten, Feld mit Hinweis-/Fehlerzeile, natives Select mit
+ *            eigenem Pfeil, Auswahl-Chips aus Checkboxen.
+ * Ablauf:    1. .progress i.done färbt erledigte Segmente (Klasse setzt das Skript).
+ *            2. [aria-invalid="true"] färbt den Rahmen; .msg.error die Meldung. Der Zustand hängt am
+ *               ARIA-Attribut, damit Optik und Vorlesehilfe nie auseinanderlaufen.
+ *            3. .select-wrap legt ein Pfeil-SVG über ein Select mit appearance: none.
+ * Herkunft:  YourBrand: frontend/app/(onboarding)/onboarding/page.tsx (dort als Tailwind-Klassen)
+ * Braucht:   nichts. Gehört zu onboarding-wizard-formular.html und .ts.
+ * Starten:   siehe onboarding-wizard-formular.html.
+ * Geprüft:   ja, am 2026-11-15 mit Playwright 1.63 (headless Chromium), siehe .ts.
+ */
+
+:root {
+  --surface: #fff;
+  --text: #1c1b1f;
+  --muted: #5f5d66;
+  --line: #c9c5d0;
+  --primary: #5b3fd6;
+  --error: #b3261e;
+}
+
+body { margin: 0; font-family: system-ui, sans-serif; color: var(--text); background: #f4f2f8; }
+
+.wizard { max-width: 26rem; margin: 2rem auto; padding: 1.5rem; background: var(--surface); border-radius: 1rem; }
+
+/* Das Attribut hidden verliert gegen jede eigene display-Regel (z. B. display: flex auf dem
+   Element). Diese Zeile stellt sicher, dass hidden immer gewinnt. */
+[hidden] { display: none !important; }
+
+.step-label { margin: 0 0 0.5rem; text-align: center; font-size: 0.8rem; color: var(--muted); }
+.progress { display: flex; gap: 0.4rem; margin-bottom: 1.25rem; }
+.progress i { flex: 1; height: 0.4rem; border-radius: 1rem; background: var(--line); transition: background 0.3s; }
+.progress i.done { background: var(--primary); }
+
+.back { min-height: 44px; padding: 0 0.25rem; border: 0; background: none; color: var(--muted); font: inherit; cursor: pointer; }
+
+h1 { margin: 0 0 1rem; font-size: 1.5rem; }
+
+.field { display: grid; gap: 0.35rem; margin-bottom: 1rem; }
+.field label { font-size: 0.9rem; font-weight: 600; }
+
+.field input:not([type="file"]),
+.field select {
+  width: 100%;
+  box-sizing: border-box;
+  /* 16px Schrift: darunter zoomt iOS Safari beim Fokussieren in das Feld hinein. */
+  font: inherit;
+  font-size: 1rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--surface);
+  color: var(--text);
+}
+.field input:focus-visible, .field select:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+.field input[aria-invalid="true"] { border-color: var(--error); }
+
+/* Feste Mindesthöhe: wenn aus einem leeren Hinweis ein Fehler wird, springt das Layout sonst. */
+.msg { margin: 0; min-height: 1.2em; font-size: 0.8rem; color: var(--muted); }
+.msg.error { color: var(--error); }
+/* Fehler nicht nur über Farbe kenntlich machen. */
+.msg.error::before { content: "⚠ "; }
+
+/* Natives Select mit eigenem Pfeil */
+.select-wrap { position: relative; }
+.select-wrap select { appearance: none; -webkit-appearance: none; padding-right: 2.5rem; }
+.select-wrap svg {
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  width: 0.75rem;
+  transform: translateY(-50%);
+  color: var(--muted);
+  /* Ohne das fängt das Icon den Klick ab und das Select öffnet sich an dieser Stelle nicht. */
+  pointer-events: none;
+}
+
+/* Chips: die Checkbox bleibt im DOM (Tastatur, Formularwert), nur unsichtbar. */
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1rem; padding: 0; border: 0; }
+.chips legend { margin-bottom: 0.5rem; font-size: 0.9rem; font-weight: 600; }
+.chips input { position: absolute; opacity: 0; }
+.chips span { display: inline-block; padding: 0.5rem 1rem; border: 1px solid var(--line); border-radius: 2rem; cursor: pointer; }
+.chips input:checked + span { background: var(--primary); border-color: var(--primary); color: #fff; }
+.chips input:focus-visible + span { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+.primary {
+  width: 100%;
+  min-height: 52px; /* Tippfläche: mindestens 44 px */
+  border: 0;
+  border-radius: 2rem;
+  background: var(--primary);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.log { margin-top: 1rem; padding-left: 1.2rem; font-size: 0.85rem; color: var(--muted); }

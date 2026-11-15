@@ -15,7 +15,7 @@
  *            dann <script type="module" src="schreibmaschine-namen-rotation.js"></script> und
  *            <h1 data-typewriter>Erster Name</h1> im HTML.
  * Geprüft:   ja, am 2026-11-15 mit `node schreibmaschine-namen-rotation.ts` und `tsc --noEmit --strict --target es2022
- *            --module es2022 --types node` (mit @types/node);
+ *            --module es2022`;
  *            zusätzlich übersetzt und mit Playwright 1.63 (headless Chromium) geladen: Text wechselt,
  *            Schriftgröße bleibt fest, mit prefers-reduced-motion bleibt der erste Name stehen.
  */
@@ -137,9 +137,17 @@ if (typeof document !== 'undefined') {
     if (!reduced) startTypewriter(heading, NAMES);
   }
 } else {
-  // Der Import steht im Node-Zweig, damit der Browser ihn nie auflösen muss. Die ausdrückliche
-  // Typangabe verlangt TypeScript für Assertion-Funktionen (TS2775).
-  const assert: typeof import('node:assert/strict') = (await import('node:assert/strict')).default;
+  // Eigene Mini-Prüfungen statt node:assert: so übersetzt tsc die Datei für den Browser, ohne
+  // dass @types/node installiert sein muss.
+  const fail = (message: string): never => {
+    throw new Error(message);
+  };
+  const assert = {
+    ok: (value: unknown, message = 'ok'): void => void (value || fail(message)),
+    equal: (a: unknown, b: unknown, message = ''): void => void (a === b || fail(`${message} ${String(a)} !== ${String(b)}`)),
+    deepEqual: (a: unknown, b: unknown, message = ''): void => assert.equal(JSON.stringify(a), JSON.stringify(b), message),
+    match: (text: string, pattern: RegExp, message = ''): void => void (pattern.test(text) || fail(`${message} ${text}`)),
+  };
   const seen: string[] = [];
   const target: TextTarget = { textContent: 'Ab' };
   const stop = startTypewriter(target, ['Ab', 'x😀'], { typeMs: 2, deleteMs: 2, holdMs: 4, pauseMs: 2 }, (t) => seen.push(t));

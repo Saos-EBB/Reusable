@@ -1,0 +1,155 @@
+/*
+ * Musik-Knopf mit unsichtbarem YouTube-Player und tanzender Figur (Stil zu youtube-iframe-api-player.ts)
+ *
+ * Wozu:      Zwei Dinge, die nur im CSS lösbar sind: den Player unsichtbar halten, ohne ihn abzuschalten,
+ *            und die Bewegungen der Figur. Das Skript setzt nur Klassen (idle, playing, waking, m-…, turn,
+ *            sleeping), alle Bewegungen stehen hier.
+ * Ablauf:    1. .music-mount schiebt das iframe aus dem Bild.
+ *            2. .dancer.idle: Figur liegt grau am Boden.
+ *            3. .waking: steht auf. .m-*: je eine Dauerschleife. .turn: Übergang. .sleeping: legt sich hin.
+ * Herkunft:  kev.dev: src/music/music.css
+ * Braucht:   nichts.
+ * Starten:   per <link rel="stylesheet"> in der Seite einbinden, siehe Kopf der .ts-Datei.
+ * Geprüft:   ja, am 2026-11-15 mit Playwright (Chromium headless): Mount liegt außerhalb des Sichtfelds und
+ *            ist nicht display:none, die Klassen starten die genannten Animationen.
+ */
+
+:root {
+  /* Müssen zu WAKE_MS, TURN_MS und SLEEP_MS im Skript passen: Das Skript wechselt die Klasse nach genau
+     dieser Zeit. Ist die Animation länger, wird sie abgeschnitten; ist sie kürzer, steht die Figur kurz still. */
+  --wake: 0.9s;
+  --turn: 0.7s;
+  --sleep: 0.7s;
+}
+
+.music-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  position: relative;
+  font: 1rem/1.4 system-ui, sans-serif;
+}
+
+.music-button {
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.music-button[aria-pressed='true'] {
+  background: #222;
+  color: #fff;
+}
+
+/* Der Player muss „sichtbar“ im Sinn des Browsers bleiben. Mit display:none oder Größe 0 lädt bzw. spielt
+   er nicht zuverlässig. Also in voller Größe aus dem Bild schieben. position:fixed, damit er weder das
+   Layout verschiebt noch die Seite scrollbar macht. */
+.music-mount {
+  position: fixed;
+  left: -9999px;
+  top: 0;
+  width: 200px;
+  height: 200px;
+  /* Gesteuert wird nur über den Knopf. Das iframe bleibt aber per Tab erreichbar; wen das stört, setzt
+     nach dem Erzeugen tabindex="-1" auf das iframe. */
+  pointer-events: none;
+}
+
+.music-consent {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 16rem;
+  margin-top: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid #999;
+  background: #fff;
+}
+/* [hidden] verliert gegen jede eigene display-Regel; hier steht keine, die Zeile schützt vor späteren. */
+.music-consent[hidden] {
+  display: none;
+}
+
+/* ---- Figur ---- */
+
+.dancer {
+  width: 3rem;
+  height: 3rem;
+  stroke: currentColor;
+  stroke-width: 5;
+  stroke-linecap: round;
+  fill: none;
+  color: #888;
+  transition: color 0.4s ease;
+}
+.dancer.playing {
+  color: #d2336b;
+}
+
+/* Drehpunkte in Koordinaten der viewBox. Ohne transform-box bezieht sich transform-origin bei SVG-Gruppen
+   je nach Browser auf die eigene Bounding-Box, und die Gelenke säßen falsch. */
+.dancer g,
+.dancer line {
+  transform-box: view-box;
+}
+.dancer .figure,
+.dancer .body { transform-origin: 60px 106px; }
+.dancer .arm-l,
+.dancer .arm-r { transform-origin: 60px 50px; }
+
+/* idle: liegt auf der Seite */
+.dancer.idle .body { transform: rotate(90deg) translate(-8px, 0); }
+
+/* `both`: Vor dem Start gilt der erste, nach dem Ende der letzte Schritt. Ohne das springt die Figur
+   zwischen Animationsende und Klassenwechsel kurz in die Grundhaltung. */
+.dancer.waking .body { animation: wake var(--wake) cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+@keyframes wake {
+  from { transform: rotate(90deg) translate(-8px, 0); }
+  to { transform: none; }
+}
+
+.dancer.sleeping .body { animation: sleep var(--sleep) ease-in both; }
+@keyframes sleep {
+  to { transform: rotate(90deg) translate(-8px, 0); }
+}
+
+/* Übergang zwischen zwei Bewegungen: einmal um die eigene Achse (über scaleX), landet neutral. */
+.dancer.turn .figure { animation: turn var(--turn) ease-in-out both; }
+@keyframes turn {
+  25% { transform: translateY(-10px) scaleX(0.3); }
+  50% { transform: translateY(-14px) scaleX(-1); }
+  75% { transform: translateY(-10px) scaleX(0.3); }
+}
+
+/* Bewegungen laufen als Endlosschleife; wie lange, bestimmt das Skript durch den Klassenwechsel. */
+.dancer.m-bounce .figure { animation: bounce 0.5s ease-in-out infinite alternate; }
+@keyframes bounce {
+  to { transform: translateY(-12px); }
+}
+
+.dancer.m-sway .body { animation: sway 0.8s ease-in-out infinite alternate; }
+@keyframes sway {
+  from { transform: rotate(-14deg); }
+  to { transform: rotate(14deg); }
+}
+
+.dancer.m-wave .arm-l { animation: wave-l 0.4s ease-in-out infinite alternate; }
+.dancer.m-wave .arm-r { animation: wave-r 0.4s ease-in-out infinite alternate; }
+@keyframes wave-l {
+  to { transform: rotate(120deg); }
+}
+@keyframes wave-r {
+  to { transform: rotate(-120deg); }
+}
+
+/* Wer Bewegung reduziert haben will, bekommt nur den Farbwechsel. Das Skript startet den Tänzer dann
+   gar nicht erst; diese Regel ist die Absicherung, falls die Einstellung während des Tanzens wechselt. */
+@media (prefers-reduced-motion: reduce) {
+  .dancer *,
+  .dancer {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,103 @@
+<!--
+  Mehrstufiges Formular (Wizard): Markup
+
+  Wozu:      Gerüst für einen Wizard mit drei Schritten: Pflichtangaben, freiwillige Angaben, Speichern.
+  Ablauf:    1. Jeder Schritt ist ein <section data-step="n">; das Skript blendet genau einen ein.
+             2. Fortschritt als role="progressbar" mit Text „Schritt x von y“.
+             3. Unter jedem Pflichtfeld steht EIN Meldungs-Element (Hinweis oder Fehler), per
+                aria-describedby mit dem Feld verbunden.
+             4. „Weiter“ ist der Submit-Button des Formulars, „Zurück“ ein type="button".
+  Herkunft:  YourBrand: frontend/app/(onboarding)/onboarding/page.tsx; shop00: frontend/app/(app)/shop/checkout/page.tsx
+  Braucht:   onboarding-wizard-formular.css und die aus onboarding-wizard-formular.ts erzeugte .js:
+             npx tsc --target es2022 --module es2022 onboarding-wizard-formular.ts
+  Starten:   nach dem Übersetzen `python3 -m http.server` im Ordner, dann
+             http://localhost:8000/onboarding-wizard-formular.html
+  Geprüft:   ja, am 2026-11-15 mit Playwright 1.63 (headless Chromium), siehe .ts.
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profil anlegen</title>
+  <link rel="stylesheet" href="onboarding-wizard-formular.css">
+</head>
+<body>
+<!-- novalidate: die eingebauten Sprechblasen des Browsers kämen sofort beim Absenden und in eigener
+     Optik. Die Regeln (maxlength, max) bleiben trotzdem als Attribute stehen. -->
+<form id="wizard" class="wizard" novalidate>
+  <div class="progress-wrap">
+    <p id="step-label" class="step-label">Schritt 1 von 3</p>
+    <div class="progress" role="progressbar" aria-labelledby="step-label"
+         aria-valuemin="1" aria-valuemax="3" aria-valuenow="1"><i></i><i></i><i></i></div>
+  </div>
+  <button type="button" id="back" class="back" hidden>‹ Zurück</button>
+
+  <section data-step="1">
+    <h1>Profil anlegen</h1>
+
+    <div class="field">
+      <label for="nickname">Nickname <span aria-hidden="true">*</span></label>
+      <!-- autocomplete-Werte sind genormt: username, current-password, new-password, name,
+           street-address, tel, bday, address-level2 (Ort). Damit füllen Browser und Passwortmanager richtig aus. -->
+      <input id="nickname" name="nickname" type="text" maxlength="30" autocomplete="username"
+             aria-required="true" aria-describedby="nickname-msg">
+      <p id="nickname-msg" class="msg" aria-live="polite" data-hint="3 bis 30 Zeichen, sichtbar für andere."></p>
+    </div>
+
+    <div class="field">
+      <label for="birthdate">Geburtsdatum <span aria-hidden="true">*</span></label>
+      <input id="birthdate" name="birthdate" type="date" autocomplete="bday"
+             aria-required="true" aria-describedby="birthdate-msg">
+      <p id="birthdate-msg" class="msg" aria-live="polite" data-hint="Wird nicht angezeigt, nur dein Alter."></p>
+    </div>
+
+    <div class="field">
+      <label for="city">Ort <span aria-hidden="true">*</span></label>
+      <input id="city" name="city" type="text" maxlength="100" autocomplete="address-level2"
+             aria-required="true" aria-describedby="city-msg">
+      <p id="city-msg" class="msg" aria-live="polite" data-hint=""></p>
+    </div>
+
+    <div class="field">
+      <label for="gender">Geschlecht (freiwillig)</label>
+      <!-- Natives <select> behalten (Tastatur, Mobil-Auswahlrad), nur die Optik ersetzen: siehe .select-wrap in der CSS. -->
+      <div class="select-wrap">
+        <select id="gender" name="gender">
+          <option value="">Keine Angabe</option>
+          <option value="f">Weiblich</option>
+          <option value="m">Männlich</option>
+          <option value="d">Divers</option>
+        </select>
+        <svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      </div>
+    </div>
+
+    <button type="submit" class="primary">Weiter</button>
+  </section>
+
+  <section data-step="2" hidden>
+    <h1>Noch etwas über dich</h1>
+    <fieldset class="chips">
+      <legend>Interessen (freiwillig)</legend>
+      <label><input type="checkbox" name="interest" value="music"><span>Musik</span></label>
+      <label><input type="checkbox" name="interest" value="sport"><span>Sport</span></label>
+      <label><input type="checkbox" name="interest" value="games"><span>Spiele</span></label>
+    </fieldset>
+    <div class="field">
+      <label for="photo">Foto (freiwillig)</label>
+      <input id="photo" name="photo" type="file" accept="image/*">
+    </div>
+    <button type="submit" class="primary">Fertig</button>
+  </section>
+
+  <section data-step="3" hidden>
+    <h1 id="save-status" role="status">Speichern …</h1>
+    <button type="button" id="retry" class="primary" hidden>Nochmal versuchen</button>
+    <!-- Nur Demo: zeigt die Reihenfolge der Server-Aufrufe. -->
+    <ol id="log" class="log"></ol>
+  </section>
+</form>
+<script type="module" src="onboarding-wizard-formular.js"></script>
+</body>
+</html>

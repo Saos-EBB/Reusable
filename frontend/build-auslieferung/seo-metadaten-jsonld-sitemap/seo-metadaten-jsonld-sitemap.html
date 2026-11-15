@@ -1,0 +1,67 @@
+<!--
+SEO als statisches HTML: Meta-Tags, Open Graph, JSON-LD
+
+Wozu:      So sieht das Ergebnis aus, das ein Framework (oder die Funktionen in der .ts nebenan) erzeugt.
+           Als Vorlage für handgeschriebene Seiten und zum Nachschlagen, welches Tag wofür da ist.
+Ablauf:    1. <title> und description: Text im Suchergebnis (Beschreibung höchstens 160 Zeichen).
+           2. canonical: die eine gültige Adresse dieser Seite.
+           3. og:* und twitter:card: Vorschau, wenn der Link geteilt wird. URLs müssen absolut sein.
+           4. JSON-LD: Produktdaten für Suchmaschinen (Preis, Verfügbarkeit).
+           5. robots-Meta nur auf Seiten, die nicht in den Index sollen (hier auskommentiert).
+Herkunft:  shop00: frontend/app/(app)/shop/[id]/page.tsx (dort von Next.js erzeugt)
+Braucht:   nichts
+Starten:   Datei im Browser öffnen; Quelltext ansehen.
+Geprüft:   ja, am 2026-11-15 mit Playwright (Chromium headless): keine Konsolenfehler, JSON-LD per JSON.parse gelesen,
+           Canonical und og:url stimmen überein
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Gehäkelte Mütze · Beispielshop</title>
+  <meta name="description" content="Warme Mütze aus Merinowolle, von Hand gehäkelt. Wird nach Bestellung in etwa zehn Tagen gefertigt.">
+  <link rel="canonical" href="https://shop.example.com/shop/42">
+
+  <!-- Open Graph: Vorschau in Messengern und sozialen Netzen. Relative URLs werden dort nicht aufgelöst. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Beispielshop">
+  <meta property="og:title" content="Gehäkelte Mütze · Beispielshop">
+  <meta property="og:description" content="Warme Mütze aus Merinowolle, von Hand gehäkelt.">
+  <meta property="og:url" content="https://shop.example.com/shop/42">
+  <meta property="og:image" content="https://shop.example.com/media/muetze.jpg">
+  <!-- Große Karte nur mit Bild, sonst "summary". -->
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Nur für Seiten, die nicht gefunden werden sollen (z. B. persönliches Angebot per Direktlink).
+       robots.txt reicht dafür nicht: sie verbietet das Abrufen, nicht das Indexieren.
+  <meta name="robots" content="noindex, nofollow">
+  -->
+
+  <!-- Strukturierte Daten. "availability" nimmt nur schema.org-URLs: InStock, OutOfStock, MadeToOrder, …
+       Wird der Inhalt aus Daten erzeugt, muss "<" als < geschrieben werden, damit ein "</script>"
+       im Text das Tag nicht beendet (siehe "Tipp: <b>" unten). -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": "Gehäkelte Mütze",
+    "description": "Warme Mütze aus Merinowolle. Tipp: <b>handwarm waschen</b>.",
+    "image": ["https://shop.example.com/media/muetze.jpg"],
+    "brand": { "@type": "Brand", "name": "Beispielshop" },
+    "offers": {
+      "@type": "Offer",
+      "priceCurrency": "EUR",
+      "price": "24.50",
+      "availability": "https://schema.org/MadeToOrder",
+      "url": "https://shop.example.com/shop/42"
+    }
+  }
+  </script>
+</head>
+<body>
+  <h1>Gehäkelte Mütze</h1>
+  <p>24,50 €, wird nach Bestellung gefertigt.</p>
+</body>
+</html>

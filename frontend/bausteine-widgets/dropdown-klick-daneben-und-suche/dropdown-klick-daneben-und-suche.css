@@ -1,0 +1,86 @@
+/*
+ * Dropdown und Autocomplete (Stil zu dropdown-klick-daneben-und-suche.html)
+ *
+ * Wozu:      Aufklappende Listen, die über dem restlichen Inhalt liegen, ohne das Layout zu verschieben.
+ * Ablauf:    1. Der Container ist `position: relative` und damit Bezugspunkt.
+ *            2. Die Liste ist `position: absolute` direkt darunter und bekommt einen z-index.
+ *            3. Der gewählte Vorschlag wird über aria-selected eingefärbt, nicht über eine eigene Klasse.
+ * Herkunft:  YourBrand: frontend/components/ui/CityAutocomplete.tsx, frontend/components/nav/StatusPicker.tsx
+ *            (dort Tailwind-Klassen); Hinweis zum Stapelkontext: b2b-cv: lib/site/ThemeButton.tsx
+ * Braucht:   nichts.
+ * Starten:   wird von dropdown-klick-daneben-und-suche.html eingebunden.
+ * Geprüft:   ja, am 2026-11-15 mit Playwright (Chromium headless): die offene Liste liegt über dem
+ *            folgenden Absatz und verschiebt ihn nicht.
+ */
+body {
+  font: 1rem/1.5 system-ui, sans-serif;
+  max-width: 32rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.dropdown,
+.autocomplete {
+  position: relative; /* Bezugspunkt für die absolut positionierte Liste */
+  display: inline-block;
+  margin-bottom: 1rem;
+}
+
+.autocomplete input,
+.dropdown > button {
+  font: inherit;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #888;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.dropdown [role='menu'],
+.autocomplete [role='listbox'] {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  /* Der z-index wirkt nur innerhalb des eigenen Stapelkontexts. Hat ein Vorfahr transform, filter,
+     opacity < 1 oder einen eigenen z-index (typisch: ein klebender Seitenkopf), bleibt die Liste darin
+     gefangen und kann von späteren Bereichen der Seite überdeckt werden, egal wie hoch die Zahl ist.
+     Dann muss die Liste aus dem Vorfahr heraus: an <body> hängen und per getBoundingClientRect
+     positionieren (so macht es die React-Fassung mit einem Portal). */
+  z-index: 10;
+  min-width: 100%;
+  max-height: 12rem;
+  overflow-y: auto;
+  margin: 0.25rem 0 0;
+  padding: 0.25rem;
+  list-style: none;
+  border: 1px solid #888;
+  border-radius: 0.5rem;
+  background: #fff;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
+}
+
+/* Die Regeln oben setzen kein display, aber sobald jemand eines ergänzt (flex, grid), würde das Attribut
+   `hidden` nicht mehr wirken. Diese Zeile hält das Schließen verlässlich. */
+[hidden] {
+  display: none !important;
+}
+
+[role='menuitem'],
+[role='option'] {
+  display: block;
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  border: 0;
+  border-radius: 0.35rem;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+[role='menuitem']:hover,
+[role='menuitem']:focus-visible,
+[role='option']:hover,
+[role='option'][aria-selected='true'] {
+  background: #0b5cad;
+  color: #fff;
+}

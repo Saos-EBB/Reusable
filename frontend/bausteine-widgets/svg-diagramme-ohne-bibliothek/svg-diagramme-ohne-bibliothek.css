@@ -1,0 +1,129 @@
+/*
+ * Diagramme als reines SVG: Farb-Tokens und Karten
+ *
+ * Wozu:      Alle Diagrammfarben an einer Stelle, je einmal für dunkel und hell. Die Diagramme
+ *            verweisen nur auf var(--viz-N); beim Themenwechsel muss nichts neu gezeichnet werden.
+ * Ablauf:    1. :root legt vier Reihenfarben, die Leerfarbe und die Flächen-/Textfarben fest.
+ *            2. Die helle Fassung überschreibt dieselben Namen.
+ *            3. SVG-Teile bekommen ihre Farbe über Klassen (.grid, .axis, .dot), nicht über Attribute.
+ * Herkunft:  YourBrand: frontend/app/globals.css (--viz-*), frontend/components/analytics/charts.tsx
+ * Braucht:   nichts. Gehört zu svg-diagramme-ohne-bibliothek.html und .ts.
+ * Starten:   siehe svg-diagramme-ohne-bibliothek.html.
+ * Geprüft:   ja, am 2026-11-15 mit Playwright 1.63 (headless Chromium), siehe .ts. Die Farbwerte sind
+ *            aus dem Original übernommen (dort laut Kommentar auf Farbfehlsichtigkeit geprüft);
+ *            hier nicht erneut gemessen.
+ */
+
+:root {
+  color-scheme: dark;
+  --surface: #1d1b20;
+  --page: #141218;
+  --line: #49454f;
+  --text: #e6e0e9;
+  --text-muted: #cac4d0;
+  /* Reihenfarben in fester Reihenfolge: Reihe 1 ist immer --viz-1. Nicht nach Geschmack mischen,
+     die Abstände zueinander und zum Grund sind das, was geprüft wurde. */
+  --viz-1: #3987e5;
+  --viz-2: #d95926;
+  --viz-3: #199e70;
+  --viz-4: #c98500;
+  --viz-empty: #2b2930; /* Zelle/Spur ohne Wert */
+}
+
+/* Hell hat eigene Werte, nicht nur „dieselben Farben auf Weiß“: auf hellem Grund braucht es
+   andere Helligkeiten für denselben Kontrast. */
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --surface: #ffffff;
+    --page: #f4f2f8;
+    --line: #cac4d0;
+    --text: #1d1b20;
+    --text-muted: #49454f;
+    --viz-1: #2a78d6;
+    --viz-2: #eb6834;
+    --viz-3: #1baf7a;
+    --viz-4: #eda100;
+    --viz-empty: #ece6f0;
+  }
+}
+
+body { margin: 0; padding: 1rem; background: var(--page); color: var(--text); font-family: system-ui, sans-serif; }
+
+.dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; max-width: 1100px; margin: 0 auto; }
+.wide { grid-column: 1 / -1; }
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  /* Rasterkinder schrumpfen ohne min-width: 0 nicht unter ihre Inhaltsbreite. Dann würde das einmal
+     gezeichnete SVG die Karte offen halten und sie könnte nie wieder schmaler werden. */
+  min-width: 0;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+.card header { display: flex; justify-content: space-between; align-items: start; gap: 1rem; }
+.card h2 { margin: 0; font-size: 0.9rem; }
+.toggle { border: 0; background: none; padding: 0; color: var(--text-muted); font: inherit; font-size: 0.75rem; text-decoration: underline; cursor: pointer; }
+[hidden] { display: none !important; }
+
+/* Zeichenfläche: Bezugspunkt für den Tooltip. overflow hidden, damit ein beim Verkleinern noch zu
+   breites SVG die Messung nicht verfälscht. */
+.plot { position: relative; overflow: hidden; }
+.plot svg { display: block; }
+
+/* SVG-Teile */
+.grid { stroke: var(--line); stroke-width: 1; opacity: 0.6; }       /* Haarlinien, die Daten sollen führen */
+.axis { fill: var(--text-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.dot { stroke: var(--surface); stroke-width: 2; }                     /* Ring in Flächenfarbe trennt Punkt und Linie */
+.hit { fill: transparent; }
+.guide { stroke: var(--text-muted); stroke-width: 1; opacity: 0; }
+.slot .dot { opacity: 0; }
+.slot:hover .guide { opacity: 0.5; }
+.slot:hover .dot { opacity: 1; }
+/* Beim Überfahren treten die anderen Säulen zurück. :has ist nur Zugabe; ohne bleibt alles voll sichtbar. */
+.columns:has(.slot:hover) .slot:not(:hover) .bar { opacity: 0.55; }
+.cell:hover { stroke: var(--text); stroke-width: 1.5; }
+
+.tip {
+  position: absolute;
+  z-index: 1;
+  min-width: 120px;
+  padding: 0.4rem 0.6rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.25);
+  font-size: 0.75rem;
+  /* Sonst liegt der Tooltip unter dem Zeiger, das Ziel verliert den Hover und es flackert. */
+  pointer-events: none;
+}
+.tip small { display: block; color: var(--text-muted); }
+
+.legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0; padding: 0; list-style: none; font-size: 0.75rem; color: var(--text-muted); }
+.legend i { display: inline-block; width: 0.6rem; height: 0.6rem; margin-right: 0.35rem; border-radius: 2px; }
+
+/* Kennzahl */
+.kpi .label { margin: 0; font-size: 0.75rem; color: var(--text-muted); }
+.kpi .label b { color: var(--text); }
+.kpi-row { display: flex; justify-content: space-between; align-items: end; }
+.kpi .value { margin: 0; font-size: 2rem; font-weight: 600; line-height: 1; }
+
+/* Funnel */
+.funnel { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.funnel-row { display: flex; gap: 0.5rem; align-items: baseline; font-size: 0.75rem; color: var(--text-muted); }
+.funnel-row span:first-child { flex: 1; }
+.funnel-row b { color: var(--text); font-variant-numeric: tabular-nums; }
+.funnel-track { height: 1.25rem; margin-top: 0.25rem; background: var(--viz-empty); border-radius: 0.375rem; overflow: hidden; }
+.funnel-track div { height: 100%; border-radius: 0 0.375rem 0.375rem 0; }
+
+/* Tabellenansicht */
+.table-wrap { max-height: 18rem; overflow: auto; border: 1px solid var(--line); border-radius: 0.5rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.75rem; }
+th { position: sticky; top: 0; background: var(--surface); color: var(--text-muted); font-weight: 500; }
+th, td { padding: 0.4rem 0.75rem; text-align: right; font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; }
+tbody tr { border-top: 1px solid var(--line); }

@@ -1,0 +1,51 @@
+<!doctype html>
+<!--
+  Dropdown und Autocomplete: außen klicken schließt, Suche mit Verzögerung (Demo-Seite)
+
+  Wozu:      Markup zu dropdown-klick-daneben-und-suche.ts: ein Menü-Knopf und ein Suchfeld mit Vorschlägen.
+  Ablauf:    1. Menü: Knopf öffnet; Klick daneben, Escape oder eine Auswahl schließen.
+             2. Suche: ab zwei Buchstaben erscheinen nach kurzer Pause Vorschläge; Pfeiltasten und Enter
+                oder die Maus wählen aus.
+  Herkunft:  YourBrand: frontend/components/ui/CityAutocomplete.tsx, frontend/components/nav/StatusPicker.tsx
+  Braucht:   dropdown-klick-daneben-und-suche.css und .js (aus der .ts-Datei erzeugt).
+  Starten:   npx tsc --target es2022 --module es2022 dropdown-klick-daneben-und-suche.ts
+             python3 -m http.server 8080   # http://localhost:8080/dropdown-klick-daneben-und-suche.html
+  Geprüft:   ja, am 2026-11-15 mit Playwright (Chromium headless), keine Konsolenfehler
+-->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dropdown und Autocomplete</title>
+  <link rel="stylesheet" href="dropdown-klick-daneben-und-suche.css">
+</head>
+<body>
+  <h1>Dropdown und Autocomplete</h1>
+
+  <!-- Knopf und Menü liegen im selben Container: Alles darin gilt als „innen“. -->
+  <div class="dropdown" id="status-picker">
+    <button type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="status-menu">Status wählen</button>
+    <div id="status-menu" role="menu" hidden>
+      <button type="button" role="menuitem">Online</button>
+      <button type="button" role="menuitem">Abwesend</button>
+      <button type="button" role="menuitem">Nicht stören</button>
+    </div>
+  </div>
+
+  <br>
+
+  <div class="autocomplete" id="city">
+    <label for="city-input">Stadt</label><br>
+    <!-- autocomplete="off": sonst legt der Browser seine eigenen Vorschläge über unsere Liste.
+         role="combobox" + aria-controls verbinden Feld und Liste für Screenreader. -->
+    <input id="city-input" type="text" autocomplete="off" role="combobox" aria-autocomplete="list"
+           aria-expanded="false" aria-controls="city-list" placeholder="z. B. Be">
+    <ul id="city-list" role="listbox" hidden></ul>
+  </div>
+
+  <p id="chosen">Noch nichts gewählt.</p>
+  <p id="below">Dieser Absatz steht unter den Feldern. Die offenen Listen legen sich darüber.</p>
+
+  <script type="module" src="dropdown-klick-daneben-und-suche.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+/*
+ * Vorlese-Knopf (Stil zu vorlesen-web-speech.html)
+ *
+ * Wozu:      Der Knopf zeigt seinen Zustand über das Attribut aria-pressed. Das CSS hängt an genau
+ *            diesem Attribut, so gibt es keine zweite Zustandsklasse, die auseinanderlaufen kann.
+ * Ablauf:    1. Grundstil des Knopfes.
+ *            2. [hidden] wieder wirksam machen (siehe Kommentar).
+ *            3. Gedrückter Zustand: gefüllt, mit Stopp-Quadrat statt Lautsprecher.
+ * Herkunft:  YourBrand: frontend/components/assist/ReadAloud.tsx (dort Tailwind-Klassen)
+ * Braucht:   nichts.
+ * Starten:   wird von vorlesen-web-speech.html eingebunden.
+ * Geprüft:   ja, am 2026-11-15 mit Playwright (Chromium headless): versteckter Knopf hat display none,
+ *            gedrückter Knopf die gefüllte Farbe.
+ */
+:root {
+  --accent: #0b5cad;
+  --on-accent: #fff;
+}
+
+body {
+  font: 1.125rem/1.6 system-ui, sans-serif;
+  max-width: 40rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+.read-aloud {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Das Attribut `hidden` ist nur `display: none` aus dem Browser-Stylesheet. Die Regel oben setzt display
+   neu und würde den Knopf trotz `hidden` zeigen. Diese Zeile stellt das Verstecken wieder her. */
+.read-aloud[hidden] {
+  display: none;
+}
+
+/* Symbol per CSS, damit der Text des Knopfes rein der Name bleibt (Screenreader lesen ::before je nach
+   Browser mit; ein leeres Kästchen bzw. Dreieck aus Rahmen wird nicht vorgelesen). */
+.read-aloud::before {
+  content: '';
+  border-left: 0.7em solid currentColor;
+  border-block: 0.45em solid transparent;
+}
+
+.read-aloud[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.read-aloud[aria-pressed='true']::before {
+  width: 0.8em;
+  height: 0.8em;
+  border: 0;
+  background: currentColor;
+}
+
+/* Sichtbarer Fokus für Tastaturbedienung. */
+.read-aloud:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
