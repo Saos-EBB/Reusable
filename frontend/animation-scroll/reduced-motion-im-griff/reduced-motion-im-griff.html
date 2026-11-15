@@ -1,0 +1,51 @@
+<!doctype html>
+<!--
+  `prefers-reduced-motion` ernst nehmen: laufend beobachten, Bewegung nur auf Anfrage, Test-Schalter
+
+  Wozu:      Wer im Betriebssystem „Bewegung reduzieren" einschaltet, soll keine Animation
+             ungefragt sehen. Drei Dinge gehen dabei regelmäßig schief: Die Einstellung wird
+             nur einmal beim Laden gelesen; Knöpfe, die eine Bewegung auslösen sollen, sind
+             dann tot; und als Entwickler mit gesetzter Einstellung sieht man die echten
+             Animationen nie. Diese Seite zeigt alle drei Lösungen.
+  Ablauf:    1. Diese Datei: eine Canvas-Animation mit Knopf, ein CSS-animiertes Element.
+             2. reduced-motion-im-griff.css: Reduced-Motion-Regeln, abschaltbar über eine Klasse.
+             3. reduced-motion-im-griff.ts: Einstellung beobachten, Schleife steuern, Test-Schalter.
+             (reduced-motion-im-griff.tsx ist dieselbe Logik als React-Komponente.)
+  Herkunft:  monorepo/frontend/b2b-cv: lib/site/WireGrid.tsx;
+             monorepo/frontend/kev-dev: src/main.ts (force-motion), src/style.css
+  Braucht:   nichts zur Laufzeit; zum Bauen TypeScript (geprüft mit tsc 6.0.2).
+  Starten:   npx tsc --target es2022 --module es2022 reduced-motion-im-griff.ts
+             dann reduced-motion-im-griff.html öffnen. Zum Ausprobieren in den Chrome-DevTools:
+             Rendering → „Emulate CSS media feature prefers-reduced-motion". Mit `?motion`
+             an der Adresse laufen die Animationen trotz Einstellung.
+  Geprüft:   ja, am 2026-11-15 mit Playwright (headless Chromium, emulateMedia): Standbild unter
+             „reduce", Knopf startet trotzdem, Umschalten der Einstellung wirkt ohne Neuladen,
+             `?motion` schaltet alles frei, außerhalb des Bildes pausiert die Schleife.
+-->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reduced Motion im Griff</title>
+  <link rel="stylesheet" href="reduced-motion-im-griff.css">
+  <!-- Der Test-Schalter muss vor dem ersten Zeichnen gesetzt sein, sonst gilt für einen
+       Moment die Reduced-Motion-Regel und Animationen starten sichtbar verspätet. -->
+  <script>
+    if (new URLSearchParams(location.search).has('motion')) {
+      document.documentElement.classList.add('force-motion');
+    }
+  </script>
+</head>
+<body>
+  <main>
+    <p><span class="badge" aria-hidden="true"></span> CSS-Animation (pulsiert)</p>
+    <canvas id="scene" width="320" height="320"></canvas>
+    <p>
+      <button id="toggle" type="button" aria-pressed="false">Drehen</button>
+      <span id="state" role="status"></span>
+    </p>
+  </main>
+  <div class="spacer"></div>
+  <script src="reduced-motion-im-griff.js"></script>
+</body>
+</html>

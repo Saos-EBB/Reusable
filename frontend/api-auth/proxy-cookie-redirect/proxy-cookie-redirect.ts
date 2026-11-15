@@ -13,10 +13,13 @@
  *            node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/proxy.md)
  * Braucht:   next (geprüft mit 16.4.6). Ab Next 16 heißt die Datei `proxy.ts` und exportiert `proxy`;
  *            bis Next 15 hieß sie `middleware.ts` mit dem Export `middleware`. Der Inhalt ist gleich.
- * Starten:   Im Projekt als `proxy.ts` neben `app/` ablegen (Demo-Block am Ende weglassen).
- *            Demo: in einem Ordner mit installiertem next:  node proxy-cookie-redirect.ts
- * Geprüft:   ja, am 2026-11-15 mit node proxy-cookie-redirect.ts (Node 22, next 16.4.6): die Demo ruft
- *            proxy() mit echten NextRequest-Objekten auf. Nicht in einem laufenden Next-Server geprüft.
+ * Starten:   Im Projekt als `proxy.ts` neben `app/` (oder in `src/`) ablegen, dann `npm run dev`.
+ *            Keine Demo in der Datei: Next lädt sie als Ganzes, ein Testaufruf gehört in eine Testdatei:
+ *              const res = proxy(new NextRequest('https://app.example.com/dashboard'))
+ *              res.headers.get('location')  // Umleitungsziel, null beim Durchlassen
+ * Geprüft:   ja, am 2026-11-15: tsc --strict, dann mit esbuild gebündelt und proxy() mit echten
+ *            NextRequest-Objekten aufgerufen (Node 22, next 16.4.6; sechs Fälle mit und ohne Cookie).
+ *            Nicht in einem laufenden Next-Server geprüft.
  */
 import { NextResponse, type NextRequest } from 'next/server'
 
@@ -67,29 +70,4 @@ export function proxy(request: NextRequest) {
 // _next/static und Bilder. `/dashboard/:path*` trifft auch `/dashboard` selbst.
 export const config = {
   matcher: ['/dashboard/:path*', '/profile/:path*', '/settings/:path*', '/login', '/register'],
-}
-
-// ---------------------------------------------------------------------------------------------
-// Demo (gehört nicht ins Projekt): läuft nur, wenn die Datei direkt mit node gestartet wird.
-// ---------------------------------------------------------------------------------------------
-const argv = (globalThis as { process?: { argv: string[] } }).process?.argv ?? []
-if (argv[1]?.endsWith('proxy-cookie-redirect.ts')) {
-  const { NextRequest: Request } = await import('next/server')
-  const visit = (path: string, cookie?: string) => {
-    const request = new Request('https://app.example.com' + path, cookie ? { headers: { cookie } } : undefined)
-    // Umleitungen tragen das Ziel im Header `location`, ein Durchlassen hat keinen.
-    return proxy(request).headers.get('location')
-  }
-  const expect = (actual: string | null, wanted: string | null) => {
-    if (actual !== wanted) throw new Error(`erwartet ${wanted}, bekommen ${actual}`)
-  }
-  const cookie = `${SESSION_COOKIE}=abc`
-
-  expect(visit('/dashboard'), 'https://app.example.com/login?next=%2Fdashboard')
-  expect(visit('/profile/edit?tab=2'), 'https://app.example.com/login?next=%2Fprofile%2Fedit%3Ftab%3D2')
-  expect(visit('/profile/edit', cookie), null)
-  expect(visit('/profiles-export'), null) // gleicher Anfang, aber kein geschützter Pfad
-  expect(visit('/login', cookie), 'https://app.example.com/dashboard')
-  expect(visit('/login'), null)
-  console.log('ok: Umleitung zum Login mit next, Durchlassen mit Cookie, Login mit Cookie zur Startseite')
 }

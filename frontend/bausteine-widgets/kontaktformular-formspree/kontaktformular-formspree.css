@@ -1,0 +1,115 @@
+/*
+ * Kontaktformular: Unterstrich-Felder, Budget-Buttons, Select als Platzhalter
+ *
+ * Wozu:      Gestaltung des Formulars: alle Felder als Linie statt Kasten, eine Button-Gruppe für die
+ *            Budget-Auswahl und ein Select, das unausgefüllt so blass ist wie ein Platzhalter.
+ * Ablauf:    1. Gemeinsame Grundregel für input, select, textarea.
+ *            2. .budget-btn.active markiert die gewählte Stufe (vom Skript gesetzt).
+ *            3. select.has-value (vom Skript nach der Auswahl gesetzt) hebt die Platzhalterfarbe auf.
+ * Herkunft:  SAOS.ME: CSS/form.css
+ * Braucht:   nichts. Gehört zu kontaktformular-formspree.html und .js.
+ * Starten:   kontaktformular-formspree.html im Browser öffnen.
+ * Geprüft:   ja, am 2026-11-15 mit Playwright 1.63 (headless Chromium), siehe .html.
+ */
+
+:root {
+  --accent: mediumpurple;
+  --line: rgba(147, 112, 219, 0.5);
+  --placeholder: rgba(255, 255, 255, 0.45);
+  --bg: #15131c;
+}
+
+body { margin: 0; background: var(--bg); font-family: system-ui, sans-serif; }
+main { display: grid; place-items: center; min-height: 100vh; padding: 1rem; }
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  max-width: 420px;
+}
+
+/* Im Original stand hier auch `form button` mit drin; dadurch erbten die Budget-Buttons width: 100%
+   und mussten es wieder überschreiben. Buttons bekommen deshalb eigene Regeln. */
+.contact-form input,
+.contact-form select,
+.contact-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.8rem 0;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  color: var(--accent);
+  font: inherit;          /* Formularfelder erben die Schrift nicht von selbst */
+  font-size: 1.25rem;
+  transition: border-color 0.2s ease;
+}
+
+/* outline: none ohne Ersatz nimmt Tastaturnutzern den Fokus. Hier ersetzt die kräftige Linie ihn. */
+.contact-form input:focus-visible,
+.contact-form select:focus-visible,
+.contact-form textarea:focus-visible {
+  outline: none;
+  border-bottom: 2px solid var(--accent);
+}
+
+.contact-form ::placeholder { color: var(--placeholder); opacity: 1; }
+
+.contact-form select { color: var(--placeholder); cursor: pointer; }
+.contact-form select.has-value { color: var(--accent); }
+/* Die aufgeklappte Liste zeichnet das Betriebssystem; ohne eigenen Hintergrund wäre dort
+   heller Text auf weißem Grund. */
+.contact-form select option { background: #333; color: #eee; }
+
+.contact-form textarea {
+  line-height: 1.4;  /* feste Zeilenhöhe: das Skript rechnet damit den 15-Zeilen-Deckel aus */
+  resize: none;      /* die Höhe steuert das Skript */
+  overflow-y: hidden;
+}
+
+.budget-group {
+  display: flex;
+  gap: 1rem;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.budget-btn {
+  flex: 1;
+  padding: 0.4rem 1rem;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  color: var(--placeholder);
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+.budget-btn:hover,
+.budget-btn.active { border-color: var(--accent); color: var(--accent); }
+.budget-btn.active { background: rgba(147, 112, 219, 0.15); }
+
+.contact-form button[type="submit"] {
+  margin-top: 0.5rem;
+  padding: 0.8rem;
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font: inherit;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+.contact-form button[type="submit"]:hover { background: var(--accent); color: var(--bg); }
+
+.contact-form button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Honeypot: nicht display:none (manche Bots überspringen das), sondern aus dem Bild geschoben. */
+.visually-hidden {
+  position: absolute !important;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+}

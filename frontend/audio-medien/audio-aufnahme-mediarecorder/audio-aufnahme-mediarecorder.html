@@ -1,0 +1,39 @@
+<!doctype html>
+<!--
+  Audio im Browser aufnehmen mit MediaRecorder (Demo-Seite)
+
+  Wozu:      Oberfläche zum Muster aus audio-aufnahme-mediarecorder.ts: ein Knopf nimmt auf und stoppt,
+             die Aufnahme lässt sich anhören und an eine Server-Funktion schicken.
+  Ablauf:    1. „Aufnehmen“ fragt nach dem Mikrofon und startet; der Knopf zählt die Sekunden mit.
+             2. Nach 15 Sekunden oder einem zweiten Klick endet die Aufnahme, der Player erscheint.
+             3. „Senden“ schickt Wort, MIME-Typ und Base64-Daten per POST an /api/send.
+  Herkunft:  oskalizer: web/public/index.html; YourBrand.0.1: frontend/src/pages/profile/AudioRecorder.tsx
+  Braucht:   audio-aufnahme-mediarecorder.js (aus der .ts-Datei erzeugt); für „Senden“ die Funktion aus
+             audio-aufnahme-mediarecorder.mailfunktion.js unter /api/send. https oder localhost.
+  Starten:   npx tsc --target es2022 --module es2022 audio-aufnahme-mediarecorder.ts
+             python3 -m http.server 8080   # http://localhost:8080/audio-aufnahme-mediarecorder.html
+  Geprüft:   ja, am 2026-11-15 mit Playwright (Chromium headless, künstliches Mikrofon), keine Konsolenfehler
+-->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Audio aufnehmen</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem; max-width: 30rem; }
+    label, audio, p { display: block; margin: 1rem 0; }
+    input, button { font: inherit; padding: .5rem .8rem; }
+    #message { min-height: 1.5em; }
+  </style>
+</head>
+<body>
+  <h1>Audio aufnehmen</h1>
+  <label>Wort <input id="word" value="Affe" maxlength="40"></label>
+  <button id="record" type="button">● Aufnehmen</button>
+  <!-- hidden, bis es etwas zu hören gibt; controls, damit man vor dem Senden prüfen kann -->
+  <audio id="preview" controls hidden></audio>
+  <button id="send" type="button" disabled>Senden</button>
+  <p id="message" role="status"></p>
+  <script type="module" src="audio-aufnahme-mediarecorder.js"></script>
+</body>
+</html>

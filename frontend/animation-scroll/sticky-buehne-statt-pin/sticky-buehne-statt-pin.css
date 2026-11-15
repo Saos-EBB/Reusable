@@ -1,0 +1,52 @@
+/*
+ * Sticky-Bühne statt Pin: Spur und Bühne
+ *
+ * Wozu:      Das eigentliche "Anpinnen" passiert hier, ganz ohne JavaScript.
+ * Ablauf:    1. `.track` ist höher als der Bildschirm. Der Überhang ist die Scroll-Strecke,
+ *               über die die Bühne stehen bleibt (220vh Spur - 100vh Bühne = 120vh Strecke).
+ *            2. `.stage` ist bildschirmhoch und `position: sticky; top: 0`: Sie klebt oben,
+ *               solange ihre Spur durchscrollt, und fährt am Ende mit der Spur hinaus.
+ *            3. Die Szene liest nur noch die Variable --progress (0..1), die das Script setzt.
+ * Herkunft:  kev.dev: src/contact/skull/skull.css (.contact--track, .contact-stage)
+ * Braucht:   nichts.
+ * Starten:   sticky-buehne-statt-pin.html öffnen (bindet diese Datei ein).
+ * Geprüft:   ja, am 2026-11-15 mit Playwright (headless Chromium) über die HTML-Seite.
+ */
+
+body { margin: 0; font: 18px/1.5 system-ui, sans-serif; background: #10131a; color: #e8edf3; }
+.plain { height: 100vh; display: grid; place-items: center; }
+
+/* vh, nicht svh/dvh: Auf Handys ändert sich dvh, wenn die Adressleiste ein- und ausfährt.
+   Die Spur würde beim Scrollen ihre Länge ändern und der Fortschritt springen. */
+.track { height: 220vh; }
+
+/* Sticky wirkt nur, wenn KEIN Vorfahre `overflow: hidden/auto/scroll` hat (auch nicht
+   <body> oder ein Wrapper): Sonst klebt die Bühne an diesem Vorfahren statt am Fenster,
+   also sichtbar gar nicht. Zum Abschneiden stattdessen `overflow: clip` verwenden. */
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  --progress: 0;
+}
+
+/* Die Szene: eine Scheibe, die mit dem Fortschritt heranwächst. Nur transform/opacity. */
+.disc {
+  grid-area: 1 / 1;
+  width: 20vmin; height: 20vmin;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #b9a5ff, #5b3fd6);
+  transform: scale(calc(0.2 + var(--progress) * 3));
+  opacity: calc(0.2 + var(--progress) * 0.8);
+}
+.readout { grid-area: 1 / 1; position: relative; font-variant-numeric: tabular-nums; }
+
+/* Ohne Bewegung keine Spur: Die Bühne ist ein normaler, bildschirmhoher Abschnitt
+   und zeigt gleich den Endzustand. */
+@media (prefers-reduced-motion: reduce) {
+  .track { height: auto; }
+  .stage { position: static; --progress: 1 !important; }
+}

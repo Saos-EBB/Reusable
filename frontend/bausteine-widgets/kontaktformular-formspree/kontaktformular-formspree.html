@@ -1,0 +1,67 @@
+<!--
+  Kontaktformular ohne eigenes Backend (Formspree)
+
+  Wozu:      Eine statische Seite soll Nachrichten annehmen, ohne dass ein eigener Server Mails verschickt.
+             Das Formular postet direkt an einen Formulardienst (Formspree), der die Mail zustellt.
+  Ablauf:    1. <form action="https://formspree.io/f/<ID>" method="POST">: der Browser sendet selbst, kein fetch.
+             2. Jedes Feld mit name-Attribut landet in der Mail; Felder ohne name werden nicht gesendet.
+             3. Auswahl-Buttons schreiben ihren Wert per Skript in ein verstecktes Input (name="budget").
+             4. Pflichtfelder prüft der Browser (required, minlength, type="email").
+  Herkunft:  SAOS.ME: HTML/contact.html, JavaScript/Form.js, CSS/form.css
+  Braucht:   Formspree-Konto und eine Formular-ID (unten YOUR_FORM_ID ersetzen); kontaktformular-formspree.css
+             und .js im selben Ordner.
+  Starten:   Datei im Browser öffnen. Absenden funktioniert erst mit echter Formular-ID.
+  Geprüft:   ja, am 2026-11-15 mit Playwright 1.63 (headless Chromium): Budget-Button füllt das versteckte
+             Feld und sendet nicht ab, Textarea wächst bis zum Deckel, Select wechselt die Farbe, der
+             abgefangene POST enthält name, email, reference, budget, message. Echter Versand an
+             Formspree nicht geprüft (Anfrage im Test abgefangen).
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kontakt</title>
+  <link rel="stylesheet" href="kontaktformular-formspree.css">
+</head>
+<body>
+<main>
+  <form class="contact-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+    <!-- Sichtbare Labels fehlten im Original (nur Platzhalter). Platzhalter verschwinden beim Tippen
+         und werden von Screenreadern nicht verlässlich vorgelesen, darum aria-label. -->
+    <input type="text" name="name" placeholder="Name" aria-label="Name" autocomplete="name" required>
+    <!-- name="email": Formspree setzt daraus die Antwortadresse der Mail. -->
+    <input type="email" name="email" placeholder="E-Mail" aria-label="E-Mail" autocomplete="email" required>
+
+    <!-- Erste Option: disabled + selected + hidden wirkt wie ein Platzhalter, ist aber nicht wählbar.
+         value="" sorgt dafür, dass ohne Auswahl ein leerer Wert gesendet wird. -->
+    <select name="reference" aria-label="Betreff">
+      <option value="" disabled selected hidden>Betreff</option>
+      <option value="job">Jobangebot</option>
+      <option value="bug">Fehlermeldung</option>
+      <option value="other">Sonstiges</option>
+    </select>
+
+    <div class="budget-group" role="group" aria-label="Budget">
+      <!-- Fallstrick: Ein <button> im Formular ist ohne type ein Submit-Button. Ohne type="button"
+           würde jeder Klick auf ein Budget das Formular abschicken. -->
+      <button type="button" class="budget-btn" data-value="1k-3k" aria-pressed="false">1k – 3k</button>
+      <button type="button" class="budget-btn" data-value="3k-5k" aria-pressed="false">3k – 5k</button>
+      <button type="button" class="budget-btn" data-value="5k+" aria-pressed="false">5k+</button>
+      <!-- Buttons haben keinen Formularwert; das versteckte Input trägt die Auswahl in den POST. -->
+      <input type="hidden" name="budget" id="budget-input">
+    </div>
+
+    <textarea name="message" placeholder="Nachricht (mind. 15 Zeichen)" aria-label="Nachricht"
+              rows="3" minlength="15" required></textarea>
+
+    <!-- Honeypot von Formspree: Bots füllen jedes Feld aus, Menschen sehen es nicht.
+         Ist _gotcha gefüllt, verwirft der Dienst die Nachricht. -->
+    <input type="text" name="_gotcha" class="visually-hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+    <button type="submit">Senden</button>
+  </form>
+</main>
+<script src="kontaktformular-formspree.js"></script>
+</body>
+</html>

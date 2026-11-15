@@ -1,0 +1,41 @@
+<!doctype html>
+<!--
+  Tastenanschläge als Impuls: Hintergrund dreht sich mit Schwung und Reibung
+
+  Wozu:      Kleine Rückmeldung beim Ausfüllen eines Formulars: Jeder Tastendruck gibt dem
+             Hintergrund einen Stoß, danach läuft er aus. Demo-Seite für das Muster
+             „Impuls + Dämpfung" in tippen-treibt-animation.js.
+  Ablauf:    1. Formularfelder liegen über einem dekorativen Hintergrund-Element.
+             2. Das Script hört auf Tastendrücke in den Feldern und dreht den Hintergrund.
+  Herkunft:  SAOS.ME: JavaScript/ContactVideo.js (dort dreht sich ein Hintergrund-Video)
+  Braucht:   nichts.
+  Starten:   tippen-treibt-animation.html im Browser öffnen und in ein Feld tippen.
+  Geprüft:   ja, am 2026-11-15 mit Playwright (headless Chromium): Tippen dreht den Hintergrund,
+             danach kommt er zur Ruhe und die Schleife hält an, keine Konsolenfehler.
+-->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tippen treibt Animation</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; overflow: hidden;
+           font: 18px/1.5 system-ui, sans-serif; background: #10131a; color: #e8edf3; }
+    /* Dekoration: liegt hinter dem Formular und nimmt keine Klicks an. */
+    #spinner { position: fixed; top: 50%; left: 50%; width: 60vmin; height: 60vmin; margin: -30vmin 0 0 -30vmin;
+               border-radius: 20%; background: conic-gradient(#39435a, #7b61ff, #39435a);
+               opacity: 0.5; pointer-events: none; will-change: transform; }
+    form { position: relative; display: grid; gap: 0.75rem; width: min(22rem, 90vw); }
+    input, textarea { font: inherit; padding: 0.5rem; border-radius: 0.5rem; border: 1px solid #39435a;
+                      background: #1d2330; color: inherit; }
+  </style>
+</head>
+<body>
+  <div id="spinner" aria-hidden="true"></div>
+  <form>
+    <input name="name" placeholder="Name" autocomplete="off">
+    <textarea name="message" rows="4" placeholder="Nachricht"></textarea>
+  </form>
+  <script src="tippen-treibt-animation.js"></script>
+</body>
+</html>

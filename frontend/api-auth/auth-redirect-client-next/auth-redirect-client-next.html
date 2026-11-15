@@ -1,0 +1,38 @@
+<!doctype html>
+<!--
+  Geschützte Seiten im Client: Umleiten auf Login mit sicherem Rücksprung (Vanilla, Hash-Router)
+
+  Wozu:      Dasselbe Muster wie in der Next.js-Fassung (.tsx), ohne Framework zum Ausprobieren:
+             eine Seite mit drei Ansichten (#/shop öffentlich, #/admin geschützt, #/login).
+  Ablauf:    1. Diese Datei: Navigation und ein leerer Container für die Ansicht.
+             2. auth-redirect-client-next.ts: Router, Wächter, Login, Abmelden (Erklärung dort).
+             3. auth-redirect-client-next.css: etwas Layout.
+  Herkunft:  shop00: frontend/app/(app)/layout.tsx, frontend/app/login/page.tsx
+  Braucht:   nichts zur Laufzeit; zum Bauen TypeScript (geprüft mit tsc 6.0.2). Ein Backend
+             auf http://localhost:3000 mit GET /api/v1/auth/me ist optional: Ohne es meldet die
+             Konsole einen Netzwerkfehler, die Demo läuft trotzdem.
+  Starten:   npx tsc --target es2022 --module es2022 auth-redirect-client-next.ts
+             dann auth-redirect-client-next.html öffnen und „Admin" anklicken.
+  Geprüft:   ja, am 2026-11-15 mit Playwright (headless Chromium), /auth/me per Route simuliert:
+             Umleitung auf Login mit next, Rücksprung nach Login, fremdes next wird verworfen,
+             Abmelden landet im Shop statt auf dem Login, 401 von /auth/me meldet ab.
+-->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Auth-Redirect im Client</title>
+  <link rel="stylesheet" href="auth-redirect-client-next.css">
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="#/shop">Shop (öffentlich)</a>
+      <a href="#/admin">Admin (geschützt)</a>
+    </nav>
+    <span id="account"></span>
+  </header>
+  <main id="view"></main>
+  <script src="auth-redirect-client-next.js"></script>
+</body>
+</html>

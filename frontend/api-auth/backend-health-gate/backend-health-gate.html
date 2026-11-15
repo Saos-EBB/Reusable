@@ -1,0 +1,46 @@
+<!doctype html>
+<!--
+  Erreichbarkeit des Backends prüfen und sonst eine Offline-Seite zeigen
+
+  Wozu:      Ist das Backend weg, zeigt eine App sonst lauter leere Listen und einzelne
+             Fehlermeldungen. Besser: einmal zentral prüfen und eine klare Ersatzseite zeigen.
+  Ablauf:    1. Diese Datei: der eigentliche Inhalt (#app) und die Ersatzseite (#offline).
+             2. backend-health-gate.ts fragt regelmäßig /health und blendet eins von beiden ein.
+             (backend-health-gate.tsx ist dasselbe als React-Hook mit Hüll-Komponente.)
+  Herkunft:  YourBrand: frontend/hooks/useBackendHealth.ts, components/BackendHealthGate.tsx,
+             components/OfflineFallback.tsx
+  Braucht:   ein Backend mit GET /health auf http://localhost:3000 (antwortet mit 2xx und
+             erlaubt per CORS den Ursprung dieser Seite). Zum Bauen TypeScript (geprüft mit tsc 6.0.2).
+  Starten:   npx tsc --target es2022 --module es2022 backend-health-gate.ts
+             dann backend-health-gate.html öffnen. Ohne laufendes Backend erscheint die Ersatzseite.
+  Geprüft:   ja, am 2026-11-15 mit Playwright (headless Chromium), /health per Route simuliert:
+             Inhalt bei 200, Ersatzseite bei 503 und bei Timeout, Rückkehr nach „Erneut versuchen".
+-->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Backend-Health-Gate</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center;
+           font: 18px/1.5 system-ui, sans-serif; background: #10131a; color: #e8edf3; }
+    [hidden] { display: none; }
+    #offline { text-align: center; }
+  </style>
+</head>
+<body>
+  <main id="app">
+    <h1>Die App</h1>
+    <p>Dieser Inhalt ist zu sehen, solange das Backend antwortet.</p>
+  </main>
+
+  <!-- role="alert": Screenreader sagen den Wechsel an. -->
+  <section id="offline" role="alert" hidden>
+    <h1>Gerade nicht erreichbar</h1>
+    <p>Der Server antwortet nicht. Es wird automatisch weiter geprüft.</p>
+    <button id="retry" type="button">Erneut versuchen</button>
+  </section>
+
+  <script src="backend-health-gate.js"></script>
+</body>
+</html>

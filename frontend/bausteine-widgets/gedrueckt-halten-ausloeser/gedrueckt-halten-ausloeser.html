@@ -1,0 +1,34 @@
+<!--
+  Gedrückt-halten-Auslöser: Demo-Seite
+
+  Wozu:      Zeigt den Auslöser im Zusammenspiel: Schriftzug 3 Sekunden halten öffnet ein verstecktes Ziel.
+  Ablauf:    1. Das Element trägt data-hold-target (Ziel) und optional data-hold-ms (Dauer).
+             2. Das Skript hängt die Listener an, die CSS-Datei liefert die Puls-Animation.
+             3. Nach Ablauf navigiert das Skript zu #secret, die :target-Regel blendet den Abschnitt ein.
+  Herkunft:  SAOS.ME: JavaScript/Header.js, CSS/animations.css
+  Braucht:   gedrueckt-halten-ausloeser.css und gedrueckt-halten-ausloeser.js im selben Ordner.
+  Starten:   Datei im Browser öffnen (kein Server nötig).
+  Geprüft:   ja, am 2026-11-15 mit Playwright (Playwright 1.63, headless Chromium), siehe .js.
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gedrückt halten</title>
+  <link rel="stylesheet" href="gedrueckt-halten-ausloeser.css">
+</head>
+<body>
+  <!-- Ein Span statt eines Links: ein kurzer Klick soll hier nichts tun. Im Original war es das
+       Logo, dessen normaler Klick zur Startseite führte; dann bleibt es ein <a href>. -->
+  <span class="hold-trigger" data-hold-target="#secret" data-hold-ms="3000">Logo</span>
+  <p>3 Sekunden gedrückt halten.</p>
+
+  <section id="secret">
+    <h2>Verstecktes Ziel</h2>
+    <p>Nur über das Halten erreichbar.</p>
+  </section>
+
+  <script src="gedrueckt-halten-ausloeser.js"></script>
+</body>
+</html>

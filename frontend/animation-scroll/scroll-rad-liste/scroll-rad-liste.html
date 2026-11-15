@@ -1,0 +1,41 @@
+<!doctype html>
+<!--
+  Liste auf einem „Rad": Einträge kippen beim Scrollen über die Bildschirmkante weg
+
+  Wozu:      Eine lange Liste wirkt, als läge sie auf einer Walze: In der Bildschirmmitte
+             liegt ein Eintrag flach, nach oben und unten kippt er nach hinten weg.
+             Gedacht für Handys, wo teure Scroll-Szenen nicht in Frage kommen.
+  Ablauf:    1. Diese Datei: eine normale Liste, die auch ohne Script funktioniert.
+             2. scroll-rad-liste.css: Aussehen der Einträge.
+             3. scroll-rad-liste.ts: schreibt pro Eintrag transform und opacity (Erklärung dort).
+  Herkunft:  kev.dev: src/projects/project-wheel.ts
+  Braucht:   nichts zur Laufzeit; zum Bauen TypeScript (geprüft mit tsc 6.0.2).
+  Starten:   npx tsc --target es2022 --module es2022 scroll-rad-liste.ts
+             dann scroll-rad-liste.html im Browser öffnen und scrollen.
+  Geprüft:   ja, am 2026-11-15 mit Playwright (headless Chromium): Eintrag in der Mitte flach,
+             Einträge am Rand gekippt, unter prefers-reduced-motion flache Liste, keine Konsolenfehler.
+-->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scroll-Rad-Liste</title>
+  <link rel="stylesheet" href="scroll-rad-liste.css">
+</head>
+<body>
+  <h1>Projekte</h1>
+  <ul class="wheel">
+    <li class="wheel-item">Eintrag 1</li>
+    <li class="wheel-item">Eintrag 2</li>
+    <li class="wheel-item">Eintrag 3</li>
+    <li class="wheel-item">Eintrag 4</li>
+    <li class="wheel-item">Eintrag 5</li>
+    <li class="wheel-item">Eintrag 6</li>
+    <li class="wheel-item">Eintrag 7</li>
+    <li class="wheel-item">Eintrag 8</li>
+    <li class="wheel-item">Eintrag 9</li>
+    <li class="wheel-item">Eintrag 10</li>
+  </ul>
+  <script src="scroll-rad-liste.js"></script>
+</body>
+</html>

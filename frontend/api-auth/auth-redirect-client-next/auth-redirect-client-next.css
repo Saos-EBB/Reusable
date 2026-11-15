@@ -1,0 +1,29 @@
+/*
+ * Auth-Redirect im Client: Layout der Demo-Seite
+ *
+ * Wozu:      Nur Darstellung für auth-redirect-client-next.html; das Muster steckt in der .ts.
+ * Ablauf:    1. Kopfzeile mit Navigation links und Konto rechts.
+ *            2. Ansicht darunter. Ein leerer Container (während der Umleitung) nimmt keinen
+ *               Platz ein und zeigt keinen Rahmen.
+ * Herkunft:  shop00: frontend/app/(app)/layout.tsx (Aufbau Kopfzeile/Inhalt)
+ * Braucht:   nichts.
+ * Starten:   auth-redirect-client-next.html öffnen (bindet diese Datei ein).
+ * Geprüft:   ja, am 2026-11-15 mit Playwright (headless Chromium) über die HTML-Seite.
+ */
+
+body { margin: 0; font: 18px/1.5 system-ui, sans-serif; background: #10131a; color: #e8edf3; }
+a { color: #b9a5ff; }
+
+header {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+  padding: 1rem 1.5rem; border-bottom: 1px solid #39435a;
+}
+nav { display: flex; gap: 1rem; }
+
+main { max-width: 36rem; margin: 2rem auto; padding: 1.5rem; border: 1px solid #39435a; border-radius: 1rem; }
+/* Der Wächter leert die Ansicht, bis klar ist, wohin es geht. Dann soll auch kein
+   leerer Kasten aufblitzen. */
+main:empty { display: none; }
+
+button { font: inherit; padding: 0.4rem 0.9rem; border-radius: 0.5rem; border: 1px solid #39435a;
+         background: #1d2330; color: inherit; cursor: pointer; }

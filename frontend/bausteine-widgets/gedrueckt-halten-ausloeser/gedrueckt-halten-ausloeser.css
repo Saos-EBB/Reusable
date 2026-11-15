@@ -1,0 +1,42 @@
+/*
+ * Gedrückt-halten-Auslöser: Rückmeldung während des Haltens
+ *
+ * Wozu:      Wer 3 Sekunden halten muss, braucht ein Zeichen, dass etwas passiert. Die Klasse
+ *            .is-holding (vom Skript gesetzt) lässt das Element pulsieren.
+ * Ablauf:    1. Skript setzt .is-holding beim Drücken.
+ *            2. Die Animation läuft endlos, bis das Skript die Klasse entfernt (Abbruch oder Ziel erreicht).
+ * Herkunft:  SAOS.ME: CSS/animations.css (@keyframes logo-hold-pulse)
+ * Braucht:   nichts. Gehört zu gedrueckt-halten-ausloeser.html und .js.
+ * Starten:   gedrueckt-halten-ausloeser.html im Browser öffnen.
+ * Geprüft:   ja, am 2026-11-15 mit Playwright (Playwright 1.63, headless Chromium): während des Haltens ist
+ *            animation-name = hold-pulse, danach none.
+ */
+
+@keyframes hold-pulse {
+  0%, 100% { opacity: 1;   transform: scale(1); }
+  50%      { opacity: 0.5; transform: scale(0.96); }
+}
+
+.is-holding {
+  animation: hold-pulse 0.7s ease-in-out infinite;
+}
+
+.hold-trigger {
+  display: inline-block; /* transform wirkt nicht auf reine Inline-Elemente */
+  cursor: pointer;
+  /* Sonst markiert langes Drücken den Text bzw. öffnet auf iOS die Link-Vorschau. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Wer Bewegung reduziert haben will, bekommt nur die Abdunklung, kein Pumpen. */
+@media (prefers-reduced-motion: reduce) {
+  .is-holding { animation: none; opacity: 0.5; }
+}
+
+/* Nur für die Demo: das versteckte Ziel erscheint, sobald die Adresse auf #secret zeigt. */
+body { font-family: system-ui, sans-serif; margin: 3rem; }
+.hold-trigger { font-size: 2rem; font-weight: 700; }
+#secret { display: none; margin-top: 2rem; }
+#secret:target { display: block; }

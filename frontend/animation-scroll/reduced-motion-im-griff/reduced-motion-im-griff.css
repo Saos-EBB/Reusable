@@ -1,0 +1,44 @@
+/*
+ * Reduced Motion im CSS: Regeln, die sich zum Testen abschalten lassen
+ *
+ * Wozu:      Eine `@media (prefers-reduced-motion: reduce)`-Regel kommt vom Betriebssystem
+ *            und lässt sich per JavaScript nicht überstimmen. Wer die Einstellung selbst
+ *            gesetzt hat, kann die echten Animationen seiner Seite also nie ansehen.
+ *            Ausweg: Jede Reduced-Motion-Regel gilt nur, solange <html> NICHT die Klasse
+ *            `force-motion` trägt. Die Klasse setzt das Script (in der Entwicklung immer,
+ *            in Produktion nur mit `?motion` an der Adresse).
+ * Ablauf:    1. Animationen normal schreiben.
+ *            2. Im Media-Query-Block jede Regel mit `:root:not(.force-motion)` einleiten.
+ *            3. Die Klasse früh setzen (im <head>), siehe HTML-Datei.
+ * Herkunft:  monorepo/frontend/kev-dev: src/style.css (`:root:not(.force-motion) …`)
+ * Braucht:   nichts.
+ * Starten:   reduced-motion-im-griff.html öffnen (bindet diese Datei ein).
+ * Geprüft:   ja, am 2026-11-15 mit Playwright (headless Chromium, emulateMedia) über die HTML-Seite.
+ */
+
+body { margin: 0; font: 18px/1.5 system-ui, sans-serif; background: #10131a; color: #e8edf3; }
+main { display: grid; justify-items: center; gap: 0.5rem; padding: 2rem 1rem; }
+canvas { background: #1d2330; border-radius: 1rem; }
+.spacer { height: 150vh; }
+
+@keyframes badge-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.3; }
+}
+.badge {
+  display: inline-block;
+  width: 0.7em; height: 0.7em; border-radius: 50%;
+  background: #3fb950;
+  animation: badge-pulse 2s ease-in-out infinite;
+}
+button { transition: background-color 0.2s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* `:root:not(.force-motion)` vor JEDER Regel in diesem Block. Vergisst man es an einer
+     Stelle, bleibt genau diese Animation im Testmodus aus und man sucht den Fehler woanders. */
+  :root:not(.force-motion) .badge { animation: none; }
+
+  /* Übergänge nicht pauschal mit `* { transition: none }` töten: Ein kurzer Farbwechsel
+     ist keine "Bewegung". Reduzieren heißt: nichts fliegt, dreht, zoomt oder pulsiert ungefragt. */
+  :root:not(.force-motion) button { transition-duration: 0.01s; }
+}

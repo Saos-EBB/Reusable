@@ -1,0 +1,32 @@
+/*
+ * Liste auf einem „Rad": Aussehen der Einträge
+ *
+ * Wozu:      Grundlayout der Liste. Die Bewegung selbst schreibt scroll-rad-liste.ts als
+ *            Inline-Style; hier steht nur, was dafür vorbereitet sein muss.
+ * Ablauf:    1. Einträge als Blöcke mit Abstand.
+ *            2. `will-change` kündigt dem Browser an, dass sich transform und opacity ändern.
+ *            3. Ohne Script oder unter reduzierter Bewegung bleibt es eine flache Liste.
+ * Herkunft:  kev.dev: src/style.css (.ptease)
+ * Braucht:   nichts.
+ * Starten:   scroll-rad-liste.html öffnen (bindet diese Datei ein).
+ * Geprüft:   ja, am 2026-11-15 mit Playwright (headless Chromium) über scroll-rad-liste.html.
+ */
+
+body { margin: 0; padding: 40vh 1rem; font: 18px/1.5 system-ui, sans-serif; background: #10131a; color: #e8edf3; }
+h1 { text-align: center; }
+
+.wheel { list-style: none; margin: 0 auto; padding: 0; max-width: 28rem; }
+
+.wheel-item {
+  margin: 0 0 1.5rem;
+  padding: 2.5rem 1.5rem;
+  border-radius: 1rem;
+  background: #1d2330;
+  border: 1px solid #39435a;
+  /* Nur diese beiden Eigenschaften ändert das Script. Beide brauchen kein Layout und kein
+     Neuzeichnen, der Browser verschiebt nur fertige Ebenen. will-change sparsam einsetzen:
+     Jede Ebene kostet Speicher, bei hunderten Einträgen lieber weglassen. */
+  will-change: transform, opacity;
+  /* Kein `transition` auf transform: Das Script schreibt jeden Frame den exakten Wert,
+     eine Transition würde dem Scroll hinterherziehen. */
+}

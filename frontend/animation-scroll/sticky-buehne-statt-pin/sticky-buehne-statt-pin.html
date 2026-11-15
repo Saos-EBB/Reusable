@@ -1,0 +1,42 @@
+<!doctype html>
+<!--
+  Hohe Scroll-Strecke mit `position: sticky`-Bühne statt JS-Pin (wegen Handys)
+
+  Wozu:      Eine Szene soll stehen bleiben, während man weiterscrollt, und der Scroll-Weg
+             treibt sie an. Der übliche Weg (ScrollTrigger `pin`) setzt das Element per JS
+             auf `position: fixed`. Auf Handys läuft Touch-Scrolling aber in einem eigenen
+             Thread; der JS-Pin kommt einen Frame zu spät und die Szene springt und ruckelt.
+             `position: sticky` erledigt der Browser im Scroll-Thread selbst.
+  Ablauf:    1. Diese Datei: eine hohe Spur (`.track`), darin eine bildschirmhohe Bühne (`.stage`).
+             2. sticky-buehne-statt-pin.css: Höhe der Spur und das Sticky-Verhalten.
+             3. sticky-buehne-statt-pin.ts: Fortschritt durch die Spur ausrechnen, Szene treiben,
+                ab 80 % den Rest von selbst zu Ende scrollen.
+  Herkunft:  kev.dev: src/contact/skull/contact-skull.ts, src/contact/skull/skull.css
+  Braucht:   nichts zur Laufzeit; zum Bauen TypeScript (geprüft mit tsc 6.0.2).
+  Starten:   npx tsc --target es2022 --module es2022 sticky-buehne-statt-pin.ts
+             dann sticky-buehne-statt-pin.html im Browser öffnen und scrollen.
+  Geprüft:   ja, am 2026-11-15 mit Playwright (headless Chromium): Bühne klebt oben, Fortschritt
+             folgt dem Scroll, ab 80 % läuft es von selbst zu Ende, Zurückscrollen setzt zurück,
+             keine Konsolenfehler.
+-->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sticky-Bühne statt Pin</title>
+  <link rel="stylesheet" href="sticky-buehne-statt-pin.css">
+</head>
+<body>
+  <section class="plain"><h1>Scrollen</h1></section>
+
+  <section class="track">
+    <div class="stage">
+      <div class="disc" aria-hidden="true"></div>
+      <p class="readout">0 %</p>
+    </div>
+  </section>
+
+  <section class="plain"><h2>Ende</h2></section>
+  <script src="sticky-buehne-statt-pin.js"></script>
+</body>
+</html>
