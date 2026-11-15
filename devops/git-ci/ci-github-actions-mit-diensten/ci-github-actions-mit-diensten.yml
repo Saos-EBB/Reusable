@@ -1,0 +1,177 @@
+# CI mit Postgres/PostGIS- und Redis-Diensten, festgenagelten Actions und Abbruch alter Läufe
+#
+# Wozu:      Tests brauchen eine echte Datenbank und ein echtes Redis. GitHub Actions startet beide als
+#            Service-Container neben dem Job. Dazu die Absicherungen, die man sonst vergisst: Actions auf
+#            Commit-Hash festlegen, Token nur lesend, alte Läufe abbrechen, Zeitlimit.
+# Ablauf:    1. Auslöser push + pull_request; `concurrency` bricht den laufenden Lauf desselben Branches ab.
+#            2. Job "backend": Service-Container postgres und redis mit Healthcheck; die Schritte beginnen
+#               erst, wenn beide "healthy" sind.
+#            3. Konfiguration (auch Test-Schlüssel) per `env` auf Job-Ebene setzen.
+#            4. Abhängigkeiten nach Lockfile installieren, Lint, Migrations-Check, Tests, Paket-Audit.
+#            5. Jobs "frontend" und "image" laufen parallel dazu.
+# Herkunft:  YourBrand.0.1: .github/workflows/ci.yml, .github/dependabot.yml, backend/conftest.py
+# Braucht:   GitHub Actions; hier Python-Backend mit uv + pytest (pytest-django), Frontend mit npm.
+#            Ablegen als .github/workflows/ci.yml.
+# Starten:   läuft bei jedem Push und Pull Request; lokal nachstellen z. B. mit `act -j backend`
+# Geprüft:   syntax, am 2026-11-15 mit PyYAML geladen und Struktur per Assertion geprüft (Dienste,
+#            Healthchecks, permissions, concurrency, timeout, alle `uses` mit 40-stelligem Hash).
+#            Nicht auf GitHub ausgeführt. Die Commit-Hashes stammen aus dem Original und wurden nicht
+#            gegen GitHub abgeglichen: vor Gebrauch prüfen, z. B.
+#            `gh api repos/actions/checkout/git/ref/tags/<version>`.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# Das automatische GITHUB_TOKEN bekommt nur Leserechte. Ohne diese Zeile gelten die Repo-Voreinstellungen,
+# die auch Schreibrechte sein können; eine gekaperte Action könnte dann ins Repo pushen.
+permissions:
+  contents: read
+
+# Ein neuer Push auf denselben Branch macht den laufenden Lauf wertlos: abbrechen statt Minuten verbrennen.
+# Die Gruppe enthält den Ref, damit sich verschiedene Branches nicht gegenseitig abbrechen.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    # Voreinstellung wären 6 Stunden. Ein hängender Test soll nach Minuten auffallen.
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        # Eigenes Image, weil die App PostGIS braucht; ohne Geodaten reicht `postgres:<version>`.
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_DB: test_app
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+        ports:
+          - 5432:5432
+        # Ohne Healthcheck starten die Schritte, sobald der Container läuft, also bevor Postgres
+        # Verbindungen annimmt: die ersten Tests schlagen dann sporadisch fehl. `>-` faltet die Zeilen
+        # zu einer einzigen Optionszeile für `docker create`.
+        options: >-
+          --health-cmd "pg_isready -U ci -d test_app"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 10
+          --health-start-period 15s
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 3s
+          --health-timeout 3s
+          --health-retries 10
+
+    # Läuft der Job direkt auf dem Runner (kein `container:`), sind die Dienste über localhost und den
+    # gemappten Port erreichbar. Läuft der Job selbst in einem Container, heißt der Host wie der Dienst
+    # ("postgres", "redis") und `ports:` ist unnötig.
+    env:
+      # Test-Schlüssel stehen offen im Workflow: Sie schützen nichts und sind klar als solche benannt.
+      # Echte Geheimnisse kämen über `${{ secrets.NAME }}`; in einer reinen Test-CI braucht es keine.
+      APP_SECRET_KEY: ci-only-not-secret
+      DB_NAME: test_app
+      DB_USER: ci
+      DB_PASSWORD: ci
+      DB_HOST: localhost
+      DB_PORT: "5432"   # in Anführungszeichen: env-Werte sind Strings, YAML würde sonst eine Zahl lesen
+      REDIS_URL: redis://localhost:6379/0
+      DATA_DIR: ${{ github.workspace }}/data
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      # Auf den vollen Commit-Hash festlegen, die Version nur als Kommentar. Ein Tag wie @v4 kann der
+      # Besitzer der Action jederzeit auf anderen Code umbiegen, ein Hash nicht. Dependabot (siehe Ende
+      # der Datei) hebt Hash und Kommentar gemeinsam an.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+
+      - name: Install system libraries
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libproj-dev gdal-bin
+
+      # --locked: bricht ab, wenn das Lockfile nicht zur Projektdatei passt, statt es still zu ändern.
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Lint
+        run: uv run ruff check
+
+      - name: Format check
+        run: uv run ruff format --check
+
+      # Schlägt fehl, wenn jemand ein Modell geändert, aber die Migration nicht eingecheckt hat.
+      - name: Check migrations
+        run: uv run python manage.py makemigrations --check --dry-run
+
+      # Die Tests teilen sich das Redis mit nichts anderem, sollen sich aber auch lokal nicht mit dem
+      # laufenden Backend beißen. Im Original stellt conftest.py deshalb vor dem Lauf auf die eigene
+      # Redis-Datenbank Nummer 15 mit eigenem Schlüssel-Präfix um und leert sie vor jedem Test:
+      #   url = settings.CACHES["default"]["LOCATION"].rsplit("/", 1)[0]
+      #   settings.CACHES["default"]["LOCATION"] = f"{url}/15"
+      #   settings.CACHES["default"]["KEY_PREFIX"] = "test"
+      #   @pytest.fixture(autouse=True)
+      #   def _empty_cache(): cache.clear()
+      - name: Tests
+        run: uv run pytest
+
+      - name: Audit packages
+        run: uv run pip-audit
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # --ignore-scripts: install-Skripte fremder Pakete laufen nicht (Lieferketten-Angriffe).
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+  # Eigener Job nur dafür, dass das Dockerfile noch baut. Gepusht wird nichts.
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Build Docker image
+        run: docker build ./backend
+
+# Dazu gehört .github/dependabot.yml, sonst veralten die festgenagelten Hashes still:
+#   version: 2
+#   updates:
+#     - package-ecosystem: "github-actions"
+#       directory: "/"
+#       schedule: { interval: "weekly" }
+#       groups: { actions: { patterns: ["*"] } }   # ein Sammel-PR statt einer pro Action
+#       open-pull-requests-limit: 5

@@ -1,0 +1,85 @@
+# GitHub Action, die stündlich ein Profil-SVG erzeugt, nachbearbeitet und in einen Ausgabe-Branch schiebt
+#
+# Wozu:      Ein Bild in der Profil-README soll sich von selbst aktualisieren. Erzeugte Dateien gehören
+#            aber nicht in die Historie von main. Der Workflow baut sie in dist/ und veröffentlicht nur
+#            diesen Ordner in einen eigenen Branch, den die README per raw-URL einbindet.
+# Ablauf:    1. Auslöser: Cron (stündlich), manuell (workflow_dispatch), Push auf main.
+#            2. Eine Action erzeugt zwei SVGs (hell und dunkel) nach dist/.
+#            3. Ein eigenes Skript bearbeitet die SVGs nach (bekommt dafür das GITHUB_TOKEN).
+#            4. dist/ wird als einziger Inhalt in den Branch `output` geschoben.
+#            5. README bindet ein: https://raw.githubusercontent.com/<user>/<repo>/output/<datei>.svg
+# Herkunft:  Saos-EBB: .github/workflows/snake.yml, README.md
+# Braucht:   GitHub Actions; Platane/snk v3 (SVG-Erzeuger), crazy-max/ghaction-github-pages v3.1.0;
+#            ein Skript postprocess.py im Repo (Beispiel: Eintrag svg-nachbearbeiten-game-of-life).
+#            Ablegen als .github/workflows/profile-svg.yml im Profil-Repo (<user>/<user>).
+# Starten:   automatisch; von Hand: gh workflow run profile-svg.yml
+# Geprüft:   syntax, am 2026-11-15 mit PyYAML geladen und Struktur per Assertion geprüft.
+#            Nicht auf GitHub ausgeführt.
+
+name: Generate profile svg
+
+on:
+  schedule:
+    # Krumme Minute statt "0 * * * *": Zur vollen Stunde starten sehr viele Workflows gleichzeitig,
+    # GitHub verzögert sie dann oder lässt Läufe ausfallen. Zeiten sind UTC.
+    # Fallstrick: In Repos ohne Aktivität schaltet GitHub Cron-Workflows nach 60 Tagen ab.
+    - cron: "17 * * * *"
+  # Knopf "Run workflow" in der Oberfläche, zum Testen ohne auf den Cron zu warten.
+  workflow_dispatch:
+  # Nur main. Der Push in den Branch `output` (letzter Schritt) löst den Workflow also nicht erneut aus.
+  # Ohnehin starten Pushes, die mit dem GITHUB_TOKEN gemacht werden, keine weiteren Workflows.
+  push:
+    branches: [main]
+
+# Der letzte Schritt pusht einen Branch, deshalb Schreibrecht. Nur `contents`, alles andere bleibt zu.
+permissions:
+  contents: write
+
+# Cron und Push können zusammenfallen: nicht zwei Läufe gleichzeitig in denselben Branch pushen lassen.
+concurrency:
+  group: profile-svg
+  cancel-in-progress: true
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    # Stündlicher Job: hängt er, sollen sich die Läufe nicht stapeln (Voreinstellung wären 6 Stunden).
+    timeout-minutes: 10
+    steps:
+      # Tags wie im Original. Strenger ist ein fester Commit-Hash (siehe Eintrag
+      # ci-github-actions-mit-diensten); hier wiegt es schwerer, weil der Job Schreibrecht hat.
+      - uses: actions/checkout@v4
+
+      - uses: Platane/snk/svg-only@v3
+        with:
+          # Besitzer des Repos statt eines festen Namens: der Workflow funktioniert in jedem Fork.
+          github_user_name: ${{ github.repository_owner }}
+          # Eine Zeile pro Ausgabedatei; Optionen hängen als Query-Parameter am Pfad.
+          # `|` (Blockskalar) ist nötig: darin ist `#` Text. In einem normalen YAML-Wert begänne
+          # bei " #" ein Kommentar und die Farbliste wäre abgeschnitten.
+          outputs: |
+            dist/profile.svg?color_snake=#7c3aed&color_dots=#ebedf0,#ddd6fe,#a78bfa,#7c3aed,#4c1d95
+            dist/profile-dark.svg?color_snake=#c4b5fd&color_dots=#161b22,#2e1065,#5b21b6,#8b5cf6,#ddd6fe
+
+      # Nachbearbeitung im selben dist/. Das Token wird Schritten nicht automatisch als Umgebungsvariable
+      # gegeben, man muss es ausdrücklich durchreichen. GITHUB_REPOSITORY_OWNER setzt der Runner selbst.
+      - run: python3 postprocess.py dist/*.svg
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # Schiebt den INHALT von dist/ als Wurzel in den Branch `output` (legt ihn bei Bedarf an).
+      # Der Branch hat keine gemeinsame Historie mit main und enthält nur die erzeugten Dateien.
+      - uses: crazy-max/ghaction-github-pages@v3.1.0
+        with:
+          target_branch: output
+          build_dir: dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+# Einbinden in der README, hell/dunkel je nach Einstellung des Betrachters:
+#   <picture>
+#     <source media="(prefers-color-scheme: dark)"
+#             srcset="https://raw.githubusercontent.com/<user>/<repo>/output/profile-dark.svg">
+#     <img alt="contribution animation"
+#          src="https://raw.githubusercontent.com/<user>/<repo>/output/profile.svg">
+#   </picture>

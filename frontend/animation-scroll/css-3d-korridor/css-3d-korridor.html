@@ -1,0 +1,46 @@
+<!doctype html>
+<!--
+  Ein-Punkt-Perspektive nur mit CSS-3D (vier Wände, um ihre Kante gedreht)
+
+  Wozu:      Ein Korridor (Blick in einen Schacht) ohne WebGL und ohne Vertex-Rechnung.
+             Vier flache Panels werden um die Kante gedreht, die sie mit der Vorderebene
+             teilen; die Verjüngung zum Fluchtpunkt rechnet der Browser über `perspective`.
+  Ablauf:    1. Diese Datei liefert nur das Gerüst: Rahmen, Schacht, vier Wände, Rückwand.
+             2. css-3d-korridor.css stellt die Wände auf (Erklärung dort).
+             3. css-3d-korridor.ts führt den Fluchtpunkt beim Scrollen mit.
+  Herkunft:  kev.dev: src/about/elevator.ts, src/style.css (.elevator), Markup in src/main.ts
+  Braucht:   nichts zur Laufzeit; zum Bauen TypeScript (geprüft mit tsc 6.0.2).
+  Starten:   npx tsc --target es2022 --module es2022 css-3d-korridor.ts
+             dann css-3d-korridor.html im Browser öffnen und scrollen.
+  Geprüft:   ja, am 2026-11-15 mit Playwright (headless Chromium): keine Konsolenfehler,
+             Wände stehen als 3D-Matrix, perspective-origin wandert beim Scrollen mit.
+-->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSS-3D-Korridor</title>
+  <link rel="stylesheet" href="css-3d-korridor.css">
+</head>
+<body>
+  <header class="spacer">Vor dem Korridor. Scrollen.</header>
+
+  <!-- Die Sektion ist viel höher als der Bildschirm; der Korridor füllt sie ganz aus
+       und scrollt einfach mit der Seite durch. -->
+  <section class="corridor-section">
+    <div class="corridor" aria-hidden="true">
+      <div class="corridor-shaft">
+        <div class="corridor-wall corridor-wall--left"></div>
+        <div class="corridor-wall corridor-wall--right"></div>
+        <div class="corridor-wall corridor-wall--ceiling"></div>
+        <div class="corridor-wall corridor-wall--floor"></div>
+        <div class="corridor-backwall"></div>
+      </div>
+    </div>
+    <p class="corridor-text">Inhalt liegt als normale Ebene über dem Korridor.</p>
+  </section>
+
+  <footer class="spacer">Nach dem Korridor.</footer>
+  <script src="css-3d-korridor.js"></script>
+</body>
+</html>

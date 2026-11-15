@@ -1,0 +1,109 @@
+/*
+ * Ein-Punkt-Perspektive nur mit CSS-3D: Regeln für den Korridor
+ *
+ * Wozu:      Vier Wände und eine Rückwand ergeben einen Schacht mit Fluchtpunkt. Keine
+ *            Rechnung pro Ecke: Stimmt die Geometrie, zeichnet die Browser-Perspektive
+ *            die Verjüngung von selbst.
+ * Ablauf:    1. `.corridor` ist die Kamera: `perspective` + `perspective-origin`.
+ *            2. `.corridor-shaft` reicht die 3D-Welt an die Kinder weiter (`preserve-3d`).
+ *            3. Jede Seitenwand ist so breit bzw. hoch wie der Schacht TIEF ist und wird 90 Grad
+ *               um die Kante gedreht, die sie mit der Vorderebene teilt (`transform-origin`).
+ *               Ihre hintere Kante landet dadurch genau auf der Rückwand.
+ *            4. Die Rückwand wird um die Tiefe nach hinten geschoben (`translateZ`).
+ * Herkunft:  kev.dev: src/style.css (.elevator, .elevator-wall--*, .elevator-backwall)
+ * Braucht:   nichts.
+ * Starten:   css-3d-korridor.html öffnen (bindet diese Datei ein).
+ * Geprüft:   ja, am 2026-11-15 mit Playwright (headless Chromium) über css-3d-korridor.html.
+ */
+
+:root {
+  /* Tiefe und Perspektive gemeinsam einstellen, bis die Wandwinkel stimmen.
+     Tiefe als ganzes Vielfaches der Gitterzelle (1440 / 48 = 30), damit das Muster
+     an der Rückwand auf einer Zellgrenze endet und nicht mitten in einer Zelle. */
+  --depth: 1440px;
+  --perspective: 1200px;
+  --cell: 48px;
+  --bg: #0d0f14;
+  --line: rgba(120, 200, 255, 0.35);
+}
+
+body { margin: 0; background: var(--bg); color: #dfe8f0; font: 16px/1.5 system-ui, sans-serif; }
+.spacer { height: 60vh; display: grid; place-items: center; }
+
+.corridor-section { position: relative; height: 300vh; overflow: hidden; }
+.corridor-text { position: relative; margin: 0; padding: 140vh 1rem 0; text-align: center; }
+
+/* Die Kamera. perspective-origin ist der Fluchtpunkt; der Startwert 50% 50% wäre die
+   Mitte der GANZEN (sehr hohen) Sektion. css-3d-korridor.ts setzt ihn beim Scrollen
+   auf die Mitte des sichtbaren Ausschnitts. */
+.corridor {
+  position: absolute;
+  inset: 0;
+  perspective: var(--perspective);
+  perspective-origin: 50% 50%;
+  overflow: hidden;
+}
+
+/* Ohne preserve-3d würden die Kinder flach in die Ebene des Schachts gedrückt. */
+.corridor-shaft { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+
+.corridor-wall,
+.corridor-backwall {
+  position: absolute;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(to bottom, var(--line) 0 1px, transparent 1px),
+    linear-gradient(to right, var(--line) 0 1px, transparent 1px);
+  background-size: var(--cell) var(--cell);
+  /* Dünne Linien auf fast kantig gesehenen Flächen flimmern; das mildert es. */
+  backface-visibility: hidden;
+}
+
+/* Linke Wand: Breite = Schachttiefe, Scharnier an der linken Kante, 90 Grad nach hinten.
+   Die Maske blendet das Muster zur Tiefe hin aus: Dort landen Dutzende Zellen auf
+   wenigen Pixeln, und kein Gradient zeichnet das sauber. Nah bleibt, fern verschwindet. */
+.corridor-wall--left {
+  top: 0; left: 0;
+  width: var(--depth); height: 100%;
+  transform-origin: left center;
+  transform: rotateY(90deg);
+  mask-image: linear-gradient(to right, black 0%, black 30%, transparent 75%);
+}
+
+/* Rechte Wand: gespiegelt. Scharnier ist die RECHTE Kante, also dreht sie andersherum
+   und die Maske läuft von rechts nach links. */
+.corridor-wall--right {
+  top: 0; right: 0;
+  width: var(--depth); height: 100%;
+  transform-origin: right center;
+  transform: rotateY(-90deg);
+  mask-image: linear-gradient(to left, black 0%, black 30%, transparent 75%);
+}
+
+/* Decke und Boden: Höhe = Schachttiefe, Scharnier oben bzw. unten. */
+.corridor-wall--ceiling {
+  top: 0; left: 0;
+  width: 100%; height: var(--depth);
+  transform-origin: top center;
+  transform: rotateX(-90deg);
+  mask-image: linear-gradient(to bottom, black 0%, black 30%, transparent 75%);
+}
+
+.corridor-wall--floor {
+  bottom: 0; left: 0;
+  width: 100%; height: var(--depth);
+  transform-origin: bottom center;
+  transform: rotateX(90deg);
+  mask-image: linear-gradient(to top, black 0%, black 30%, transparent 75%);
+}
+
+/* Rückwand: dieselbe Fläche wie die Vorderebene, nur um die Tiefe nach hinten. */
+.corridor-backwall { inset: 0; transform: translateZ(calc(-1 * var(--depth))); }
+
+/* Lite-Modus: Die Seitenwände sind so hoch wie die ganze Sektion, also riesige
+   Compositing-Layer. Auf Handys kostet das zu viel Speicher; dort bleibt nur die Fläche. */
+@media (max-width: 640px) {
+  .corridor { perspective: none; }
+  .corridor-wall { display: none; }
+  .corridor-backwall { transform: none; }
+}

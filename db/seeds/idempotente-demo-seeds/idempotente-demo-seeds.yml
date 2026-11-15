@@ -1,0 +1,42 @@
+# Demo-Daten per YAML, idempotente Seeds und "Alter" der Daten nachstellen: die Datendatei
+# Wozu:      Demo-User und ihre Beziehungen stehen hier als Daten, nicht im Code. Wer die Demo anders
+#            besetzen will, bearbeitet nur diese Datei; das Seed-Skript bleibt, wie es ist.
+# Ablauf:    1. `users` wird zuerst eingespielt (Schlüssel: nickname, Vorhandenes wird übersprungen).
+#            2. `conversations` verweist per nickname auf die User; das Skript löst die Namen in IDs auf.
+#            3. Zeiten stehen relativ (`minutes_ago`), nie als festes Datum: die Demo wirkt bei jedem
+#               Start frisch. Das letzte Skript staucht sie auf das gewünschte Alter der Installation.
+# Herkunft:  YourBrand: backend/src/database/seeds/demo-users.yaml, demo-relations.yaml
+#            (dort zwei Dateien; hier zusammengelegt und stark gekürzt, alle Namen erfunden)
+# Braucht:   wird gelesen von idempotente-demo-seeds.ts (js-yaml 5)
+# Starten:   node idempotente-demo-seeds.ts   (liegt im selben Ordner und lädt diese Datei)
+# Geprüft:   ja, am 2026-11-15 als Eingabe von idempotente-demo-seeds.ts (js-yaml 5.5, PostgreSQL 16)
+
+users:
+  # nickname ist der fachliche Schlüssel. Umbenennen heißt für das Skript: neuer User.
+  - nickname: ada
+    role: admin            # user | admin
+    bio: Betreibt die Demo.
+  - nickname: bob
+    role: user
+    bio: Mag Brettspiele.
+  - nickname: cleo
+    role: user
+    bio: ""                # leerer String ausdrücklich in Anführungszeichen, sonst liest YAML null
+  - nickname: dan
+    role: user
+    bio: Schreibt selten.
+
+conversations:
+  # Ein Eintrag pro Paar. Die Reihenfolge der beiden Namen ist egal, das Skript sortiert das Paar.
+  - between: [bob, cleo]
+    started_minutes_ago: 43200      # 30 Tage: älter als die Installation "sein darf", wird gestaucht
+    messages:
+      - { from: bob,  minutes_ago: 43190, text: "Hi! Spielst du auch Brettspiele?" }
+      - { from: cleo, minutes_ago: 20000, text: "Klar. Am liebsten kooperative." }
+      - { from: bob,  minutes_ago: 45,    text: "Samstag Spieleabend?" }
+  - between: [ada, dan]
+    started_minutes_ago: 1440
+    messages:
+      # Doppelpunkt, Raute und führende Sonderzeichen im Text: immer in Anführungszeichen setzen
+      - { from: ada,  minutes_ago: 1430, text: "Willkommen in der Demo: schau dich um. #neu" }
+      - { from: dan,  minutes_ago: 5,    text: "Danke!" }
