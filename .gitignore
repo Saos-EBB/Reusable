@@ -1,0 +1,9 @@
+node_modules/
+dist/
+__pycache__/
+*.class
+*.o
+*.out
+.DS_Store
+.idea/
+.vscode/
