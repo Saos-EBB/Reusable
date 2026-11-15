@@ -1,0 +1,70 @@
+# Dockerfile für NestJS: Build getrennt von Laufzeit (Variante: schlankes Laufzeit-Image)
+#
+# Wozu:      Das fertige Image soll nur enthalten, was zum Laufen nötig ist: kompiliertes dist/, die
+#            Produktionsabhängigkeiten und die Migrationen. Compiler, devDependencies und Quelltext bleiben
+#            in einer Build-Stufe zurück, die nach dem Bauen weggeworfen wird.
+# Ablauf:    1. Stufe "build": package*.json kopieren, `npm ci`, erst dann Quelltext kopieren, bauen.
+#            2. Laufzeit-Stufe: frisches Basis-Image, `npm ci --omit=dev`, dist/ aus Stufe 1 holen.
+#            3. Verzeichnis für das Upload-Volume mit Besitzer `node` anlegen, auf USER node wechseln.
+#            4. Startbefehl: erst Migrationen, nur bei Erfolg der Server.
+# Herkunft:  shop00: backend/Dockerfile, backend/.dockerignore; Gegenbeispiel (ein einziges Dev-Image mit
+#            `npm run start:dev`) xxx: Dockerfile
+# Braucht:   Docker mit BuildKit; im Projekt package.json + package-lock.json, ein Build nach dist/ und
+#            ein Migrations-Einstieg dist/cli/migrate.js. Daneben eine .dockerignore (siehe unten).
+# Starten:   docker build -f Dockerfile.laufzeit-schlank -t app-backend .
+#            docker run --rm -p 127.0.0.1:3000:3000 -v app_uploads:/uploads --env-file .env app-backend
+# Geprüft:   nein, kein Docker-Daemon in der Prüfumgebung (Inhalt folgt dem laufenden Original)
+#
+# .dockerignore gehört dazu (eigene Datei neben dem Dockerfile), sonst landen lokale node_modules und
+# die .env mit Geheimnissen im Build-Kontext und über `COPY` womöglich im Image:
+#   node_modules
+#   dist
+#   uploads
+#   coverage
+#   .env
+#   *.log
+
+# ---- Stufe 1: bauen -------------------------------------------------------------------------------
+FROM node:22-alpine AS build
+WORKDIR /app
+
+# Erst nur die Paketlisten kopieren. Docker cached jede Zeile als Layer; solange sich package*.json
+# nicht ändert, wird `npm ci` beim nächsten Build übersprungen, auch wenn sich Quelltext geändert hat.
+COPY package.json package-lock.json ./
+# `npm ci` statt `npm install`: installiert exakt das Lockfile und bricht ab, wenn es nicht passt.
+RUN npm ci --no-audit --no-fund
+
+# Gezielt kopieren statt `COPY . .`: Änderungen an README, Tests-Fixtures usw. entwerten den Cache nicht.
+COPY tsconfig.json tsconfig.build.json nest-cli.json ./
+COPY src ./src
+RUN npx nest build
+
+# ---- Stufe 2: Laufzeit ----------------------------------------------------------------------------
+# Neues FROM = leeres Image. Aus Stufe 1 kommt nur mit, was ausdrücklich per --from kopiert wird.
+FROM node:22-alpine
+WORKDIR /app
+ENV NODE_ENV=production
+
+COPY package.json package-lock.json ./
+# Nur dependencies, keine devDependencies. Cache leeren, weil er sonst im Layer liegen bleibt.
+RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
+
+COPY --from=build /app/dist ./dist
+# SQL-Migrationen werden nicht kompiliert, also getrennt kopieren.
+COPY migrations ./migrations
+
+# Fallstrick Volume-Rechte: Ein benanntes Volume übernimmt beim ersten Einhängen Inhalt UND Besitzer des
+# Verzeichnisses aus dem Image. Existiert /uploads im Image nicht, legt Docker es als root an, und der
+# Prozess (USER node) darf nicht schreiben. Deshalb hier leer anlegen und dem Benutzer node geben.
+RUN mkdir -p /uploads && chown node:node /uploads
+
+# Nicht als root laufen. Der Benutzer `node` ist im offiziellen Image schon vorhanden.
+USER node
+EXPOSE 3000
+
+# `sh -c "a && b"`: Schlägt die Migration fehl, startet der Server gar nicht und der Container endet mit
+# Fehlercode (Compose/Orchestrator sieht das). Die Exec-Form ["node","dist/main"] kann kein `&&`.
+# Ein Worker nutzt dasselbe Image und überschreibt nur den Befehl, z. B. in compose.yml:
+#   worker: { image: app-backend, command: ["node", "dist/worker"] }
+# Dann laufen die Migrationen nur im Backend-Container und nicht doppelt.
+CMD ["sh", "-c", "node dist/cli/migrate && node dist/main"]

@@ -1,0 +1,153 @@
+# Compose mit getrennten Diensten für HTTP, WebSocket, Jobs und Admin-Werkzeuge
+#
+# Wozu:      Eine Python-Anwendung hat vier Arten von Arbeit mit unterschiedlichen Ansprüchen: kurze
+#            HTTP-Requests, lang offene WebSockets, periodische Jobs und seltene Admin-Befehle (Datenbank
+#            anlegen, Migrationen, Tests). Ein Prozess für alles lässt sich weder passend einstellen noch
+#            getrennt skalieren. Hier läuft dasselbe Image viermal mit unterschiedlichem Befehl.
+# Ablauf:    1. `db` und `redis` mit Healthcheck; alle Anwendungsdienste warten per `service_healthy`.
+#            2. `web`: gunicorn mit Threads (WSGI) für HTTP. Worker- und Thread-Zahl kommen aus der Umgebung.
+#            3. `ws`: uvicorn (ASGI) nur für WebSockets, mit angehobenem Limit für offene Dateien.
+#            4. `jobs`: Job-Runner als eigener Prozess mit kleinem Verbindungspool.
+#            5. `tools`: Profil "tools", startet nie mit `up`. Nur dieser Dienst bekommt die Admin-Zugangsdaten.
+#            6. `mailpit` fängt lokal alle Mails ab.
+# Herkunft:  YourBrand.0.1: docker-compose.yml, backend/Dockerfile, backend/entrypoint.sh;
+#            Begründung gunicorn für HTTP / uvicorn für WebSocket: docs/decision-5.7-server.md (gemessen:
+#            gunicorn gthread hielt die Last am besten und trägt den Lastabwurf; uvicorn bleibt für /ws)
+# Braucht:   Docker Compose v2; Image mit Python 3.13, uv, gunicorn, uvicorn; Postgres 16, Redis 7, Mailpit.
+#            Dateien `.env` (Anwendung) und `.env.admin` (Postgres-Superuser, nur für db und tools).
+# Starten:   docker compose up -d --build
+#            docker compose run --rm tools python manage.py migrate      (Admin-Befehl, einmalig)
+#            WEB_WORKERS=8 docker compose up -d web                      (Wert nur für diesen Start ändern)
+# Geprüft:   syntax, am 2026-11-15 mit `docker compose -f <datei> config` (mit leeren .env-Dateien): `tools`
+#            fehlt ohne `--profile tools` in der Ausgabe, mit Profil ist er da.
+#            Kein Docker-Daemon in der Prüfumgebung, nicht gestartet.
+#
+# Fallstricke:
+#   - `$$VAR` im `command`: Compose ersetzt `${VAR}` selbst, und zwar beim Einlesen mit den Werten vom HOST.
+#     `$$` ergibt ein einzelnes `$` im Container; dort löst es die Shell mit der Umgebung des Containers
+#     auf. Dafür muss der Befehl über `sh -c` laufen, die Listenform allein kennt keine Variablen.
+#   - `exec` vor dem eigentlichen Programm in `sh -c "exec …"`: sonst bleibt die Shell PID 1 und reicht
+#     SIGTERM nicht weiter. `docker stop` wartet dann 10 s und tötet hart.
+#   - `ulimits.nofile`: Dockers Vorgabe (oft 1024) deckelt offene Sockets. Redis senkt dann beim Start
+#     stillschweigend `maxclients`, und der WebSocket-Dienst nimmt ab ~1000 Verbindungen keine mehr an.
+#     Beide brauchen das höhere Limit, nicht nur einer.
+#   - `--backlog` höher setzen hilft nur, wenn der Kernel es zulässt (net.core.somaxconn).
+#   - `profiles: ["tools"]`: der Dienst wird von `up` übersprungen und läuft nur über
+#     `docker compose run --rm tools …` (ein ausdrücklich genannter Dienst aktiviert sein Profil selbst).
+#   - `env_file` beim `tools`-Dienst als Liste: spätere Dateien überschreiben frühere. Die Admin-Datei
+#     bekommen Web, WebSocket und Jobs nie zu sehen: wird einer davon übernommen, hat der Angreifer nur
+#     die eingeschränkte Datenbankrolle.
+#   - `tools` setzt `entrypoint: []`: der Entrypoint des Images wartet auf die Datenbank der Anwendung, und
+#     genau die legt ein Admin-Befehl womöglich erst an. `depends_on: service_healthy` wartet schon auf
+#     den Server.
+#   - `tools` läuft als Benutzer des Hosts (`user:`), damit Dateien im eingehängten Ordner nicht root
+#     gehören. Dann aber HOME und Cache-Ordner auf /tmp legen, der Benutzer hat im Image kein Zuhause.
+#   - Ports mit `127.0.0.1:` davor sind nur vom Rechner selbst erreichbar. Ohne Angabe lauscht Docker auf
+#     allen Schnittstellen. Dienste ohne `ports:` (Redis, SMTP von Mailpit) sind nur im Compose-Netz da.
+#   - Poolgröße der Datenbank = Threads pro Worker; der Job-Runner bekommt über dieselbe Variable seinen
+#     eigenen, kleinen Wert (siehe devops/betrieb-monitoring/db-verbindungsbudget-beim-start).
+#   - Schalter wie `FEED_CACHE: ${FEED_CACHE:-on}` machen Messungen möglich, ohne die .env anzufassen:
+#     `FEED_CACHE=off docker compose up -d web`.
+
+name: app # fest, sonst hängt der Projektname am Ordnernamen
+
+# Was web, ws und jobs gemeinsam haben. `env_file` gehört dazu, die Admin-Datei nicht.
+x-app: &app
+  build: ./backend
+  env_file: .env
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:16-alpine
+    env_file: .env.admin # POSTGRES_USER / POSTGRES_PASSWORD des Superusers
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      # $$: die Variable steht nur im Container (aus .env.admin), nicht auf dem Host
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d postgres"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+      start_period: 15s
+
+  redis:
+    image: redis:7-alpine
+    ulimits:
+      nofile: { soft: 65536, hard: 65536 }
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  # HTTP: mehrere Prozesse mit je ein paar Threads.
+  web:
+    <<: *app
+    command:
+      - sh
+      - -c
+      - >-
+        exec uv run gunicorn config.wsgi:application --bind 0.0.0.0:8000
+        --worker-class gthread --workers $${WEB_WORKERS:-1} --threads $${WEB_THREADS:-2} --backlog 2048
+    ports:
+      - "8000:8000"
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      # Vom Host durchreichen, mit Vorgabe. Der Befehl oben liest sie IM Container (darum dort $$).
+      WEB_WORKERS: ${WEB_WORKERS:-1}
+      WEB_THREADS: ${WEB_THREADS:-2}
+      DB_POOL_MAX: ${WEB_THREADS:-2} # Pool = Threads pro Worker
+      FEED_CACHE: ${FEED_CACHE:-on} # zum Messen abschaltbar
+
+  # WebSocket: ein asynchroner Prozess hält viele offene Verbindungen. Eigener Port, solange kein Proxy
+  # davor beide unter eine Domain legt.
+  ws:
+    <<: *app
+    command: ["uv", "run", "uvicorn", "config.asgi:application", "--host", "0.0.0.0", "--port", "8001",
+              "--backlog", "4096", "--no-access-log"]
+    ports:
+      - "8001:8001"
+    environment:
+      REDIS_URL: redis://redis:6379/0
+    ulimits:
+      nofile: { soft: 65536, hard: 65536 }
+
+  jobs:
+    <<: *app
+    command: ["uv", "run", "python", "manage.py", "run_jobs"]
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      DB_POOL_MAX: ${JOB_RUNNER_POOL:-2}
+      PYTHONUNBUFFERED: "1" # sonst erscheinen print-Ausgaben erst, wenn der Puffer voll ist
+
+  # Mails landen hier statt bei echten Empfängern. Oberfläche nur lokal, SMTP (1025) nur im Compose-Netz.
+  mailpit:
+    image: axllent/mailpit:v1.31.6
+    ports:
+      - "127.0.0.1:8025:8025"
+
+  # Admin-Werkzeuge: startet nie mit `up`.
+  tools:
+    build: ./backend
+    profiles: ["tools"]
+    entrypoint: []
+    env_file: [.env, .env.admin]
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    environment:
+      HOME: /tmp
+      UV_CACHE_DIR: /tmp/uv
+      PATH: /app/.venv/bin:/usr/local/bin:/usr/bin:/bin # Programme aus der venv ohne `uv run`
+      REDIS_URL: redis://redis:6379/1 # eigene Redis-Datenbank, nie die des laufenden Dienstes
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+volumes:
+  pg_data:

@@ -1,0 +1,55 @@
+# Dockerfile für NestJS: Build getrennt von Laufzeit (Variante: ein Dockerfile, zwei Ziele dev und prod)
+#
+# Wozu:      Dasselbe Dockerfile liefert ein Entwicklungs-/Demo-Image (Seeds, Watch-Modus) und ein
+#            Produktions-Image (kompiliert, ohne Seeds). So gibt es einen Deploy-Pfad, der keinen
+#            Dev-Server startet, ohne dass ein zweites Dockerfile auseinanderläuft.
+# Ablauf:    1. Ziel "build": alles installieren, kompilieren.
+#            2. Ziel "prod": nur Laufzeit-Abhängigkeiten + dist/, USER node, `node dist/main`.
+#            3. Ziel "dev" steht ZULETZT und ist damit der Default: Quelltext, alle Abhängigkeiten,
+#               Entrypoint-Skript (Seeds, dann Watch-Modus).
+#            4. Auswahl beim Bauen mit --target bzw. in Compose mit `build: { target: prod }`.
+# Herkunft:  YourBrand: backend/Dockerfile, backend/docker-entrypoint.sh,
+#            backend/docs/architecture.md (Eintrag 2026-10-24)
+# Braucht:   Docker mit BuildKit; im Projekt `npm run build` nach dist/ und das Entrypoint-Skript
+#            dockerfile-nestjs-mehrstufig.sh (liegt im selben Ordner; im Projekt als docker-entrypoint.sh).
+# Starten:   docker build -f Dockerfile.dev-und-prod -t app:dev .                  (Default = dev)
+#            docker build -f Dockerfile.dev-und-prod --target prod -t app:prod .
+# Geprüft:   nein, kein Docker-Daemon in der Prüfumgebung (Inhalt folgt dem laufenden Original)
+#
+# Grund für das prod-Ziel (so in der Quelle dokumentiert): Der einzige Deploy-Pfad startete vorher den
+# Dev-Server, dessen Entrypoint bei jedem Start Demo-Daten zurücksetzt. Das darf in Produktion nie laufen.
+
+FROM node:22-alpine AS build
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci
+COPY . .
+RUN npm run build
+
+FROM node:22-alpine AS prod
+WORKDIR /app
+ENV NODE_ENV=production
+COPY package*.json ./
+RUN npm ci --omit=dev && npm cache clean --force
+# Nur dist/ kommt mit: kein Quelltext, keine Seeds, keine .env im Image.
+COPY --from=build /app/dist ./dist
+USER node
+EXPOSE 3000
+# Der Worker nutzt dieses Image mit anderem Kommando: command: ["node", "dist/worker"]
+CMD ["node", "dist/main"]
+
+# Fallstrick Reihenfolge: Ohne --target baut Docker das LETZTE Ziel der Datei. Hier ist das mit Absicht
+# dev, damit alle bestehenden Compose-Dateien ohne `target` weiter funktionieren. Die Kehrseite: wer
+# für Produktion `--target prod` vergisst, bekommt still das Dev-Image. Wer das umgekehrt haben will,
+# stellt prod ans Ende und gibt in den Dev-Compose-Dateien `target: dev` an.
+FROM node:22-alpine AS dev
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY . .
+EXPOSE 3000
+# Über `sh` starten, nicht als ["./docker-entrypoint.sh"]: Das node-Basis-Image bringt selbst ein
+# ENTRYPOINT namens docker-entrypoint.sh mit, das per `command -v` prüft, ob CMD ein Befehl ist. Einen
+# relativen Pfad erkennt es wegen eines ash/dash-Fehlers nicht zuverlässig und ruft dann
+# `node ./docker-entrypoint.sh` auf, was abstürzt. Nebenbei braucht die Datei so kein Ausführungsrecht.
+CMD ["sh", "./docker-entrypoint.sh"]
