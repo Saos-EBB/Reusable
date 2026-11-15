@@ -95,6 +95,7 @@ def demo() -> None:
                 "OPTIONS": {"socket_connect_timeout": 1, "socket_timeout": 1},
             }
         },
+        SECRET_KEY="demo-only-not-a-real-key",  # Sessions werden signiert
         USE_TZ=True,
     )
     django.setup()
