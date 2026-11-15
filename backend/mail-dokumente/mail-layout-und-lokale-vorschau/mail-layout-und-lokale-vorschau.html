@@ -1,0 +1,102 @@
+<!doctype html>
+<!--
+  HTML-Mail: das Gerüst, das die Bausteine erzeugen (zum Ansehen und Abschreiben)
+
+  Wozu:      Zeigt lesbar formatiert, was layout() + p() + facts() + button() + small() aus
+             mail-layout-und-lokale-vorschau.ts ausgeben. Dort steht alles in einer Zeile; hier sieht man
+             den Aufbau und warum jede Zeile so aussieht.
+  Ablauf:    1. Versteckter Preheader ganz oben im body.
+             2. Äußere Tabelle (100 % breit, Hintergrundfarbe) zentriert die innere.
+             3. Innere Tabelle mit max-width 560px: Kopfzeile, Karte mit Inhalt, Fußzeile.
+             4. Im Inhalt nur p, einfache Tabellen und ein Button als Tabellenzelle.
+  Herkunft:  shop00: backend/src/common/mail/mail-layout.ts
+  Braucht:   nichts. Keine Skripte, keine externen Dateien (Mailprogramme laden beides nicht).
+             Der Code, der dieses HTML baut und lokal als Vorschau ablegt: mail-layout-und-lokale-vorschau.ts
+  Starten:   Datei im Browser öffnen. Zum echten Test an sich selbst schicken und in Gmail, Outlook und
+             einer Handy-App ansehen; der Browser ist viel nachsichtiger als Mailprogramme.
+  Geprüft:   ja, am 2026-11-15 mit Playwright/Chromium geladen: keine Konsolenfehler, Preheader unsichtbar,
+             Karte 560px breit. Nicht in echten Mailprogrammen geprüft.
+
+  Regeln für HTML-Mails, die hier eingehalten sind:
+  - Raster nur mit <table role="presentation">, kein Flexbox/Grid (Outlook unter Windows rendert mit Word).
+  - Alle Styles inline. <style>-Blöcke und Klassen werden von manchen Programmen entfernt.
+  - Systemschriften. Webfonts lädt kaum ein Mailprogramm.
+  - Feste Breite über max-width auf der inneren Tabelle, width="100%" als Attribut für Outlook.
+  - Bilder nur mit absoluter https-URL und alt-Text (hier bewusst keine: viele Programme blocken Bilder zuerst).
+-->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <!-- Bewusst nur hell: sonst färbt der Dunkelmodus mancher Programme Hintergründe um, Textfarben aber nicht. -->
+  <meta name="color-scheme" content="light">
+  <title>Danke für deine Bestellung</title>
+</head>
+<body style="margin:0;padding:0;background:#f2f2ee">
+
+  <!-- Preheader: erscheint im Posteingang als Vorschautext neben dem Betreff, in der Mail selbst unsichtbar.
+       Drei Eigenschaften, weil einzelne Programme jeweils eine davon ignorieren. -->
+  <span style="display:none;max-height:0;overflow:hidden;opacity:0">Bestellung #AB12 ist eingegangen.</span>
+
+  <!-- Äußere Tabelle: trägt die Hintergrundfarbe (body-Styles werden teils verworfen) und zentriert. -->
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f2f2ee">
+    <tr>
+      <td align="center" style="padding:32px 16px">
+
+        <!-- Innere Tabelle: die eigentliche Mail, auf dem Handy 100 %, sonst höchstens 560px. -->
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px">
+
+          <!-- Kopf: Name als Text statt Logo-Bild, damit er auch bei geblockten Bildern da ist. -->
+          <tr>
+            <td style="padding:0 8px 18px;font:400 24px Georgia, 'Times New Roman', serif;color:#222222">Beispielshop</td>
+          </tr>
+
+          <!-- Karte -->
+          <tr>
+            <td style="background:#ffffff;border:1px solid #dddddd;border-radius:12px;padding:32px 30px">
+              <h1 style="margin:0 0 18px;font:600 26px/1.25 Georgia, 'Times New Roman', serif;color:#222222">Danke für deine Bestellung</h1>
+
+              <!-- p(): jeder Absatz bringt Abstand, Schrift und Farbe selbst mit -->
+              <p style="margin:0 0 14px;font:16px/1.6 -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;color:#222222">Hallo Ada,</p>
+              <p style="margin:0 0 14px;font:16px/1.6 -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;color:#222222">deine Bestellung ist bei uns eingegangen. Wir melden uns, sobald sie unterwegs ist.</p>
+
+              <!-- facts(): Schlüssel links, Wert rechts, Linien über border an den Zellen -->
+              <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="margin:6px 0 18px;border-top:1px solid #dddddd">
+                <tr>
+                  <td style="padding:10px 0;border-bottom:1px solid #dddddd;font:14px -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;color:#666666">Bestellnummer</td>
+                  <td align="right" style="padding:10px 0;border-bottom:1px solid #dddddd;font:600 15px -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;color:#222222">#AB12</td>
+                </tr>
+                <tr>
+                  <td style="padding:10px 0;border-bottom:1px solid #dddddd;font:14px -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;color:#666666">Summe</td>
+                  <td align="right" style="padding:10px 0;border-bottom:1px solid #dddddd;font:600 15px -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;color:#222222">42,00 €</td>
+                </tr>
+              </table>
+
+              <!-- button(): die Farbe sitzt auf der ZELLE. Ein <a> mit padding allein schrumpft in Outlook auf den Text. -->
+              <table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 8px">
+                <tr>
+                  <td style="border-radius:6px;background:#1f5fa8">
+                    <a href="https://example.com/orders/1" style="display:inline-block;padding:13px 26px;font:600 15px -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;color:#ffffff;text-decoration:none;border-radius:6px">Bestellung ansehen</a>
+                  </td>
+                </tr>
+              </table>
+
+              <!-- small(): Nebensätze -->
+              <p style="margin:0 0 10px;font:14px/1.6 -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;color:#666666">Die Rechnung findest du im Anhang.</p>
+            </td>
+          </tr>
+
+          <!-- Fuß: Pflichtangaben des Absenders und der Hinweis, dass Antworten ankommen (replyTo ist gesetzt). -->
+          <tr>
+            <td style="padding:20px 8px;font:12px/1.6 -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;color:#666666">
+              Beispiel GmbH · Musterweg 1, 12345 Musterstadt · hallo@example.com<br>
+              Fragen? Antworte einfach auf diese Mail.
+            </td>
+          </tr>
+        </table>
+
+      </td>
+    </tr>
+  </table>
+</body>
+</html>
