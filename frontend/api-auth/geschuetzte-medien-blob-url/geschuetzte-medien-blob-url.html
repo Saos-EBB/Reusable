@@ -1,0 +1,40 @@
+<!doctype html>
+<!--
+  Bilder, Audio und Downloads mit Login laden und als Blob-URL anzeigen (Demo-Seite)
+
+  Wozu:      Zeigt das Muster aus geschuetzte-medien-blob-url.ts: Das <img> hat kein src im HTML,
+             das Skript lädt die Datei mit Anmeldung und setzt eine blob:-URL.
+  Ablauf:    1. Seite lädt: ohne Login antwortet die (gespielte) API mit 401, das Bild bleibt leer.
+             2. „Anmelden“ setzt den Token und lädt das Bild.
+             3. „Bild 1 (langsam)“ und gleich danach „Bild 2“ zeigt den Schutz gegen die späte Antwort.
+             4. „Herunterladen“ speichert die Datei über einen unsichtbaren <a download>.
+  Herkunft:  YourBrand: frontend/components/ui/AuthedMedia.tsx
+  Braucht:   geschuetzte-medien-blob-url.js, erzeugt aus der .ts-Datei daneben.
+  Starten:   npx tsc --target es2022 --module es2022 geschuetzte-medien-blob-url.ts
+             python3 -m http.server 8080   # http://localhost:8080/geschuetzte-medien-blob-url.html
+  Geprüft:   ja, am 2026-11-15 mit Playwright (Chromium headless), keine Konsolenfehler
+-->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Geschützte Medien als Blob-URL</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; margin: 2rem; }
+    /* Feste Größe, damit die Seite nicht springt, solange noch kein src da ist. */
+    #photo { display: block; width: 160px; height: 90px; background: #ddd; margin: 1rem 0; }
+    button { font: inherit; padding: .4rem .8rem; }
+  </style>
+</head>
+<body>
+  <h1>Geschützte Medien</h1>
+  <!-- Kein src: Ein normales src würde ohne Authorization-Header angefragt und 401 bekommen. -->
+  <img id="photo" alt="Geschütztes Beispielbild">
+  <p>Status: <span id="status" role="status">…</span></p>
+  <button id="login" type="button">Anmelden</button>
+  <button id="first" type="button">Bild 1 (langsam)</button>
+  <button id="second" type="button">Bild 2</button>
+  <button id="download" type="button">Herunterladen</button>
+  <script type="module" src="geschuetzte-medien-blob-url.js"></script>
+</body>
+</html>

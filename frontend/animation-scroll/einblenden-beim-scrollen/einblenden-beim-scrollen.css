@@ -1,0 +1,42 @@
+/*
+ * Einblenden beim Scrollen: der Übergang
+ *
+ * Wozu:      Das Script setzt nur eine Klasse; wie das Einblenden aussieht, steht hier.
+ * Ablauf:    1. `.reveal` ist der versteckte Ausgangszustand (durchsichtig, etwas tiefer).
+ *            2. `.is-visible` ist der Endzustand; die Transition liegt auf `.reveal`.
+ *            3. Zwei Absicherungen sorgen dafür, dass nie etwas dauerhaft unsichtbar bleibt.
+ * Herkunft:  SAOS.ME: CSS/onepager.css (.fade-in/.visible); monorepo/frontend/b2b-cv: app/theme.css
+ * Braucht:   nichts.
+ * Starten:   einblenden-beim-scrollen.html öffnen (bindet diese Datei ein).
+ * Geprüft:   ja, am 2026-11-15 mit Playwright (headless Chromium), auch mit emuliertem
+ *            prefers-reduced-motion: Elemente sind dann von Anfang an sichtbar.
+ */
+
+body { margin: 0; font: 18px/1.5 system-ui, sans-serif; }
+main { max-width: 40rem; margin: 0 auto; padding: 2rem 1rem; }
+section { min-height: 70vh; }
+
+/* Absicherung 1: Verstecken nur, wenn JS läuft (Klasse `js` auf <html>, im <head> gesetzt).
+   Sonst bliebe die Seite ohne JS leer. Alternative aus kevdev-casual: nur `transform`
+   animieren und opacity gar nicht anfassen, dann ist der Text immer lesbar. */
+.js .reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.js .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Absicherung 2: Unter "Bewegung reduzieren" von vornherein sichtbar. Es reicht NICHT,
+   nur die Transition abzuschalten: Wird die Klasse aus irgendeinem Grund nie gesetzt,
+   blieben die Elemente verborgen. */
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

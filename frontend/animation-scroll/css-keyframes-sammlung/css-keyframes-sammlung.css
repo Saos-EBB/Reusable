@@ -1,0 +1,82 @@
+/*
+ * Keyframe-Animationen: Puls, Schweben, Blinken, Leuchten
+ *
+ * Wozu:      Kleine Keyframes zum Wiederverwenden: Rückmeldung beim Gedrückthalten,
+ *            Status-Punkt, blinkender Text-Cursor, Leucht-Puls und eine Schwebe-Reihe.
+ * Ablauf:    1. Jede Animation besteht aus `@keyframes <name>` und einer Klasse, die sie anhängt.
+ *            2. Die Klasse wird per JS gesetzt und entfernt (z. B. solange eine Taste gehalten wird);
+ *               das Entfernen beendet die Animation sofort.
+ *            3. Am Ende steht die Regel für `prefers-reduced-motion`.
+ * Herkunft:  SAOS.ME: CSS/animations.css (logo-hold-pulse), CSS/playground.css (pg-blink),
+ *            JavaScript/SocialButton.js (raygun-pulse), JavaScript/SaosAnimation.js (saos-float);
+ *            cv: css/styles.css (hero-pulse)
+ * Braucht:   nichts.
+ * Starten:   in eine Seite einbinden: <link rel="stylesheet" href="css-keyframes-sammlung.css">
+ *            und die Klassen vergeben, z. B. <span class="cursor-blink"></span>.
+ * Geprüft:   ja, am 2026-11-15 mit Playwright (headless Chromium): jede Klasse startet die
+ *            erwartete Animation (getAnimations), keine Konsolenfehler.
+ */
+
+/* Puls beim Gedrückthalten: leicht kleiner und blasser. `0%, 100%` in einem Schritt
+   schreiben, dann läuft die Schleife ohne Sprung an der Nahtstelle. */
+@keyframes hold-pulse {
+  0%, 100% { opacity: 1;   transform: scale(1); }
+  50%      { opacity: 0.5; transform: scale(0.96); }
+}
+.is-holding { animation: hold-pulse 0.7s ease-in-out infinite; }
+
+/* Status-Punkt ("online"): nur opacity, damit nichts neu gelayoutet wird. */
+@keyframes status-pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.4; }
+}
+.status-dot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  background: #3fb950;
+  animation: status-pulse 2s ease-in-out infinite;
+}
+
+/* Terminal-Cursor. `step-end` schaltet hart um statt zu überblenden: Der Cursor ist
+   eine halbe Sekunde ganz da und eine halbe ganz weg, wie in einem echten Terminal. */
+@keyframes cursor-blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0; }
+}
+.cursor-blink {
+  display: inline-block;
+  width: 0.8rem; height: 1.4rem;
+  background: currentColor;
+  vertical-align: text-bottom;
+  animation: cursor-blink 1s step-end infinite;
+}
+
+/* Leucht-Puls ("lädt auf"). `filter: drop-shadow` folgt der sichtbaren Form (auch bei
+   transparenten PNG/SVG), `box-shadow` würde nur das Rechteck der Box beleuchten. */
+@keyframes glow-pulse {
+  0%, 100% { filter: none; }
+  50%      { filter: drop-shadow(0 0 16px mediumpurple) brightness(1.5); }
+}
+.is-charging { animation: glow-pulse 0.38s ease-in-out infinite; }
+
+/* Schweben: ungleiche Stützpunkte (30 %, 65 %) wirken weniger mechanisch als ein
+   symmetrisches Auf und Ab. Für eine ganze Reihe bekommt jedes Element eine eigene
+   `animation-delay`; die setzt css-keyframes-sammlung.js über die Variable --i.
+   Negative Verzögerung: Die Animation startet sofort, aber mitten im Ablauf, sodass
+   beim Laden nicht alle Buchstaben erst gemeinsam stillstehen. */
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  30%      { transform: translateY(-10px) rotate(1.5deg); }
+  65%      { transform: translateY(-5px) rotate(-1deg); }
+}
+.float-letter {
+  display: inline-block; /* transform wirkt nicht auf reine Inline-Elemente */
+  animation: float 3s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * -0.35s);
+}
+
+/* Wer im System "Bewegung reduzieren" gesetzt hat, bekommt Standbilder.
+   Der Cursor bleibt dabei sichtbar (opacity 1 ist der Ruhezustand). */
+@media (prefers-reduced-motion: reduce) {
+  .is-holding, .status-dot, .cursor-blink, .is-charging, .float-letter { animation: none; }
+}

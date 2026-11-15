@@ -1,0 +1,61 @@
+/*
+ * Alle Animations-Zeiten an einer Stelle: die CSS-Hälfte
+ *
+ * Wozu:      Zeiten, die reines CSS sind (Hover-Übergänge, Ein- und Ausblenden), stehen als
+ *            Custom Properties im :root statt als Zahlen in jedem Selektor. Die JS-Hälfte
+ *            steht in scroll-zeiten-zentral.ts. Angepasst wird nur an diesen zwei Stellen.
+ * Ablauf:    1. Timing-Tokens im :root definieren (Dauer und Kurve zusammen).
+ *            2. Selektoren benutzen nur `var(--…)`, nie eine eigene Zahl.
+ *            3. Ein Token pro Bedeutung, nicht pro Element: Alle Hover-Übergänge teilen sich eins.
+ * Herkunft:  kev.dev: src/style.css (:root, --transition-hover, --edge-nav-fade)
+ * Braucht:   nichts.
+ * Starten:   in eine Seite einbinden: <link rel="stylesheet" href="scroll-zeiten-zentral.css">
+ * Geprüft:   ja, am 2026-11-15 mit Playwright (headless Chromium): Elemente übernehmen die
+ *            Token-Werte (getComputedStyle), ein Überschreiben im :root wirkt auf alle.
+ */
+
+:root {
+  /* Jeder schlichte Farb- oder Rahmen-Übergang beim Hover (Links, Karten, Icons). */
+  --transition-hover: 0.2s ease;
+  /* Kopf- und Fußleiste ein-/ausblenden. Die Schwelle, WANN das passiert, ist JS-Sache
+     und steht in scroll-zeiten-zentral.ts (edgeNav.edge). */
+  --edge-nav-fade: 0.25s ease;
+  /* Dauer und Verzögerung getrennt, wenn sie einzeln gebraucht werden
+     (z. B. in `animation`, wo beide an verschiedenen Stellen stehen). */
+  --intro-fade-duration: 0.6s;
+  --intro-fade-delay: 0.3s;
+}
+
+a,
+.card {
+  transition: color var(--transition-hover), border-color var(--transition-hover);
+}
+a:hover { color: mediumpurple; }
+.card { border: 1px solid #ccc; }
+.card:hover { border-color: mediumpurple; }
+
+.site-header {
+  transition: opacity var(--edge-nav-fade);
+}
+.site-header.is-hidden {
+  opacity: 0;
+  /* Unsichtbar soll auch nicht klickbar sein. */
+  pointer-events: none;
+}
+
+@keyframes intro-fade { from { opacity: 0; } }
+.intro {
+  /* `both`: Während der Verzögerung gilt schon der from-Zustand, sonst blitzt
+     das Element kurz voll sichtbar auf, bevor es einblendet. */
+  animation: intro-fade var(--intro-fade-duration) ease var(--intro-fade-delay) both;
+}
+
+/* Eine Stelle, um alles stillzulegen: die Tokens auf 0 setzen statt jede Regel zu überschreiben. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-hover: 0s;
+    --edge-nav-fade: 0s;
+    --intro-fade-duration: 0s;
+    --intro-fade-delay: 0s;
+  }
+}

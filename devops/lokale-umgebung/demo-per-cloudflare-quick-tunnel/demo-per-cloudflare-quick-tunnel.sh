@@ -113,7 +113,10 @@ selftest() {
 echo "INF Requesting new quick Tunnel" >&2
 sleep 2
 echo "INF |  https://calm-river-demo.trycloudflare.com  |" >&2
-exec sleep 300
+# kein exec: der Prozess muss weiter "cloudflared tunnel …" heißen, damit pkill ihn findet
+sleep 300 &
+trap 'kill $!' TERM
+wait
 FAKE
   chmod +x "$tmp/cloudflared"
   # Die "App" gibt aus, mit welcher Umgebung sie gestartet wurde, und lauscht dann auf dem Port.

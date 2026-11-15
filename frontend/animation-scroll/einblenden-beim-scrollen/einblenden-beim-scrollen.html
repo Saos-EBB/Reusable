@@ -1,0 +1,37 @@
+<!doctype html>
+<!--
+  Einblenden beim Scrollen mit IntersectionObserver
+
+  Wozu:      Abschnitte erscheinen erst, wenn sie in den Blick kommen, ohne Scroll-Handler.
+  Ablauf:    1. Elemente tragen die Marker-Klasse `reveal`.
+             2. Das Script beobachtet sie; beim ersten Sichtbarwerden kommt `is-visible` dazu
+                und die Beobachtung dieses Elements endet.
+             3. Den Übergang selbst macht das CSS.
+  Herkunft:  SAOS.ME: HTML/onepager.html, CSS/onepager.css; kevdev-casual: src/ui.ts;
+             monorepo/frontend/b2b-cv: lib/site/useReveal.ts, app/theme.css
+  Braucht:   nichts.
+  Starten:   einblenden-beim-scrollen.html im Browser öffnen und scrollen.
+             (Die Seite lädt die handgeschriebene .js; die .ts ist die typisierte Fassung.)
+  Geprüft:   ja, am 2026-11-15 mit Playwright (headless Chromium): oben sichtbare Elemente
+             sofort eingeblendet, untere erst nach dem Scrollen, keine Konsolenfehler.
+-->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Einblenden beim Scrollen</title>
+  <link rel="stylesheet" href="einblenden-beim-scrollen.css">
+  <!-- Muss im <head> stehen, vor dem ersten Zeichnen: Nur wenn JS läuft, werden die
+       Elemente versteckt. Ohne JS (oder wenn das Script unten nicht lädt) bleibt alles lesbar. -->
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body>
+  <main>
+    <section class="reveal"><h2>Erster Abschnitt</h2><p>Liegt beim Laden schon im Bild.</p></section>
+    <section class="reveal"><h2>Zweiter Abschnitt</h2><p>Kommt beim Scrollen.</p></section>
+    <section class="reveal"><h2>Dritter Abschnitt</h2><p>Kommt beim Scrollen.</p></section>
+    <section class="reveal"><h2>Vierter Abschnitt</h2><p>Kommt beim Scrollen.</p></section>
+  </main>
+  <script src="einblenden-beim-scrollen.js"></script>
+</body>
+</html>
