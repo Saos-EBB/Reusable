@@ -1,0 +1,149 @@
+/*
+ * Bestätigungsdialog mit Promise: Styles
+ *
+ * Wozu:      Eine Rückfrage vor Aktionen, die sich nicht zurücknehmen lassen. Bewusst groß und über
+ *            den ganzen Bildschirm: man soll lesen, was passiert, nicht reflexhaft klicken.
+ * Ablauf:    1. `.confirm` füllt das Fenster, der Inhalt steht mittig in einer schmalen Spalte.
+ *            2. Zusammenfassung als <dl>: links das Etikett, rechts der Wert.
+ *            3. Knöpfe: am Handy untereinander mit „Bestätigen“ oben (column-reverse), ab 640 px nebeneinander.
+ *            4. Der gesperrte Bestätigen-Knopf ist blass, bis er scharf ist.
+ * Herkunft:  shop00: frontend/components/shop/admin/Confirm.tsx (dort Tailwind-Klassen)
+ * Braucht:   nichts. Gehört zu confirm-dialog-als-hook.html, .ts und .tsx.
+ * Starten:   siehe .html.
+ * Geprüft:   ja, am 2026-11-15 mit Playwright 1.63 (headless Chromium), siehe .ts und .tsx.
+ */
+
+body {
+  margin: 0;
+  padding: 1rem;
+  background: #f6f3ee;
+  color: #1e1a17;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+.confirm {
+  /* <dialog> bringt eigene Maße, Rahmen und Abstände mit; für Vollbild alles zurücksetzen. */
+  position: fixed;
+  inset: 0;
+  z-index: 300; /* über allen anderen Überlagerungen (Sheets, Navigation) */
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 2.5rem 1.25rem;
+  border: 0;
+  overflow-y: auto;
+  background: #f6f3eef2;
+  color: inherit;
+}
+
+/* `display` nur im offenen Zustand setzen: ein <dialog> ohne [open] muss display: none bleiben. */
+.confirm[open],
+div.confirm {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.confirm-body {
+  width: 100%;
+  max-width: 32rem;
+  text-align: center;
+}
+
+.confirm-title {
+  margin: 0 0 2rem;
+  font-size: clamp(1.75rem, 5vw, 2.25rem);
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.confirm-lines {
+  margin: 0 0 2rem;
+  border-radius: 1rem;
+  background: #e9e3da;
+  text-align: left;
+}
+
+.confirm-lines > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem;
+}
+
+.confirm-lines > div + div {
+  border-top: 1px solid #00000022;
+}
+
+.confirm-lines dt {
+  font-size: 0.875rem;
+  opacity: 0.7;
+}
+
+.confirm-lines dd {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  text-align: right;
+}
+
+.confirm-warning {
+  margin: 0 0 2rem;
+  font-weight: 600;
+}
+
+.confirm-actions {
+  display: flex;
+  flex-direction: column-reverse; /* Handy: Bestätigen oben, Abbrechen in Daumennähe unten */
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .confirm-actions {
+    flex-direction: row;
+  }
+}
+
+.confirm-actions button {
+  flex: 1;
+  padding: 1rem 1.5rem;
+  border: 2px solid #00000033;
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.confirm-ok {
+  border-color: transparent !important;
+  background: #2f5d50 !important;
+  color: #fff !important;
+  transition: opacity 0.2s;
+}
+
+/* Ton „danger“: Löschen, Ablehnen, Sperren. */
+.confirm[data-tone='danger'] .confirm-ok {
+  background: #a3261d !important;
+}
+
+.confirm[data-tone='danger'] .confirm-warning {
+  color: #a3261d;
+}
+
+.confirm-ok:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.confirm-hint {
+  margin-top: 1.5rem;
+  font-size: 0.75rem;
+  opacity: 0.7;
+}

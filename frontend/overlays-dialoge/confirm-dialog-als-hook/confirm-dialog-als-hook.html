@@ -1,0 +1,47 @@
+<!--
+  Bestätigungsdialog mit Promise: Markup und Aufruf
+
+  Wozu:      Zeigt den Aufruf `if (!(await confirmDialog({...}))) return` an einem Löschen-Knopf.
+  Ablauf:    1. Ein einziges <dialog class="confirm"> steht leer am Seitenende; das Skript füllt es pro Frage.
+             2. Die Knöpfe liegen in <form method="dialog">: ein Klick schließt den Dialog und legt den
+                `value` des Knopfs in dialog.returnValue. Dafür braucht es keinen Klick-Handler.
+             3. Die Liste ruft confirmDialog() und löscht die Zeile nur bei `true`.
+  Herkunft:  shop00: frontend/components/shop/admin/Confirm.tsx, Nutzung in frontend/components/shop/admin/ProductImages.tsx
+  Braucht:   confirm-dialog-als-hook.css und die aus confirm-dialog-als-hook.ts erzeugte .js:
+             npx tsc --target es2022 --module es2022 confirm-dialog-als-hook.ts
+  Starten:   nach dem Übersetzen `python3 -m http.server` im Ordner, dann
+             http://localhost:8000/confirm-dialog-als-hook.html
+  Geprüft:   ja, am 2026-11-15 mit Playwright 1.63 (headless Chromium), siehe .ts.
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bestätigungsdialog</title>
+  <link rel="stylesheet" href="confirm-dialog-als-hook.css">
+</head>
+<body>
+<h1>Fotos</h1>
+<ul id="photos">
+  <li>Foto 1 <button type="button" data-delete="Titelbild (Nr. 1)">Löschen</button></li>
+  <li>Foto 2 <button type="button" data-delete="Nr. 2">Löschen</button></li>
+</ul>
+
+<!-- role="alertdialog": Screenreader lesen Titel und Inhalt sofort vor, weil eine Antwort verlangt ist. -->
+<dialog class="confirm" role="alertdialog" aria-labelledby="confirm-title">
+  <form method="dialog" class="confirm-body">
+    <h2 id="confirm-title" class="confirm-title"></h2>
+    <dl class="confirm-lines"></dl>
+    <p class="confirm-warning"></p>
+    <div class="confirm-actions">
+      <button value="cancel" class="confirm-cancel">Abbrechen</button>
+      <button value="ok" class="confirm-ok" disabled></button>
+    </div>
+    <p class="confirm-hint">Esc = Abbrechen</p>
+  </form>
+</dialog>
+
+<script type="module" src="confirm-dialog-als-hook.js"></script>
+</body>
+</html>
