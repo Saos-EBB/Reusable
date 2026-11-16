@@ -11,7 +11,8 @@ Ablauf:    1. Modell als typisierte Arrays: Punkte (x, y, z hintereinander) und 
            5. Kanten nach mittlerer Tiefe in 16 Töpfe sortieren.
            6. Töpfe von fern nach nah zeichnen, je ein Pfad und ein `stroke`.
            7. Nur zeichnen, wenn sich etwas geändert hat.
-Herkunft:  Renderder: .idea/html5canvasAnimations/renderer.js; cv: js/modules/wireframe.js;
+Herkunft:  Renderder: .idea/html5canvasAnimations/renderer.js (gelesen).
+           Weitere Fassungen laut Inventur, für dieses Beispiel nicht gegengelesen: cv: js/modules/wireframe.js;
            kev.dev: src/projects/widgets/renderer.ts; kevdev-engineering: src/slides/skull.ts;
            monorepo/frontend/b2b-cv: lib/portfolio/Renderer.tsx
 Braucht:   nichts (Browser mit Canvas 2D); drahtgitter-3d-auf-2d-canvas.html im selben Ordner

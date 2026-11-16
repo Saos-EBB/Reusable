@@ -9,7 +9,8 @@ Ablauf:    1. Punkte und Kanten liegen als Konstanten außerhalb der Komponente.
            3. Ein IntersectionObserver pausiert die Schleife, solange die Canvas nicht im Bild ist.
            4. Pro Frame: Punkte in zwei Ebenen weiterdrehen, projizieren, Kanten zeichnen.
            5. Die Farbe wird aus einem CSS-Token gelesen und beim Theme-Wechsel neu geholt.
-Herkunft:  monorepo/frontend/b2b-cv: lib/site/WireGrid.tsx, lib/portfolio/Renderer.tsx;
+Herkunft:  laut Inventur, für dieses Beispiel nicht alle gegengelesen:
+           monorepo/frontend/b2b-cv: lib/site/WireGrid.tsx, lib/portfolio/Renderer.tsx;
            cv: js/modules/wireframe.js; kevdev-engineering: src/slides/live.ts (Würfel)
 Braucht:   react 19 (läuft auch mit 18)
 Starten:   in eine React-App legen: import { WireCube } from "./drahtgitter-3d-auf-2d-canvas"; <WireCube size={240} />
