@@ -51,7 +51,7 @@ html.rot body {
   position: absolute;
   left: calc(env(safe-area-inset-left, 0px) + 50px);
   bottom: calc(env(safe-area-inset-bottom, 0px) + 36px);
-  width: 120px; height: 120px; border-radius: 50%;
+  box-sizing: border-box; width: 120px; height: 120px; border-radius: 50%;   /* border-box: das Skript rechnet mit dem halben Maß 60 */
   background: #ffffff18; border: 2px solid #fff4;
 }
 .tknob {

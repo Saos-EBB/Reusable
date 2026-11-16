@@ -342,6 +342,7 @@ function selftest(): void {
   assert(events.at(-1) === 'cast A 0.0 -1.0 1.0', `Ziehen nach oben zielt nach oben, volle Länge (${events.at(-1)})`);
   assert(cancelEl.hidden === true, 'Abbrechen-Feld wieder weg');
   fire(btn, 'touchstart', 2, ...toScreen(700, 330));
+  fire(btn, 'touchmove', 2, ...toScreen(700, 300));   // erst ziehen: das versteckte Feld hat noch keine messbare Lage
   const c = cancelEl.getBoundingClientRect(), cv = toView(c.left + c.width / 2, c.top + c.height / 2);
   fire(btn, 'touchmove', 2, ...toScreen(cv.x, cv.y));
   assert(cancelEl.classList.contains('hot'), 'Finger über ✕ wird hervorgehoben');

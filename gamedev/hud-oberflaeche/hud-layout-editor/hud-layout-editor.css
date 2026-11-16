@@ -1,0 +1,47 @@
+/*
+ * HUD frei verschiebbar: Elemente in Wrappern, Lage in Prozent ab Anker, Overrides im Storage (Layout)
+ *
+ * Wozu:      Styles für die Wrapper der HUD-Elemente und den Bearbeiten-Modus.
+ * Ablauf:    1. `.hudEl` ist der Wrapper: `position: fixed`, links/oben/transform setzt das Skript.
+ *            2. `.hudOff` blendet ein Element aus.
+ *            3. `body.hudEdit` (Bearbeiten-Modus) zeigt Rahmen und Namen, macht ausgeblendete Elemente halb sichtbar
+ *               und schaltet die Bedienung des Inhalts ab.
+ * Herkunft:  AoeGrinder: src/ui/hud/layout.ts (Klassennamen und Verhalten; die CSS-Datei des Projekts wurde nicht gelesen)
+ * Braucht:   nichts. Wird von hud-layout-editor.ts per <link> eingebunden.
+ * Starten:   siehe hud-layout-editor.ts
+ * Geprüft:   ja, am 2026-11-16 mit Playwright/Chromium headless, zusammen mit der .ts
+ */
+
+html, body { margin: 0; height: 100%; overflow: hidden; background: #14110d; color: #e8dcc4; font: 14px system-ui, sans-serif; }
+
+/* Der Wrapper hat keine eigene Größe: er ist so groß wie sein Inhalt. Dadurch stimmt die Verankerung für jede Elementgröße. */
+.hudEl { position: fixed; z-index: 1; }
+.hudEl.hudOff { display: none; }
+
+/* Beispiel-Inhalte */
+.bar { width: 220px; height: 18px; border: 1px solid #b8913f; background: linear-gradient(90deg, #a01c14 70%, #2a0d0b 70%); }
+.bar.mana { background: linear-gradient(90deg, #1c4fa0 45%, #0b152a 45%); }
+.map { width: 150px; height: 150px; border: 1px solid #b8913f; border-radius: 50%; background: #1d2a1c; }
+.slots { display: flex; gap: 4px; }
+.slots i { width: 48px; height: 48px; border: 1px solid #b8913f; background: #0d0b08; }
+
+/* ---- Bearbeiten-Modus ---- */
+body.hudEdit .hudEl { outline: 1px dashed #ffe27a; cursor: move; touch-action: none; }
+/* Der Inhalt soll beim Verschieben nicht selbst klicken oder Tooltips zeigen. */
+body.hudEdit .hudEl > * { pointer-events: none; }
+/* Ausgeblendetes bleibt im Bearbeiten-Modus greifbar, sonst bekäme man es nie zurück. */
+body.hudEdit .hudEl.hudOff { display: block; opacity: .35; outline-style: dotted; }
+/* Name des Elements als Schildchen: aus data-name, ohne zusätzliches Markup. */
+body.hudEdit .hudEl::before {
+  content: attr(data-name);
+  position: absolute; left: 0; bottom: 100%;
+  padding: 1px 5px; font-size: 11px; white-space: nowrap;
+  background: #ffe27a; color: #14110d;
+}
+
+#hudEditBar {
+  position: fixed; left: 50%; top: 40%; transform: translateX(-50%); z-index: 5;
+  padding: 10px 14px; text-align: center; background: #000c; border: 1px solid #b8913f;
+}
+#hudEditBar[hidden] { display: none; }
+#hudEditBar button { margin: 6px 4px 0; }
