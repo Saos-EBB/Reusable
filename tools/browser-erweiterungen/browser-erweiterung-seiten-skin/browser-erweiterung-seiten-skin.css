@@ -1,0 +1,64 @@
+/*
+Minimal-Erweiterung (Manifest V3), die einer fremden Seite ein eigenes Aussehen gibt – CSS-Teil
+
+Wozu:      Oberfläche einer fremden Seite umfärben, ohne ihren Code anzufassen. Die Erweiterung lädt dieses
+           Stylesheet als Content-Script (manifest.json steht im Kopf von browser-erweiterung-seiten-skin.js).
+Ablauf:    1. Die Theme-Variablen der Seite überschreiben (billigster Hebel: ein Block, wirkt überall).
+           2. Was die Seite fest verdrahtet hat, gezielt überschreiben.
+           3. Elemente ausblenden, die nicht gebraucht werden.
+Herkunft:  hyperland-tiles-: apps/windy-skin/saos.css (Anfang), apps/windy-skin/manifest.json
+Braucht:   Chromium/Brave, geladen über das Manifest mit "run_at": "document_start"
+Starten:   siehe browser-erweiterung-seiten-skin.js (Schritt 5)
+Geprüft:   ja, am 2026-11-16: als Teil der entpackten Erweiterung in Playwright-Chromium gegen eine lokale
+           Testseite; Hintergrund, Variablen, Eckenradius und ausgeblendetes Element per getComputedStyle geprüft.
+
+Fallstricke:
+- Fast überall !important: Content-Script-CSS wird zwar früh eingefügt, steht in der Kaskade aber nicht
+  über dem Seiten-CSS. Bei gleicher Spezifität gewinnt, was später kommt, und das ist die Seite.
+- "run_at": "document_start" im Manifest, sonst sieht man beim Laden kurz das Original (Aufblitzen).
+- Erst im DevTools-Tab "Elements" nachsehen, welche Custom Properties die Seite hat. Die Namen unten
+  sind Platzhalter.
+- Icon-Schriften nicht mit überschreiben, sonst werden aus Symbolen Buchstaben.
+*/
+
+/* 1. Variablen der Seite umbiegen. Mehrere Selektoren, weil manche Seiten die Variablen
+      auf body oder einer Theme-Klasse erneut setzen und damit :root überdecken. */
+:root, body, .dark-theme {
+  --color-background-primary: #08070a !important;
+  --color-background-secondary: #0f0d13 !important;
+  --color-text-primary: #f5f5f6 !important;
+  --color-text-secondary: #8a8a93 !important;
+  --color-accent: #cd57ff !important;
+  --color-border: #2c1536 !important;
+}
+
+/* 2. Fest verdrahtete Stellen. */
+html, body {
+  background: #08070a !important;
+  color: #f5f5f6 !important;
+}
+
+/* Schrift: nur Text-Elemente, nicht `*` – Icon-Fonts (.icon, [class*="icon-"]) bleiben unberührt. */
+body, button, input, select, textarea {
+  font-family: "JetBrains Mono", ui-monospace, monospace !important;
+  letter-spacing: 0 !important;
+}
+
+/* Ecken und Schatten weg. :not() nimmt runde Bedienelemente aus, die rund bleiben müssen. */
+body *:not(.dot):not(.avatar) {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+a { color: #cd57ff !important; }
+
+/* 3. Ausblenden statt entfernen: die Seite findet ihre Elemente weiter und wirft keine Fehler. */
+.promo-banner, #cookie-hint {
+  display: none !important;
+}
+
+/* Vom JS-Teil gesetzt, sobald die Farbskalen sitzen: bis dahin das Canvas abdunkeln,
+   damit die Originalfarben nicht kurz durchscheinen. */
+html:not([data-skin="applied"]) canvas {
+  opacity: 0.15 !important;
+}

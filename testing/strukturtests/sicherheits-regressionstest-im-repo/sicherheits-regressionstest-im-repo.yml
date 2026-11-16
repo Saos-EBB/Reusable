@@ -1,0 +1,50 @@
+# CI-Lauf für die Repo-Selbstprüfung (GitHub Actions)
+#
+# Wozu:      Die Tests aus `sicherheits-regressionstest-im-repo.ts` nützen nur, wenn sie bei jedem Push
+#            und jedem Pull Request laufen. Der Workflow ruft EIN Skript `verify` auf (Typprüfung, Lint,
+#            Tests), dasselbe, das man lokal vor dem Commit startet. So gibt es keine zweite Wahrheit in der CI.
+# Ablauf:    1. Repo mit ganzer Historie auschecken (die Historie-Tests brauchen alle Commits).
+#            2. Node einrichten, Abhängigkeiten exakt nach Lockfile installieren (`npm ci`).
+#            3. `npm run verify` mit Schaltern, die Außenwirkung verhindern (hier: Mail nur simulieren).
+#            4. `npm audit`: bekannte Lücken ab Stufe "high" lassen den Lauf scheitern.
+# Herkunft:  JobScout: .github/workflows/verify.yml
+# Braucht:   GitHub Actions; im Repo ein package.json-Skript
+#            "verify": "npm run typecheck && npm run lint && npm test"
+# Starten:   als `.github/workflows/verify.yml` ins Repo legen; läuft bei Push auf main und bei Pull Requests.
+# Geprüft:   syntax, am 2026-11-16 mit `python3 -c "import yaml; yaml.safe_load(open(...))"`; nicht auf GitHub ausgeführt
+name: verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Der Lauf liest nur. Ohne diese Zeile hängt das Recht des Tokens von der Repo-Einstellung ab.
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          # Standard ist nur der letzte Commit. Dann prüfen `git log`-Tests fast nichts. 0 = ganze Historie.
+          # (Fehlt im Original; dort sehen die Historie-Tests in der CI nur den jüngsten Commit.)
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      # `npm ci` statt `npm install`: installiert genau das Lockfile und bricht ab, wenn es nicht zu package.json passt.
+      - run: npm ci
+
+      - run: npm run verify
+        env:
+          # Tests dürfen in der CI nichts nach außen schicken; der Code wählt damit den Trockenlauf.
+          MAIL_DRY_RUN: 'true'
+
+      # Getrennter Schritt nach den Tests: so sieht man, ob der eigene Code oder eine Abhängigkeit das Problem ist.
+      - run: npm audit --audit-level=high

@@ -1,0 +1,123 @@
+<!doctype html>
+<!--
+Lokale Console über alle Mandanten (Oberfläche)
+
+Wozu:      Eine einzige HTML-Datei ohne Build und ohne Bibliothek als Oberfläche für das Skript
+           mandanten-console-lokal.ts: Mandanten als Kacheln, Kennzahlen nachladen, Konfig bearbeiten.
+Ablauf:    1. GET /api/tenants laden und pro Mandant eine Kachel bauen.
+           2. Kennzahlen pro Kachel einzeln nachladen (ein langsamer Mandant bremst die anderen nicht).
+           3. Formular -> POST …/save. Der Server validiert; seine Fehlermeldung wird unverändert gezeigt.
+           4. Nach dem Speichern „Neu starten“ anbieten (POST …/restart).
+Herkunft:  YourBrand: backend/src/console/index.html (nur die fetch-/Render-Struktur angesehen),
+           docs/console-uebergabe.md
+Braucht:   den Server aus mandanten-console-lokal.ts (liefert diese Datei unter / aus), aktuellen Browser
+Starten:   node mandanten-console-lokal.ts --demo --keep   und dann http://127.0.0.1:3099 öffnen
+Geprüft:   ja, am 2026-11-16 mit Playwright/Chromium gegen den Demo-Server: zwei Kacheln, Kennzahlen,
+           Speichern (auch des vorher ungültigen Mandanten), Name mit HTML-Zeichen bleibt Text, keine Konsolenfehler
+-->
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Mandanten-Console</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; margin: 2rem; background: #f4f4f1; color: #222; }
+  #tenants { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+  .tile { background: #fff; border-radius: 8px; padding: 1rem; border-top: 6px solid var(--brand, #999); }
+  .tile h2 { margin: 0 0 .25rem; font-size: 1.1rem; }
+  .error { color: #a40000; }
+  .muted { color: #666; }
+  label { display: block; margin-top: .5rem; }
+  button { margin-top: .75rem; }
+</style>
+</head>
+<body>
+<h1>Mandanten <small id="summary" class="muted"></small></h1>
+<div id="tenants"></div>
+
+<!-- <template> statt HTML-Strings: der Browser parst es einmal, und Daten kommen nur über textContent/value
+     hinein. So kann ein Mandantenname wie "<img onerror=…>" nichts ausführen. -->
+<template id="tile">
+  <section class="tile">
+    <h2></h2>
+    <div class="status muted"></div>
+    <div class="stats muted">Kennzahlen laden …</div>
+    <form>
+      <label>Name <input name="name" required></label>
+      <label>Farbe <input name="color" type="color"></label>
+      <label><input name="shop" type="checkbox"> Shop-Modul</label>
+      <button>Speichern</button>
+      <button type="button" class="restart" hidden>Neu starten</button>
+      <div class="msg"></div>
+    </form>
+  </section>
+</template>
+
+<script>
+const api = async (path, body) => {
+  const res = await fetch(path, body === undefined ? {} : {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  });
+  // Auch bei 4xx steht die Erklärung im JSON-Body; fetch wirft bei HTTP-Fehlern nicht von selbst.
+  return res.json();
+};
+
+function renderTile(tenant) {
+  const node = document.getElementById('tile').content.cloneNode(true);
+  const tile = node.querySelector('.tile');
+  const form = node.querySelector('form');
+  const msg = node.querySelector('.msg');
+  const cfg = tenant.config ?? {};
+
+  tile.dataset.slug = tenant.slug;
+  tile.style.setProperty('--brand', /^#[0-9a-f]{6}$/i.test(cfg.color) ? cfg.color : '#999');
+  node.querySelector('h2').textContent = cfg.name || tenant.slug;
+  // running === null heißt: Docker nicht erreichbar. Das ist etwas anderes als "aus".
+  node.querySelector('.status').textContent =
+    tenant.slug + ' · ' + (tenant.running === null ? 'Status unbekannt' : tenant.running ? 'läuft' : 'aus');
+  if (tenant.error) { msg.textContent = tenant.error; msg.className = 'msg error'; }
+
+  form.name.value = cfg.name ?? '';
+  form.color.value = /^#[0-9a-f]{6}$/i.test(cfg.color) ? cfg.color : '#999999';
+  form.shop.checked = cfg.modules?.shop === true;
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    // Von der geladenen Konfig ausgehen und nur die Formularfelder überschreiben: Felder, die diese
+    // Seite nicht kennt, bleiben in der Datei erhalten.
+    const next = { ...cfg, name: form.name.value, color: form.color.value, modules: { ...cfg.modules, shop: form.shop.checked } };
+    const res = await api(`/api/tenants/${encodeURIComponent(tenant.slug)}/save`, next);
+    msg.textContent = res.error ?? 'Gespeichert';
+    msg.className = res.error ? 'msg error' : 'msg';
+    if (!res.error) {
+      tile.style.setProperty('--brand', next.color);
+      tile.querySelector('h2').textContent = next.name;
+      form.querySelector('.restart').hidden = tenant.running !== true;
+    }
+  });
+  form.querySelector('.restart').addEventListener('click', async (e) => {
+    e.target.disabled = true;
+    const res = await api(`/api/tenants/${encodeURIComponent(tenant.slug)}/restart`, {});
+    msg.textContent = res.error ?? 'neu gestartet';
+    e.target.disabled = false;
+  });
+
+  // Kennzahlen nicht abwarten: Kachel sofort zeigen, Zahlen kommen nach.
+  const stats = node.querySelector('.stats');
+  api(`/api/tenants/${encodeURIComponent(tenant.slug)}/stats`).then((res) => {
+    stats.textContent = res.stats
+      ? Object.entries(res.stats).map(([k, v]) => `${k}: ${v}`).join(' · ')
+      : `keine Kennzahlen (${res.error})`;
+  });
+  return node;
+}
+
+async function load() {
+  const tenants = await api('/api/tenants');
+  document.getElementById('summary').textContent =
+    `${tenants.length} gesamt · ${tenants.filter((t) => t.running).length} laufen`;
+  document.getElementById('tenants').replaceChildren(...tenants.map(renderTile));
+}
+load();
+</script>
+</body>
+</html>
