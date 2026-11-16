@@ -13,7 +13,7 @@
  *            Abweichung: Das Original schreibt JSON. Java hat keinen JSON-Parser in der Standardbibliothek; damit die
  *            Datei ohne Abhängigkeit läuft, steht hier ein Zeilenformat "schlüssel<TAB>wert". Mit Jackson oder Gson
  *            tauscht man nur write()/read() aus, alles andere bleibt. Prüfsumme und Hülle sind wie im Original.
- * Braucht:   nichts (JDK 17+ wegen record und Textmustern in instanceof). Geprüft mit javac/java aus der Prüfumgebung.
+ * Braucht:   nichts (JDK 17+ wegen record; Start als Einzeldatei). Geprüft mit javac/java aus der Prüfumgebung.
  * Starten:   java SaveCode.java
  * Geprüft:   ja, am 2026-11-16 mit java SaveCode.java (Demo mit Prüfungen, wirft bei Abweichung)
  */
