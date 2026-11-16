@@ -43,6 +43,10 @@ load_target() {
   # So bleiben die Profile simpel (kein ${BASE_URL:-…} in jeder Zeile nötig).
   local override="${BASE_URL:-}"
   TOKEN_FIELD="accessToken"          # Default, bevor das Profil geladen wird; das Profil darf ihn ändern
+  # Reste eines früher geladenen Profils entfernen. Sonst hält die Prüfung unten eine Funktion
+  # des vorigen Ziels für eine des neuen (wichtig, sobald ein Prozess zwei Ziele lädt).
+  unset -f login_body user_line stack_hint
+  unset TARGET_NAME LOGIN_PATH ACTIONS
   # shellcheck source=/dev/null
   source "$TARGET_DIR/target.sh"
   [ -n "$override" ] && BASE_URL="$override"
@@ -107,7 +111,7 @@ mode_run() {
   prefetch_tokens "$pool"
   mapfile -t TOKENS < "$DATA_DIR/tokens.csv"
 
-  local end=$(( $(date +%s) + seconds ))
+  local end=$(( $(date +%s) + seconds )) pids=()
   for (( w = 0; w < workers; w++ )); do
     (
       RANDOM=$(( w + 1 ))      # jede Subshell erbt sonst denselben Zufallsstand: alle täten dasselbe
@@ -118,8 +122,11 @@ mode_run() {
         sleep "0.$(( RANDOM % 3 ))"      # Denkpause; echte Nutzer klicken nicht im Dauerfeuer
       done
     ) &
+    pids+=($!)
   done
-  wait
+  # Nur auf die eigenen Worker warten. Ein nacktes `wait` wartet auf ALLE Hintergrundjobs der
+  # Shell, also auch auf einen daneben gestarteten Server oder ein Dashboard, und kehrt nie zurück.
+  wait "${pids[@]}"
 
   # Zusammenfassung je Methode+Pfad: Anzahl, Durchschnitt, p95, Fehler (5xx und 000).
   echo "== $TARGET_NAME: $workers Worker, ${seconds}s, $BASE_URL =="
@@ -196,7 +203,10 @@ lt "$ROOT" demo run 4 2
 cut -d, -f3,4 "$LAST_LOG_DIR"/*.csv | sort -u > "$ROOT/seen"
 printf '%s\n' '/items,200' '/items/:id,200' | diff - "$ROOT/seen" || fail "unerwartete Pfade/Status"
 
-# Subshells, damit die Funktionen des einen Profils nicht ins nächste hinüberreichen.
+# Im Projekt ist jeder `lt`-Aufruf ein eigener Prozess. Hier läuft alles in einer Shell, und das
+# BASE_URL des Demo-Profils sähe für den nächsten Aufruf wie ein Wert des Aufrufers aus.
+unset BASE_URL
+# Subshells, damit `return 1` und die Variablen des Profils die Demo-Shell nicht verändern.
 [ "$( (lt "$ROOT" minimal info) )" = "Minimal → http://localhost:9
 (das Profil nennt keinen Start-Befehl)" ] || fail "Default für stack_hint"
 [ "$( (BASE_URL=http://localhost:3999 lt "$ROOT" minimal info) | head -1 )" = "Minimal → http://localhost:3999" ] || fail "Env-BASE_URL muss gewinnen"
