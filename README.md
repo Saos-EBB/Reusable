@@ -444,7 +444,9 @@
 - [C++-Lastgenerator: pro Thread eine epoll-Schleife mit keep-alive-Verbindungen und festem Sendetakt](testing/lasttest/cpp-epoll-lastgenerator/) `cpp` – Jeder Thread hat eigene nicht-blockierende Sockets und eine epoll-Instanz, sendet im festen Takt, liest Antworten bis sie vollständig sind und verbucht nach einem Drain Offenes als 000.
 - [HTTP-Request in Bash messen: Status und Body trennen, Dauer, CSV-Zeile, Fehlerlog](testing/lasttest/curl-request-messen-in-bash/) `sh` – `do_request` ruft curl mit `-w $'\n%{http_code}'`, trennt Body und Status per Parameter-Expansion, misst Millisekunden, schreibt eine CSV-Zeile und hält Body/Status für Folgeaktionen in Variablen.
 - [Lasttest als Regel: fester Lauf, Grenzwerte aus dem Profil, Exit-Code](testing/lasttest/lasttest-als-bestanden-check/) `js sh` – Ein Befehl fährt einen festen Lauf gegen die eigene Anwendung, liest die CSVs und vergleicht p95 je Routenklasse, 503-Anteil, 5xx und Timeouts mit Grenzwerten aus dem Profil; Exit 0 = bestanden.
-- [Lasttest mit Bash/curl: Engine, austauschbare Ziel-Profile, Live-Dashboard](testing/lasttest/lasttest-engine-und-zielprofile/) `sh` – Ein Einstiegsskript `./lt <ziel> <modus>` setzt `TARGET` und startet den Modus.
+- [Lasttest mit Bash/curl: Engine, austauschbare Ziel-Profile, Live-Dashboard](testing/lasttest/lasttest-engine-und-zielprofile/) `js sh` – Ein Einstieg `lt <ziel> <modus>` lädt ein Ziel-Profil (Shell-Datei mit Variablen und Funktionen) und startet die allgemeine Engine; ein Node-Dashboard ohne Pakete startet die Skripte, liest ihre CSV-Zeilen mit und zeigt den Verlauf per SSE.
+- [Lasttest-Stack als Compose-Override mit Replikas, getuntem Postgres und nginx-Load-Balancer](testing/lasttest/lasttest-stack-compose-override/) `conf yml` – Eine Override-Datei ergänzt den Demo-Stack um eigene DB, Redis, Objektspeicher, Worker und mehrere Backend-Gruppen (schnell, schwer, Auth) hinter nginx; Postgres ist für Last eingestellt, die Replikas laufen kompiliert.
+- [Lasttest für WebSockets und CPU-Profiling im Container](testing/lasttest/lasttest-websocket-und-profiling/) `js py sh yml` – Ein Node-Skript ohne Pakete öffnet N WebSockets mit Session-Cookies, hält sie und misst Verbindungs- und Zustellzeit; dazu eine Rampe je Verbindungszahl, Störlast-Messung des Hosts und Compose-Overrides für Load Balancer, getuntes Postgres und ein Backend-Image mit py-spy.
 - [Lasttest-Modus der App nur mit geteiltem Schlüssel im Header](testing/lasttest/loadtest-modus-per-schluessel/) `sh ts` – Der Lastgenerator schickt bei jedem Request `X-Loadtest-Key`; die App schaltet Sonderverhalten (keine Rate-Limits, langlebige Tokens, Test-Endpunkte) nur frei, wenn ihr eigener Schlüssel gleich ist.
 - [Gestufte Raten-Rampe: N Requests pro Sekunde als Hintergrundjobs, pro Stufe auswerten](testing/lasttest/raten-rampe-in-bash/) `sh` – Pro Stufe werden `RATE` Requests je Sekunde gestartet und der Rest der Sekunde geschlafen; danach wird auf alle PIDs gewartet und mit awk zu Versuchen, Erfolgen, avg/p95/max aggregiert, bis die Erfolgsquote unter die Schwelle fällt.
 - [Tokens vor dem Lasttest einmal holen und als Pool wiederverwenden](testing/lasttest/token-pool-vorab-holen/) `sh` – Ein gedrosselter Vorlauf loggt jeden Test-User einmal ein und schreibt email,token in eine CSV; Worker i nutzt Token i % Poolgröße.
@@ -470,6 +472,8 @@
 ### unit-grundlagen
 
 - [Ausnahmen und Kommazahlen testen](testing/unit-grundlagen/junit-ausnahmen-und-gleitkomma/) `cpp cs java py ts` – assertThrows mit Lambda prüft die erwartete Ausnahme und gibt sie für die Nachrichtenprüfung zurück; Kommazahlen werden mit Toleranz verglichen.
+- [JUnit 5: Aufbau, frisches Objekt je Test, Grundzusicherungen](testing/unit-grundlagen/junit5-grundgeruest/) `cpp cs java py ts` – Testklasse mit @BeforeEach, das vor jedem Test ein neues Objekt anlegt, und je einem Test pro Verhalten samt Randfällen (leer, null, unbekannt, Groß-/Kleinschreibung).
+- [Tests mit node:test: Temp-Verzeichnis pro Test und In-Process-Mock-Server auf Port 0](testing/unit-grundlagen/node-test-mit-mock-http-server-und-tmpdir/) `ts` – Helfer legen je Test ein Temp-Verzeichnis an und starten einen node:http-Mock auf Port 0, der Antworten der Reihe nach liefert (JSON oder SSE) und jede Anfrage aufzeichnet; aufgeräumt wird per t.after().
 
 <a id="algorithmen"></a>
 ## Algorithmen und Datenstrukturen (`algorithmen/`)
@@ -575,7 +579,47 @@
 
 ### cli-terminal
 
-- [Farbige Terminal-Ausgabe mit ANSI-Codes, Rahmen und Tabellen](tools/cli-terminal/ansi-farben-terminal-ausgabe/) `cpp cs java py ts` – Farbcodes als Konstanten, eine Zuordnung Zahl → Farbe, Rahmen aus Linienzeichen und `printf` mit festen Breiten für Spielbretter und Statuskästen.
+- [Farbige Terminal-Ausgabe mit ANSI-Codes, Rahmen und Tabellen](tools/cli-terminal/ansi-farben-terminal-ausgabe/) `cpp cs java py ts` – Farbcodes als Konstanten, Zuordnung Zahl → Farbe, Rahmen aus Linienzeichen und Auffüllen nach sichtbarer Breite statt nach Zeichenzahl mit Farbcodes.
+- [Kleine Terminal-Oberflächen in Bash: Truecolor, Balken, flackerfreies Neuzeichnen, Tasten mit Timeout](tools/cli-terminal/bash-tui-bausteine/) `sh` – Bausteine für Farben, Füllstandsbalken und Zeilen, Neuzeichnen in einem Rutsch ohne clear, Schleife mit read -rsn1 -t: Taste oder automatisches Auffrischen.
+- [CLI ohne Framework: switch über argv, Hilfe-Text, Setup-Kommando mit Checkliste](tools/cli-terminal/cli-dispatcher-ohne-library/) `sh ts` – argv zerlegen, per switch/case auf Kommando-Funktionen verteilen, unbekanntes Kommando mit Hilfe und Exit-Code 2, setup prüft Schritt für Schritt mit Häkchen und legt .env nur an, wenn sie fehlt.
+- [Konsoleneingabe so lange wiederholen, bis sie gültig ist](tools/cli-terminal/eingabe-pruefen-in-schleife/) `cpp cs java py ts` – Eine allgemeine Frage-Schleife plus kleine Prüfer je Eingabeart (Menüziffer, Name, Ziffern, Datum, ja/nein); der restliche Code bekommt nur gültige, umgewandelte Werte, Eingabeende beendet die Schleife.
+- [Textmenü mit Schleife und switch als Verteiler](tools/cli-terminal/konsolenmenue-befehlsverteiler/) `cpp cs java py ts` – Endlosschleife zeigt das Menü, liest die Wahl und verteilt per switch auf je eine Methode pro Befehl, die Text zurückgibt; ein try/catch um den ganzen Befehl, eine Wahl beendet die Schleife.
+- [Spinner und Sammel-Fortschritt im Terminal (TTY vs. Pipe)](tools/cli-terminal/terminal-spinner-tty-bewusst/) `ts` – Im TTY zeichnet ein Timer eine auf Terminalbreite gekürzte Zeile per \r neu, ohne TTY gibt es nur Abschlusszeilen bzw. gedrosselte Zeilen; mehrere Quellen teilen sich eine Statuszeile.
+
+### desktop-linux
+
+- [Claude-Code-Hooks und Statusline anzapfen: Ereignisse als JSONL, Nutzung pro Session, Daemon schreibt Zustand](tools/desktop-linux/claude-code-hooks-zu-jsonl/) `sh ts` – Ein Hook-Skript dampft die Payload mit jq zu einer JSONL-Zeile ein, ein Statusline-Wrapper merkt Nutzung pro Session und reicht stdin weiter, ein Node-Daemon liest Transcripts inkrementell und schreibt state.json atomar.
+- [CLI-Timer, der als systemd-User-Timer weiterläuft, auch wenn das Terminal zu ist](tools/desktop-linux/cli-timer-systemd-user/) `py sh` – HH:MM:SS per Regex in Sekunden, stapelbare Optionen, systemd-run --user --on-active legt einen transienten Timer an, der das Skript selbst wieder aufruft; Zustand in Dateien, dazu ein Bildschirm-Blitz in Python.
+- [Desktop-Benachrichtigung aus dem Serverprozess (notify-send, best effort)](tools/desktop-linux/desktop-benachrichtigung-vom-server/) `ts` – Der Server ruft `notify-send` per `execFile` auf, wenn ein Lauf endet: sichtbar auch bei geschlossenem Browser-Tab.
+
+### eingabegeraete
+
+- [Tastatur/Maus per evdev exklusiv greifen (Kiosk-App mit sicherem Ausstieg)](tools/eingabegeraete/evdev-geraete-exklusiv-greifen/) `py` – Geräte per Namensteil bzw. Fähigkeiten finden, mit `grab()` exklusiv belegen, per select oder Thread+Queue lesen, Ausstieg durch 5 s Esc, Freigabe immer im finally.
+- [Tastatur-LEDs ohne Hersteller-Software: HID-Feature-Reports direkt über /dev/hidraw](tools/eingabegeraete/tastatur-leds-hidraw/) `py` – Gerät über `/sys/class/hidraw/*/device/uevent` per Vendor/Product-ID finden, Befehle als Feature-Report per `ioctl` senden.
+
+### hyprland
+
+- [„Starten oder fokussieren oder durchschalten" für eine App unter Hyprland](tools/hyprland/app-starten-oder-hinspringen/) `sh` – Läuft die App nicht, wird sie gestartet; sonst geht es zum zuletzt benutzten Fenster, und liegt der Fokus schon dort, zum nächsten.
+- [Hyprland-Lua: Tastenkürzel je nach aktivem Fenster an eine App weiterreichen (Datei als Kanal)](tools/hyprland/hyprland-tasten-an-app-weiterreichen/) `js lua` – Die Lua-Konfig bindet dieselben Tasten wie der Fenstermanager und hängt bei aktivem App-Fenster den Befehl als Zeile an eine Datei, die die App mitliest und im eigenen Master-Layout ausführt.
+- [Kachel-Fenster per Skript öffnen/schließen (hyprctl + jq) mit Fensterregeln in Lua](tools/hyprland/kachel-umschalten-hyprctl/) `lua sh` – Ein Skript schaut per `hyprctl clients -j / jq`, welche Kachel offen ist: dieselbe wird geschlossen, eine andere ersetzt; Lage und Größe kommen aus Lua-Fensterregeln.
+- [Auswahl-Ring als Overlay unter Wayland (GTK Layer Shell + Cairo), zweiter Aufruf schließt](tools/hyprland/layer-shell-auswahlring/) `py` – Ein Python-Fenster liegt als Overlay-Layer über allem, zeichnet die Einträge mit Cairo auf einem Kreis und dreht weich nach; eine PID-Datei lässt den zweiten Aufruf den Ring schließen.
+
+### projekt-doku
+
+- [Doku im Repo: Überblick, datierte Entscheidungen, Fehlerlog, Handoffs](tools/projekt-doku/doku-struktur-und-entscheidungslog/) `md` – Feste Dateien unter `docs/`: Übersicht als Einstieg, Architektur mit Glossar und datierten Entscheidungen, Build-Log, Fehlerlog (Symptom/Ursache/Fix), ein Handoff pro Feature, ADRs; dazu AGENTS.md und CHANGELOG.
+
+### projektaufbau
+
+- [C++-Projekt klein halten: Header/Implementierung je Thema, Config-Struct, Makefile mit einem Aufruf](tools/projektaufbau/cpp-projektaufbau-header-und-makefile/) `cpp` – Je Thema `x.hpp`/`x.cpp`, alle CLI-Optionen in einer `Config`-Struct, Fehler als `bool` + `std::string& error`, Makefile mit einem `g++`-Aufruf über `wildcard`.
+- [Maven-Projekt: Ordneraufbau und `mvn test`](tools/projektaufbau/maven-standardaufbau/) `java md` – Quelltext unter `src/main/java`, Tests spiegelbildlich unter `src/test/java` im selben Paket, gebaut und getestet wird mit `mvn test`; mit minimaler pom.xml für JUnit 5.
+- [TypeScript direkt mit Node ausführen und testen (Type-Stripping, eingebauter Test-Runner)](tools/projektaufbau/node-typescript-ohne-build/) `ts` – `node main.ts` startet ohne Build, Tests laufen mit `node --test`; nur löschbare Typ-Syntax, Importe mit `.ts`-Endung, `import type` für reine Typen.
+
+### pruefskripte
+
+- [Skript, das Wörterbücher prüft: gleiche Keys, benutzte Keys vorhanden, gleiche Platzhalter](tools/pruefskripte/i18n-check-skript/) `js` – Ein Node-Skript ohne Pakete liest DE und EN per Regex, sammelt `t('…')`-Aufrufe und `data-i18n`-Attribute und meldet fehlende Keys, tote Verweise `@{key}` und abweichende `{platzhalter}`.
+- [Import-Kreise im Projekt messen (eigener Parser + Tarjan) mit Grenze, die nur sinken darf](tools/pruefskripte/import-kreise-messen-tarjan/) `js` – Ein Skript ohne Pakete liest ab den Einstiegen alle Laufzeit-Importe, findet stark zusammenhängende Komponenten und vergleicht die Größen mit festen Grenzen (Exit 1, wenn größer).
+- [Prüfskripte: keine Ressource von fremden Hosts, alle Projektlinks erreichbar](tools/pruefskripte/pruefskripte-fremde-hosts-und-links/) `js` – Ein Node-Skript sucht Stellen, an denen wirklich geladen wird (`src=`, `url()`, `fetch()`, `import()`, Stylesheet-Links), und bricht bei fremden Hosts ab; ein zweiter Modus ruft alle Links ab (HEAD, bei 405 GET) und meldet tote.
+- [`noImplicitAny` schrittweise einführen: nur Fehler in einer Datei-Liste zählen](tools/pruefskripte/strict-nur-fuer-saubere-dateien/) `js` – Global bleibt `strict` aus; ein Skript lässt `tsc` mit einer strengeren Konfig laufen und zählt nur Fehler in den Dateien aus `tsconfig.strict.json`.
 
 <a id="gamedev"></a>
 ## Spieleentwicklung (`gamedev/`)
