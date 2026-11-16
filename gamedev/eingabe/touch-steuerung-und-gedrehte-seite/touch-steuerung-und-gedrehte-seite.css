@@ -1,0 +1,79 @@
+/*
+ * Handy-Modus: Gerätewahl vor dem Laden, Vollbild und Querformat, gedrehte Seite als Ersatz, Touch-Stick (Layout)
+ *
+ * Wozu:      Styles für den Startbildschirm, die um 90° gedrehte Seite und die Touch-Steuerung.
+ * Ablauf:    1. `#deviceModal` deckt alles ab, bis Desktop oder Handy gewählt ist.
+ *            2. `html.rot body` dreht die ganze Seite, wenn das Handy hochkant gehalten wird und der Browser
+ *               das Querformat nicht sperren kann. Die Klasse setzt das Skript.
+ *            3. `#touchLayer` liegt über dem Spiel; Stick-Zone links, Tasten im Bogen rechts.
+ * Herkunft:  AoeGrinder: index.html (nur die CSS-Regeln zu html.rot, #touchLayer, .tzone, .tbase, .tknob, .tbtn, #tCancel gelesen)
+ * Braucht:   nichts. Wird von touch-steuerung-und-gedrehte-seite.ts per <link> eingebunden.
+ * Starten:   siehe touch-steuerung-und-gedrehte-seite.ts
+ * Geprüft:   ja, am 2026-11-16 mit Playwright/Chromium headless (Touch-Kontext hochkant), zusammen mit der .ts
+ */
+
+html, body { margin: 0; height: 100%; overflow: hidden; background: #0d0b08; color: #e8dcc4; font: 16px system-ui, sans-serif; }
+/* Kein Gummiband-Scrollen und kein "Ziehen zum Neuladen", während der Daumen auf dem Stick liegt. */
+body { overscroll-behavior: none; user-select: none; -webkit-user-select: none; }
+canvas { display: block; }
+
+#deviceModal {
+  position: fixed; inset: 0; z-index: 20;
+  display: flex; flex-direction: column; gap: 16px; align-items: center; justify-content: center;
+  background: #0d0b08;
+}
+#deviceModal button { min-width: 180px; padding: 14px 20px; font-size: 18px; }
+
+/*
+ * Die gedrehte Seite. Der Body bekommt die Maße des Querformats (Breite = Bildschirmhöhe, Höhe = Bildschirmbreite),
+ * wird an die rechte obere Ecke gesetzt und um seine linke obere Ecke 90° im Uhrzeigersinn gedreht.
+ * Danach liegt "oben" der Seite am rechten Bildschirmrand.
+ * Wichtig: ein Element mit `transform` ist der Bezugsrahmen für `position: fixed` seiner Kinder. Deshalb drehen
+ * sich fixierte HUD-Teile und Overlays mit, ohne dass man sie einzeln anfassen muss.
+ * Einheiten in den Kindern: `vw` und `vh` meinen weiter den echten Bildschirm. Breiten, die sich auf die Spielbreite
+ * beziehen, brauchen in `html.rot` deshalb `vh` statt `vw` (oder Prozent vom Body).
+ */
+html.rot body {
+  position: fixed; top: 0; left: 100vw;
+  width: 100vh; height: 100vw;
+  transform-origin: 0 0;
+  transform: rotate(90deg);
+}
+
+/* touch-action: none: der Browser soll hier weder scrollen noch zoomen, alle Berührungen gehören dem Spiel. */
+#touchLayer { position: fixed; inset: 0; z-index: 2; touch-action: none; }
+#touchLayer[hidden] { display: none; }
+
+/* Die Zone ist viel größer als der Stick: wo der Daumen aufsetzt, dort erscheint der Stick. */
+.tzone { position: absolute; left: 0; bottom: 0; top: 30%; width: 45%; }
+/* env(safe-area-inset-*): Abstand zu Notch und Gestenleiste. Wirkt nur mit viewport-fit=cover im Viewport-Meta. */
+.tbase {
+  position: absolute;
+  left: calc(env(safe-area-inset-left, 0px) + 50px);
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 36px);
+  width: 120px; height: 120px; border-radius: 50%;
+  background: #ffffff18; border: 2px solid #fff4;
+}
+.tknob {
+  position: absolute; left: 50%; top: 50%;
+  width: 56px; height: 56px; margin: -28px; border-radius: 50%;
+  background: #ffffff55; border: 2px solid #fff8;
+}
+
+/* Tasten: Lage (right/bottom/Größe) setzt das Skript, weil sie im Bogen um eine Ecke liegen. */
+.tbtn {
+  position: absolute; z-index: 1; border-radius: 50%;
+  display: grid; place-items: center;
+  border: 2px solid #b8913f; background: #0d0b0899; opacity: .9;
+}
+.tbtn.down { border-color: #ffe27a; box-shadow: 0 0 12px #ffe27a; transform: scale(.92); opacity: 1; }
+
+/* Abbrechen-Feld: nur sichtbar, während gezielt wird. `hot` = Finger liegt darüber. */
+#tCancel {
+  position: absolute; top: calc(env(safe-area-inset-top, 0px) + 64px); left: 50%;
+  width: 64px; height: 64px; margin-left: -32px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: #0009; border: 2px solid #c4120c; color: #c4120c; font-size: 28px;
+}
+#tCancel[hidden] { display: none; }
+#tCancel.hot { background: #c4120c; color: #fff; transform: scale(1.15); }

@@ -1,0 +1,87 @@
+/*
+  Webfonts selbst hosten, Variante fonttools: die @font-face-Regeln zu den zugeschnittenen Dateien
+
+  Wozu:      So sehen die Regeln aus, wenn die Schriftdateien im eigenen Projekt liegen: Textschrift in
+             Unicode-Bänder geteilt, eine Variable Font für alle Stärken, und eine Logo-Schrift, die nur
+             drei Zeichen enthält. Keine Zeile zeigt auf einen fremden Server.
+  Ablauf:    1. Textschrift: je Band (latin, latin-ext) eine Datei und eine Regel mit unicode-range.
+             2. Variable Font: eine Datei, font-weight als Bereich.
+             3. Logo-Schrift: Subset mit genau den Zeichen des Logos, font-display: block.
+             4. Rollen als Variablen; die Logo-Rolle hat die Textschrift als Ersatz dahinter.
+  Herkunft:  monorepo/frontend/b2b-cv: app/fonts.css, app/globals.css; YourBrand.0.1: frontend/src/index.css
+             (Variable Font mit font-weight: 200 800)
+  Braucht:   die .woff2-Dateien unter fonts/ neben dieser CSS-Datei (Namen sind Platzhalter; erzeugt z. B.
+             mit webfonts-selbst-hosten.fonttools.py)
+  Starten:   <link rel="stylesheet" href="webfonts-selbst-hosten.fonttools.css">, dann
+             <p class="logo">Sao</p><h1>Titel</h1><p>Text</p>
+  Geprüft:   ja, am 2026-11-16 mit Playwright (headless Chromium); die Dateien unter fonts/ waren mit
+             pyftsubset aus einer Systemschrift erzeugt. Geprüft über die Netzwerk-Anfragen: bei rein
+             lateinischem Text wird die latin-ext-Datei NICHT geladen, nach Einfügen von „Łódź“ schon;
+             die Logo-Schrift wird für „Sao“ geladen; keine Konsolenfehler
+
+  Fallstricke:
+  - unicode-range ist ein Versprechen an den Browser, keine Prüfung. Steht dort ein Zeichen, das die Datei
+    nicht enthält, zeigt er für dieses Zeichen ein Kästchen bzw. die nächste Schrift der Kette.
+  - Der Familienname im CSS ist frei wählbar und muss nur zu font-family passen. Wurde die Schrift wegen
+    „Reserved Font Name“ umbenannt, sollte man hier trotzdem den neuen Namen nehmen, damit Datei, CSS und
+    Code dasselbe sagen.
+  - Vorab laden (klein genug ist ein Subset dafür) geht nur mit crossorigin, auch vom eigenen Server:
+    <link rel="preload" href="fonts/DisplayCut.woff2" as="font" type="font/woff2" crossorigin>
+    Ohne das Attribut lädt der Browser die Datei zweimal.
+  - Die Lizenzdatei der Schrift (z. B. OFL.txt) gehört mit in den Ordner fonts/.
+*/
+
+/* ---------- 1. Textschrift in Bändern ---------- */
+/* Gleicher Familienname, zwei Dateien. Der Browser lädt eine Datei erst, wenn auf der Seite ein Zeichen
+   aus ihrem Bereich vorkommt. Eine deutsche oder englische Seite holt also nur „latin“. */
+@font-face {
+  font-family: "Text Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;   /* Lesetext: sofort in der Ersatzschrift zeigen, dann tauschen */
+  src: url("fonts/TextSans-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+
+@font-face {
+  font-family: "Text Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/TextSans-400-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-024F, U+1E00-1EFF;   /* Polnisch, Tschechisch, Türkisch … */
+}
+
+/* ---------- 2. Variable Font: eine Datei für alle Stärken ---------- */
+/* Der Bereich bei font-weight sagt dem Browser, dass die Datei jede Stärke von 200 bis 800 selbst erzeugen
+   kann. Mit einem einzelnen Wert (400) würde er für fett einen künstlichen Fettdruck darüberlegen. */
+@font-face {
+  font-family: "Heading Variable";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("fonts/HeadingVariable-latin.woff2") format("woff2");
+}
+
+/* ---------- 3. Logo-Schrift: nur die Zeichen S, a, o ---------- */
+/* block statt swap: Das Logo soll nie in der Ersatzschrift aufblitzen. Die Datei hat ein paar hundert
+   Byte bis wenige KB, die unsichtbare Phase ist entsprechend kurz. */
+@font-face {
+  font-family: "Display Cut";
+  src: url("fonts/DisplayCut.woff2") format("woff2");
+  font-display: block;
+  unicode-range: U+53, U+61, U+6F;
+}
+
+/* ---------- 4. Rollen ---------- */
+:root {
+  --font-text: "Text Sans", system-ui, sans-serif;
+  --font-heading: "Heading Variable", "Text Sans", system-ui, sans-serif;
+  /* Hinter der Logo-Schrift steht die Textschrift: Ändert jemand den Logotext auf ein Zeichen, das im
+     Subset fehlt, kommt es wenigstens aus der Hausschrift und nicht aus irgendeiner Systemschrift. */
+  --font-logo: "Display Cut", "Text Sans", serif;
+}
+
+body { font-family: var(--font-text); }
+h1, h2, h3 { font-family: var(--font-heading); font-weight: 650; }   /* Zwischenwerte gehen nur variabel */
+.logo { font-family: var(--font-logo); font-size: 3rem; line-height: 1; }

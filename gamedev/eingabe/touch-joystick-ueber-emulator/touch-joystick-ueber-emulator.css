@@ -1,0 +1,82 @@
+/*
+ * Virtueller Joystick für Touch-Geräte, der Tastatur-Ereignisse simuliert (Layout)
+ *
+ * Wozu:      Legt zwei Daumen-Sticks und ein paar Knöpfe über ein eingebettetes Spiel, das nur Tastatur kennt.
+ *            Das Overlay erscheint nur auf Geräten, deren Hauptzeiger ein Finger ist.
+ * Ablauf:    1. `.pad-overlay` ist standardmäßig `display: none`.
+ *            2. `@media (pointer: coarse)` blendet es ein: gefragt wird die Eigenschaft des Geräts, nicht der User-Agent.
+ *            3. Das Overlay selbst lässt Berührungen durch (`pointer-events: none`), nur Sticks und Knöpfe fangen sie ab.
+ *            4. `touch-action: none` auf den Sticks verhindert, dass der Browser beim Ziehen scrollt oder zoomt.
+ * Herkunft:  monorepo/frontend/b2b-cv: lib/easter/DoomEgg.tsx (CSS im <style>-Block der Komponente)
+ * Braucht:   nichts. Gehört zu touch-joystick-ueber-emulator.html / .ts / .tsx im selben Ordner.
+ * Starten:   wird von touch-joystick-ueber-emulator.html eingebunden.
+ * Geprüft:   ja, am 2026-11-16 mit Playwright/Chromium headless (Touch-Kontext), zusammen mit der HTML-Datei
+ */
+
+body { margin: 0; background: #111; color: #ddd; font: 14px system-ui, sans-serif; }
+
+/* Der Rahmen des Spiels. Das Overlay liegt absolut darin, deshalb `position: relative`. */
+.game-frame { position: relative; height: 100vh; overflow: hidden; background: #000; }
+.game-screen { position: absolute; inset: 0; display: grid; place-items: center; white-space: pre; font-family: monospace; }
+
+.pad-overlay { display: none; }
+
+@media (pointer: coarse) {
+  .pad-overlay {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;            /* Fläche zwischen den Bedienelementen bleibt für das Spiel frei */
+  }
+
+  .pad-top { display: flex; gap: 10px; padding: 14px 0 0 16px; }
+
+  /* Sticks unten: margin-top: auto schiebt die Zeile an den unteren Rand. */
+  .pad-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: auto;
+    padding: 0 16px 28px;
+  }
+
+  .pad-btn {
+    pointer-events: auto;
+    width: 52px;
+    height: 36px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.45);
+    color: rgba(255, 255, 255, 0.75);
+    touch-action: manipulation;      /* kein Doppeltipp-Zoom, dadurch auch keine 300-ms-Verzögerung */
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;               /* langes Drücken soll keinen Text markieren */
+  }
+  .pad-btn-round { width: 56px; height: 56px; border-radius: 50%; align-self: center; }
+
+  .pad-stick {
+    pointer-events: auto;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 120px;
+    height: 120px;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    touch-action: none;              /* Pflicht: sonst bricht der Browser das Ziehen mit pointercancel ab und scrollt */
+  }
+
+  .pad-nub {
+    width: 48px;
+    height: 48px;
+    border: 2px solid rgba(255, 255, 255, 0.6);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.35);
+    pointer-events: none;            /* der Knubbel darf dem Stick die Berührung nicht wegnehmen */
+    transition: transform 0.04s linear;
+  }
+}

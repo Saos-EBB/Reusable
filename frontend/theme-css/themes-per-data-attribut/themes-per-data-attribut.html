@@ -1,0 +1,62 @@
+<!doctype html>
+<!--
+  Mehrere Themes oder ganze UI-Looks über ein data-Attribut (Demo-Seite)
+
+  Wozu:      Seite zum Ausprobieren: drei Looks für die ganze Seite, dazu ein Baustein, der einen eigenen
+             Look tragen kann. Jeder Look bringt eigene Zierecken mit; der Inhalt weicht ihnen aus.
+  Ablauf:    1. Stylesheet, dann das Inline-Script: es setzt den gemerkten Look als data-theme am <html>,
+                bevor gezeichnet wird, und nur, wenn die Kennung in der Liste steht.
+             2. Das Skript (defer) baut die Knöpfe aus derselben Liste und schaltet um.
+             3. Ausprobieren: Seite auf „Nacht“, Baustein auf „Signal“, neu laden.
+  Herkunft:  monorepo/frontend/b2b-cv: app/layout.tsx (Inline-Script); AoeGrinder: src/ui/flavors/index.ts
+             (Look an <body> und an einzelnen HUD-Teilen)
+  Braucht:   themes-per-data-attribut.css, themes-per-data-attribut.js (entsteht aus der .ts)
+  Starten:   npx tsc --target es2022 --module es2022 themes-per-data-attribut.ts, dann diese Datei öffnen
+  Geprüft:   ja, am 2026-11-16 mit Playwright (headless Chromium), keine Konsolenfehler
+-->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Themes per data-Attribut</title>
+  <link rel="stylesheet" href="themes-per-data-attribut.css">
+  <!-- Text = Ergebnis von buildInitScript() in der .ts. Nach einer Änderung an Liste, Schlüssel oder
+       Attributname hier nachziehen; das Skript meldet in der Konsole, wenn beides nicht mehr passt. -->
+  <script id="theme-init">try{var s=JSON.parse(localStorage.getItem("demo.ui.v1")||'{}'),t=s&&s.theme;if(t!=="slate"&&["slate","night","signal"].indexOf(t)>-1)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  <script defer src="themes-per-data-attribut.js"></script>
+</head>
+<body>
+  <!-- Messpunkt für die Prüfung: welcher Look galt, als der <body> begann -->
+  <script>window.themeAtBodyStart = document.documentElement.getAttribute('data-theme')</script>
+
+  <!-- Zierecken des Looks: reine Dekoration, Größe und Abstand kommen aus --corner / --corner-off -->
+  <i class="corner corner--tl" aria-hidden="true"></i>
+  <i class="corner corner--tr" aria-hidden="true"></i>
+  <i class="corner corner--bl" aria-hidden="true"></i>
+  <i class="corner corner--br" aria-hidden="true"></i>
+
+  <main class="page">
+    <h1>Looks</h1>
+
+    <!-- Knöpfe erzeugt das Skript aus seiner Liste -->
+    <div id="page-themes" class="picker" role="group" aria-label="Look der Seite"></div>
+
+    <section class="panel">
+      <h2>Folgt der Seite</h2>
+      <p>Dieser Kasten hat kein eigenes Attribut und erbt die Variablen vom &lt;html&gt;.</p>
+    </section>
+
+    <section id="widget" class="panel">
+      <h2>Kann abweichen</h2>
+      <p>Bekommt dieser Kasten ein eigenes data-theme, gelten in ihm die Variablen dieses Looks.</p>
+    </section>
+
+    <div class="picker">
+      <label for="widget-theme">Look des zweiten Kastens</label>
+      <select id="widget-theme">
+        <option value="page">wie die Seite</option>
+      </select>
+    </div>
+  </main>
+</body>
+</html>

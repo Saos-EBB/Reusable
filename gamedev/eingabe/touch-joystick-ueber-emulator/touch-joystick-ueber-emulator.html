@@ -1,0 +1,44 @@
+<!doctype html>
+<!--
+  Virtueller Joystick für Touch-Geräte, der Tastatur-Ereignisse simuliert (Seite)
+
+  Wozu:      Ein eingebettetes Spiel (hier ein DOS-Emulator) hört nur auf Tastatur. Auf dem Handy gibt es keine.
+             Zwei Daumen-Sticks über dem Spiel übersetzen Berührungen in keydown/keyup am Fenster.
+  Ablauf:    1. `.game-screen` ist der Platz des Spiels. In dieser Demo zeigt ein Stellvertreter die gehaltenen Tasten an.
+             2. `.pad-overlay` liegt darüber: links der Lauf-Stick, rechts der Aktions-Stick, dazu ESC, Vollbild, Enter.
+             3. Das Skript hängt Pointer-Ereignisse an die Elemente mit `data-stick` und `data-key`.
+  Herkunft:  monorepo/frontend/b2b-cv: lib/easter/DoomEgg.tsx
+  Braucht:   touch-joystick-ueber-emulator.css und die aus touch-joystick-ueber-emulator.ts gebaute .js im selben Ordner.
+  Starten:   tsc --target es2022 --module es2022 --lib es2022,dom --strict touch-joystick-ueber-emulator.ts
+             python3 -m http.server 8000   und http://localhost:8000/touch-joystick-ueber-emulator.html öffnen
+             (Handy oder DevTools-Gerätemodus, sonst bleibt das Overlay unsichtbar). Mit ?selftest laufen die Assertions.
+  Geprüft:   ja, am 2026-11-16 mit Playwright/Chromium headless (Touch-Kontext, ?selftest), keine Konsolenfehler
+-->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <!-- user-scalable=no: Zwei-Finger-Bedienung soll die Seite nicht zoomen -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Touch-Joystick über einem Emulator</title>
+  <link rel="stylesheet" href="touch-joystick-ueber-emulator.css">
+</head>
+<body>
+  <div class="game-frame" id="frame">
+    <div class="game-screen" id="screen">Gehaltene Tasten: –</div>
+
+    <!-- aria-hidden: Screenreader-Nutzer haben eine Tastatur, für sie ist das Overlay nur Lärm -->
+    <div class="pad-overlay" aria-hidden="true">
+      <div class="pad-top">
+        <button class="pad-btn" data-key="Escape" data-code="Escape">ESC</button>
+        <button class="pad-btn" id="fullscreen">⛶</button>
+      </div>
+      <div class="pad-row">
+        <div class="pad-stick" data-stick="move"><div class="pad-nub"></div></div>
+        <button class="pad-btn pad-btn-round" data-key="Enter" data-code="Enter">↵</button>
+        <div class="pad-stick" data-stick="action"><div class="pad-nub"></div></div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="touch-joystick-ueber-emulator.js"></script>
+</body>
+</html>
