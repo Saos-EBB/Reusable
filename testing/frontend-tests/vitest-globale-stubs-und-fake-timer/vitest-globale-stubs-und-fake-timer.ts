@@ -12,10 +12,9 @@
  *            4. Im `afterEach` alles zurücksetzen: `vi.unstubAllGlobals()`, `vi.useRealTimers()`.
  * Herkunft:  YourBrand.0.1: frontend/src/api.test.ts, frontend/src/live.test.ts
  * Braucht:   vitest 5.1 (geprüft mit Node 22). Kein jsdom, `environment: 'node'` ist der Standard.
- * Starten:   Datei als `*.test.ts` ins Projekt legen und `npx vitest run`; so wie sie hier heißt:
- *            npx vitest run --dir . --include '**​/vitest-globale-stubs-und-fake-timer.ts'
- *            (im Befehl `**` und `/` ohne Leerzeichen dazwischen schreiben)
- * Geprüft:   ja, am 2026-11-16 mit dem Befehl oben (7 Tests grün)
+ * Starten:   vitest findet nur Dateien mit `.test.ts` im Namen, deshalb unter so einem Namen ablegen:
+ *            cp vitest-globale-stubs-und-fake-timer.ts stubs.test.ts && npx vitest run stubs.test.ts
+ * Geprüft:   ja, am 2026-11-16 mit dem Befehl oben (8 Tests grün)
  *
  * Das geht nur, weil der Code dafür gebaut ist: der Client nimmt die Socket-Fabrik als Parameter,
  * `timeAgo` bekommt die aktuelle Zeit übergeben, Reaktionen auf 401 hängen an einem austauschbaren
