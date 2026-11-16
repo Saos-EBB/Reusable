@@ -1,0 +1,57 @@
+<!doctype html>
+<!--
+  Dark/Light ohne Aufblitzen, Variante Vanilla: data-theme, Inline-Script im <head>, themechange-Event
+
+  Wozu:      Statische Seite ohne Framework. Das gespeicherte Theme muss am <html> stehen, BEVOR der Browser
+             das erste Mal zeichnet; sonst sieht man bei jedem Laden kurz das Standard-Theme.
+  Ablauf:    1. Stylesheet im <head>: Tokens je [data-theme].
+             2. Direkt danach ein Inline-Script: gespeicherten Wert lesen, gegen die erlaubten Namen prüfen,
+                als data-theme setzen. Kein Wert = Attribut fehlt = Standard aus :root.
+             3. Erst dann das eigentliche Skript, mit defer.
+             4. Knöpfe mit data-set-theme schalten um (theme-ohne-flackern.vanilla.js).
+  Herkunft:  cv: index.html, js/main.js, css/styles.css, docs/architecture.md (Abschnitt Datenfluss)
+  Braucht:   theme-ohne-flackern.vanilla.css, theme-ohne-flackern.vanilla.js
+  Starten:   diese Datei im Browser öffnen
+  Geprüft:   ja, am 2026-11-16 mit Playwright (headless Chromium): Theme gewechselt, neu geladen (Attribut
+             steht schon vor dem ersten <body>-Element), Canvas-Farbe vor/nach dem Wechsel verglichen,
+             unbekannter Speicherwert wird ignoriert, keine Konsolenfehler
+
+  Warum das Script inline und ohne defer/async sein muss: Nur ein klassisches Script im <head> hält den
+  Parser an. Der Browser zeichnet nichts, solange er nicht am <body> angekommen ist. Eine externe Datei
+  kostete eine Anfrage, defer und type="module" liefen erst nach dem Parsen, also zu spät.
+  Mit einer Content-Security-Policy braucht das Inline-Script einen Nonce oder Hash.
+-->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- sagt dem Browser schon vor dem CSS, dass beide Modi vorkommen (Standardfarbe der leeren Seite) -->
+  <meta name="color-scheme" content="dark light">
+  <title>Theme ohne Flackern</title>
+  <link rel="stylesheet" href="theme-ohne-flackern.vanilla.css">
+  <!-- try/catch: localStorage wirft im privaten Modus oder bei gesperrtem Speicher. Die Namensliste, weil
+       der Wert vom Besucher stammt und als Attribut ins Dokument geht. -->
+  <script>try{var t=localStorage.getItem('demo_theme');if(t==='dark'||t==='parchment')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+  <script defer src="theme-ohne-flackern.vanilla.js"></script>
+</head>
+<body>
+  <!-- Messpunkt für die Prüfung: hält fest, welches Theme galt, als der <body> begann -->
+  <script>window.themeAtBodyStart = document.documentElement.getAttribute('data-theme')</script>
+
+  <header class="bar">
+    <strong>Demo</strong>
+    <!-- aria-pressed trägt den Zustand; das CSS färbt den aktiven Knopf über dasselbe Attribut -->
+    <div class="bar__themes" role="group" aria-label="Farbschema">
+      <button type="button" data-set-theme="dark" aria-pressed="false">Dunkel</button>
+      <button type="button" data-set-theme="parchment" aria-pressed="false">Pergament</button>
+    </div>
+  </header>
+
+  <main>
+    <p>Die Fläche unten ist ein Canvas. Es kann keine CSS-Variablen benutzen und liest die Farben darum
+       bei jedem Wechsel neu aus.</p>
+    <!-- data-module: das Skript sucht solche Elemente und startet das passende Modul -->
+    <div data-module="swatch"><canvas width="320" height="120" aria-hidden="true"></canvas></div>
+  </main>
+</body>
+</html>

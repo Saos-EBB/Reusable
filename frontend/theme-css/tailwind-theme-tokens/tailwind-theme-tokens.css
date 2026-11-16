@@ -1,0 +1,132 @@
+/*
+  Farb-Tokens in Tailwind v4 @theme, heller Modus und Sonderbereiche als Klassen-Overrides
+
+  Wozu:      Komponenten sollen keine Farbe kennen, nur Rollen: bg-background, text-on-surface, bg-primary.
+             Die Rollen sind Custom Properties im @theme-Block; Tailwind erzeugt daraus die Klassen. Ein
+             anderer Modus (hell), ein ganzes Sonder-Theme oder nur ein einzelner Abschnitt überschreibt
+             dieselben Variablen über eine Klasse. An den Komponenten ändert sich dabei nichts, und es
+             braucht nirgends dark:-Varianten.
+  Ablauf:    1. @theme: Rollen-Tokens mit den Werten des Standard-Modus (hier dunkel).
+             2. .light auf <html> überschreibt dieselben Variablen, dazu color-scheme.
+             3. Weitere Klassen (.theme-neon) sind vollständige Themes nach demselben Schema.
+             4. .night-section setzt die Variablen nur für einen Abschnitt neu: der bleibt auch im hellen
+                Modus dunkel.
+             5. Weicher Wechsel per transition, unter prefers-reduced-motion abgeschaltet.
+  Herkunft:  YourBrand: frontend/app/globals.css; shop00: frontend/app/globals.css (.atmo, .atmo-vars,
+             color-scheme, reduced-motion), shop00: CLAUDE.md (Hinweis zu @theme)
+  Braucht:   tailwindcss 4 (geprüft mit tailwindcss und @tailwindcss/cli 4.x). Ohne Tailwind bleibt das Muster
+             gleich: @theme durch :root ersetzen und die Klassen selbst schreiben
+             (.bg-background { background-color: var(--color-background) }).
+  Starten:   npx @tailwindcss/cli -i tailwind-theme-tokens.css -o out.css
+             (im Ordner muss eine HTML-/TSX-Datei liegen, die Klassen wie bg-background benutzt; Tailwind
+             erzeugt nur Klassen, die es im Quelltext findet)
+  Geprüft:   ja, am 2026-11-16: mit @tailwindcss/cli gebaut, Testseite in Playwright (headless Chromium) geladen,
+             berechnete Farben für Standard, .light, .theme-neon und .night-section verglichen, keine Konsolenfehler
+
+  Fallstricke:
+  - In @theme dürfen NUR Custom Properties (und @keyframes) stehen. Eine normale Deklaration wie
+    color-scheme: dark darin bricht den Build ab („@theme blocks must only contain custom properties or
+    @keyframes“); im Dev-Server fehlt dann das ganze Stylesheet, nicht nur die eine Zeile. Solche Dinge
+    gehören in einen eigenen :root-Block daneben.
+  - Der Namensraum bestimmt die Klassen: --color-x ergibt bg-x, text-x, border-x …; --font-x ergibt font-x.
+    Ein Token ohne passenden Namensraum (--brand-blue) erzeugt keine Klasse.
+  - Tailwind schreibt die @theme-Werte auf :root. Verweist ein Token auf eine andere Variable
+    (--font-sans: var(--font-app)), muss DIE auf <html> definiert sein. Liegt sie erst auf <body>, ist sie an
+    :root unbekannt, --font-sans wird dort ungültig und vererbt sich ungültig weiter.
+  - Die Overrides stehen bewusst AUSSERHALB von @theme und außerhalb jeder @layer: so schlagen sie die
+    :root-Werte schon mit einer einzigen Klasse.
+*/
+
+@import "tailwindcss";
+
+/* ---------- 1. Rollen und ihr Standardwert (dunkel) ---------- */
+@theme {
+  --font-sans: var(--font-app), ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: #0b1326;          /* Seitenhintergrund */
+  --color-surface: #171f33;             /* Karten, Leisten */
+  --color-on-surface: #dae2fd;          /* Text auf beidem */
+  --color-on-surface-variant: #bdcabe;  /* Nebentext */
+  --color-primary: #73db9a;             /* Akzent, Knöpfe */
+  --color-on-primary: #00391f;          /* Text auf Akzent */
+  --color-outline: #3e4a40;             /* Linien */
+}
+
+/* Stand-in für die Schrift-Variable, die sonst der Font-Loader des Frameworks auf <html> setzt */
+html { --font-app: "Segoe UI"; }
+
+/* Formularfelder, Scrollbalken und die Standardfarbe leerer Seiten folgen color-scheme, nicht den Tokens.
+   Ohne die Angabe bleiben Scrollbalken im dunklen Modus hell. */
+:root { color-scheme: dark; }
+
+/* ---------- 2. Heller Modus: dieselben Namen, andere Werte ---------- */
+/* Jede Rolle, die im Standard gesetzt ist, auch hier setzen. Fehlt eine, behält sie still den dunklen
+   Wert, und das fällt erst auf, wenn genau diese Rolle irgendwo auf hellem Grund steht. */
+.light {
+  --color-background: #f5f3f7;
+  --color-surface: #e6e0f4;
+  --color-on-surface: #1c1433;
+  --color-on-surface-variant: #625b71;
+  --color-primary: #7c4dff;
+  --color-on-primary: #ffffff;
+  --color-outline: #cac4d0;
+  color-scheme: light;
+}
+
+/* ---------- 3. Ein ganzes Sonder-Theme, gleiches Schema ---------- */
+.theme-neon {
+  --color-background: #020008;
+  --color-surface: #0d0020;
+  --color-on-surface: #f0e6ff;
+  --color-on-surface-variant: #c084fc;
+  --color-primary: #00fff5;
+  --color-on-primary: #020008;
+  --color-outline: #7c00ff;
+  color-scheme: dark;
+}
+
+/* ---------- 4. Ein Abschnitt, der immer Nacht bleibt ---------- */
+/* Custom Properties vererben sich: alles INNERHALB des Abschnitts sieht die neuen Werte, auch wenn <html>
+   .light trägt. Die Regel muss im Quelltext nach .light stehen (gleiche Spezifität) oder tiefer im Baum
+   sitzen; hier trifft beides zu.
+   Variablen neu setzen färbt aber nichts um, was schon weiter oben berechnet wurde: color und
+   background-color des Abschnitts selbst müssen ausdrücklich dazu. */
+.night-section {
+  --color-background: #0b0e13;
+  --color-surface: #131820;
+  --color-on-surface: #ece6da;
+  --color-on-surface-variant: #b4bcc7;
+  --color-primary: #e9e3d6;
+  --color-on-primary: #0b0e13;
+  --color-outline: #2a313c;
+  color-scheme: dark;
+  color: var(--color-on-surface);
+  background-color: var(--color-background);
+}
+
+/* ---------- 5. Grundfläche und weicher Wechsel ---------- */
+html, body {
+  background-color: var(--color-background);
+  color: var(--color-on-surface);
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html, body { transition: none; }
+}
+
+/*
+  Benutzung im Markup (keine einzige Farbe, keine dark:-Variante):
+
+    <html class="light">
+      <body class="font-sans">
+        <div class="bg-surface text-on-surface border border-outline rounded-lg p-4">
+          <p class="text-on-surface-variant">Nebentext</p>
+          <button class="bg-primary text-on-primary px-3 py-1 rounded">Los</button>
+        </div>
+        <section class="night-section p-4">
+          <div class="bg-surface p-4">bleibt dunkel</div>
+        </section>
+      </body>
+    </html>
+*/

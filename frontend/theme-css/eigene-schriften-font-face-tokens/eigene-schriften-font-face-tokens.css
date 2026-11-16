@@ -1,0 +1,92 @@
+/*
+  Eigene Schriften per @font-face, Font-Rollen als Custom Properties, 62.5%-rem-Trick
+
+  Wozu:      Lokale Schriftdateien einbinden, ohne dass der Familienname quer durchs CSS verstreut ist.
+             Jede Stelle der Seite bekommt eine ROLLE als Variable (--font-card-title); welche Schrift die
+             Rolle spielt, steht an genau einer Stelle und lässt sich dort tauschen.
+  Ablauf:    1. @font-face je Schriftdatei: Familienname, Datei, font-display.
+             2. Grund-Rollen (--font-heading, --font-body, --font-label) zeigen auf Familien samt Fallback.
+             3. Stellen-Rollen pro Seite/Sektion (--font-card-title …) zeigen auf Grund-Rollen.
+             4. Regeln benutzen nur var(--font-…), nie einen Familiennamen.
+             5. html { font-size: 62.5% } macht 1rem = 10px; body setzt die Lesegröße zurück auf 1.6rem.
+             6. Große Überschriften wachsen mit clamp(min, vw-Wert, max) statt mit Media Queries.
+  Herkunft:  SAOS.ME: CSS/fonts.css, CSS/base.css
+  Braucht:   Schriftdateien unter fonts/ neben dieser CSS-Datei (Namen unten sind Platzhalter).
+  Starten:   <link rel="stylesheet" href="eigene-schriften-font-face-tokens.css">, dann z. B.
+             <h1 class="hero-title">Titel</h1><article class="card"><h2 class="card__title">…</h2></article>
+  Geprüft:   ja, am 2026-11-16 mit Playwright (headless Chromium); als fonts/*.woff2 und *.ttf lagen
+             Kopien einer Systemschrift bereit. document.fonts lädt beide Familien, 1rem = 10px,
+             Rollentausch per Variable wirkt, keine Konsolenfehler
+
+  Fallstricke:
+  - Dateinamen mit Leerzeichen gehen nur in Anführungszeichen: url("fonts/Display Hand.ttf").
+  - url() gilt relativ zu DIESER CSS-Datei, nicht zur HTML-Seite.
+  - Ohne font-display wartet der Browser bis zu 3 s mit unsichtbarem Text auf die Schrift (im Original
+    fehlte die Angabe). swap = sofort Fallback zeigen, später tauschen: richtig für Lesetext.
+    block = kurz unsichtbar lassen: nur für Zierschrift/Logo, wo der Fallback schlimmer aussähe als die Lücke.
+  - Eine Schrift per @import url("https://fonts.…") im CSS zu holen blockiert das Rendern doppelt (erst diese
+    Datei, dann die fremde) und verrät dem Anbieter jede Besucher-IP. Lieber die Datei selbst ausliefern.
+  - Jede @font-face-Regel beschreibt EINEN Schnitt. Ohne font-weight in der Regel gilt die Datei als 400;
+    für fett rechnet der Browser dann einen künstlichen Fettdruck.
+  - 62.5 % ist ein Prozentwert, respektiert also die Schriftgröße, die der Besucher im Browser eingestellt hat
+    (font-size: 10px täte das nicht). Nachteil: fremde Bausteine, die mit 1rem = 16px rechnen, werden zu klein.
+*/
+
+/* ---------- 1. Schriftdateien ---------- */
+@font-face {
+  font-family: "Display Hand";                       /* frei gewählter Name, gilt nur in diesem CSS */
+  src: url("fonts/Display Hand.woff2") format("woff2"),  /* woff2 zuerst: etwa ein Drittel kleiner als ttf */
+       url("fonts/Display Hand.ttf") format("truetype"); /* wird nur geladen, wenn woff2 nicht geht */
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;   /* Zierschrift der Hero-Zeile: lieber kurz nichts als ein Sprung */
+}
+
+@font-face {
+  font-family: "Body Sans";
+  src: url("fonts/BodySans-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;    /* Lesetext sofort im Fallback zeigen */
+}
+
+/* ---------- 2. + 3. Rollen ---------- */
+:root {
+  /* Grund-Rollen: Familie IMMER mit Fallback-Kette, falls die Datei fehlt oder noch lädt */
+  --font-heading: "Display Hand", Georgia, serif;
+  --font-body: "Body Sans", system-ui, sans-serif;
+  --font-mono: ui-monospace, "Courier New", monospace;
+
+  /* Stellen-Rollen, nach Seite gruppiert. Tauscht man hier einen Verweis, ändert sich genau diese Stelle. */
+  --font-hero-title: var(--font-heading);
+  --font-card-title: var(--font-heading);
+  --font-card-body: var(--font-body);
+  --font-card-snippet: var(--font-mono);
+}
+
+/* ---------- 5. rem-Basis ---------- */
+html {
+  font-size: 62.5%;      /* 62.5 % von 16px = 10px, damit ist 2.4rem = 24px ohne Kopfrechnen */
+}
+
+body {
+  font-size: 1.6rem;     /* zurück auf 16px Lesegröße, sonst erbt alles 10px */
+  font-family: var(--font-body);
+  line-height: 1.5;
+}
+
+/* ---------- 4. + 6. Benutzung ---------- */
+.hero-title {
+  font-family: var(--font-hero-title);
+  /* nie kleiner als 3rem, nie größer als 12rem, dazwischen 1rem + 12 % der Fensterbreite.
+     Der mittlere Wert sollte einen rem-Anteil haben, damit Browser-Zoom noch wirkt. */
+  font-size: clamp(3rem, 1rem + 12vw, 12rem);
+  line-height: 1;
+}
+
+.card__title   { font-family: var(--font-card-title); font-size: 2.4rem; }
+.card__body    { font-family: var(--font-card-body); }
+.card__snippet { font-family: var(--font-card-snippet); font-size: 1.4rem; }
+
+/* Eine Sektion kann eine Rolle lokal umbesetzen, ohne eine einzige Regel zu wiederholen */
+.card--plain { --font-card-title: var(--font-body); }

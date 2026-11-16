@@ -1,0 +1,123 @@
+/*
+  CSS in Module aufteilen: eine Einstiegsdatei mit @import, Body-Klasse pro Seite
+
+  Wozu:      Ohne Build-Werkzeug soll das CSS trotzdem nach Themen getrennt sein (Tokens, Schrift, Layout,
+             Bausteine, Animationen). Jede Seite bindet nur EINE Datei ein; was nur für eine Seite gilt,
+             hängt an einer Klasse am <body>.
+  Ablauf:    1. Einstiegsdatei (hier: main.css) enthält nur @import-Zeilen, sonst nichts.
+             2. Die Reihenfolge der @import ist die Kaskade: später importiert gewinnt bei gleicher Spezifität.
+             3. Jede HTML-Seite: <link rel="stylesheet" href="css/main.css"> und <body class="home|contact|…">.
+             4. Seitenregeln beginnen mit der Body-Klasse (body.contact main { … }).
+             5. Große Stylesheets, die nur eine Seite braucht, bekommen ein eigenes <link> NACH main.css.
+  Herkunft:  SAOS.ME: CSS/styleo.css, CSS/base.css, CSS/fonts.css, CSS/layout.css
+  Braucht:   nichts (reines CSS, läuft ohne Build)
+  Starten:   Im echten Projekt liegt jeder Abschnitt unten in seiner eigenen Datei. Zum Ausprobieren diese
+             eine Datei einbinden: <link rel="stylesheet" href="css-module-mit-einstiegsdatei.css">
+             und <body class="contact"><header>…</header><main><form>…</form></main></body>.
+  Geprüft:   ja, am 2026-11-16 mit Playwright (headless Chromium): Seite mit body.home und body.contact geladen,
+             berechnete Werte verglichen, keine Konsolenfehler
+
+  So sieht die Einstiegsdatei aus (das ist ihr ganzer Inhalt):
+
+      @import url("base.css");        Tokens + Reset, muss zuerst kommen
+      @import url("fonts.css");       @font-face und Schriftgrößen
+      @import url("layout.css");      Kopf, Fuß, Seitenlayouts (Body-Klassen)
+      @import url("components.css");  Knöpfe, Karten …
+      @import url("animations.css");  @keyframes, zuletzt, damit sie Bausteine überschreiben können
+
+  Fallstricke:
+  - @import muss ganz oben stehen (nur @charset und @layer dürfen davor). Steht eine normale Regel davor,
+    ignoriert der Browser den Import stillschweigend.
+  - Der Browser entdeckt die Module erst, wenn main.css da ist: zwei Runden statt einer, und ein Modul, das
+    selbst wieder importiert (z. B. eine Schrift von einem fremden Server), hängt eine dritte an. Für kleine
+    Seiten egal; sobald ein Build da ist, lässt man ihn die Importe zu einer Datei zusammenziehen.
+  - Pfade in url() gelten relativ zur CSS-Datei, in der sie stehen, nicht zur HTML-Seite.
+  - Groß-/Kleinschreibung im Pfad: "../css/main.css" findet auf einem Linux-Server den Ordner "CSS" nicht,
+    lokal unter Windows/macOS fällt das nicht auf.
+  - Wer die Reihenfolge nicht dem Zufall überlassen will: @import url("base.css") layer(base); dann
+    entscheidet die Layer-Reihenfolge und nicht mehr die Spezifität einzelner Selektoren.
+*/
+
+/* ===== base.css : Tokens und Reset. Alles Spätere benutzt nur var(--…), keine festen Farben ===== */
+:root {
+  --color-bg: #0b0b0c;
+  --color-text: #f3ead9;
+  --color-accent: #9370db;
+  --color-bar: rgb(28 28 27 / 0.9);
+  --header-height: 3rem;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ===== fonts.css : alles zu Schrift an einer Stelle ===== */
+body {
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+  color: var(--color-text);
+}
+
+/* ===== layout.css : gemeinsamer Rahmen, danach je Seite ein Block mit Body-Klasse ===== */
+header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  padding: 0 1rem;
+  background: var(--color-bar);
+}
+
+/* Gemeinsamer Standard für alle Seiten */
+body {
+  min-height: 100vh;
+  background: var(--color-bg);
+}
+
+/* Seite "contact": Formular mittig. body.contact (Spezifität 0,1,1) schlägt die Regel "body" oben,
+   egal in welchem Modul sie steht. Die Body-Klasse ist damit der Namensraum der Seite. */
+body.contact {
+  display: flex;
+  flex-direction: column;
+}
+
+body.contact main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--header-height) + 1rem) 1rem 1rem;
+}
+
+/* Seite "home": nichts scrollt, der Inhalt füllt genau das Fenster */
+body.home {
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ===== components.css : Bausteine ohne Seitenbezug ===== */
+.button {
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-accent);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--color-text);
+}
+
+/* ===== animations.css : steht zuletzt. Gleiche Spezifität wie .button oben (0,1,0), gewinnt also allein
+   durch die Import-Reihenfolge. Wer die beiden @import-Zeilen vertauscht, verliert diesen Rahmen. ===== */
+.button {
+  border-color: var(--color-text);
+  transition: transform 0.2s ease;
+}
+
+.button:hover {
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button { transition: none; }
+}

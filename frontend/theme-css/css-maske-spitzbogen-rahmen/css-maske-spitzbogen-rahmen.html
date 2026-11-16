@@ -1,0 +1,55 @@
+<!doctype html>
+<!--
+  Fotos mit CSS-Maske zuschneiden (Spitzbogen) und Bilderrahmen als Overlay (Beispielseite)
+
+  Wozu:      Zeigt das Markup zu css-maske-spitzbogen-rahmen.css: ein Foto im Spitzbogen und zwei Fotos im Rahmen.
+  Ablauf:    1. Spitzbogen: ein Behälter mit .arch, darin das Foto. Mehr braucht es nicht.
+             2. Rahmen: .frame enthält zuerst .frame__photo (mit dem Foto), danach das Rahmenbild .frame__overlay.
+             3. Die Karte ist ein Link; der Rahmen liegt darüber, lässt Klicks aber durch.
+  Herkunft:  shop00: frontend/components/shop/Frame.tsx (dort als React-Komponente)
+  Braucht:   css-maske-spitzbogen-rahmen.css. Fotos sind hier Farbverläufe, die Rahmen kleine Inline-SVGs
+             (Data-URL); im Projekt stehen dort Bilddateien mit durchsichtiger Mitte (webp oder png).
+  Starten:   diese Datei im Browser öffnen (kein Build, kein Skript)
+  Geprüft:   ja, am 2026-11-16 mit Playwright (headless Chromium), keine Konsolenfehler
+-->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSS-Maske und Rahmen-Overlay</title>
+  <link rel="stylesheet" href="css-maske-spitzbogen-rahmen.css">
+</head>
+<body>
+  <main class="gallery">
+    <figure>
+      <!-- Die Maske sitzt am Behälter, nicht am Bild: so gilt sie auch für Platzhalter oder mehrere Kinder -->
+      <div class="arch" id="arch">
+        <div class="photo photo--a" role="img" aria-label="Rotes Tuch"></div>
+      </div>
+      <figcaption>Spitzbogen (.arch)</figcaption>
+    </figure>
+
+    <figure>
+      <a class="card" id="card-1" href="#stueck-1">
+        <div class="frame">
+          <div class="frame__photo"><div class="photo photo--b" role="img" aria-label="Grüne Mütze"></div></div>
+          <!-- alt="" und aria-hidden: der Rahmen ist Dekoration, vorgelesen wird nur das Foto.
+               draggable="false": sonst zieht man beim Wischen versehentlich das Rahmenbild statt die Seite. -->
+          <img class="frame__overlay" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 712 1000'%3E%3Cpath fill='%23b8c0cc' fill-rule='evenodd' d='M40 40h632v920H40z M135 134v732h442V134z'/%3E%3Ccircle cx='88' cy='88' r='26' fill='%235d6673'/%3E%3Ccircle cx='624' cy='912' r='26' fill='%235d6673'/%3E%3C/svg%3E" alt="" aria-hidden="true" draggable="false">
+        </div>
+      </a>
+      <figcaption>Rahmen 1</figcaption>
+    </figure>
+
+    <figure>
+      <a class="card" id="card-2" href="#stueck-2">
+        <div class="frame">
+          <div class="frame__photo"><div class="photo photo--c" role="img" aria-label="Gelber Schal"></div></div>
+          <img class="frame__overlay" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 712 1000'%3E%3Cpath fill='%23c9d2dd' fill-rule='evenodd' d='M40 40h632v920H40z M135 134v732h442V134z'/%3E%3Cpath d='M356 60l40 40-40 40-40-40z' fill='%235d6673'/%3E%3C/svg%3E" alt="" aria-hidden="true" draggable="false">
+        </div>
+      </a>
+      <figcaption>Rahmen 2</figcaption>
+    </figure>
+  </main>
+</body>
+</html>

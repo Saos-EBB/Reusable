@@ -1,0 +1,52 @@
+<!doctype html>
+<!--
+  Stimmungsbild nur mit CSS (Beispielseite)
+
+  Wozu:      Zeigt den Aufbau der Bühne: Schichten in der richtigen Reihenfolge, Inhalt darüber,
+             Einblend-Reihenfolge über animation-delay im style-Attribut.
+  Ablauf:    1. .atmo enthält zuerst die Schichten (Wandbild, Nebel hinten, Nebel vorn, Abdunkelung), dann den Inhalt.
+             2. Jedes Inhaltselement trägt .atmo-in und seine eigene Verzögerung.
+             3. Darunter ein langer Abschnitt über dem fest stehenden .atmo-backdrop.
+  Herkunft:  shop00: frontend/components/Landing.tsx (dort als React-Komponente)
+  Braucht:   atmosphaere-css-animation.css
+  Starten:   diese Datei im Browser öffnen (kein Build, kein Skript)
+  Geprüft:   ja, am 2026-11-16 mit Playwright (headless Chromium), keine Konsolenfehler
+-->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Atmosphäre mit CSS</title>
+  <link rel="stylesheet" href="atmosphaere-css-animation.css">
+</head>
+<body>
+  <div class="atmo">
+    <!-- Reine Dekoration: aria-hidden, damit Screenreader nicht vier leere Elemente ansagen.
+         Reihenfolge im Quelltext = Stapelreihenfolge: der hintere Nebel (b) steht vor dem vorderen (a). -->
+    <div class="atmo-wall intro" aria-hidden="true"></div>
+    <div class="atmo-fog atmo-fog-b" aria-hidden="true"></div>
+    <div class="atmo-fog atmo-fog-a" aria-hidden="true"></div>
+    <div class="atmo-scrim" aria-hidden="true"></div>
+
+    <main class="atmo-content">
+      <!-- Verzögerungen in gleichmäßigen Schritten; der erste Text wartet, bis das Bild halbwegs steht -->
+      <p class="atmo-eyebrow atmo-in" style="animation-delay: 0.6s">Handgemacht bei Nacht</p>
+      <h1 class="atmo-title atmo-in" style="animation-delay: 1.2s">Mondgarn</h1>
+      <p class="atmo-tagline atmo-in" style="animation-delay: 1.8s">Einzelstücke, die nach Nebel und Wolle riechen.</p>
+      <div class="atmo-actions atmo-in" style="animation-delay: 2.4s">
+        <a class="atmo-button" href="#mehr">Zum Shop</a>
+        <a class="atmo-button atmo-button--ghost" href="#mehr">Anfrage stellen</a>
+      </div>
+    </main>
+  </div>
+
+  <!-- Variante "festes Bild hinter langer Seite": Backdrop einmal ins Dokument, Inhalt ohne eigenen Hintergrund -->
+  <div class="atmo-backdrop" aria-hidden="true"></div>
+  <section id="mehr" class="atmo-page">
+    <h2>Über die Werkstatt</h2>
+    <p>Dieser Abschnitt ist absichtlich lang. Beim Scrollen wandert der Text, der Hintergrund bleibt stehen.</p>
+    <p>Zweiter Absatz.</p>
+    <p>Dritter Absatz.</p>
+  </section>
+</body>
+</html>

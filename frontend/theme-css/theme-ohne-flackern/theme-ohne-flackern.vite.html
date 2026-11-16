@@ -1,0 +1,47 @@
+<!doctype html>
+<!--
+  Dark/Light ohne Aufblitzen, Variante Vite-SPA: Startfarbe steht schon im HTML
+
+  Wozu:      In einer SPA ist die Seite leer, bis das Bundle da ist, und im Dev-Modus kommt sogar das CSS
+             erst per JavaScript. Ohne Vorkehrung ist der Bildschirm so lange weiß. Diese index.html trägt
+             darum das Standard-Theme als Klasse und die zwei Hintergrundfarben als Inline-Style.
+  Ablauf:    1. <html class="dark">: der Standard gilt ab dem ersten Byte.
+             2. <meta name="color-scheme">: Standardfarben des Browsers (leere Seite, Scrollbalken) passen.
+             3. Ein <style> mit nur den Hintergrundfarben für html und html.light.
+             4. Das Skript (theme-ohne-flackern.vite.ts) setzt als Erstes die gespeicherte Wahl.
+  Herkunft:  YourBrand.0.1: frontend/index.html, frontend/src/main.tsx
+  Braucht:   theme-ohne-flackern.vite.js (entsteht aus theme-ohne-flackern.vite.ts)
+  Starten:   npx tsc --target es2022 --module es2022 theme-ohne-flackern.vite.ts, dann diese Datei öffnen.
+             In einem Vite-Projekt heißt die Zeile unten <script type="module" src="/src/main.ts">.
+  Geprüft:   ja, am 2026-11-16 mit Playwright (headless Chromium), zusammen mit dem Skript, keine Konsolenfehler
+
+  Grenze dieser Variante: Die Klasse im HTML ist immer der Standard. Wer „hell“ gewählt hat, bekommt bis zur
+  ersten Zeile des Bundles die dunkle Startfarbe. Bei einem kleinen Bundle fällt das nicht auf; soll es ganz
+  weg, gehört zusätzlich das Inline-Script aus der Vanilla-Variante in den <head>.
+-->
+<html lang="de" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Theme in der SPA</title>
+  <!-- Nur die Startfarbe. Dieselben Werte wie --color-background im Stylesheet; ändert man dort etwas,
+       muss man es hier nachziehen. -->
+  <style>html { background: #0b1326; } html.light { background: #f5f3f7; }</style>
+  <!-- Ab hier Stand-in für das Stylesheet der App (im Projekt src/index.css, kommt über das Bundle) -->
+  <style>
+    .dark  { --color-background: #0b1326; --color-on-surface: #dae2fd; --color-primary: #73db9a; color-scheme: dark; }
+    .light { --color-background: #f5f3f7; --color-on-surface: #1c1433; --color-primary: #7c4dff; color-scheme: light; }
+    body { margin: 0; padding: 2rem; background: var(--color-background); color: var(--color-on-surface); font-family: system-ui, sans-serif; }
+    button { padding: 0.5rem 0.9rem; border: 1px solid var(--color-primary); border-radius: 6px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+  </style>
+  <script defer src="theme-ohne-flackern.vite.js"></script>
+</head>
+<body>
+  <div id="root">
+    <button id="toggle" type="button">Theme wechseln</button>
+    <button id="tenant-default" type="button">Mandanten-Standard „hell“ trifft ein</button>
+    <p id="status" aria-live="polite"></p>
+  </div>
+</body>
+</html>

@@ -1,0 +1,93 @@
+/*
+ * Vollbild-Sheet, das die Zurück-Geste schließt: Styles
+ *
+ * Wozu:      Das Sheet deckt den ganzen Bildschirm ab und scrollt selbst; die Seite dahinter steht still.
+ * Ablauf:    1. `.sheet` ist `position: fixed; inset: 0` mit eigenem `overflow-y: auto`.
+ *            2. `html.sheet-open` sperrt den Scroll der Seite dahinter.
+ *            3. Die Leiste mit „Zurück“ klebt oben im Sheet und hält Abstand zur Notch.
+ * Herkunft:  kev.dev: src/projects/project-sheet.css
+ * Braucht:   nichts. Gehört zu mobil-sheet-zurueck-geste.html und .ts.
+ * Starten:   siehe .html.
+ * Geprüft:   ja, am 2026-11-16 mit Playwright 1.63 (headless Chromium), siehe .ts.
+ */
+
+body {
+  margin: 0;
+  padding: 1rem;
+  background: #f6f3ee;
+  color: #1e1a17;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+.entry-list {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.entry-list button {
+  width: 100%;
+  min-height: 44px; /* Mindestgröße für Finger */
+  padding: 0.75rem 1rem;
+  border: 1px solid #c9c0b4;
+  border-radius: 0.5rem;
+  background: #fff;
+  font: inherit;
+  text-align: left;
+}
+
+.filler {
+  height: 150vh;
+}
+
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 180; /* über fixen Kopf-/Fußleisten, unter Dialogen, die das Sheet selbst öffnet */
+  overflow-y: auto;
+  /* Am Ende des Sheets nicht in die Seite dahinter weiterscrollen (und kein Pull-to-Refresh auslösen). */
+  overscroll-behavior: contain;
+  background: #f6f3ee;
+}
+
+/* Sobald eine Klasse `display` setzt, gewinnt sie gegen das hidden-Attribut. Darum ausdrücklich. */
+.sheet[hidden] {
+  display: none;
+}
+
+/* Scroll-Sperre für die Seite dahinter. An html UND body: je nach Browser scrollt das eine oder das andere. */
+html.sheet-open,
+html.sheet-open body {
+  overflow: hidden;
+}
+
+.sheet-bar {
+  position: sticky;
+  top: 0;
+  padding: 0.5rem 1rem;
+  /* max(): normaler Abstand, auf Geräten mit Notch mindestens deren Höhe. */
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+  border-bottom: 1px solid #c9c0b4;
+  background: #f6f3ee;
+}
+
+.sheet-back {
+  min-height: 44px;
+  padding: 0.5rem 0.25rem;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sheet-back:focus-visible {
+  outline: 2px solid #1e1a17;
+  outline-offset: 3px;
+}
+
+.sheet-body {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem 1rem max(3rem, env(safe-area-inset-bottom));
+}

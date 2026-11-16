@@ -1,0 +1,84 @@
+/*
+ * Toast-Warteschlange (Stylesheet zu toast-queue.html und toast-queue.tsx)
+ *
+ * Wozu:      Stapel fester Meldungen: am Handy oben (unten liegt die Daumen-Navigation und die Tastatur),
+ *            ab 768 px unten rechts.
+ * Ablauf:    1. .toasts ist ein fest positionierter Flex-Stapel ohne eigene Fläche.
+ *            2. .toast ist eine Karte mit fester Breite, die auf schmalen Bildschirmen schrumpft.
+ *            3. Ein Media-Query verlegt den Stapel am Desktop nach unten.
+ * Herkunft:  YourBrand.0.1: frontend/src/components/layout/Toasts.tsx (dort als Tailwind-Klassen)
+ * Braucht:   nichts
+ * Starten:   wird von toast-queue.html eingebunden
+ * Geprüft:   ja, am 2026-11-16 mit Playwright (headless Chromium): Lage bei 400 px und 1200 px Breite
+ */
+
+:root {
+  --surface: #1a2029;
+  --on-surface: #ece6da;
+  --accent: #9fb8b0;
+  color-scheme: dark;
+}
+
+body { margin: 0; background: #0b0e13; color: var(--on-surface); font: 16px/1.5 system-ui, sans-serif; }
+.demo { max-width: 40rem; margin: 0 auto; padding: 2rem 1rem; }
+.demo__buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.demo__buttons button { min-height: 2.75rem; padding: 0 1rem; border: 1px solid var(--accent); border-radius: 999px; background: none; color: inherit; font: inherit; cursor: pointer; }
+
+.toasts {
+  position: fixed;
+  top: 5rem;            /* unter der Kopfleiste */
+  right: 1rem;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  /* Der Container selbst fängt keine Klicks ab; sonst wäre die Seite unter der Lücke zwischen zwei Toasts tot */
+  pointer-events: none;
+}
+
+@media (min-width: 768px) {
+  /* top zurücksetzen, sonst spannt top + bottom den Stapel über die ganze Höhe */
+  .toasts { top: auto; bottom: 1rem; }
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: 20rem;
+  /* nie breiter als der Bildschirm abzüglich 1 rem Rand je Seite */
+  max-width: calc(100vw - 2rem);
+  box-sizing: border-box;
+  padding: 1rem;
+  border: 1px solid var(--accent);
+  border-radius: 1rem;
+  background: var(--surface);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.4);
+  animation: toast-in 0.2s ease-out;
+}
+
+/* min-width: 0, damit langer Text umbricht statt den Schließen-Knopf hinauszuschieben */
+.toast__body { flex: 1; min-width: 0; }
+.toast__body p { margin: 0; font-size: 0.875rem; line-height: 1.4; overflow-wrap: anywhere; }
+.toast__body a { display: inline-block; margin-top: 0.5rem; color: var(--accent); font-size: 0.875rem; font-weight: 600; }
+
+.toast__close {
+  flex-shrink: 0;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.toast__close:hover { background: rgb(255 255 255 / 0.1); }
+
+@keyframes toast-in { from { opacity: 0; transform: translateY(-0.5rem); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .toast { animation: none; }
+}

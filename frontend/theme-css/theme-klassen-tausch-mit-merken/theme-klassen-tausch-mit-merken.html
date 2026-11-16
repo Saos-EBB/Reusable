@@ -1,0 +1,43 @@
+<!doctype html>
+<!--
+  Sonder-Theme einschalten und das vorherige Theme zurückholen (Demo-Seite)
+
+  Wozu:      Seite zum Ausprobieren von theme-klassen-tausch-mit-merken.ts: Sonderbereich betreten, Variante
+             wechseln, verlassen, dazwischen hell/dunkel umschalten und abmelden. Die Statuszeile zeigt die
+             Klassen und den Merkzettel am <html>.
+  Ablauf:    1. <html> startet mit class="light" (im echten Projekt setzt das ein Inline-Script im <head>).
+             2. Knöpfe rufen die Funktionen des Skripts auf.
+             3. Ausprobieren: „Ziegel“ -> „Neon“ -> „Verlassen“ muss wieder bei light landen.
+  Herkunft:  YourBrand: frontend/hooks/useHiddenZone.ts (dort ohne eigene Seite, als Hook im Root-Layout)
+  Braucht:   theme-klassen-tausch-mit-merken.css, theme-klassen-tausch-mit-merken.js (entsteht aus der .ts)
+  Starten:   npx tsc --target es2022 --module es2022 theme-klassen-tausch-mit-merken.ts, dann diese Datei öffnen
+  Geprüft:   ja, am 2026-11-16 mit Playwright (headless Chromium), keine Konsolenfehler
+-->
+<html lang="de" class="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sonder-Theme mit Merken</title>
+  <link rel="stylesheet" href="theme-klassen-tausch-mit-merken.css">
+  <!-- defer: das Skript sucht die Knöpfe per id, sie müssen schon im Dokument stehen -->
+  <script defer src="theme-klassen-tausch-mit-merken.js"></script>
+</head>
+<body>
+  <h1>Sonderbereich</h1>
+
+  <div class="controls">
+    <button id="enter-brick" type="button">Betreten: Ziegel</button>
+    <button id="enter-neon" type="button">Betreten: Neon</button>
+    <button id="leave" type="button">Verlassen</button>
+  </div>
+
+  <div class="controls">
+    <button id="toggle" type="button">Hell/Dunkel wechseln</button>
+    <button id="login" type="button">Anmelden</button>
+    <button id="logout" type="button">Abmelden</button>
+  </div>
+
+  <!-- aria-live: Screenreader bekommen den Wechsel mit, ohne dass der Fokus springt -->
+  <p id="status" aria-live="polite"></p>
+</body>
+</html>

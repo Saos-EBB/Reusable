@@ -1,0 +1,88 @@
+/*
+  White-Label-Theme aus einer Server-Config: das Stylesheet dazu (Teil 3 von 3)
+
+  Wozu:      Das Stylesheet kennt nur den Standard-Look und die Schalter. Was ein Mandant ändert, kommt zur
+             Laufzeit dazu: Farben als <style id="tenant-theme"> im <head> (erzeugt von der .ts), Schrift,
+             Rundung und Navigationsart als data-Attribute auf <html> (gesetzt vom Layout, .tsx).
+  Ablauf:    1. Standard-Tokens auf :root (dunkel), .light überschreibt dieselben Variablen.
+             2. Mandanten-Block überschreibt einzelne Tokens mit höherer Spezifität
+                (:root.dark:not(.theme-special):not(.palette-classic) { … }).
+             3. .theme-special und .palette-classic nehmen sich davon aus.
+             4. html[data-font=…] / [data-radius=…] / [data-nav=…] stellen Variablen bzw. Layout um.
+             5. Komponenten benutzen nur var(--…), sie wissen nichts von Mandanten.
+  Herkunft:  YourBrand: frontend/app/globals.css (Tokens, .light, Abschnitt „Mandanten-Layout“)
+  Braucht:   nichts (im Original Tailwind v4; hier reine Custom Properties)
+  Starten:   wird vom Layout importiert. Einzeln ausprobieren:
+             <html class="dark" data-font="serif" data-radius="lg" data-nav="topbar"> mit diesem Stylesheet und
+             <div class="app-shell"><nav class="app-nav">…</nav><main><button class="button">ok</button></main></div>
+  Geprüft:   ja, am 2026-11-16 mit Playwright (headless Chromium) am serverseitig gerenderten HTML des Layouts:
+             Mandantenfarbe schlägt .light/.dark, .palette-classic und .theme-special holen den Standard
+             zurück, data-font/-radius/-nav wirken, keine Konsolenfehler
+*/
+
+/* ---------- 1. Standard-Look ---------- */
+:root {
+  --color-background: #0b1326;
+  --color-surface: #171f33;
+  --color-on-surface: #dae2fd;
+  --color-primary: #73db9a;
+
+  --font-sans: system-ui, sans-serif;
+  --font-display: var(--font-sans);   /* Überschriften; ein Mandant kann sie getrennt besetzen */
+  --radius-md: 8px;
+}
+
+.light {
+  --color-background: #f5f3f7;
+  --color-surface: #e6e0f4;
+  --color-on-surface: #1c1433;
+  --color-primary: #7c4dff;
+}
+
+/* ---------- 3. Wer die Mandantenfarben NICHT bekommt ---------- */
+/* Sonder-Theme mit eigener Palette. Der Mandanten-Block trägt :not(.theme-special) und passt dann nicht. */
+.theme-special {
+  --color-background: #1a1208;
+  --color-surface: #2e2010;
+  --color-on-surface: #e8d5b0;
+  --color-primary: #c8a84b;
+}
+/* .palette-classic braucht keine eigene Regel: die Klasse lässt nur den Mandanten-Block ins Leere laufen,
+   übrig bleiben :root bzw. .light von oben. */
+
+/* ---------- 4. Schalter aus der Config ---------- */
+/* Schrift: nur Variablen umstellen. Feinschliff je Schrift (Laufweite, Versalien) darf dazu. */
+html[data-font="serif"] { --font-sans: Georgia, "Times New Roman", serif; }
+html[data-font="serif"] :is(h1, h2, h3) { letter-spacing: -0.01em; }
+html[data-font="mono"]  { --font-sans: ui-monospace, "Courier New", monospace; --font-display: var(--font-sans); }
+
+/* Rundung: fehlt das Attribut, bleibt der Wert aus :root */
+html[data-radius="xs"] { --radius-md: 2px; }
+html[data-radius="lg"] { --radius-md: 16px; }
+
+/* Navigation: gleiche Elemente, andere Anordnung. Standard ist die Seitenleiste. */
+.app-shell { display: flex; min-height: 100vh; }
+.app-nav   { flex: 0 0 14rem; padding: 1rem; background: var(--color-surface); }
+html[data-nav="topbar"] .app-shell { flex-direction: column; }
+html[data-nav="topbar"] .app-nav   { flex-basis: auto; display: flex; gap: 1rem; }
+
+/* ---------- 5. Komponenten ---------- */
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-on-surface);
+  font-family: var(--font-sans);
+}
+
+h1, h2, h3 { font-family: var(--font-display); }
+
+.app-shell main { flex: 1; padding: 1rem; }
+
+.button {
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-background);
+  font: inherit;
+}

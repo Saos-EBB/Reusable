@@ -1,0 +1,62 @@
+/*
+  Eine Media Query ändert den Charakter: am Handy rund, am Desktop eckig
+
+  Wozu:      Dieselben Komponenten sollen am Handy weich (große Radien, daumenfreundlich) und am Desktop
+             kantig wirken, ohne dass eine einzige Komponente zwei Klassen (rounded-2xl md:rounded) tragen muss.
+             Ein Block im globalen Stylesheet stellt alle Rundungsklassen ab 768 px auf kleine Radien um.
+  Ablauf:    1. Komponenten benutzen überall die normalen Rundungsklassen (.rounded-lg, .rounded-2xl …).
+             2. Ein @media-Block ab 768 px überschreibt genau diese Klassen mit 2-8 px.
+             3. .rounded-full fehlt in dem Block mit Absicht: Avatare und Statuspunkte bleiben Kreise.
+             4. Trägt <html> ein data-radius (eigene Rundung z. B. je Mandant), gilt der Block nicht;
+                dann kommen die Radien aus Variablen.
+  Herkunft:  YourBrand: frontend/app/globals.css (Block „Desktop: angular design“ und data-radius-Regeln);
+             YourBrand.0.1: frontend/src/index.css (gleicher Block ohne !important)
+  Braucht:   nichts. Im Original Tailwind v4; hier sind die paar Utility-Klassen von Hand nachgebaut
+             (Abschnitt 1), damit die Datei ohne Tailwind läuft.
+  Starten:   <link rel="stylesheet" href="desktop-eckig-mobil-rund.css">, dann z. B.
+             <div class="card rounded-2xl">…<span class="dot rounded-full"></span></div>
+             und das Fenster über/unter 768 px ziehen.
+  Geprüft:   ja, am 2026-11-16 mit Playwright (headless Chromium) bei 375 px und 1024 px Breite, mit und ohne
+             data-radius; berechnete border-radius-Werte verglichen, keine Konsolenfehler
+
+  Warum das Überschreiben klappt (und wann man !important braucht):
+  - Tailwind v4 legt seine Utilities in @layer utilities. Regeln AUSSERHALB jeder Layer schlagen Regeln in
+    einer Layer, egal wie spezifisch. Ein nackter Block .rounded-lg { … } im globalen Stylesheet gewinnt also
+    ohne !important, solange er selbst nicht in einer Layer steht.
+  - !important braucht man erst, wenn die Utilities ungelayert sind (Tailwind v3, eigenes CSS) oder wenn
+    Varianten wie md:rounded-xl mit höherer Spezifität dazwischenfunken. Im Original steht es vorsichtshalber.
+  - Sauberer als Klassen zu überschreiben ist, die Variablen zu ändern, aus denen die Klassen ihre Radien
+    ziehen (Abschnitt 3). Geht nur für Klassen, die wirklich var(--radius-…) benutzen.
+*/
+
+/* ---------- 1. Stand-in für die Utility-Klassen (kommt sonst von Tailwind) ---------- */
+@layer utilities {
+  .rounded     { border-radius: 0.25rem; }
+  .rounded-lg  { border-radius: var(--radius-lg, 0.5rem); }
+  .rounded-2xl { border-radius: var(--radius-2xl, 1rem); }
+  .rounded-3xl { border-radius: var(--radius-3xl, 1.5rem); }
+  .rounded-full { border-radius: calc(infinity * 1px); }
+}
+
+/* ---------- 2. Der eigentliche Kniff: ab Desktop-Breite eckig ---------- */
+/* html:not([data-radius]) hat zwei Aufgaben: es schaltet den Block ab, sobald eine eigene Rundung gewählt
+   ist, und es hebt die Spezifität über die einfache Klasse. */
+@media (min-width: 768px) {
+  html:not([data-radius]) .rounded     { border-radius: 2px; }
+  html:not([data-radius]) .rounded-lg  { border-radius: 4px; }
+  html:not([data-radius]) .rounded-2xl { border-radius: 6px; }
+  html:not([data-radius]) .rounded-3xl { border-radius: 8px; }
+  /* .rounded-full bewusst nicht: ein eckiger Avatar sieht nach Fehler aus, nicht nach Stil */
+}
+
+/* ---------- 3. Eigene Rundung über Variablen (z. B. <html data-radius="lg">) ---------- */
+/* Hier gilt dieselbe Rundung auf allen Breiten. Die Klassen aus Abschnitt 1 lesen die Variablen. */
+html[data-radius="xs"] { --radius-lg: 3px;  --radius-2xl: 4px;  --radius-3xl: 6px; }
+html[data-radius="lg"] { --radius-lg: 12px; --radius-2xl: 22px; --radius-3xl: 28px; }
+/* .rounded hat bei Tailwind einen festen Wert statt einer Variable, braucht darum eine eigene Zeile */
+html[data-radius="xs"] .rounded { border-radius: 2px; }
+html[data-radius="lg"] .rounded { border-radius: 8px; }
+
+/* ---------- Nur für die Demo ---------- */
+.card { padding: 1rem; border: 1px solid #888; max-width: 20rem; font-family: system-ui, sans-serif; }
+.dot  { display: inline-block; width: 0.75rem; height: 0.75rem; background: #2a9d5c; }

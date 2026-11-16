@@ -1,0 +1,151 @@
+/*
+ * Stimmungsbild nur mit CSS: Wandbild, ziehender Nebel, gestaffeltes Einblenden
+ *
+ * Wozu:      Eine Startseite soll "atmen", ohne Video, Canvas oder JavaScript: das Hintergrundbild zoomt beim
+ *            Laden leicht heraus, Nebel zieht langsam hin und her, Überschrift und Knöpfe erscheinen nacheinander.
+ * Ablauf:    1. .atmo ist die Bühne (position: relative, overflow: hidden) und legt ihre eigenen Farben fest.
+ *            2. .atmo-wall füllt die Bühne mit dem Bild; mit .intro zoomt es einmalig von 108 % auf 100 %.
+ *            3. Zwei .atmo-fog-Schichten (unscharfe Radial-Gradients) driften endlos, verschieden schnell und gegenläufig.
+ *            4. .atmo-scrim dunkelt oben und unten ab, damit Text lesbar bleibt.
+ *            5. .atmo-in blendet ein Element ein; die Reihenfolge kommt aus animation-delay im style-Attribut.
+ *            6. prefers-reduced-motion schaltet alles ab und macht den Inhalt sofort sichtbar.
+ *            7. .atmo-backdrop: dasselbe Bild fest hinter einer langen Seite.
+ * Herkunft:  shop00: frontend/app/globals.css, frontend/components/Landing.tsx
+ * Braucht:   nichts. Das "Wandbild" ist hier eine kleine Inline-SVG als Data-URL, damit das Beispiel ohne
+ *            Bilddatei auskommt; im Projekt steht dort url("/bilder/wand.webp").
+ * Starten:   wird von atmosphaere-css-animation.html eingebunden
+ * Geprüft:   ja, am 2026-11-16 mit Playwright (headless Chromium): Einblenden nach Verzögerung, Nebel bewegt sich,
+ *            anderes Bild im Hochformat, reduced-motion zeigt alles sofort, Backdrop bleibt beim Scrollen stehen
+ */
+
+body { margin: 0; background: #0b0e13; font: 16px/1.5 system-ui, sans-serif; }
+
+/* ---- 1. Bühne ---------------------------------------------------------- */
+.atmo {
+  /* Eigene Farben statt der Theme-Variablen der Seite: die Bühne bleibt auch im hellen Modus Nacht,
+     heller Text auf dem dunklen Bild darf nicht mit dem Theme kippen. */
+  --atmo-ink: #ece6da;
+  --atmo-ink-soft: #b4bcc7;
+  position: relative;
+  /* overflow: hidden ist Pflicht: Bild und Nebel ragen absichtlich über den Rand hinaus */
+  overflow: hidden;
+  min-height: 100svh; /* svh statt vh: am Handy ohne Sprung, wenn die Adressleiste ein- und ausfährt */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  color: var(--atmo-ink);
+  background-color: #0b0e13; /* sichtbar, bis das Bild geladen ist */
+  color-scheme: dark;
+}
+
+/* ---- 2. Wandbild ------------------------------------------------------- */
+.atmo-wall {
+  position: absolute;
+  /* -2 % statt 0: beim Skalieren und durch Rundung blitzt sonst an den Kanten ein Streifen Hintergrund */
+  inset: -2%;
+  background: #0b0e13 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%230b0e13'/%3E%3Cstop offset='1' stop-color='%232a3a52'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='1600' height='900' fill='url(%23s)'/%3E%3Ccircle cx='1180' cy='230' r='70' fill='%23e9e3d6'/%3E%3Cpath d='M0 900V640l260-150 200 110 240-210 300 230 220-120 380 180v220z' fill='%23121820'/%3E%3C/svg%3E") center 42% / cover no-repeat;
+}
+
+/* Hochformat: kleineres Bild mit anderem Ausschnitt, damit das Hauptmotiv (hier der Mond) im Bild bleibt.
+   Ein Querformat-Bild mit cover zeigt am Handy nur einen schmalen Streifen aus der Mitte. */
+@media (max-width: 900px) {
+  .atmo-wall {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 1200' preserveAspectRatio='xMidYMid slice'%3E%3Cdefs%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%230b0e13'/%3E%3Cstop offset='1' stop-color='%232a3a52'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='1200' fill='url(%23s)'/%3E%3Ccircle cx='400' cy='300' r='80' fill='%23e9e3d6'/%3E%3Cpath d='M0 1200V900l200-160 220 140 380-220v540z' fill='%23121820'/%3E%3C/svg%3E");
+    background-position: 32% 42%;
+  }
+}
+
+/* Der Zoom ist eine eigene Klasse: Unterseiten nutzen dasselbe Bild ohne Auftritt */
+.atmo-wall.intro { animation: atmo-wall-in 9s ease-out both; }
+
+/* ---- 3. Nebel ---------------------------------------------------------- */
+.atmo-fog {
+  position: absolute;
+  /* 150 % breit und um 25 % nach links gerückt: beim Hin- und Herschieben kommt nie eine Kante ins Bild */
+  left: -25%;
+  width: 150%;
+  pointer-events: none; /* liegt über dem Inhalt, darf aber keine Klicks schlucken */
+  filter: blur(18px);
+}
+.atmo-fog-a {
+  bottom: -6%;
+  height: 46%;
+  background:
+    radial-gradient(ellipse at 28% 62%, rgb(205 214 228 / 0.22), transparent 60%),
+    radial-gradient(ellipse at 72% 70%, rgb(205 214 228 / 0.16), transparent 55%);
+  /* zwei Animationen auf einem Element: endloses Driften plus einmaliges Auftauchen */
+  animation: atmo-drift 46s ease-in-out infinite alternate, atmo-fade 4s ease-out both;
+}
+.atmo-fog-b {
+  bottom: 12%;
+  height: 30%;
+  background: radial-gradient(ellipse at 60% 50%, rgb(220 226 236 / 0.12), transparent 60%);
+  /* Andere Dauer (46 s gegen 70 s, kein gemeinsames Vielfaches in Sichtweite) und alternate-reverse:
+     die Schichten laufen gegeneinander, das Gesamtbild wiederholt sich erst nach vielen Minuten.
+     alternate statt Neustart: kein Sprung am Ende eines Durchlaufs. */
+  animation: atmo-drift 70s ease-in-out infinite alternate-reverse, atmo-fade 6s ease-out both;
+}
+
+/* ---- 4. Abdunkelung und Schrift ---------------------------------------- */
+.atmo-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(8 10 14 / 0.6) 0%, rgb(8 10 14 / 0) 22%, rgb(8 10 14 / 0) 45%, rgb(8 10 14 / 0.88) 100%);
+}
+.atmo-content {
+  /* position: relative hebt den Inhalt über die absolut gesetzten Schichten davor im Quelltext */
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+  width: min(100% - 2.5rem, 64rem);
+  margin: 0 auto;
+  padding-bottom: max(2.5rem, env(safe-area-inset-bottom));
+}
+/* Schatten hinter der Schrift: das Bild ist nicht überall gleich dunkel, der Verlauf allein reicht nicht */
+.atmo-content :where(p, h1, a) { text-shadow: 0 1px 14px rgb(0 0 0 / 0.75); }
+.atmo-eyebrow { margin: 0; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: var(--atmo-ink-soft); }
+.atmo-title { margin: 0; font: 600 clamp(3.25rem, 15vw, 7rem)/0.95 Georgia, serif; }
+.atmo-tagline { margin: 0; max-width: 34ch; font: italic 1.4rem/1.35 Georgia, serif; }
+.atmo-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.atmo-button {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 3.25rem; padding: 0 2.25rem; border-radius: 999px;
+  background: var(--atmo-ink); color: #0b0e13; font-weight: 700; text-decoration: none; text-shadow: none;
+}
+.atmo-button--ghost { background: none; color: var(--atmo-ink); border: 1px solid rgb(236 230 218 / 0.6); }
+
+/* ---- 5. Gestaffeltes Einblenden ---------------------------------------- */
+/* Das Element startet unsichtbar; `forwards` hält den Endzustand. Die Reihenfolge steht nicht hier, sondern
+   am Element: <h1 class="atmo-in" style="animation-delay: 1.2s">. So bleibt es EINE Klasse für beliebig viele Stufen. */
+.atmo-in { opacity: 0; animation: atmo-up 1.4s ease-out forwards; }
+
+@keyframes atmo-wall-in { from { opacity: 0; transform: scale(1.08); } to { opacity: 1; transform: scale(1); } }
+@keyframes atmo-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes atmo-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes atmo-drift { from { transform: translateX(-8%); } to { transform: translateX(8%); } }
+
+/* ---- 6. Wer keine Bewegung möchte -------------------------------------- */
+/* opacity: 1 ist der entscheidende Teil: .atmo-in startet mit opacity 0 und wird nur durch die Animation
+   sichtbar. Wer bloß `animation: none` setzt, lässt Überschrift und Knöpfe für diese Nutzer unsichtbar.
+   !important als Absicherung: die Regel gilt auch dann, wenn später eine spezifischere Regel oder ein
+   style-Attribut eine Animation setzt. */
+@media (prefers-reduced-motion: reduce) {
+  .atmo-wall.intro, .atmo-fog, .atmo-in { animation: none !important; opacity: 1 !important; transform: none !important; }
+}
+
+/* ---- 7. Dasselbe Bild fest hinter einer langen Seite -------------------- */
+/* Eigenes fest positioniertes Element statt background-attachment: fixed. Letzteres ruckelt beim Scrollen,
+   wird von iOS Safari ignoriert und würde das Bild auf einer langen Seite strecken oder wiederholen.
+   z-index: -1 legt es hinter den Inhalt; der Inhalt darüber braucht dann einen durchsichtigen Hintergrund,
+   und kein Vorfahr darf einen eigenen Stapelkontext mit deckender Fläche bilden. */
+.atmo-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(11 14 19 / 0.55) 0%, rgb(11 14 19 / 0.35) 35%, rgb(11 14 19 / 0.72) 100%),
+    linear-gradient(180deg, #0b0e13, #2a3a52);
+}
+.atmo-page { max-width: 40rem; margin: 0 auto; padding: 4rem 1.25rem; color: #ece6da; }
+.atmo-page p { min-height: 40vh; }

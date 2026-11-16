@@ -1,0 +1,364 @@
+/*
+ * CSS-Regeln für ein statisches Projekt: BEM-light, ein Token-Modell, nummerierte Sektionen
+ *
+ * Wozu:      Eine kleine Seite ohne Build und ohne Framework braucht trotzdem Ordnung im CSS, sonst weiß nach
+ *            einem halben Jahr niemand mehr, welche Regel wohin gehört und was man gefahrlos ändern darf.
+ *            Diese Datei ist das Gerüst: wenige feste Regeln, die man ohne Werkzeug einhalten kann.
+ * Ablauf:    1. EINE Datei, in nummerierte Abschnitte geteilt: 01 Tokens, 02 Reset, 03 Fonts, 04 Type-Ramp,
+ *               05 Primitive, 06 Chrome, 07 Blöcke. Neues kommt in den passenden Abschnitt, nie ans Dateiende.
+ *            2. Namen: .block, .block__element, .block--modifier. Nie ein zweites __: braucht ein Element
+ *               eigene Elemente, wird es selbst zum Block (.project__tag__icon gibt es nicht, .tag__icon schon).
+ *            3. Kein Block stylt fremde Blöcke oder deren Kinder (kein `.hero .btn { … }`); Abweichungen sind
+ *               Modifier am Block selbst (.btn--ghost).
+ *            4. Farben, Abstände und Schrift kommen nur aus var(--token). Hex-Werte stehen ausschließlich in Abschnitt 01.
+ *            5. Themes sind zwei Belegungen derselben Tokens über [data-theme] auf <html>.
+ *            6. Mobile-first: Grundregel für das Handy, Erweiterungen mit min-width 640 / 768 / 1024.
+ * Herkunft:  cv: docs/architecture.md (Namens-Konvention, Token-Modell), css/styles.css (Abschnitte 01-06, Zeilen 1-330)
+ * Braucht:   nichts
+ * Starten:   in eine HTML-Seite einbinden: <link rel="stylesheet" href="bem-light-token-css.css">, Markup siehe Abschnitt 07
+ * Geprüft:   ja, am 2026-11-16 mit Playwright (headless Chromium) und einer Testseite: Themewechsel über data-theme,
+ *            main-Abstand = Header-Höhe, Statuszeile erst ab 640 px, Raster 1/2/3 Spalten bei 400/768/1024 px
+ *
+ * Abweichung vom Original: dort stehen einzelne max-width-Abfragen (max-width: 639px) neben min-width.
+ * Hier durchgehend min-width; gemischte Richtungen führen an der Grenze (639,5 px bei Zoom) zu Lücken oder Überlappung.
+ */
+
+/* ==========================================================================
+   01. TOKENS — die einzige Stelle mit festen Werten
+   ========================================================================== */
+
+/* Namen beschreiben die ROLLE (--bg-surface), nicht den Wert (--grey-900): beim zweiten Theme
+   stimmt ein Wert-Name nicht mehr. :root steht mit in der Liste, damit die Seite auch ohne
+   data-theme-Attribut (JavaScript aus) das Standard-Theme bekommt. */
+:root,
+[data-theme='dark'] {
+  --bg-base: #0a0a0c;
+  --bg-surface: #111114;
+  --border-color: #1e2029;
+  --border-hover: #3b3e4f;
+  --text-primary: #f4f4f5;
+  --text-muted: #a1a1aa;
+  --accent: #d946ef;
+  --accent-text: #000000;
+  --status-ok: #10b981;
+}
+
+/* Ein zweites Theme belegt JEDEN Farb-Token neu. Fehlt einer, erbt er still den dunklen Wert,
+   und das fällt erst auf, wenn irgendwo heller Text auf hellem Grund steht. */
+[data-theme='parchment'] {
+  --bg-base: #f4efe6;
+  --bg-surface: #eae4d7;
+  --border-color: #cdbeaa;
+  --border-hover: #9c8971;
+  --text-primary: #18181b;
+  --text-muted: #4b4b52;
+  --accent: #c026d3;
+  --accent-text: #ffffff;
+  --status-ok: #059669;
+}
+
+/* Tokens ohne Theme-Bezug: Abstände als kleine feste Skala, Schriften, wiederkehrende Maße */
+:root {
+  --sp-xs: 0.25rem;
+  --sp-sm: 0.5rem;
+  --sp-md: 1rem;
+  --sp-lg: 1.5rem;
+  --sp-xl: 3rem;
+
+  --font-display: Impact, 'Arial Narrow', sans-serif;
+  --font-body: system-ui, sans-serif;
+  --font-mono: ui-monospace, 'Cascadia Mono', monospace;
+
+  /* Die Header-Höhe wird an zwei Stellen gebraucht (Header selbst und Abstand von <main>), siehe Abschnitt 06 */
+  --header-height: 4rem;
+}
+
+/* ==========================================================================
+   02. RESET & BASE — nur Element-Selektoren, keine Klassen
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  /* weicher Themewechsel; die Tokens selbst lassen sich nicht animieren, die Eigenschaften schon */
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* ==========================================================================
+   03. FONTS — selbst gehostete @font-face-Regeln
+   ========================================================================== */
+
+/* Im Projekt steht hier je Schnitt eine Regel. Auskommentiert, weil dieses Beispiel keine Font-Dateien mitbringt:
+
+   @font-face {
+     font-family: 'Display Font';
+     font-style: normal;
+     font-weight: 400;
+     font-display: swap;   (Text sofort in der Ersatzschrift zeigen, nicht unsichtbar warten)
+     src: url('../assets/fonts/display-400.woff2') format('woff2');
+   }
+
+   Der Pfad ist relativ zur CSS-Datei, nicht zur HTML-Seite. Danach den Namen vorn in --font-display eintragen. */
+
+/* ==========================================================================
+   04. TYPE-RAMP — geschlossenes Set von Schriftgrößen
+   ========================================================================== */
+
+/* Neben den Blöcken die einzige klassenübergreifende Sprache: ein Element bekommt seine Block-Klasse
+   UND eine .t-Klasse (<h3 class="project__title t-headline">). Blöcke setzen selbst keine font-size.
+   Braucht ein Entwurf eine neue Größe, wird die Ramp erweitert, nicht im Block gebastelt. */
+.t-display {
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 44px;
+  font-weight: 400;
+}
+
+.t-headline {
+  font-family: var(--font-body);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.t-body {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 24px;
+  font-weight: 400;
+}
+
+.t-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+@media (min-width: 768px) {
+  .t-display {
+    font-size: 72px;
+    line-height: 72px;
+  }
+}
+
+/* ==========================================================================
+   05. PRIMITIVE — .hairline, die einzige erlaubte Utility
+   ========================================================================== */
+
+/* Genau eine Utility. Jede weitere (.mt-4, .flex, …) wäre der Anfang eines zweiten Systems neben den
+   Blöcken; dann ist nicht mehr klar, ob ein Abstand im Block oder im Markup steht.
+   Sie steht VOR den Blöcken: bei gleicher Spezifität gewinnt die spätere Regel, ein Block kann die
+   Rahmenfarbe also überschreiben (.project--featured). */
+.hairline {
+  border: 1px solid var(--border-color);
+}
+
+/* ==========================================================================
+   06. CHROME — Header, Navigation, Footer (auf jeder Seite gleich)
+   ========================================================================== */
+
+/* Ein fixer Header nimmt keinen Platz im Fluss ein: ohne diesen Abstand liegt der Anfang von <main>
+   unter ihm. Beide Stellen lesen denselben Token, damit sie nicht auseinanderlaufen. */
+main {
+  padding-top: var(--header-height);
+}
+
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-md);
+  padding: 0 var(--sp-md);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.site-header__brand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-xs);
+  /* min-width: 0 erlaubt dem Flex-Kind zu schrumpfen; sonst schiebt ein langer Name die Navigation hinaus */
+  min-width: 0;
+}
+
+.site-header__logo {
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+/* Mobile-first: am Handy ist für die Statuszeile kein Platz, also Grundzustand "aus" */
+.site-header__status {
+  display: none;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+@media (min-width: 640px) {
+  .site-header__status {
+    display: block;
+  }
+}
+
+/* .nav ist ein eigener Block, kein .site-header__nav: sie hat eigene Elemente (.nav__link),
+   und .site-header__nav__link wäre das verbotene zweite __. */
+.nav {
+  display: flex;
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.nav__link {
+  padding: var(--sp-sm) var(--sp-md);
+  color: var(--text-muted);
+  border-left: 1px solid var(--border-color);
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.nav__link:first-child {
+  border-left: none;
+}
+
+.nav__link:hover {
+  color: var(--text-primary);
+}
+
+/* Zustand, den JavaScript setzt, als .is-*-Klasse neben dem Element; Modifier (--x) bleiben für
+   feste Varianten im Markup. So sieht man im CSS, was sich zur Laufzeit ändert. */
+.nav__link.is-active {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+/* ==========================================================================
+   07. BLÖCKE — je Block ein zusammenhängender Abschnitt, alphabetisch oder in Seitenreihenfolge
+   ========================================================================== */
+
+/* Markup dazu:
+
+   <header class="site-header">
+     <div class="site-header__brand">
+       <span class="site-header__logo t-headline">Name</span>
+       <span class="site-header__status t-label">verfügbar</span>
+     </div>
+     <nav class="nav"><a class="nav__link is-active t-label" href="#a">Projekte</a><a class="nav__link t-label" href="#b">Kontakt</a></nav>
+   </header>
+   <main>
+     <section class="projects">
+       <article class="project project--featured hairline">
+         <h3 class="project__title t-headline">Titel</h3>
+         <p class="project__text t-body">Text</p>
+         <div class="project__tags"><span class="tag t-label">css</span></div>
+         <a class="btn btn--ghost t-label" href="#">Ansehen</a>
+       </article>
+     </section>
+   </main>
+*/
+
+/* ---- .btn -------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--sp-sm) var(--sp-lg);
+  background: var(--accent);
+  color: var(--accent-text);
+  border: 1px solid var(--accent);
+}
+
+/* Modifier ändert nur, was abweicht, und steht direkt hinter seinem Block */
+.btn--ghost {
+  background: transparent;
+  color: var(--text-primary);
+  border-color: var(--border-hover);
+}
+
+/* ---- .project ---------------------------------------------------------- */
+.project {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-md);
+  padding: var(--sp-lg);
+  background: var(--bg-surface);
+}
+
+.project--featured {
+  border-color: var(--accent);
+}
+
+.project__title {
+  margin: 0;
+}
+
+.project__text {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+/* .project legt nur fest, WO die Tags stehen (Layout des Behälters). Wie ein Tag aussieht, gehört .tag.
+   Falsch wäre `.project .tag { … }`: dann sähe ein Tag je nach Fundort anders aus. */
+.project__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-sm);
+}
+
+/* ---- .projects (Raster) ------------------------------------------------ */
+.projects {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--sp-lg);
+  padding: var(--sp-xl) var(--sp-md);
+}
+
+@media (min-width: 768px) {
+  .projects {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .projects {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* ---- .tag -------------------------------------------------------------- */
+.tag {
+  padding: var(--sp-xs) var(--sp-sm);
+  color: var(--text-muted);
+  border: 1px solid var(--border-color);
+}

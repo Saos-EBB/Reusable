@@ -1,0 +1,37 @@
+<!doctype html>
+<!--
+  Toast-Warteschlange (Seite zum Vanilla-Beispiel)
+
+  Wozu:      Gerüst für toast-queue.ts: drei Auslöser und der leere Container, in dem die Meldungen gestapelt erscheinen.
+  Ablauf:    1. Stylesheet und Skript einbinden (Skript mit defer, es sucht die Elemente per id).
+             2. Ein Klick ruft im Skript toastStore.show(); die Anzeige hängt die Meldung in #toasts ein.
+             3. Jede Meldung verschwindet nach 5 s von selbst oder über ihren Schließen-Knopf.
+  Herkunft:  YourBrand.0.1: frontend/src/components/layout/Toasts.tsx (dort als React-Komponente)
+  Braucht:   toast-queue.css, toast-queue.js (entsteht aus toast-queue.ts)
+  Starten:   npx tsc --target es2022 --module es2022 toast-queue.ts, dann diese Datei im Browser öffnen
+  Geprüft:   ja, am 2026-11-16 mit Playwright (headless Chromium), keine Konsolenfehler
+-->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toast-Warteschlange</title>
+  <link rel="stylesheet" href="toast-queue.css">
+  <script defer src="toast-queue.js"></script>
+</head>
+<body>
+  <main class="demo">
+    <h1>Toasts</h1>
+    <p>Mehrmals klicken: die Meldungen stapeln sich, jede läuft nach 5 Sekunden für sich ab.</p>
+    <div class="demo__buttons">
+      <button type="button" id="show-plain">Meldung zeigen</button>
+      <button type="button" id="show-link">Meldung mit Link</button>
+      <button type="button" id="show-later">Ereignis in 1 s</button>
+    </div>
+  </main>
+
+  <!-- Der Container steht immer im Dokument und ist leer, solange nichts gemeldet wird.
+       Er liegt außerhalb von <main>, damit kein overflow oder transform eines Vorfahren das position: fixed bricht. -->
+  <div id="toasts" class="toasts" aria-label="Benachrichtigungen"></div>
+</body>
+</html>

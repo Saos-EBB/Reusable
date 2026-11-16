@@ -1,0 +1,187 @@
+/*
+ * Versteckter Modus (Easter Egg): Styles
+ *
+ * Wozu:      Das Aussehen der drei Zustände: Logo „zerfällt“, schwarzes Overlay mit Zitat und
+ *            Eingabefeld, und der freigeschaltete Modus als eigenes Farbschema.
+ * Ablauf:    1. Farben sind Custom Properties. `html.secret-mode` überschreibt nur diese Variablen;
+ *               keine Komponente muss vom Modus wissen.
+ *            2. `.secret-only` ist ohne Modus `display: none`.
+ *            3. `.is-wrong` spielt 450 ms lang ein Wackeln ab; das Skript nimmt die Klasse danach weg.
+ *            4. `.is-breaking` lässt das Logo kurz beben, bevor das Overlay kommt.
+ * Herkunft:  YourBrand: frontend/app/globals.css (`shake-wrong`), frontend/components/HiddenEntryOverlay.tsx
+ *            (dort Tailwind-Klassen)
+ * Braucht:   nichts. Gehört zu easter-egg-modus.html, .ts und .tsx.
+ * Starten:   siehe .html.
+ * Geprüft:   ja, am 2026-11-16 mit Playwright 1.63 (headless Chromium), siehe .ts und .tsx.
+ */
+
+:root {
+  --bg: #f6f3ee;
+  --text: #1e1a17;
+  --accent: #7a4b2a;
+}
+
+/* Der Modus tauscht nur die Variablen. */
+html.secret-mode {
+  --bg: #120f1a;
+  --text: #e9e4f5;
+  --accent: #39ff88;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+.topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--accent);
+}
+
+.topbar nav {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.topbar a {
+  color: var(--accent);
+}
+
+main,
+footer {
+  padding: 1rem;
+}
+
+.logo {
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 700 1.25rem system-ui, sans-serif;
+  cursor: pointer;
+  /* Schnelle Mehrfach-Klicks sollen weder Text markieren noch am Handy zoomen. */
+  user-select: none;
+  touch-action: manipulation;
+}
+
+#hold {
+  user-select: none;
+  /* iOS öffnet bei langem Druck sonst das Kontextmenü. */
+  -webkit-touch-callout: none;
+}
+
+.logo.is-breaking {
+  animation: shake 0.6s ease-in-out;
+}
+
+html:not(.secret-mode) .secret-only {
+  display: none;
+}
+
+/* ---------- Overlay ---------- */
+
+.secret-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  padding: 4rem 1.5rem;
+  background: #000;
+  color: #fff;
+}
+
+/* `display: flex` oben würde das hidden-Attribut sonst überstimmen. */
+.secret-overlay[hidden] {
+  display: none;
+}
+
+.secret-close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: rgb(255 255 255 / 0.4);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.secret-quote {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  max-width: 40rem;
+  margin: 0;
+  color: rgb(255 255 255 / 0.6);
+  font-size: clamp(1.25rem, 5vw, 1.5rem);
+  font-style: italic;
+  text-align: center;
+}
+
+.secret-caret {
+  animation: blink 1s steps(1) infinite;
+}
+
+.secret-caret[hidden] {
+  display: none;
+}
+
+.secret-input {
+  box-sizing: border-box;
+  width: min(100%, 22rem);
+  padding: 0.75rem 1rem;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 0.5rem;
+  background: rgb(255 255 255 / 0.05);
+  color: #fff;
+  font: inherit; /* 16 px: darunter zoomt iOS beim Fokus */
+  outline: none;
+}
+
+.secret-input:focus {
+  border-color: rgb(255 255 255 / 0.5);
+}
+
+.secret-input.is-wrong {
+  border-color: #ff5a5a;
+  color: #ff5a5a;
+  /* Dauer = SHAKE_MS im Skript. */
+  animation: shake 0.45s ease-in-out;
+}
+
+/* Ausschläge werden kleiner: wirkt wie ein Kopfschütteln, das ausklingt. */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  15% { transform: translateX(-10px); }
+  30% { transform: translateX(10px); }
+  45% { transform: translateX(-8px); }
+  60% { transform: translateX(8px); }
+  75% { transform: translateX(-4px); }
+  90% { transform: translateX(4px); }
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo.is-breaking,
+  .secret-input.is-wrong,
+  .secret-caret {
+    animation: none;
+  }
+}

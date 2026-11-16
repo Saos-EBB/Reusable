@@ -1,0 +1,44 @@
+<!--
+  Vollbild-Sheet, das die Zurück-Geste schließt: Markup
+
+  Wozu:      Liste mit Einträgen; ein Tipp öffnet den ganzen Eintrag in EINEM Vollbild-Sheet.
+  Ablauf:    1. Jeder Öffner trägt `data-open-entry="<id>"`.
+             2. Das Sheet steht einmal leer im Markup (`hidden`); das Skript füllt `.sheet-body` pro Eintrag.
+             3. `role="dialog"` + `aria-modal`: Screenreader behandeln den Rest der Seite als verdeckt.
+  Herkunft:  kev.dev: src/projects/project-sheet.ts, src/projects/project-sheet.css
+  Braucht:   mobil-sheet-zurueck-geste.css und die aus mobil-sheet-zurueck-geste.ts erzeugte .js:
+             npx tsc --target es2022 --module es2022 mobil-sheet-zurueck-geste.ts
+  Starten:   nach dem Übersetzen `python3 -m http.server` im Ordner, dann
+             http://localhost:8000/mobil-sheet-zurueck-geste.html (am besten in der Handy-Ansicht der DevTools)
+  Geprüft:   ja, am 2026-11-16 mit Playwright 1.63 (headless Chromium), siehe .ts.
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <!-- viewport-fit=cover: erst damit liefert env(safe-area-inset-*) im CSS Werte ungleich 0. -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Sheet mit Zurück-Geste</title>
+  <link rel="stylesheet" href="mobil-sheet-zurueck-geste.css">
+</head>
+<body>
+<main id="entries">
+  <h1>Projekte</h1>
+  <ul class="entry-list">
+    <li><button type="button" data-open-entry="alpha">Projekt Alpha</button></li>
+    <li><button type="button" data-open-entry="beta">Projekt Beta</button></li>
+    <li><button type="button" data-open-entry="gamma">Projekt Gamma</button></li>
+  </ul>
+  <p class="filler">Weiter unten steht noch mehr Seite, damit man die Scroll-Sperre sieht.</p>
+</main>
+
+<div class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  <div class="sheet-bar">
+    <button class="sheet-back" type="button">← Zurück</button>
+  </div>
+  <div class="sheet-body"></div>
+</div>
+
+<script type="module" src="mobil-sheet-zurueck-geste.js"></script>
+</body>
+</html>

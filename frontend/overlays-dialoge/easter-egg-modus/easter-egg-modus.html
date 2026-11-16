@@ -1,0 +1,46 @@
+<!--
+  Versteckter Modus (Easter Egg): Markup
+
+  Wozu:      Seite mit Logo als verstecktem Auslöser, dem schwarzen Rätsel-Overlay und einem Menüpunkt,
+             den es nur im freigeschalteten Modus gibt.
+  Ablauf:    1. `#logo`: sechs schnelle Klicks öffnen das Overlay. `#hold`: 2 s gedrückt halten tut dasselbe.
+             2. `.secret-overlay` steht leer und versteckt im Markup; das Skript tippt das Zitat hinein.
+             3. Alles mit `.secret-only` zeigt das CSS nur, wenn <html> die Klasse `secret-mode` hat.
+  Herkunft:  YourBrand: frontend/components/nav/HiddenShortcut.tsx, frontend/components/HiddenEntryOverlay.tsx
+  Braucht:   easter-egg-modus.css und die aus easter-egg-modus.ts erzeugte .js:
+             npx tsc --target es2022 --module es2022 easter-egg-modus.ts
+  Starten:   nach dem Übersetzen `python3 -m http.server` im Ordner, dann
+             http://localhost:8000/easter-egg-modus.html (Lösungswort: der Filmtitel, z. B. „casablanca“)
+  Geprüft:   ja, am 2026-11-16 mit Playwright 1.63 (headless Chromium), siehe .ts.
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Versteckter Modus</title>
+  <link rel="stylesheet" href="easter-egg-modus.css">
+</head>
+<body>
+<header class="topbar">
+  <button id="logo" class="logo" type="button">Marke</button>
+  <nav>
+    <a href="#start">Start</a>
+    <a class="secret-only" href="#keller">Keller</a>
+    <button id="lock" class="secret-only" type="button">Modus verlassen</button>
+  </nav>
+</header>
+<main>
+  <p>Eine ganz normale Seite.</p>
+</main>
+<footer><small id="hold">© Marke</small></footer>
+
+<div class="secret-overlay" hidden role="dialog" aria-modal="true" aria-label="Versteckter Eingang">
+  <button class="secret-close" type="button" aria-label="Schließen">✕</button>
+  <p class="secret-quote"><span class="secret-text"></span><span class="secret-caret" aria-hidden="true">|</span></p>
+  <input class="secret-input" type="text" autocomplete="off" aria-label="Lösungswort">
+</div>
+
+<script type="module" src="easter-egg-modus.js"></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+/*
+  Sonder-Theme einschalten und das vorherige Theme zurückholen (Farben zur Demo)
+
+  Wozu:      Vier Paletten über dieselben Variablen: .dark, .light und zwei Sonderklassen. Am <html> steht
+             immer genau EINE davon; dafür sorgt theme-klassen-tausch-mit-merken.ts.
+  Ablauf:    1. Jede Palette setzt dieselben drei Tokens.
+             2. Alle vier Regeln haben dieselbe Spezifität (eine Klasse). Stünden zwei Klassen gleichzeitig
+                am Element, gewönne schlicht die spätere im Stylesheet. Genau deshalb entfernt das Skript
+                dark/light, solange ein Sonder-Theme aktiv ist, statt sich auf die Reihenfolge zu verlassen.
+             3. Komponenten benutzen nur var(--…).
+  Herkunft:  YourBrand: frontend/app/globals.css (.light, .underground-brick, .underground-neon)
+  Braucht:   nichts
+  Starten:   wird von theme-klassen-tausch-mit-merken.html eingebunden
+  Geprüft:   ja, am 2026-11-16 mit Playwright (headless Chromium) zusammen mit der HTML-Seite,
+             Hintergrundfarbe je Zustand verglichen, keine Konsolenfehler
+*/
+
+.dark {
+  --color-background: #0b1326;
+  --color-on-surface: #dae2fd;
+  --color-primary: #73db9a;
+  color-scheme: dark;
+}
+
+.light {
+  --color-background: #f5f3f7;
+  --color-on-surface: #1c1433;
+  --color-primary: #7c4dff;
+  color-scheme: light;
+}
+
+.special-brick {
+  --color-background: #1a1208;
+  --color-on-surface: #e8d5b0;
+  --color-primary: #c8a84b;
+  color-scheme: dark;
+}
+
+.special-neon {
+  --color-background: #020008;
+  --color-on-surface: #f0e6ff;
+  --color-primary: #00fff5;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  padding: 2rem;
+  min-height: 100vh;
+  box-sizing: border-box;
+  background: var(--color-background);
+  color: var(--color-on-surface);
+  font-family: system-ui, sans-serif;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+button {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-on-surface);
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+#status {
+  font-family: ui-monospace, monospace;
+  font-size: 0.9rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body { transition: none; }
+}

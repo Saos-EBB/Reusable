@@ -1,0 +1,85 @@
+/*
+  Dark/Light ohne Aufblitzen, Variante Vanilla: Tokens je [data-theme]
+
+  Wozu:      Alle Farben der Seite sind Variablen. Ein Theme ist ein Block, der sie setzt; welches gilt,
+             bestimmt allein das Attribut data-theme am <html>.
+  Ablauf:    1. :root und [data-theme='dark'] teilen sich einen Block: ohne Attribut gilt dunkel.
+             2. [data-theme='parchment'] setzt dieselben Namen neu.
+             3. Komponenten benutzen nur var(--…). Ein fester Farbwert in einer Komponente ist ein Fehler,
+                weil er den Wechsel nicht mitmacht.
+  Herkunft:  cv: css/styles.css
+  Braucht:   nichts
+  Starten:   wird von theme-ohne-flackern.vanilla.html eingebunden
+  Geprüft:   ja, am 2026-11-16 mit Playwright (headless Chromium) zusammen mit der HTML-Seite
+*/
+
+:root,
+[data-theme='dark'] {
+  --bg-base: #0a0a0c;
+  --bg-surface: #111114;
+  --border-color: #1e2029;
+  --text-primary: #f4f4f5;
+  --text-muted: #a1a1aa;
+  --accent: #d946ef;
+  --accent-text: #000000;
+  color-scheme: dark;
+}
+
+[data-theme='parchment'] {
+  --bg-base: #f4efe6;
+  --bg-surface: #eae4d7;
+  --border-color: #cdbeaa;
+  --text-primary: #18181b;
+  --text-muted: #4b4b52;
+  --accent: #c026d3;
+  --accent-text: #ffffff;
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: system-ui, sans-serif;
+  line-height: 1.5;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.bar__themes { display: flex; gap: 0.5rem; }
+
+button[data-set-theme] {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+button[data-set-theme][aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+button[data-set-theme]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+main { padding: 1rem; max-width: 40rem; }
+
+canvas {
+  display: block;
+  max-width: 100%;
+  border: 1px solid var(--border-color);
+}
