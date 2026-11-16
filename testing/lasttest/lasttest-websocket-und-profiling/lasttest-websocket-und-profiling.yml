@@ -1,0 +1,78 @@
+# Compose-Overrides nur für Messungen: Load Balancer davor, getuntes Postgres, Backend-Image mit py-spy
+#
+# Wozu:      Für eine Messreihe an der eigenen Anwendung wird der normale Stack um drei Dinge ergänzt,
+#            ohne die docker-compose.yml zu ändern: ein nginx als Eingang (wie später in Produktion),
+#            Postgres-Parameter zum Vergleich und ein Backend-Image mit dem CPU-Profiler py-spy.
+#            Nichts davon ist Standard; ohne diese Datei läuft der Stack wie immer.
+# Ablauf:    1. Datei zusätzlich laden: Compose führt sie Dienst für Dienst mit der Basis zusammen.
+#            2. Neuer Dienst `lb`; bestehende Dienste `backend` und `db` bekommen nur einzelne Felder dazu.
+#            3. `build: !reset null` entfernt den Build-Abschnitt der Basis, damit das vorab gebaute
+#               Profiler-Image benutzt und nicht neu gebaut wird.
+#            4. `cap_add: SYS_PTRACE` erlaubt py-spy, in den laufenden Prozess zu schauen.
+#            5. Unter Last profilieren: docker compose exec backend py-spy record -d 30 -o /tmp/profil.svg --pid 1
+# Herkunft:  YourBrand.0.1: loadtest/docker-compose.lb.yml, loadtest/docker-compose.pgtune.yml,
+#            loadtest/docker-compose.pyspy.yml, loadtest/Dockerfile.pyspy, loadtest/nginx-lb.conf
+# Braucht:   Docker Compose ≥ 2.24 (für `!reset`; geprüft mit v5.6.1), eine docker-compose.yml mit den
+#            Diensten `backend` (mit build-Abschnitt) und `db`, eine nginx-Konfiguration ./loadtest/nginx-lb.conf.
+# Starten:   docker build -t app-backend-pyspy -f loadtest/Dockerfile.pyspy loadtest      (einmal, siehe unten)
+#            docker compose -f docker-compose.yml -f lasttest-websocket-und-profiling.yml up -d
+#            oder dauerhaft für eine Shell: export COMPOSE_FILE=docker-compose.yml:lasttest-websocket-und-profiling.yml
+# Geprüft:   nein, nur Syntax geprüft am 2026-11-16 mit `docker compose -f <basis>.yml -f <diese>.yml config`
+#            (Merge und !reset kontrolliert); nicht gestartet, kein Docker-Daemon in der Prüfumgebung.
+#
+# Im Original sind das drei kleine Dateien (lb, pgtune, pyspy), die man einzeln zuschaltet. Das ist die
+# bessere Form, wenn man die Wirkung EINER Änderung messen will. Hier stehen sie zusammen in einer Datei.
+#
+# Das Profiler-Image (loadtest/Dockerfile.pyspy), bewusst getrennt vom normalen Image:
+#   FROM app-backend
+#   USER root
+#   RUN pip install --no-cache-dir --target /opt/pyspy py-spy==0.4.2 \
+#       && ln -s /opt/pyspy/bin/py-spy /usr/local/bin/py-spy
+#   USER app
+# py-spy ist ein Entwicklungswerkzeug und braucht SYS_PTRACE. Es gehört nicht in die Abhängigkeiten der
+# Anwendung und nicht ins Produktions-Image; `--target` hält es auch aus deren site-packages heraus.
+
+services:
+
+  # Eingang wie in Produktion: der Lastgenerator zielt auf http://localhost:8080 statt direkt aufs Backend.
+  # Erst damit misst man keep-alive, Puffer und Timeouts des Proxys mit.
+  lb:
+    image: nginx:1.27-alpine           # fester Tag, damit Messreihen vergleichbar bleiben
+    ports:
+      - "127.0.0.1:8080:80"
+    volumes:
+      # LB_CONF wählt eine andere Konfiguration für eine Vergleichsmessung, ohne die Datei zu ändern.
+      - ./loadtest/${LB_CONF:-nginx-lb.conf}:/etc/nginx/nginx.conf:ro
+    # Jede offene Verbindung ist ein Dateideskriptor, und der Proxy braucht zwei pro Client (Client + Backend).
+    # Das Standardlimit von 1024 begrenzt sonst die Zahl gehaltener WebSockets, lange bevor die App es tut.
+    ulimits:
+      nofile: { soft: 65536, hard: 65536 }
+    depends_on:
+      - backend
+
+  backend:
+    # Statt des normalen Images das mit Profiler. Die Basis hat `build:`; ohne das !reset würde Compose
+    # das Image unter diesem Namen neu bauen und py-spy wäre wieder weg. `!reset null` löscht das Feld
+    # aus dem zusammengeführten Ergebnis (ein leerer Wert oder `build: {}` reicht dafür nicht).
+    image: app-backend-pyspy
+    build: !reset null
+    # Ohne diese Capability scheitert py-spy mit „Permission denied": ein Prozess darf einen anderen
+    # im Container sonst nicht per ptrace lesen. Nur für die Messung, nie im normalen Betrieb.
+    cap_add:
+      - SYS_PTRACE
+    environment:
+      # Verbindungsbudget nur für die Messung anheben. Rechnung, die aufgehen muss:
+      #   Web-Prozesse × Pool je Prozess + Hintergrund-Jobs ≤ Budget ≤ max_connections der DB.
+      DB_CONN_BUDGET: ${DB_CONN_BUDGET:-20}
+
+  # Nur zum Vergleich: dieselben Postgres-Parameter wie in einem anderen Stack. `command` ersetzt den
+  # Befehl der Basis ganz (Listen in `command` werden nicht zusammengeführt).
+  db:
+    command: ["postgres", "-c", "commit_delay=200", "-c", "shared_buffers=512MB",
+              "-c", "wal_buffers=16MB", "-c", "random_page_cost=1.1"]
+
+# Messreihen wiederholbar machen: die Einstellungen eines Laufs (LB_CONF, DB_CONN_BUDGET, Zahl der
+# Prozesse, Rate, Dauer) in eine Datei configs/<name>.env schreiben und mit
+#   docker compose --env-file configs/<name>.env -f … up -d
+# starten. Dann steht in der Ergebnistabelle nur der Name der Konfiguration, und jeder Lauf lässt sich
+# später genau so wiederholen.
