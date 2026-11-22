@@ -17,7 +17,7 @@
  *            @nestjs/jwt. Hier baut serializeCookie() den Header selbst und ein kleines HS256-Token ersetzt
  *            die JWT-Bibliothek, damit die Datei allein läuft. In echt eine JWT-Bibliothek nehmen.
  * Starten:   node httponly-session-cookie.ts
- * Geprüft:   ja, am 2026-11-15 mit `node httponly-session-cookie.ts` (echter HTTP-Server auf localhost) und
+ * Geprüft:   ja, am 2026-11-22 mit `node httponly-session-cookie.ts` (echter HTTP-Server auf localhost) und
  *            `tsc --noEmit --strict --target es2022 --module nodenext --skipLibCheck --types node`
  *
  * Was außerhalb dieser Datei stimmen muss:
@@ -27,8 +27,13 @@
  * - SameSite=Lax ist der CSRF-Schutz: fremde Seiten können keine POSTs mit dem Cookie auslösen.
  *   Deshalb dürfen GET-Routen nichts verändern.
  * - WebSocket: der Handshake trägt dasselbe Cookie. socket.io: readCookie(client.handshake.headers.cookie).
+ * - Logout löscht nur das Cookie; ein kopiertes Token gilt bis exp weiter (hier 7 Tage). Für Sperren,
+ *   gelöschte Konten und "überall abmelden" im Guard zusätzlich die Banliste prüfen
+ *   (backend/auth/jwt-guard-redis-user-cache-banliste) oder kurze Tokens mit Refresh-Rotation nehmen.
+ * - JWT_SECRET ist Pflicht (mindestens 32 Zeichen); fehlt es, wirft die erste Signatur statt still mit
+ *   leerem Schlüssel zu signieren.
  */
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import assert from 'node:assert/strict';
 
@@ -89,7 +94,13 @@ export function tokenFromRequest(req: IncomingMessage): string | null {
 // ---- Token (Platzhalter für die JWT-Bibliothek) ---------------------------------------------------------
 type Payload = { sub: string; role: string; exp: number };
 const b64 = (v: string) => Buffer.from(v).toString('base64url');
-const mac = (data: string) => createHmac('sha256', process.env.JWT_SECRET ?? '').update(data).digest('base64url');
+function jwtSecret(): string {
+    const secret = process.env.JWT_SECRET;
+    // Mit leerem Secret kann jeder gültige Tokens bauen. Darum kein Ersatzwert, sondern Abbruch.
+    if (!secret || secret.length < 32) throw new Error('JWT_SECRET fehlt oder ist kürzer als 32 Zeichen');
+    return secret;
+}
+const mac = (data: string) => createHmac('sha256', jwtSecret()).update(data).digest('base64url');
 
 function signToken(claims: { sub: string; role: string }): string {
     const body = `${b64('{"alg":"HS256","typ":"JWT"}')}.${b64(JSON.stringify({ ...claims, exp: Math.floor(Date.now() / 1000) + SESSION_MAX_AGE_S }))}`;
@@ -102,7 +113,8 @@ function verifyToken(token: string): Payload {
     const given = Buffer.from(signature ?? '');
     if (given.length !== expected.length || !timingSafeEqual(given, expected)) throw new Error('bad signature');
     const payload = JSON.parse(Buffer.from(body, 'base64url').toString()) as Payload;
-    if (payload.exp < Date.now() / 1000) throw new Error('expired');
+    // typeof: ohne exp wäre `undefined < jetzt` false, das Token liefe nie ab.
+    if (typeof payload.exp !== 'number' || payload.exp < Date.now() / 1000) throw new Error('expired');
     return payload;
 }
 
@@ -158,7 +170,9 @@ const app = createServer(async (req, res) => {
         }
         if (route === 'GET /auth/me') {
             const { sub } = requireUser(req);
-            const user = USERS.find((u) => u.id === sub)!;
+            // User inzwischen gelöscht: wie kein Login (401), nicht 500. Hier gehört auch die Banliste hin.
+            const user = USERS.find((u) => u.id === sub);
+            if (!user) throw new Unauthorized('User existiert nicht mehr');
             return send(200, { user: { id: user.id, role: user.role, name: user.name } });
         }
         if (route === 'POST /auth/logout') {
@@ -182,7 +196,9 @@ assert.equal(readCookie('xapp_session=evil; app_session_old=evil'), null);
 assert.equal(readCookie('app_session=%E0%A4%A'), null);
 assert.equal(readCookie(undefined), null);
 
-process.env.JWT_SECRET = 'demo-secret-0123456789-0123456789';
+delete process.env.JWT_SECRET;
+assert.throws(() => signToken({ sub: 'u1', role: 'admin' }), /JWT_SECRET fehlt/);
+process.env.JWT_SECRET = randomBytes(32).toString('hex'); // Demo; im Projekt aus der Umgebung
 await new Promise<void>((resolve) => app.listen(0, '127.0.0.1', resolve));
 const address = app.address();
 assert.ok(address && typeof address === 'object');

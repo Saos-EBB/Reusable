@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-22 — fix(auth): keine Secret-Fallbacks, Dev-Login nie in Produktion
+**Was:** Audit 🟠: `JWT_SECRET ?? 'demo-secret…'` plus `DEV_LOGIN` stellte 7-Tage-Owner-Tokens aus, auch in Produktion; `JWT_SECRET ?? ''` signierte mit leerem Schlüssel (jeder konnte `role: admin` fälschen). Beide werfen jetzt ohne Secret (≥ 32 Zeichen), Dev-Modul wirft bei `NODE_ENV=production`. Token ohne `exp` gilt als abgelaufen, `/auth/me` für gelöschte Nutzer 401.
+**Nicht gebaut:** keine Sperrliste im Cookie-Snippet, nur Verweis.
+
 ## 2026-11-22 — fix(echtzeit): Socket.IO-Adapter nimmt die User-ID aus dem JWT
 **Was:** Audit 🔴: `socket.join('user:' + handshake.auth.userId)` – jeder Client konnte sich als beliebiger Nutzer ausgeben und dessen Benachrichtigungen lesen. Jetzt `io.use()` mit HS256-Prüfung, Raum nur aus `socket.data.userId`; Demo prüft, dass ein gefälschtes `auth.userId` abgewiesen wird.
 **Nicht gebaut:** nicht gegen Redis gelaufen.

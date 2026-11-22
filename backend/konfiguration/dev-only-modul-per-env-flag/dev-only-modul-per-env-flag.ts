@@ -8,18 +8,22 @@
  * Ablauf:    1. Alles Gefährliche in ein eigenes Modul (Controller + Provider), nichts davon im normalen Auth-Modul.
  *            2. Im Root-Modul: `...(process.env.DEV_LOGIN === 'true' ? [DevAuthModule] : [])` in `imports`.
  *            3. Produktion setzt das Flag in der Compose-Datei fest auf "false", unabhängig von der .env.
+ *            4. Zweite Sicherung: DEV_LOGIN=true zusammen mit NODE_ENV=production bricht den Start ab.
+ *               JWT_SECRET ist Pflicht (mindestens 32 Zeichen), ein Ersatzwert im Code fehlt bewusst.
  * Herkunft:  shop00: backend/src/app.module.ts, backend/src/modules/dev-auth/dev-auth.controller.ts,
  *            deploy/compose.yml, demo.sh
  * Braucht:   @nestjs/common, core, platform-express, jwt (12.x), reflect-metadata, rxjs.
  *            Decorators: tsc mit experimentalDecorators.
  * Starten:   tsc --experimentalDecorators --emitDecoratorMetadata --target es2022 --module commonjs --esModuleInterop
- *              --skipLibCheck --outDir out dev-only-modul-per-env-flag.ts && node out/dev-only-modul-per-env-flag.js
+ *              --skipLibCheck --outDir out dev-only-modul-per-env-flag.ts
+ *              && JWT_SECRET=$(openssl rand -hex 32) node out/dev-only-modul-per-env-flag.js
  *            (Die Demo startet sich selbst zweimal als Kindprozess: einmal mit, einmal ohne DEV_LOGIN.)
- * Geprüft:   ja, am 2026-11-15 mit dem Befehl unter "Starten" (NestJS 12.5, Node 22)
+ * Geprüft:   ja, am 2026-11-22 mit dem Befehl unter "Starten" (NestJS 11.2, Node 22)
  */
 import 'reflect-metadata'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
+import { randomBytes } from 'node:crypto'
 import { Body, Controller, Get, Module, NotFoundException, Post } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import { JwtModule, JwtService } from '@nestjs/jwt'
@@ -54,9 +58,20 @@ class DevAuthController {
 class DevAuthModule {}
 
 // ---------------------------------------------------------------- das Root-Modul
+// Läuft beim Laden der Datei, also vor dem ersten Request: falsch konfiguriert → kein Start.
+if (process.env.DEV_LOGIN === 'true' && process.env.NODE_ENV === 'production') {
+  throw new Error('DEV_LOGIN=true ist in Produktion verboten')
+}
+function jwtSecret(): string {
+  const secret = process.env.JWT_SECRET
+  // Ein Ersatzwert im Code wäre ein öffentlich bekanntes Secret: jeder könnte sich Owner-Tokens signieren.
+  if (!secret || secret.length < 32) throw new Error('JWT_SECRET fehlt oder ist kürzer als 32 Zeichen')
+  return secret
+}
+
 @Module({
   imports: [
-    JwtModule.register({ global: true, secret: process.env.JWT_SECRET ?? 'demo-secret-nur-fuer-das-beispiel' }),
+    JwtModule.register({ global: true, secret: jwtSecret() }),
     // Der Ausdruck läuft genau EINMAL, beim Laden dieser Datei. Folgen:
     // - process.env muss da schon gefüllt sein (node --env-file=.env, oder die Umgebung des Containers).
     //   Eine .env, die erst später im Bootstrap gelesen wird, kommt zu spät.
@@ -90,11 +105,15 @@ async function probe() {
 }
 
 function demo() {
-  const run = (devLogin: string | undefined) => {
-    const env: NodeJS.ProcessEnv = { ...process.env, PROBE: '1' }
+  const spawn = (extra: NodeJS.ProcessEnv) => {
+    const env: NodeJS.ProcessEnv = { ...process.env, PROBE: '1', JWT_SECRET: randomBytes(32).toString('hex') }
     delete env.DEV_LOGIN
-    if (devLogin !== undefined) env.DEV_LOGIN = devLogin
-    const out = spawnSync(process.execPath, [__filename], { env, encoding: 'utf8' })
+    delete env.NODE_ENV
+    Object.assign(env, extra)
+    return spawnSync(process.execPath, [__filename], { env, encoding: 'utf8' })
+  }
+  const run = (devLogin: string | undefined) => {
+    const out = spawn(devLogin === undefined ? {} : { DEV_LOGIN: devLogin })
     assert.equal(out.status, 0, out.stderr)
     return JSON.parse(out.stdout.trim().split('\n').at(-1)!)
   }
@@ -103,6 +122,9 @@ function demo() {
   assert.deepEqual(run(undefined), { list: 404, login: 404, hasToken: false })
   assert.deepEqual(run('false'), { list: 404, login: 404, hasToken: false })
   assert.deepEqual(run('1'), { list: 404, login: 404, hasToken: false }) // nur genau 'true' zählt
+  // Kein Start: Dev-Login in Produktion, fehlendes oder zu kurzes Secret.
+  assert.match(spawn({ DEV_LOGIN: 'true', NODE_ENV: 'production' }).stderr, /in Produktion verboten/)
+  assert.match(spawn({ JWT_SECRET: 'kurz' }).stderr, /JWT_SECRET fehlt/)
   console.log('ok: Dev-Routen existieren nur mit DEV_LOGIN=true')
 }
 
