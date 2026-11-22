@@ -4,8 +4,10 @@
 Wozu:      Die Werkzeuge eines LLM-Chats sollen dasselbe dürfen und dasselbe prüfen wie ein Klick in der
            Oberfläche. Deshalb rufen sie die HTTP-Routen des eigenen Servers auf und nicht die Bibliotheken dahinter.
 Ablauf:    1. Eine Funktion api(path, init) ist die einzige Verbindung der Tools zur Anwendung.
-           2. Der Server übergibt eine Fassung, die per HTTP auf localhost ruft; Tests übergeben einen Fake.
+           2. Der Server übergibt eine Fassung, die per HTTP auf localhost ruft und dabei Cookie bzw.
+              Authorization-Header des chattenden Nutzers mitschickt; Tests übergeben einen Fake.
            3. Jedes Tool holt Daten über api() und verdichtet das Ergebnis, bevor das Modell es sieht.
+           4. Ändernde Tools (kind 'change') laufen erst nach Bestätigung durch den Nutzer.
 Herkunft:  instantJobbot: lib/chat/tools.ts (Kopfkommentar, httpApi), scripts/routes/chat.ts (newSession)
 Braucht:   laufender eigener HTTP-Server
 Starten:   node chat-tools-ueber-eigene-http-api.ts   (Beispiel daneben)
@@ -27,7 +29,11 @@ Die Werkzeuge kennen nur eine injizierte Funktion:
 type Api = (path: string, init?: { method?: string; body?: unknown }) => Promise<unknown>;
 ```
 
-- Im Server: `createChatTools(httpApi(origin))`, also echte HTTP-Aufrufe an den eigenen Server.
+- Im Server: `createTools(httpApi(origin, { cookie: req.headers.cookie, authorization: req.headers.authorization }))`,
+  also echte HTTP-Aufrufe an den eigenen Server, pro Chat-Anfrage mit der Anmeldung **dieses** Nutzers.
+  Ohne sie ruft sich der Server ohne Identität oder als Dienstkonto auf, und die Rechteprüfung der Routen
+  greift nicht: Jeder Chat-Nutzer dürfte, was der Server darf. `httpApi` schickt nur an den eigenen Origin,
+  damit ein Pfad wie `//fremd.example` das Cookie nicht woandershin trägt.
 - Im Test: ein Fake, der pro Pfad feste Daten liefert. Kein Server, kein Modell nötig.
 
 Dazu zwei Gewohnheiten aus der Quelle:
@@ -38,6 +44,12 @@ Dazu zwei Gewohnheiten aus der Quelle:
   Zählungen schon kombiniert liefern. Ohne die kombinierte Zählung nahm das Modell für "Treffer im Ordner X" die
   Gesamtzahl der Treffer (Kommentar in der Quelle).
 
+Gleiche Rechte reichen für ändernde Tools nicht: Das Modell lässt sich durch eingeschleusten Text (ein
+Eintrag, eine Webseite) zu Aufrufen überreden, die der Nutzer nie wollte, und handelt dann mit seinen Rechten.
+Tools wie `start_run` tragen deshalb `kind: 'change'` und ein `describe()`; die Agent-Schleife legt sie nur
+als Vorschlag ab und führt sie erst nach dem "Ja" aus, siehe
+[tool-calling-agent-loop-mit-bestaetigung](../../../llm/agenten-tools/tool-calling-agent-loop-mit-bestaetigung/).
+
 Grund laut Kommentar in der Quelle: "so gelten dieselben Sperren, Läufe und Prüfungen wie beim Klick in der UI".
 
 ## Aufbau
@@ -46,7 +58,7 @@ Grund laut Kommentar in der Quelle: "so gelten dieselben Sperren, Läufe und Pr�
 Modell ──tool call──▶ Tool.run(args)
                          │  api('/api/items')            ← injiziert
                          ▼
-        Server: httpApi(origin) ──HTTP──▶ eigene Routen (Sperren, Prüfungen) ──▶ Bibliotheken
+        Server: httpApi(origin, auth) ──HTTP + Cookie des Nutzers──▶ eigene Routen (Sperren, Prüfungen) ──▶ Bibliotheken
         Test:   fakeApi(pfad)   ──────▶ feste Daten
 ```
 

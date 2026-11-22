@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-22 — fix(architektur): Chat-Tools tragen die Identität des Nutzers
+**Was:** Audit 🟠: `httpApi` rief die eigene API ohne Cookie/Token auf; die Routen mussten dafür offen sein, ein per Prompt-Injection gelenktes Tool handelte als Confused Deputy. Jetzt reicht `httpApi(base, auth)` Cookie/Authorization des Chattenden weiter und lehnt fremde Origins ab; Tools haben `kind: 'read' | 'change'`, `start_run` ist `change` mit `describe()` (Bestätigung per tool-calling-agent-loop-mit-bestaetigung). Demo-Server antwortet ohne Cookie 401.
+**Nicht gebaut:** —
+
 ## 2026-11-22 — fix(frontend): Toast-Link nur http(s)
 **Was:** Audit 🟠: `href` aus fremden Daten (Socket-Events) ging ungeprüft ins `<a>` → `javascript:` beim Klick. `safeHref()` lässt nur http/https durch, sonst Toast ohne Link.
 **Nicht gebaut:** —
