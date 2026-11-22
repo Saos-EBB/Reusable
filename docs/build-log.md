@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-22 — fix(tools): Admin-CLI ohne unquotierten Befehl und ohne Override
+**Was:** Audit 🟡: `$cmd` lief unquotiert, `SET_ADMIN_CMD` aus der Umgebung bestimmte, wer das Passwort bekommt. Jetzt Bash-Array, Override entfernt, `ADMIN_CLI_DRY_RUN=1` zeigt nur die Passwortlänge.
+**Nicht gebaut:** —
+
 ## 2026-11-22 — fix(frontend): Token nur an eigene Origins, Roh-HTML benannt, SRI, Platzhalter-Hash
 **Was:** Audit 🟡: `useAuthedMediaSrc` schickte das Bearer-Token an jede URL → nur eigene Origin, sonst einfaches `src`. `html`/`fallback` heißen `trustedHtml`/`trustedFallbackHtml`. Lenis/GSAP-Importmap mit `integrity` für alle sechs Module (in Chromium geprüft, manipulierter Hash blockiert). `passwort-schirm`: committeter SHA-256 durch Hash von "beispiel" ersetzt, Kommentar: Sichtschutz, kein Zugriffsschutz.
 **Nicht gebaut:** Git-Historie nicht umgeschrieben, der alte Hash steht weiter drin.
