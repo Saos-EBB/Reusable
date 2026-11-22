@@ -38,8 +38,12 @@
 export interface PanelRoute {
   hash: string;
   title: string;
-  /** Eigener, fester Inhalt. Nie Nutzereingaben per innerHTML einsetzen. */
-  html: string;
+  /**
+   * Eigener, fester Inhalt aus dem Quelltext, wird per innerHTML eingesetzt. Der Name sagt es: nie
+   * Nutzereingaben, CMS-Text oder API-Antworten hier hinein (XSS). Solche Inhalte als Text einsetzen
+   * (textContent) oder vorher mit einem Sanitizer (DOMPurify) bereinigen.
+   */
+  trustedHtml: string;
 }
 
 /** Entfernt den Hash aus der Adresse, ohne Verlaufseintrag und ohne Sprung. */
@@ -84,7 +88,7 @@ export function initHashPanels(routes: PanelRoute[]): void {
     panel.tabIndex = -1; // per Skript fokussierbar, damit Tastatur und Screenreader im Panel landen
     panel.setAttribute('role', 'dialog');
     panel.setAttribute('aria-label', route.title);
-    panel.innerHTML = `<article>${route.html}<p><a class="hash-panel-back" href="#">← Zurück</a></p></article>`;
+    panel.innerHTML = `<article>${route.trustedHtml}<p><a class="hash-panel-back" href="#">← Zurück</a></p></article>`;
     panel.querySelector('.hash-panel-back')!.addEventListener('click', (event) => {
       event.preventDefault();
       close();
@@ -173,8 +177,8 @@ if (new URL(import.meta.url).searchParams.has('demo')) {
   );
 
   initHashPanels([
-    { hash: 'impressum', title: 'Impressum', html: '<h2>Impressum</h2><p>Max Mustermann, Musterstraße 1.</p>' },
-    { hash: 'datenschutz', title: 'Datenschutz', html: '<h2>Datenschutz</h2><p>Hier steht die Erklärung.</p>' },
+    { hash: 'impressum', title: 'Impressum', trustedHtml: '<h2>Impressum</h2><p>Max Mustermann, Musterstraße 1.</p>' },
+    { hash: 'datenschutz', title: 'Datenschutz', trustedHtml: '<h2>Datenschutz</h2><p>Hier steht die Erklärung.</p>' },
   ]);
 
   let loads = 0;

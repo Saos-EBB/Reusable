@@ -7,6 +7,7 @@
  *            2. Antwort als Blob, daraus URL.createObjectURL, in den State.
  *            3. Aufräumfunktion des Effekts (neue url oder Unmount) setzt `cancelled` und gibt die
  *               Blob-URL frei.
+ *            4. authFetch bekommt nur relative und eigene Adressen; fremde gehen als normales src ohne Token.
  * Herkunft:  YourBrand: frontend/lib/hooks/useAuthedMediaSrc.ts, frontend/components/ui/AuthedMedia.tsx
  * Braucht:   react (geprüft mit 19.2). Die Vanilla-Fassung samt Download steht in der .ts-Datei daneben.
  * Starten:   In ein React-Projekt legen und <Demo /> rendern; `authFetch` durch den eigenen Wrapper ersetzen.
@@ -24,6 +25,20 @@ async function authFetch(url: string): Promise<Response> {
   return new Response(svg, { headers: { 'Content-Type': 'image/svg+xml' } })
 }
 
+/**
+ * Nur die eigene API bekommt das Token. `src` kommt oft aus Daten (Profilbild-URL, Anhang eines
+ * anderen Nutzers); stünde dort https://fremd.example/x.png, ginge der Authorization-Header an den
+ * fremden Server. Relative Pfade und die eigene Herkunft: ja, alles andere: ohne Token als normales src.
+ * Liegt die API auf einer anderen Herkunft (api.example.com), genau diese hier zusätzlich erlauben.
+ */
+function isOwnOrigin(url: string): boolean {
+  try {
+    return new URL(url, location.href).origin === location.origin
+  } catch {
+    return false
+  }
+}
+
 export function useAuthedMediaSrc(url: string | null | undefined): string | undefined {
   const [src, setSrc] = useState<string | undefined>()
 
@@ -35,6 +50,10 @@ export function useAuthedMediaSrc(url: string | null | undefined): string | unde
     // Lokale Vorschau ist schon blob: oder data: und gehört dem Aufrufer: durchlassen, nicht freigeben.
     if (url.startsWith('blob:') || url.startsWith('data:')) {
       setSrc(url)
+      return
+    }
+    if (!isOwnOrigin(url)) {
+      setSrc(url) // fremder Server: ohne Token, wie ein normales <img>
       return
     }
     let objectUrl: string | undefined

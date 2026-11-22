@@ -176,13 +176,14 @@ function pump() {
 }
 
 // HTML für ein Feld: fertiges Bild oder Platzhalter mit Ersatzinhalt (Text, SVG), der später getauscht wird.
-// `fallback` muss vertrauenswürdiges HTML sein (eigene Konstante), kein Text vom Nutzer.
-export function thumbHtml(it: Item, fallback: string): string {
+// `trustedFallbackHtml` landet ungeprüft im innerHTML: nur eigene Konstanten ('?', ein SVG aus dem Code),
+// nie Item-Namen oder anderen Text von Nutzern oder Servern (XSS). Solchen Text vorher HTML-escapen.
+export function thumbHtml(it: Item, trustedFallbackHtml: string): string {
   const key = lookKey(it), hit = cache.get(key);
-  if (hit !== undefined) return hit ? imgHtml(hit) : fallback;
+  if (hit !== undefined) return hit ? imgHtml(hit) : trustedFallbackHtml;
   jobs.set(key, it);                               // Map: derselbe Schlüssel zweimal im Fenster ergibt EINEN Auftrag
   if (!loopId) loopId = requestAnimationFrame(pump);
-  return `<span class="thumb-wait" data-thumb="${attr(key)}">${fallback}</span>`;
+  return `<span class="thumb-wait" data-thumb="${attr(key)}">${trustedFallbackHtml}</span>`;
 }
 
 // Sofort-Variante für ein einzelnes Bild (z. B. gerade gefundenes Teil).

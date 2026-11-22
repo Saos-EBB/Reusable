@@ -17,13 +17,16 @@
  * Braucht:   nichts (Web Crypto; nur auf https oder localhost vorhanden).
  * Starten:   npx tsc --target es2022 --module es2022 passwort-schirm-sha256.ts
  *            In einer leeren Seite einbinden: <script type="module" src="passwort-schirm-sha256.js"></script>
- *            und .../seite.html#dev#secret öffnen. Demo-Passwort: sesam123
+ *            und .../seite.html#dev#secret öffnen. Demo-Passwort: beispiel
  * Geprüft:   ja, am 2026-11-15 mit tsc --strict und Playwright (Chromium headless): falsches Passwort
- *            bleibt zu, „Sesam 123“ öffnet ohne Enter, nach Neuladen bleibt es offen.
+ *            bleibt zu, das richtige öffnet ohne Enter (auch mit Großbuchstaben und Leerzeichen), nach
+ *            Neuladen bleibt es offen. Am 2026-11-22 nur der Hash gegen den des Platzhalters getauscht.
  */
 
-// SHA-256 des normalisierten Passworts. Neu erzeugen mit:  printf 'sesam123' | sha256sum
-// Das Passwort selbst steht nirgends im Repo (hier nur, weil es eine Demo ist).
+// PLATZHALTER: SHA-256 von "beispiel". Im Projekt ersetzen:  printf '<passwort>' | sha256sum
+// (normalisierte Form, siehe normalize). Das ist ein Sichtschirm, KEIN Zugriffsschutz: Der Hash ist
+// ungesalzen und öffentlich, ein kurzes Passwort findet man durch Ausprobieren in Sekunden, und der
+// Seiten-Code liegt ohnehin frei auf dem Server. Nie ein Passwort nehmen, das woanders gilt.
 const PASSWORD_HASH = '64c2963a90dc59d44120df2225352276d6ba90db99bbbfe0403cc98709013da6'
 const STORAGE_KEY = 'dev-unlocked'
 
