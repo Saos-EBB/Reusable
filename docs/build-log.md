@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-22 — fix(auth): Feldverschlüsselung mit GCM, Such-Hash per HMAC
+**Was:** Audit 🟠: AES-256-CBC ohne MAC, Entschlüsselungsfehler wurden zu `null`, Such-Hash `sha256(email + salt)`. Jetzt `0x01 | IV | Chiffrat | Tag` mit AES-256-GCM (wirft bei Manipulation/falschem Schlüssel), Such-Hash HMAC-SHA256 mit eigenem Schlüssel.
+**Nicht gebaut:** kein Migrationshelfer für alte CBC-Daten, keine AAD.
+
 ## 2026-11-22 — fix(echtzeit): Spiel-Schwärzung gilt auch für Zuschauer
 **Was:** Audit 🟠: `join_game` ohne Prüfung, Zuschauer sahen das ungeschwärzte Brett – mit Zweitkonto sah man die Züge des Gegners. Jetzt `canJoin` beim Beitritt, Zuschauer geschwärzt solange das Spiel läuft. Secret als Parameter statt Konstante.
 **Nicht gebaut:** —
