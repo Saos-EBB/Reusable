@@ -22,7 +22,8 @@ Braucht:   Node 22, pg 8.23 (npm i pg @types/pg), PostgreSQL 16. Admin-Zugang ü
 Starten:   createdb ref_rls_demo && PGDATABASE=ref_rls_demo node rls-set-local-pinned-connection.ts
            && dropdb ref_rls_demo
 Geprüft:   ja, am 2026-11-15 mit node rls-set-local-pinned-connection.ts (pg 8.23, PostgreSQL 16.15)
-           und tsc --noEmit --strict
+           und tsc --noEmit --strict. Die Rollentrennung (2026-11-22) nur mit tsc, kein PostgreSQL
+           in der Prüfumgebung.
 
 Fallstricke:
   * Ein SET in einer Middleware ("für diese Anfrage") wirkt nicht: pool.query() nimmt für jede
@@ -38,8 +39,11 @@ Fallstricke:
   * Die User-ID muss aus einem GEPRÜFTEN Token stammen. Im Original dekodiert eine Middleware
     das JWT nur (ohne Signaturprüfung) und merkt sich die ID; verlassen darf man sich darauf
     erst, nachdem der Auth-Guard das Token wirklich geprüft hat.
-  * Die Anwendungs-Rolle darf kein Superuser sein und kein BYPASSRLS haben, und die Tabelle
-    braucht FORCE ROW LEVEL SECURITY, sonst umgeht der Besitzer die Policy.
+  * Die Anwendungs-Rolle darf kein Superuser sein, kein BYPASSRLS haben und NICHT Besitzer der
+    Tabellen sein: der Besitzer kann RLS mit ALTER TABLE ... DISABLE abschalten. Migrationen laufen
+    als eigene Rolle (hier APP_OWNER), die Anwendung bekommt nur GRANT SELECT/INSERT/UPDATE/DELETE.
+    FORCE ROW LEVEL SECURITY trotzdem setzen. Spalten, aus denen Policies Rechte ableiten (z. B.
+    users.role), darf die Anwendung nicht schreiben (Spaltenrechte, siehe .sql daneben).
   * Die Transaktion hält eine Verbindung für die ganze Dauer des Callbacks. Keine langsamen
     Fremdaufrufe (HTTP, Mail) hineinlegen, sonst läuft der Pool leer.
 */
@@ -81,16 +85,20 @@ export async function withRls<T>(
 const USER_A = 'aaaaaaaa-0000-0000-0000-000000000001';
 const USER_B = 'bbbbbbbb-0000-0000-0000-000000000002';
 const APP_ROLE = 'ref_rls_app_ts';
+const APP_OWNER = 'ref_rls_owner_ts'; // besitzt die Tabelle, migriert; die Anwendung meldet sich nie so an
 
 /** Schema wie in der .sql-Datei daneben, auf das Nötigste gekürzt. */
 async function setup(admin: pg.Client, appPassword: string): Promise<void> {
   await admin.query(`DROP TABLE IF EXISTS sensitive_data`);
   await admin.query(`DROP ROLE IF EXISTS ${APP_ROLE}`);
+  await admin.query(`DROP ROLE IF EXISTS ${APP_OWNER}`);
   // CREATE ROLE kennt keine Bindeparameter; escapeLiteral quotet das (hier zufällige) Passwort.
-  await admin.query(`CREATE ROLE ${APP_ROLE} LOGIN PASSWORD ${admin.escapeLiteral(appPassword)}`);
+  await admin.query(`CREATE ROLE ${APP_ROLE} LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD ${admin.escapeLiteral(appPassword)}`);
+  await admin.query(`CREATE ROLE ${APP_OWNER} NOLOGIN`);
   await admin.query(`
     CREATE TABLE sensitive_data (user_id uuid PRIMARY KEY, secret text NOT NULL);
-    ALTER TABLE sensitive_data OWNER TO ${APP_ROLE};
+    ALTER TABLE sensitive_data OWNER TO ${APP_OWNER};
+    GRANT SELECT, INSERT, UPDATE, DELETE ON sensitive_data TO ${APP_ROLE};
     ALTER TABLE sensitive_data ENABLE ROW LEVEL SECURITY;
     ALTER TABLE sensitive_data FORCE ROW LEVEL SECURITY;
     CREATE POLICY own_data ON sensitive_data
@@ -140,6 +148,12 @@ async function demo(): Promise<void> {
     );
     assert.deepEqual(await withRls(pool, USER_A, secrets), ['secret of A']);
 
+    // 3a. Nicht Besitzer: die Anwendung kann RLS nicht abschalten.
+    await assert.rejects(
+      pool.query('ALTER TABLE sensitive_data DISABLE ROW LEVEL SECURITY'),
+      (err: unknown) => (err as { code?: string }).code === '42501', // must be owner
+    );
+
     // 4. Die Form mit SET LOCAL und Bindeparameter gibt es nicht.
     await assert.rejects(
       pool.query('SET LOCAL app.current_user_id = $1', [USER_A]),
@@ -186,6 +200,7 @@ async function demo(): Promise<void> {
     await pool.end();
     await admin.query('DROP TABLE IF EXISTS sensitive_data');
     await admin.query(`DROP ROLE IF EXISTS ${APP_ROLE}`);
+    await admin.query(`DROP ROLE IF EXISTS ${APP_OWNER}`);
     await admin.end();
   }
 }

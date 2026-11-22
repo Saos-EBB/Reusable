@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-22 — fix(db): RLS mit getrennter Owner- und App-Rolle
+**Was:** Audit 🟠: Die App-Rolle besaß die Tabellen (konnte RLS abschalten), Migrationen liefen als App-Rolle, `users.role` war für die App schreibbar (Admin per UPDATE), die Produktions-Compose verband sich als Superuser. Jetzt `ref_rls_owner` besitzt, `ref_rls_app` NOBYPASSRLS mit DML und ohne Schreibrecht auf `role`; Prüfungen erwarten 42501. Compose: `shop` nur für Migrationen (eigener `migrate`-Dienst), API/Worker als `shop_app`, `target: prod`, Caddy mit nosniff und CSP-Grundlinie.
+**Nicht gebaut:** SQL nicht gegen psql gelaufen; Compose braucht ≥ 2.23 (Inline-`configs`).
+
 ## 2026-11-22 — fix(zahlung): Betrag, Währung, livemode und Bestand vor dem Abbuchen prüfen
 **Was:** Audit 🟠: `authorize()` verglich Betrag/Währung nicht, Test-Events wurden in Produktion angenommen, Auto-Capture ohne Bestandsprüfung buchte ein Unikat zweimal ab. Jetzt Abweichung → `held`, `livemode` muss zum Schlüssel passen (sonst 400), `takeStock` (alles oder nichts, `FOR UPDATE`, idempotent) vor dem Capture, bei Fehlschlag zurück.
 **Nicht gebaut:** SQL-Geschwister `order_authorized()` im `.sql` prüft Betrag/Währung noch nicht.
