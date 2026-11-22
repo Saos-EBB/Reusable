@@ -7,7 +7,8 @@
  *            gesetzt bleibt. Hier gilt der Sondermodus nur für Requests, die einen geheimen
  *            Schlüssel mitbringen, den App und Lastgenerator beide kennen.
  * Ablauf:    1. App liest LOADTEST_MODE und LOADTEST_KEY aus der Umgebung; Modus ist nur an,
- *               wenn beides gesetzt und der Schlüssel lang genug ist.
+ *               wenn beides gesetzt, der Schlüssel lang genug und NODE_ENV nicht 'production' ist.
+ *               Beim Start: LOADTEST_MODE=true in Produktion → Start verweigert; sonst Warnung im Log.
  *            2. Pro Request: Header X-Loadtest-Key in konstanter Zeit mit dem Schlüssel vergleichen.
  *            3. Passt er: Rate-Limit überspringen, langlebiges Token ausstellen, Test-Routen öffnen.
  *            4. Passt er nicht oder fehlt er: ganz normales Verhalten, Test-Routen antworten 404.
@@ -33,9 +34,20 @@ export const LOADTEST_HEADER = 'x-loadtest-key'; // Node liefert Header-Namen kl
 const MIN_KEY_LENGTH = 32;
 
 export function loadtestEnabled(): boolean {
-  // Zwei Bedingungen: ein vergessenes LOADTEST_MODE=true ohne Schlüssel öffnet nichts,
-  // ein herumliegender Schlüssel ohne den Schalter auch nicht.
-  return process.env.LOADTEST_MODE === 'true' && (process.env.LOADTEST_KEY ?? '').length >= MIN_KEY_LENGTH;
+  // Drei Bedingungen: ein vergessenes LOADTEST_MODE=true ohne Schlüssel öffnet nichts,
+  // ein herumliegender Schlüssel ohne den Schalter auch nicht, und in Produktion nie.
+  // Lasttests laufen gegen eine Staging-Kopie, nicht gegen echte Nutzer und echtes Geld.
+  return process.env.NODE_ENV !== 'production'
+    && process.env.LOADTEST_MODE === 'true' && (process.env.LOADTEST_KEY ?? '').length >= MIN_KEY_LENGTH;
+}
+
+// Beim Start einmal aufrufen. Wer LOADTEST_MODE in Produktion setzt, hat sich vertan: lieber gar nicht
+// starten als still weiterlaufen. Ist der Modus an, steht das im Log, damit es niemand übersieht.
+export function checkLoadtestAtStartup(log: (msg: string) => void = console.warn): void {
+  if (process.env.LOADTEST_MODE === 'true' && process.env.NODE_ENV === 'production') {
+    throw new Error('LOADTEST_MODE=true ist in Produktion nicht erlaubt, Start abgebrochen');
+  }
+  if (loadtestEnabled()) log('ACHTUNG: Lasttest-Modus an. Requests mit X-Loadtest-Key umgehen Rate-Limits.');
 }
 
 type RequestLike = { headers?: Record<string, string | string[] | undefined> };
@@ -64,6 +76,7 @@ const LIMIT_PER_WINDOW = 3;
 const hits = new Map<string, number>(); // vereinfachtes Rate-Limit ohne Zeitfenster
 
 export function createApp() {
+  checkLoadtestAtStartup();
   return http.createServer((req, res) => {
     const send = (status: number, body: unknown) => {
       res.writeHead(status, { 'Content-Type': 'application/json' });
@@ -110,8 +123,16 @@ assert.equal(isLoadtestRequest(req('short')), false);
 process.env.LOADTEST_KEY = '';
 assert.equal(isLoadtestRequest(req('')), false);
 
-// 2. Über HTTP gegen die Beispiel-App auf localhost
 process.env.LOADTEST_KEY = KEY;
+process.env.NODE_ENV = 'production'; // Produktion: Schlüssel zählt nicht, Start wird verweigert
+assert.equal(isLoadtestRequest(req(KEY)), false);
+assert.throws(() => checkLoadtestAtStartup(), /nicht erlaubt/);
+delete process.env.NODE_ENV;
+const logged: string[] = [];
+checkLoadtestAtStartup((msg) => logged.push(msg));
+assert.match(logged[0], /Lasttest-Modus an/);
+
+// 2. Über HTTP gegen die Beispiel-App auf localhost
 const server = createApp().listen(0, '127.0.0.1');
 await new Promise((resolve) => server.once('listening', resolve));
 const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;

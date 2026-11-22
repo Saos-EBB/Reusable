@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-22 — fix(testing): Lasttest-Modus nie in Produktion
+**Was:** Audit 🟡: Mit geleakter `.env` hätte der Lasttest-Schlüssel in Produktion Rate-Limits umgangen und Coins gutgeschrieben. `loadtestEnabled()` ist bei `NODE_ENV=production` immer aus, `checkLoadtestAtStartup()` wirft dort bei `LOADTEST_MODE=true` und warnt sonst.
+**Nicht gebaut:** —
+
 ## 2026-11-22 — fix(llm): Agent-Tools gegen Prompt-Injection und Schlüssel-Abfluss
 **Was:** Audit 🟡: `executePending` nahm jedes Pending-Objekt vom Client → `PendingStore` serverseitig, Lookup per id und Sitzung, einmalig; Change-Tools brauchen `describe()`. `remember`/`forget` sind Change-Tools (eingeschleuster Text würde sonst dauerhaft Teil jedes Prompts). Registry: `envVar` nur `*_API_KEY`, `baseURL` https (http nur localhost), sonst ging z. B. `DATABASE_URL` als Bearer an fremde Hosts. `pkill -f`-Muster escaped. llama-Startskript: `mktemp -d` statt vorhersagbarem `/tmp`.
 **Nicht gebaut:** `PendingStore` nur im Speicher (Kommentar: DB/Redis im echten Projekt).
