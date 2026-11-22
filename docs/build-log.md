@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-22 — docs(readme): Beschreibungen der gehärteten Snippets
+**Was:** Audit: Die Inhaltsverzeichnis-Zeilen der geänderten Snippets nennen jetzt die Sicherheitsprüfungen, die sie mitbringen.
+**Nicht gebaut:** —
+
 ## 2026-11-22 — fix(git-ci): Actions per SHA, Secret-Hook kennt Stripe, AWS, GitHub-PAT
 **Was:** Audit 🟡: Fremde Actions per Tag mit `contents: write` → SHA-Pins (`checkout` v4.4.0, `Platane/snk` v3.5.0, `ghaction-github-pages` v3.1.0), `persist-credentials: false`. Pre-Commit-Hook erkennt zusätzlich `sk_/rk_live|test_`, `whsec_`, `AKIA…`, `github_pat_`.
 **Nicht gebaut:** —
