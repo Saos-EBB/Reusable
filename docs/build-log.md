@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-22 — fix(devops): Mandanten-Stacks ohne Superuser und MinIO-Root
+**Was:** Audit 🔴: Jede Mandanten-API lief mit dem Postgres-Superuser und den MinIO-Root-Zugangsdaten – eine Lücke bei einem Mandanten öffnete alle Datenbanken und Buckets, RLS war umgangen. Jetzt `tenant_${TENANT_SLUG}` mit eigenem Passwort und ein Bucket-gebundener MinIO-Nutzer, Admin-Zugang nur im `init`-Container. Ports auf `127.0.0.1`, MinIO-Images auf RELEASE-Tags. Das .sh erzeugt die neuen Passwörter. `compose config -q` für beide Dokumente grün.
+**Nicht gebaut:** Die Standard-API in Dokument 1 nutzt weiter `DB_USER` (Admin); Image-Tags nicht gegen Docker Hub bestätigt.
+
 ## 2026-11-22 — fix(tools): Admin-CLI ohne unquotierten Befehl und ohne Override
 **Was:** Audit 🟡: `$cmd` lief unquotiert, `SET_ADMIN_CMD` aus der Umgebung bestimmte, wer das Passwort bekommt. Jetzt Bash-Array, Override entfernt, `ADMIN_CLI_DRY_RUN=1` zeigt nur die Passwortlänge.
 **Nicht gebaut:** —

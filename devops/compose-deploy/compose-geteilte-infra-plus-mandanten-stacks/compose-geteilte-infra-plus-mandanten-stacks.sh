@@ -69,6 +69,8 @@ BACKEND_PORT=$base
 FRONTEND_PORT=$((base + 1))
 JWT_SECRET=$(openssl rand -hex 32)
 APP_ENCRYPTION_KEY=$(openssl rand -hex 32)
+TENANT_DB_PASSWORD=$(openssl rand -hex 24)
+TENANT_S3_SECRET=$(openssl rand -hex 24)
 EOF
   )
   echo "tenants/$slug/.env angelegt (Ports $base/$((base + 1)), eigene Secrets)"

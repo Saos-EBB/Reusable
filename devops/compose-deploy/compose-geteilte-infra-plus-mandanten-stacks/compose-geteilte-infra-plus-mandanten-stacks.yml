@@ -19,7 +19,7 @@
 #            `compose.tenant.yml` speichern. Dann:
 #              docker compose up -d --wait db redis minio
 #              ./compose-geteilte-infra-plus-mandanten-stacks.sh up acme
-# Geprüft:   syntax, am 2026-11-15: beide Dokumente getrennt mit `docker compose -f <teil> config -q`
+# Geprüft:   syntax, am 2026-11-22: beide Dokumente getrennt mit `docker compose -f <teil> config -q`
 #            (mit gesetzten Variablen), dazu der Fall "TENANT_SLUG fehlt" → Abbruch mit der Meldung.
 #            Kein Docker-Daemon in der Prüfumgebung, die Stacks sind hier nicht gelaufen.
 #
@@ -44,6 +44,13 @@
 #   - Dienstnamen mit Unterstrich taugen nicht als S3-Endpunkt: das AWS-SDK lehnt solche Hostnamen ab.
 #     Postgres und Redis prüfen das nicht. Einfach überall Namen ohne Unterstrich nehmen.
 #   - Feste `container_name` gehen im Mandanten-Stack nur mit dem Slug im Namen, sonst kollidieren sie.
+#   - Admin-Zugänge (Postgres-Superuser, MinIO-Root) bekommt NUR der Einmal-Container `init`. api und
+#     worker laufen mit eigener DB-Rolle `tenant_<slug>` (Besitzer nur der eigenen DB, kein SUPERUSER,
+#     REVOKE CONNECT FROM PUBLIC; Schritte: db/mandanten-rls/mandant-anlegen-eigene-db-rolle) und eigenem
+#     MinIO-Benutzer `tenant-<slug>` mit einer Policy nur für den eigenen Bucket. Sonst liest ein Fehler in
+#     einem Mandanten alle Datenbanken und Buckets.
+#   - Veröffentlichte Ports an 127.0.0.1 binden; nach außen geht es nur über den Reverse-Proxy.
+#   - MinIO-Images mit festem RELEASE-Tag; vor Einsatz prüfen, ob es einen neueren gibt.
 
 # ===== Dokument 1: compose.yml (geteilte Infrastruktur + Standard-Stack) ================================
 name: platform
@@ -77,7 +84,7 @@ services:
       retries: 30
 
   minio:
-    image: minio/minio:latest # für Produktion eine feste Version eintragen
+    image: minio/minio:RELEASE.2025-04-22T22-12-26Z # fest; vor Einsatz aktuellen Tag prüfen
     restart: unless-stopped
     command: server /data
     environment:
@@ -94,7 +101,7 @@ services:
   # Einmal-Container: legt den Bucket des Standard-Stacks an und endet. MC_HOST_<alias> richtet den
   # Alias per Variable ein, ein eigenes `mc alias set` entfällt.
   minio-init:
-    image: minio/mc:latest
+    image: minio/mc:RELEASE.2025-04-16T18-13-26Z
     restart: "no"
     depends_on:
       minio:
@@ -117,7 +124,7 @@ services:
       REDIS_HOST: redis
       S3_ENDPOINT: http://minio:9000
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     depends_on:
       db:
         condition: service_healthy
@@ -148,12 +155,13 @@ x-backend-env: &backend-env
   # Bewusst KEIN DB_NAME und kein Bucket: die Anwendung leitet beide aus dem Slug ab. So kann ein
   # Mandant nicht durch eine falsche Variable auf fremden Daten landen.
   DB_HOST: db
-  DB_USER: ${DB_USER}
-  DB_PASSWORD: ${DB_PASSWORD}
+  # Eigene Rolle und eigener S3-Benutzer pro Mandant, nie Superuser oder MinIO-Root (siehe Fallstricke).
+  DB_USER: tenant_${TENANT_SLUG}
+  DB_PASSWORD: ${TENANT_DB_PASSWORD:?TENANT_DB_PASSWORD fehlt (tenants/<slug>/.env)}
   REDIS_HOST: redis
   S3_ENDPOINT: http://minio:9000
-  S3_ACCESS_KEY_ID: ${MINIO_ROOT_USER}
-  S3_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
+  S3_ACCESS_KEY_ID: tenant-${TENANT_SLUG}
+  S3_SECRET_ACCESS_KEY: ${TENANT_S3_SECRET:?TENANT_S3_SECRET fehlt (tenants/<slug>/.env)}
   # Vom Browser aus gesehene Adressen: veröffentlichter Port dieses Mandanten.
   APP_URL: http://localhost:${FRONTEND_PORT:?FRONTEND_PORT fehlt (tenants/<slug>/.env)}
   CORS_ORIGIN: http://localhost:${FRONTEND_PORT}
@@ -170,14 +178,19 @@ x-backend: &backend
     - ./tenants/${TENANT_SLUG}/.env:/app/.env:ro
 
 services:
-  # Einmal-Container: legt Datenbank, Schema und Bucket des Mandanten an. Muss idempotent sein, er läuft
-  # bei jedem `up`.
+  # Einmal-Container: legt Rolle, Datenbank, Schema, Bucket und MinIO-Benutzer (Policy nur für den
+  # eigenen Bucket) des Mandanten an. Muss idempotent sein, er läuft bei jedem `up`. Nur er bekommt
+  # die Admin-Zugänge; Passwörter für Rolle und S3-Benutzer kommen aus der Mandanten-.env.
   init:
     <<: *backend
     command: node dist/tenant-init.js
     restart: "no"
     environment:
       <<: *backend-env
+      DB_ADMIN_USER: ${DB_USER}
+      DB_ADMIN_PASSWORD: ${DB_PASSWORD}
+      MINIO_ADMIN_USER: ${MINIO_ROOT_USER}
+      MINIO_ADMIN_PASSWORD: ${MINIO_ROOT_PASSWORD}
 
   api:
     <<: *backend
@@ -187,7 +200,7 @@ services:
       <<: *backend-env
       SEED_USERS: ${SEED_USERS:-20} # optionaler Wert mit Vorgabe
     ports:
-      - "${BACKEND_PORT:?BACKEND_PORT fehlt (tenants/<slug>/.env)}:3000"
+      - "127.0.0.1:${BACKEND_PORT:?BACKEND_PORT fehlt (tenants/<slug>/.env)}:3000"
     depends_on:
       init:
         condition: service_completed_successfully
@@ -214,7 +227,7 @@ services:
       PUBLIC_API_URL: http://localhost:${BACKEND_PORT}/api
       INTERNAL_API_URL: http://tenant-${TENANT_SLUG}-api:3000
     ports:
-      - "${FRONTEND_PORT}:3001"
+      - "127.0.0.1:${FRONTEND_PORT}:3001"
     depends_on:
       - api
 
