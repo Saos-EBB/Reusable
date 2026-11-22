@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-22 — fix(uploads): Roh-Upload privat, sharp begrenzt, Fehlschlag räumt auf
+**Was:** Audit 🟠: Der unverarbeitete Upload lag schon unter dem öffentlichen Schlüssel (mit EXIF/GPS), sharp ohne Pixel-Limit (Bild-Bombe), gescheiterte Dateien blieben. Jetzt `raw/<id>` → öffentlich erst nach Verarbeitung, `limitInputPixels: 40e6`, `failOn: 'error'`, Fehlschlag löscht Roh-Datei und markiert. Demo mit gefälschtem PNG und 10000×10000-Bombe.
+**Nicht gebaut:** —
+
 ## 2026-11-22 — fix(auth): Feldverschlüsselung mit GCM, Such-Hash per HMAC
 **Was:** Audit 🟠: AES-256-CBC ohne MAC, Entschlüsselungsfehler wurden zu `null`, Such-Hash `sha256(email + salt)`. Jetzt `0x01 | IV | Chiffrat | Tag` mit AES-256-GCM (wirft bei Manipulation/falschem Schlüssel), Such-Hash HMAC-SHA256 mit eigenem Schlüssel.
 **Nicht gebaut:** kein Migrationshelfer für alte CBC-Daten, keine AAD.
