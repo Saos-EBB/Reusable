@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-22 — fix(llm): Agent-Tools gegen Prompt-Injection und Schlüssel-Abfluss
+**Was:** Audit 🟡: `executePending` nahm jedes Pending-Objekt vom Client → `PendingStore` serverseitig, Lookup per id und Sitzung, einmalig; Change-Tools brauchen `describe()`. `remember`/`forget` sind Change-Tools (eingeschleuster Text würde sonst dauerhaft Teil jedes Prompts). Registry: `envVar` nur `*_API_KEY`, `baseURL` https (http nur localhost), sonst ging z. B. `DATABASE_URL` als Bearer an fremde Hosts. `pkill -f`-Muster escaped. llama-Startskript: `mktemp -d` statt vorhersagbarem `/tmp`.
+**Nicht gebaut:** `PendingStore` nur im Speicher (Kommentar: DB/Redis im echten Projekt).
+
 ## 2026-11-22 — fix(frontend): CSP mit Nonce als Standard
 **Was:** Audit 🟠: Die Vorlage nutzte `script-src 'self' 'unsafe-inline'` und schützte damit auf Seiten mit Nutzerinhalten nicht vor XSS. Standard ist jetzt Variante A: `proxy.ts` (Next 16) mit Nonce pro Anfrage, `'strict-dynamic'`; Variante B nur noch für rein statische Seiten. Hinweis auf `frame-src` für das YouTube-Snippet.
 **Nicht gebaut:** Variante A nur typgeprüft, nicht unter `next build` gelaufen.

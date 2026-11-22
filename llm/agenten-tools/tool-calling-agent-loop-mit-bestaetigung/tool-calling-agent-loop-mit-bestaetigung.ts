@@ -8,11 +8,13 @@
  *            2. Antwort ohne Tool-Aufrufe → fertig, Text zurückgeben.
  *            3. Je Aufruf: Tool suchen, Argumente parsen (roher JSON-String, muss Objekt sein).
  *            4. Art "read" → sofort ausführen, Ergebnis (gekürzt) als role "tool" zurück.
- *            5. Art "change"/"external" → NICHT ausführen, sondern als Pending merken; das Modell
- *               bekommt "noch NICHT ausgeführt, wartet auf Bestätigung".
+ *            5. Art "change"/"external" → NICHT ausführen, sondern als Pending im PendingStore auf dem
+ *               Server ablegen (an die Sitzung gebunden); das Modell bekommt "noch NICHT ausgeführt,
+ *               wartet auf Bestätigung". Ändernde Tools MÜSSEN describe() haben (Typ erzwingt es).
  *            6. Ab 1 wiederholen, höchstens maxRounds Runden.
- *            7. Nach dem "Ja" des Nutzers: executePending() – die einzige Stelle, an der
- *               ändernde Tools laufen.
+ *            7. Nach dem "Ja" des Nutzers: executePending(store, session, id) – die einzige Stelle,
+ *               an der ändernde Tools laufen. Der Client schickt nur die id, Tool und Argumente
+ *               kommen aus dem Store, jeder Vorschlag gilt genau einmal.
  * Herkunft:  instantJobbot: lib/chat/agent.ts, lib/llm/types.ts, lib/llm/openai-compat.ts
  * Braucht:   LLM-Backend mit OpenAI-Tool-Calling (llama.cpp llama-server, vLLM, ...); Node 22
  * Starten:   node tool-calling-agent-loop-mit-bestaetigung.ts
@@ -21,6 +23,7 @@
  *            tool_calls antwortet; kein echtes Sprachmodell
  */
 import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
@@ -40,16 +43,38 @@ type ChatFn = (req: { messages: Message[]; tools: ToolSpec[] }) => Promise<ChatR
 
 export type ToolKind = 'read' | 'change' | 'external';
 
-export interface ChatTool {
+interface ToolBase {
   spec: ToolSpec;
-  kind: ToolKind;
   // Wirft bei falschen Argumenten; die Meldung geht ans Modell zurück.
   run(args: Record<string, unknown>): Promise<unknown>;
-  // Ein Satz in Klartext für die Bestätigungskarte.
-  describe?(args: Record<string, unknown>): string;
 }
+// Ändernde Tools brauchen describe(): Ein Satz in Klartext für die Bestätigungskarte. Ohne ihn sähe
+// der Nutzer nur rohes JSON und bestätigte, was er nicht versteht.
+export type ChatTool =
+  | (ToolBase & { kind: 'read' })
+  | (ToolBase & { kind: 'change' | 'external'; describe(args: Record<string, unknown>): string });
 
 export interface Pending { id: string; tool: string; kind: ToolKind; args: Record<string, unknown>; summary: string }
+
+// Vorschläge liegen auf dem Server, gebunden an die Sitzung, die sie erzeugt hat. Würde executePending
+// ein Pending aus dem Request annehmen, könnte jeder Client beliebige Tool-Aufrufe "bestätigen".
+// Hier eine Map im Speicher; im Projekt eine Tabelle oder Redis mit Ablaufzeit.
+export class PendingStore {
+  private items = new Map<string, { session: string; pending: Pending }>();
+  add(session: string, entry: Omit<Pending, 'id'>): Pending {
+    const pending = { id: randomUUID(), ...entry }; // nicht erratbar, kein Zähler
+    this.items.set(pending.id, { session, pending });
+    return pending;
+  }
+  // Holt UND entfernt: Ein bestätigter Vorschlag läuft genau einmal.
+  take(session: string, id: string): Pending | undefined {
+    const item = this.items.get(id);
+    if (!item || item.session !== session) return undefined;
+    this.items.delete(id);
+    return item.pending;
+  }
+}
+
 export interface Step { tool: string; status: 'ok' | 'error' | 'waiting'; detail: string }
 export interface AgentTurn {
   reply: string;
@@ -81,13 +106,13 @@ const errorText = (err: unknown) => (err instanceof Error ? err.message : String
 
 export async function runAgent(opts: {
   chat: ChatFn; system: string; history: Message[]; userText: string; tools: ChatTool[]; maxRounds?: number;
+  store: PendingStore; session: string; // session = die Sitzungs-ID des angemeldeten Nutzers
 }): Promise<AgentTurn> {
-  const { chat, system, history, userText, tools, maxRounds = 6 } = opts;
+  const { chat, system, history, userText, tools, maxRounds = 6, store, session } = opts;
   const byName = new Map(tools.map(t => [t.spec.name, t]));
   const added: Message[] = [{ role: 'user', content: userText }];
   const steps: Step[] = [];
   const pending: Pending[] = [];
-  let counter = 0;
 
   async function handleCall(call: ToolCall): Promise<string> {
     try {
@@ -95,8 +120,8 @@ export async function runAgent(opts: {
       if (!tool) throw new Error(`Unbekanntes Tool "${call.name}"`);
       const args = parseArgs(call.arguments);
       if (tool.kind !== 'read') {
-        const summary = tool.describe?.(args) ?? `${call.name} ${JSON.stringify(args)}`;
-        pending.push({ id: `p${++counter}`, tool: call.name, kind: tool.kind, args, summary });
+        const summary = tool.describe(args);
+        pending.push(store.add(session, { tool: call.name, kind: tool.kind, args, summary }));
         steps.push({ tool: call.name, status: 'waiting', detail: summary });
         // So deutlich, weil das Modell sonst "hab ich erledigt" schreibt, bevor jemand zugestimmt hat.
         return JSON.stringify({ status: 'noch NICHT ausgeführt, wartet auf Bestätigung durch den Nutzer', vorschlag: summary });
@@ -129,8 +154,11 @@ export async function runAgent(opts: {
   return { reply, steps, pending, messages: added };
 }
 
-// Nach der Bestätigung: Argumente kommen aus dem gespeicherten Vorschlag, nie neu vom Modell.
-export async function executePending(p: Pending, tools: ChatTool[]): Promise<{ ok: boolean; detail: string }> {
+// Nach der Bestätigung: Der Client schickt nur die id. Tool und Argumente kommen aus dem Store,
+// nie aus dem Request und nie neu vom Modell. Fremde Sitzung oder schon ausgeführt → abgelehnt.
+export async function executePending(store: PendingStore, session: string, id: string, tools: ChatTool[]): Promise<{ ok: boolean; detail: string }> {
+  const p = store.take(session, id);
+  if (!p) return { ok: false, detail: 'Vorschlag unbekannt, abgelaufen oder schon ausgeführt' };
   const tool = tools.find(t => t.spec.name === p.tool);
   if (!tool) return { ok: false, detail: `Unbekanntes Tool "${p.tool}"` };
   try {
@@ -224,7 +252,9 @@ async function demo(): Promise<void> {
   try {
     const chat = openAiChat(mock.host, 'demo-model');
     const history: Message[] = [];
-    const turn = await runAgent({ chat, system: 'Du bist ein Notiz-Helfer.', history, userText: 'Merk dir Brot', tools });
+    const store = new PendingStore();
+    const session = 'sitzung-mia';
+    const turn = await runAgent({ chat, system: 'Du bist ein Notiz-Helfer.', history, userText: 'Merk dir Brot', tools, store, session });
     history.push(...turn.messages);
 
     assert.deepEqual(turn.steps.map(s => s.status), ['ok', 'waiting', 'error', 'error']);
@@ -241,10 +271,14 @@ async function demo(): Promise<void> {
     assert.equal(turn.messages.length, 1 + 1 + 4 + 1, 'User, Assistent mit Aufrufen, 4 Ergebnisse, Antwort');
 
     // Erst die Bestätigung führt aus.
-    assert.deepEqual(await executePending(turn.pending[0], tools), { ok: true, detail: '{"ok":true}' });
+    const { id } = turn.pending[0];
+    assert.equal((await executePending(store, 'sitzung-fremd', id, tools)).ok, false, 'fremde Sitzung');
+    assert.deepEqual(await executePending(store, session, id, tools), { ok: true, detail: '{"ok":true}' });
+    assert.deepEqual(notes, ['Milch kaufen', 'Brot']);
+    assert.equal((await executePending(store, session, id, tools)).ok, false, 'nur einmal');
     assert.deepEqual(notes, ['Milch kaufen', 'Brot']);
 
-    const loop = await runAgent({ chat, system: 'Du bist ein Notiz-Helfer.', history, userText: 'Und jetzt?', tools, maxRounds: 2 });
+    const loop = await runAgent({ chat, system: 'Du bist ein Notiz-Helfer.', history, userText: 'Und jetzt?', tools, maxRounds: 2, store, session });
     assert.match(loop.reply, /im Kreis/);
     console.log('ok: Agent-Schleife geprüft');
   } finally {

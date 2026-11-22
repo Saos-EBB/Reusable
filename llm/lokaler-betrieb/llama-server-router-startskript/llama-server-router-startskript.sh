@@ -9,7 +9,7 @@
 #            2. Pfade und Port aus Umgebungsvariablen lesen, mit Standardwerten.
 #            3. Modell-Limit aus derselben JSON-Datei lesen wie der Anwendungscode.
 #            4. Platzhalter {{MODELS_DIR}} in der Preset-Datei ersetzen und das Ergebnis in ein
-#               Laufzeitverzeichnis schreiben.
+#               Laufzeitverzeichnis schreiben ($XDG_RUNTIME_DIR, sonst mktemp -d).
 #            5. llama-server per exec mit --models-preset, --models-max, --sleep-idle-seconds
 #               starten.
 # Herkunft:  instantJobbot: scripts/llama-server.sh, config/llama-models.ini
@@ -31,7 +31,10 @@ MODELS_DIR="${LLAMA_MODELS_DIR:-$HOME/.local/share/llama-models}"
 PORT="${LLAMA_PORT:-8089}"
 SETTINGS="${LLAMA_SETTINGS:-./settings.json}"
 # Die fertige Preset-Datei ist ein Erzeugnis, kein Quelltext: Sie gehört nicht ins Repo.
-PRESET="${XDG_RUNTIME_DIR:-/tmp}/llama-models.ini"
+# Ablage im XDG_RUNTIME_DIR (nur für diesen Benutzer, Rechte 700). Fehlt es (Cron, Container), ein
+# frisches Verzeichnis per mktemp -d, nie ein fester Name in /tmp: Den könnte ein anderer Benutzer
+# vorher anlegen (oder als Symlink) und so die Preset-Datei samt Modellpfaden unterschieben.
+PRESET="${XDG_RUNTIME_DIR:-$(mktemp -d)}/llama-models.ini"
 
 # Derselbe Wert, den auch der Anwendungscode liest (dort begrenzt ein Schalter die Aufrufe).
 # Eine Quelle für beide, sonst erlaubt das Skript zwei Modelle, während der Code mit einem

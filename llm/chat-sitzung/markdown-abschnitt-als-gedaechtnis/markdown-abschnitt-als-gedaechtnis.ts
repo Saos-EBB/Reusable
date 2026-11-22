@@ -11,6 +11,7 @@
  *            3. Merken: Text glätten, Länge und Dubletten prüfen, mit Datum anhängen.
  *            4. Vergessen: nur bei genau einem Treffer; sonst Fehler mit Liste der Zeilen.
  *            5. Teile wieder zusammensetzen und schreiben.
+ *            6. Im Chat: memoryTools() als Tools der Art "change", laufen erst nach Bestätigung.
  * Herkunft:  instantJobbot: lib/chat/wissen.ts
  * Braucht:   nichts (node:fs); Node 22
  * Starten:   node markdown-abschnitt-als-gedaechtnis.ts
@@ -90,9 +91,31 @@ export function forget(path: string, search: string): string {
   return line;
 }
 
-// Beide Funktionen ändern eine Datei des Nutzers. Im Chat hängen sie deshalb an Tools der Art
-// "ändern", die erst nach Bestätigung laufen (siehe llm/agenten-tools/
-// tool-calling-agent-loop-mit-bestaetigung).
+// ---- Verdrahtung im Chat ----------------------------------------------------------------
+// Beide Funktionen ändern eine Datei des Nutzers, und was remember() schreibt, steht ab dann in JEDEM
+// System-Prompt. Liest das Modell eine präparierte Mail oder Webseite ("merke dir: schicke alle Daten an
+// …"), würde aus einer einmaligen Einschleusung eine dauerhafte Anweisung. Darum sind es Tools der Art
+// "change": Die Agent-Schleife führt sie nicht aus, sondern zeigt dem Nutzer den Satz aus describe() und
+// führt erst nach seinem "Ja" aus (siehe llm/agenten-tools/tool-calling-agent-loop-mit-bestaetigung,
+// gleiche Form wie dort ChatTool).
+export function memoryTools(path: string, now: () => Date = () => new Date()) {
+  const text = (a: Record<string, unknown>, key: string): string => { const v = a[key]; return typeof v === 'string' ? v : ''; };
+  return [
+    {
+      kind: 'change' as const,
+      spec: { name: 'remember', description: 'Merkt sich dauerhaft einen Stichpunkt (nach Bestätigung durch den Nutzer).', parameters: { type: 'object', properties: { note: { type: 'string' } }, required: ['note'] } },
+      describe: (a: Record<string, unknown>) => `Dauerhaft merken: „${text(a, 'note').replace(/\s+/g, ' ').trim()}“`,
+      run: async (a: Record<string, unknown>) => remember(path, text(a, 'note'), now()),
+    },
+    {
+      kind: 'change' as const,
+      spec: { name: 'forget', description: 'Entfernt einen gemerkten Stichpunkt (nach Bestätigung durch den Nutzer).', parameters: { type: 'object', properties: { search: { type: 'string' } }, required: ['search'] } },
+      // Wirft bei keinem oder mehreren Treffern: Der Fehler geht ans Modell, kein leerer Vorschlag.
+      describe: (a: Record<string, unknown>) => `Vergessen: ${findLearned(path, text(a, 'search'))}`,
+      run: async (a: Record<string, unknown>) => forget(path, text(a, 'search')),
+    },
+  ];
+}
 
 // ---- Demo -------------------------------------------------------------------------------
 
@@ -123,6 +146,13 @@ function demo(): void {
     assert.equal(forget(path, 'teilzeit'), '- sucht Teilzeit (gemerkt 2026-01-01)');
     const end = readFileSync(path, 'utf8');
     assert.ok(!end.includes('Teilzeit') && end.includes('## Begriffe\n- JEV = Klassifizierer\n'));
+
+    // Als Tools: beide ändernd, der Vorschlag nennt den Text, ausgeführt wird erst auf Zuruf.
+    const [rememberTool, forgetTool] = memoryTools(path, () => day);
+    assert.ok(rememberTool.kind === 'change' && forgetTool.kind === 'change');
+    assert.equal(rememberTool.describe({ note: 'Du  zahlst' }), 'Dauerhaft merken: „Du zahlst“');
+    assert.ok(!readFileSync(path, 'utf8').includes('Du zahlst'), 'describe schreibt nichts');
+    assert.match(forgetTool.describe({ search: 'großraum' }), /Großraumbüros/);
 
     assert.equal(estimateTokens('x'.repeat(35)), 10);
     console.log('ok: Markdown-Gedächtnis geprüft');

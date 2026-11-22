@@ -38,10 +38,16 @@ export interface ExclusiveDeps {
 //   GET  {host}/models         → data[].status.value: loaded | loading | unloaded
 //   POST {host}/models/unload  { model }
 // Die Kindprozesse des Routers tragen "--alias <preset>" in der Kommandozeile.
+// pkill -f liest das Muster als regulären Ausdruck. Modellnamen enthalten oft Punkte ("qwen2.5-7b"),
+// und ein Name wie ".*" träfe JEDEN Prozess des Benutzers. Darum alle Sonderzeichen maskieren.
+export function aliasPattern(model: string): string {
+  return `--alias ${model.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} `;
+}
+
 export function pkillModel(model: string): Promise<void> {
   // "--" beendet die Optionen von pkill, sonst liest es das Muster "--alias ..." selbst als
   // Option. Das Leerzeichen am Ende verhindert, dass "small" auch "small-cpu" trifft.
-  return new Promise(resolve => execFile('pkill', ['-KILL', '-f', '--', `--alias ${model} `], () => resolve()));
+  return new Promise(resolve => execFile('pkill', ['-KILL', '-f', '--', aliasPattern(model)], () => resolve()));
 }
 
 export function createExclusive(deps: ExclusiveDeps) {
@@ -176,6 +182,10 @@ async function demo(): Promise<void> {
   await Promise.all([exclusive('a', server.call('a', 30)), exclusive('b', server.call('b', 30)), exclusive('c', server.call('c', 5))]);
   assert.deepEqual(server.events.slice(0, 2), ['start a', 'start b']);
   assert.equal(server.peak(), 2);
+  assert.equal(aliasPattern('qwen2.5-7b'), '--alias qwen2\\.5-7b ');
+  assert.equal(aliasPattern('.*'), '--alias \\.\\* ');
+  assert.ok(new RegExp(aliasPattern('a.b')).test('llama-server --alias a.b --port 1'));
+  assert.ok(!new RegExp(aliasPattern('a.b')).test('llama-server --alias axb --port 1'));
   console.log('ok: Exklusiver Modell-Schalter geprüft');
 }
 

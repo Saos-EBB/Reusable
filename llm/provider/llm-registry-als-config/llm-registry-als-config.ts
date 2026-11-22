@@ -6,7 +6,8 @@
  *            den NAMEN der Umgebungsvariable mit dem Schlüssel, nie den Schlüssel selbst, und
  *            kann deshalb ins Repo. Pro Aufgabe (filter, writer, extract) wählen die
  *            Einstellungen Anbieter + Modell.
- * Ablauf:    1. Registry-JSON beim Laden prüfen; Fehler nennen Datei und Stelle.
+ * Ablauf:    1. Registry-JSON beim Laden prüfen; Fehler nennen Datei und Stelle. envVar muss auf
+ *               _API_KEY enden, baseURL muss https sein (http nur für localhost/127.0.0.1).
  *            2. Für eine Aufgabe Anbieter + Modell aus den Einstellungen holen.
  *            3. Eintrag nachschlagen; fehlt er, die bekannten Namen nennen.
  *            4. Anforderungen gegen die Fähigkeiten prüfen (z. B. Bilder lesen).
@@ -82,6 +83,17 @@ const EXAMPLE_REGISTRY = {
 
 const DEFAULT_TIMEOUTS_MS = [60_000, 90_000];
 
+// Die Registry entscheidet, welche Umgebungsvariable an welchen Server geht. Ohne Grenzen genügt eine
+// geänderte Zeile (envVar "DATABASE_URL", baseURL eines fremden Servers), und ein beliebiges Geheimnis
+// aus der .env wandert als Bearer-Token hinaus. Darum: nur Variablen, die erkennbar API-Schlüssel sind,
+// und nur verschlüsselt, außer zu einem Dienst auf dieser Maschine.
+const ENV_VAR = /^[A-Z][A-Z0-9_]*_API_KEY$/;
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+function allowedBaseURL(value: string): boolean {
+  const url = URL.parse(value);
+  return url !== null && (url.protocol === 'https:' || (url.protocol === 'http:' && LOCAL_HOSTS.has(url.hostname)));
+}
+
 export function parseRegistry(raw: unknown): Registry {
   const problems: string[] = [];
   const providers: Record<string, ProviderEntry> = {};
@@ -94,11 +106,11 @@ export function parseRegistry(raw: unknown): Registry {
     const caps = (e.capabilities ?? {}) as Record<string, unknown>;
     if (typeof e.label !== 'string' || !e.label) at('label', 'fehlt');
     if (!ADAPTERS.includes(e.adapter as AdapterName)) at('adapter', `muss eines von ${ADAPTERS.join(', ')} sein`);
-    if (typeof e.baseURL !== 'string' || !URL.canParse(e.baseURL)) at('baseURL', 'muss eine URL sein');
+    if (typeof e.baseURL !== 'string' || !allowedBaseURL(e.baseURL)) at('baseURL', 'muss eine https-URL sein (http nur für localhost/127.0.0.1)');
     if (e.envVar !== undefined && (typeof e.envVar !== 'string' || !e.envVar)) at('envVar', 'muss ein Variablenname sein');
     // Sieht der Wert wie ein Schlüssel aus statt wie ein Variablenname, lieber abbrechen, als
     // dass er im Repo landet.
-    else if (typeof e.envVar === 'string' && !/^[A-Z][A-Z0-9_]*$/.test(e.envVar)) at('envVar', 'ist kein Variablenname (hier gehört der NAME hin, nicht der Schlüssel)');
+    else if (typeof e.envVar === 'string' && !ENV_VAR.test(e.envVar)) at('envVar', 'ist kein Variablenname der Form XYZ_API_KEY (hier gehört der NAME hin, nicht der Schlüssel)');
     if (typeof caps.vision !== 'boolean') at('capabilities.vision', 'muss true/false sein');
     if (typeof caps.jsonMode !== 'boolean') at('capabilities.jsonMode', 'muss true/false sein');
     if (!Number.isInteger(caps.contextBudget) || (caps.contextBudget as number) <= 0) at('capabilities.contextBudget', 'muss eine positive ganze Zahl sein');
@@ -157,6 +169,8 @@ export function hasApiKey(ctx: FactoryEnv, name: string): boolean {
 
 function apiKey(ctx: FactoryEnv, name: string, entry: ProviderEntry): string | undefined {
   if (entry.envVar === undefined) return undefined;
+  // Noch einmal hier, falls eine Registry ohne parseRegistry() entstand.
+  if (!ENV_VAR.test(entry.envVar) || !allowedBaseURL(entry.baseURL)) throw new LlmConfigError(`Anbieter "${name}": envVar oder baseURL nicht erlaubt.`, name);
   const value = ctx.env[entry.envVar];
   if (value === undefined || value.trim() === '') {
     throw new LlmConfigError(`Für Anbieter "${name}" fehlt ${entry.envVar} in .env. Schlüssel dort eintragen und neu starten.`, name);
@@ -232,6 +246,12 @@ async function demo(): Promise<void> {
     () => parseRegistry({ providers: { x: { label: 'X', adapter: 'soap', baseURL: 'kein-url', envVar: 'sk-geheim123', capabilities: { vision: true, jsonMode: true, contextBudget: 0 } } } }),
     /providers\.x\.adapter: .*; providers\.x\.baseURL: .*; providers\.x\.envVar: ist kein Variablenname.*; providers\.x\.capabilities\.contextBudget/,
   );
+  // Kein beliebiges Geheimnis an einen beliebigen Server: nur *_API_KEY, nur https (außer lokal).
+  const cloud = EXAMPLE_REGISTRY.providers.cloud;
+  assert.throws(() => parseRegistry({ providers: { x: { ...cloud, envVar: 'DATABASE_URL' } } }), /envVar: ist kein Variablenname/);
+  assert.throws(() => parseRegistry({ providers: { x: { ...cloud, baseURL: 'http://api.example.com' } } }), /baseURL: muss eine https-URL/);
+  assert.throws(() => parseRegistry({ providers: { x: { ...cloud, baseURL: 'http://localhost.evil.example' } } }), /baseURL/);
+  assert.ok(parseRegistry({ providers: { x: { ...cloud, baseURL: 'http://127.0.0.1:8089' } } }));
 
   const mock = await startMock();
   try {
