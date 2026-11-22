@@ -46,15 +46,23 @@ const NEEDS_LOGIN = (path: string) => path.startsWith("/admin") || path === "/sh
 
 /**
  * Open-Redirect-Schutz. `next` steht in der Adresse und kommt damit von jedem, der einen Link
- * verschicken kann. Erlaubt ist nur ein Pfad der eigenen App:
- *  - beginnt mit genau einem "/"
- *  - nicht "//host" (protokoll-relativ = fremder Host)
- *  - nicht "/\host" (Browser behandeln "\" in Adressen wie "/")
- * Alles andere (auch "https://…", "javascript:…") fällt auf den Standard zurück.
+ * verschicken kann. Erlaubt ist nur ein Pfad der eigenen App. Statt Zeichen-Regeln
+ * ("beginnt mit /", "nicht //") löst der URL-Parser des Browsers das Ziel auf, genau wie beim
+ * Navigieren: "//host", "/\host", "/<Tab>/host" (Tab und Zeilenumbruch fliegen raus),
+ * "https://…" und "javascript:…" landen dabei auf einer anderen Herkunft und fallen auf den
+ * Standard zurück. "/.//host" löst zu Pfad "//host" auf, der beim Navigieren wieder ein Host
+ * wäre, deshalb auch das verboten.
  */
+const BASE = "http://intern.invalid"; // nur zum Auflösen, wird nie aufgerufen
 function safeNext(next: string | null, fallback: string): string {
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) return fallback;
-  return next;
+  if (!next) return fallback;
+  try {
+    const url = new URL(next, BASE);
+    if (url.origin !== BASE || url.pathname.startsWith("//")) return fallback;
+    return url.pathname + url.search + url.hash;
+  } catch {
+    return fallback;
+  }
 }
 
 // "#/login?next=%2Fadmin" → { path: "/login", params: next=/admin }
@@ -143,6 +151,14 @@ console.assert(safeNext("/\\evil.example", "/shop") === "/shop");
 console.assert(safeNext("https://evil.example", "/shop") === "/shop");
 console.assert(safeNext("javascript:alert(1)", "/shop") === "/shop");
 console.assert(safeNext(null, "/shop") === "/shop");
+console.assert(safeNext("/\t/evil.example", "/shop") === "/shop"); // so liefert URLSearchParams "%09"
+console.assert(safeNext("/\n/evil.example", "/shop") === "/shop");
+console.assert(safeNext("/%09/x", "/shop") === "/%09/x"); // bleibt kodiert, also ein Pfad
+console.assert(safeNext("/%0a/x", "/shop") === "/%0a/x");
+console.assert(safeNext("/\\x", "/shop") === "/shop");
+console.assert(safeNext("//x", "/shop") === "/shop");
+console.assert(safeNext("https://x", "/shop") === "/shop");
+console.assert(safeNext("/.//evil.example", "/shop") === "/shop");
 
 listeners.add(render);
 window.addEventListener("hashchange", render);

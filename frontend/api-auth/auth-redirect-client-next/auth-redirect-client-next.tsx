@@ -123,14 +123,21 @@ export default function AppLayout({ children }: { children: ReactNode }) {
  * Open-Redirect-Schutz. `next` kommt aus der Adresszeile, also von jedem, der einen Link
  * verschicken kann: /login?next=https://evil.example sähe aus wie ein Link auf die eigene
  * Seite und endete nach dem Login auf einer fremden.
- * Erlaubt ist nur ein Pfad der eigenen App:
- *  - beginnt mit genau einem "/"
- *  - nicht "//host" (protokoll-relative Adresse = fremder Host)
- *  - nicht "/\host" (Browser behandeln "\" in Adressen wie "/")
+ * Erlaubt ist nur ein Pfad der eigenen App. Statt Zeichen-Regeln löst der URL-Parser das Ziel
+ * auf wie beim Navigieren: "//host", "/\host", "/<Tab>/host" (Tab und Zeilenumbruch fliegen
+ * raus), "https://…" und "javascript:…" landen auf einer anderen Herkunft. "/.//host" ergibt
+ * Pfad "//host", der beim Navigieren wieder ein Host wäre, deshalb auch verboten.
  */
+const BASE = 'http://intern.invalid' // nur zum Auflösen, wird nie aufgerufen
 export function safeNext(next: string | null, fallback: string): string {
-  if (!next || !next.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) return fallback
-  return next
+  if (!next) return fallback
+  try {
+    const url = new URL(next, BASE)
+    if (url.origin !== BASE || url.pathname.startsWith('//')) return fallback
+    return url.pathname + url.search + url.hash
+  } catch {
+    return fallback
+  }
 }
 
 export function LoginPage() {

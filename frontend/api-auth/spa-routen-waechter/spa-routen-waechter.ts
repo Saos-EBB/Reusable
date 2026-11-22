@@ -54,10 +54,22 @@ export function guardModule(modules: string[] | null | undefined, pathname: stri
   return !module || moduleOn(modules, module) ? { kind: 'allow' } : { kind: 'not-found' }
 }
 
-/** Rücksprungziel aus ?next=… prüfen. Ungeprüft ließe sich der Login als Sprungbrett auf fremde Seiten nutzen. */
+/**
+ * Rücksprungziel aus ?next=… prüfen. Ungeprüft ließe sich der Login als Sprungbrett auf fremde Seiten nutzen.
+ * Der URL-Parser löst das Ziel auf wie der Browser beim Navigieren: "//host", "/\host", "/<Tab>/host"
+ * (Tab und Zeilenumbruch fliegen raus) und "https://…" ergeben eine fremde Herkunft. "/.//host" ergibt
+ * den Pfad "//host", der beim Navigieren wieder ein Host wäre.
+ */
+const BASE = 'http://intern.invalid' // nur zum Auflösen, wird nie aufgerufen
 export function safeNext(next: string | null, fallback = '/'): string {
-  // "//host" ist eine protokoll-relative Adresse, "/\host" behandeln Browser genauso.
-  return next && /^\/(?![/\\])/.test(next) ? next : fallback
+  if (!next) return fallback
+  try {
+    const url = new URL(next, BASE)
+    if (url.origin !== BASE || url.pathname.startsWith('//')) return fallback
+    return url.pathname + url.search + url.hash
+  } catch {
+    return fallback
+  }
 }
 
 // ---- Routentabelle als Daten -------------------------------------------------------------------
@@ -118,6 +130,11 @@ check(guardModule(['feed'], '/settings').kind === 'allow', 'Kernseite immer an')
 check(safeNext('/boards?x=1') === '/boards?x=1', 'internes Ziel')
 check(safeNext('//evil.example.com') === '/' && safeNext('/\\evil.example.com') === '/', 'protokoll-relativ')
 check(safeNext('https://evil.example.com') === '/' && safeNext(null) === '/', 'absolut oder leer')
+// URLSearchParams dekodiert "%09" zu einem Tab, den der Parser entfernt: "/\t/x" wird zu "//x".
+check(safeNext('/\t/x') === '/' && safeNext('/\n/x') === '/', 'Tab/Zeilenumbruch vor zweitem Slash')
+check(safeNext('/%09/x') === '/%09/x' && safeNext('/%0a/x') === '/%0a/x', 'kodiert bleibt es ein Pfad')
+check(safeNext('/\\x') === '/' && safeNext('//x') === '/' && safeNext('https://x') === '/', 'fremder Host')
+check(safeNext('/.//x') === '/' && safeNext('javascript:alert(1)') === '/', 'Punkt-Segment und Schema')
 
 // Soll-Liste: bewusst von Hand gepflegt. Wer eine Route hinzufügt, muss hier eintragen, wie sie
 // geschützt ist. Der Vergleich schlägt fehl, wenn Tabelle und Liste auseinanderlaufen.
