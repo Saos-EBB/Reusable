@@ -1,0 +1,29 @@
+# .dockerignore zum Dockerfile.dev-und-prod
+#
+# Wozu:      `COPY . .` kopiert den ganzen Build-Kontext. Ohne diese Liste landen .env mit echten Secrets,
+#            DB-Dumps und Upload-Daten im Image (und in jeder Schicht, die man später pusht).
+# Ablauf:    Docker (BuildKit) liest `<Dockerfile-Name>.dockerignore` neben dem Dockerfile, sonst
+#            `.dockerignore` im Wurzelordner des Kontexts. Im Projekt meist einfach als `.dockerignore` ablegen.
+# Herkunft:  eigene Ergänzung zum Eintrag (YourBrand: backend/.dockerignore als Vorbild)
+# Braucht:   Docker mit BuildKit (Standard seit Docker 23) für den Dateinamen mit Dockerfile-Präfix
+# Geprüft:   nein, kein Docker-Daemon in der Prüfumgebung
+#
+# Fallstricke:
+#   - Reihenfolge zählt: `!` hebt eine frühere Regel wieder auf, darum `!.env.example` NACH `.env*`.
+#   - Die Liste schützt nur den Build-Kontext. Secrets gehören zur Laufzeit in die Umgebung, nie per
+#     ARG/ENV ins Image (sie stehen sonst in `docker history`).
+
+.env*
+!.env.example
+*.pem
+*.key
+backups/
+*.dump
+*.sql.gz
+data/
+uploads/
+node_modules
+dist
+.git
+coverage
+*.log

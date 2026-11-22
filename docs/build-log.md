@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-22 — fix(devops): Dockerfile endet mit prod, .dockerignore, Backups verschlüsselt
+**Was:** Audit 🟠: Letztes Ziel war `dev` (root, `COPY . .` samt `.env`), keine `.dockerignore`, Backups unverschlüsselt im Projektordner. Jetzt build → dev → prod, `Dockerfile.dev-und-prod.dockerignore`, Backups mit `umask 077`, age-Verschlüsselung (ohne Empfänger Abbruch), Zielordner außerhalb des Projekts.
+**Nicht gebaut:** Sidecar lädt `age` beim Start per `apk add` (braucht Netz).
+
 ## 2026-11-22 — fix(db): RLS mit getrennter Owner- und App-Rolle
 **Was:** Audit 🟠: Die App-Rolle besaß die Tabellen (konnte RLS abschalten), Migrationen liefen als App-Rolle, `users.role` war für die App schreibbar (Admin per UPDATE), die Produktions-Compose verband sich als Superuser. Jetzt `ref_rls_owner` besitzt, `ref_rls_app` NOBYPASSRLS mit DML und ohne Schreibrecht auf `role`; Prüfungen erwarten 42501. Compose: `shop` nur für Migrationen (eigener `migrate`-Dienst), API/Worker als `shop_app`, `target: prod`, Caddy mit nosniff und CSP-Grundlinie.
 **Nicht gebaut:** SQL nicht gegen psql gelaufen; Compose braucht ≥ 2.23 (Inline-`configs`).

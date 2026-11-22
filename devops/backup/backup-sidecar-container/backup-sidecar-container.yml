@@ -5,12 +5,15 @@
 #            kein cron auf dem Host.
 # Ablauf:    1. `db` startet und wird per Healthcheck als bereit gemeldet.
 #            2. `backup` startet danach mit dem Skript als entrypoint (ersetzt den Postgres-Start des Images).
-#            3. Das Skript schläft bis BACKUP_TIME, sichert DB und Uploads nach ./backups, löscht Altes.
+#            3. Das Skript schläft bis BACKUP_TIME, sichert DB und Uploads verschlüsselt (age) nach
+#               BACKUP_HOST_DIR (außerhalb des Projektordners), löscht Altes.
 # Herkunft:  shop00: deploy/compose.yml (Dienst backup), deploy/backup.sh
-# Braucht:   Docker Compose v2, Image postgres:16-alpine, daneben backup-sidecar-container.sh.
-# Starten:   POSTGRES_PASSWORD=... docker compose -f backup-sidecar-container.yml up -d
+# Braucht:   Docker Compose v2, Image postgres:16-alpine, daneben backup-sidecar-container.sh; beim Start
+#            installiert der Container `age` per apk (braucht Netz; sonst ein eigenes Image mit age bauen).
+# Starten:   sudo install -d -m 700 /srv/backups/app
+#            POSTGRES_PASSWORD=... BACKUP_AGE_RECIPIENT=age1... docker compose -f backup-sidecar-container.yml up -d
 #            sofort einmal sichern: docker compose -f backup-sidecar-container.yml run --rm -e BACKUP_ONCE=1 backup
-# Geprüft:   syntax, am 2026-11-15 mit `POSTGRES_PASSWORD=x docker compose -f backup-sidecar-container.yml config -q`
+# Geprüft:   syntax, am 2026-11-22 mit `POSTGRES_PASSWORD=x docker compose -f backup-sidecar-container.yml config -q`
 #            (kein Docker-Daemon in der Prüfumgebung, Container liefen nicht)
 
 name: backup-sidecar-demo
@@ -43,7 +46,7 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     # entrypoint überschreiben, sonst startet das Image einen zweiten Datenbankserver.
-    entrypoint: ["/bin/sh", "/backup.sh"]
+    entrypoint: ["/bin/sh", "-c", "command -v age >/dev/null || apk add --no-cache age >/dev/null; exec /bin/sh /backup.sh"]
     environment:
       DB_HOST: db
       POSTGRES_USER: app
@@ -55,11 +58,14 @@ services:
       TZ: Europe/Berlin
       BACKUP_TIME: "03:00"
       KEEP_DAYS: "14"
+      # Öffentlicher age-Schlüssel (age1…). Der private bleibt auf dem eigenen Rechner, nicht auf dem Server.
+      BACKUP_AGE_RECIPIENT: ${BACKUP_AGE_RECIPIENT:?BACKUP_AGE_RECIPIENT fehlt (age-keygen, siehe .sh)}
     volumes:
       - ./backup-sidecar-container.sh:/backup.sh:ro
       # Bind-Mount statt benanntem Volume: die Sicherungen liegen als normale Dateien auf dem Host
-      # und lassen sich mit rsync wegkopieren.
-      - ./backups:/backups
+      # und lassen sich mit rsync wegkopieren. AUSSERHALB des Projektordners: dort landen sie sonst per
+      # `COPY . .` im Image, per `git add -A` im Repo oder im Webroot.
+      - ${BACKUP_HOST_DIR:-/srv/backups/app}:/backups
       # Nur lesend: ein Fehler im Backup-Skript kann die Originaldateien nicht beschädigen.
       - uploads:/uploads:ro
     depends_on:

@@ -4,17 +4,21 @@
 #            Produktions-Image (kompiliert, ohne Seeds). So gibt es einen Deploy-Pfad, der keinen
 #            Dev-Server startet, ohne dass ein zweites Dockerfile auseinanderläuft.
 # Ablauf:    1. Ziel "build": alles installieren, kompilieren.
-#            2. Ziel "prod": nur Laufzeit-Abhängigkeiten + dist/, USER node, `node dist/main`.
-#            3. Ziel "dev" steht ZULETZT und ist damit der Default: Quelltext, alle Abhängigkeiten,
-#               Entrypoint-Skript (Seeds, dann Watch-Modus).
-#            4. Auswahl beim Bauen mit --target bzw. in Compose mit `build: { target: prod }`.
+#            2. Ziel "dev": Quelltext, alle Abhängigkeiten, Entrypoint-Skript (Seeds, dann Watch-Modus).
+#            3. Ziel "prod" steht ZULETZT und ist damit der Default: nur Laufzeit-Abhängigkeiten + dist/,
+#               USER node, `node dist/main`.
+#            4. Auswahl beim Bauen mit --target; Dev-Compose-Dateien schreiben `build: { target: dev }`,
+#               Produktion zusätzlich ausdrücklich `target: prod`.
+#            5. Daneben Dockerfile.dev-und-prod.dockerignore: hält .env, Backups und Daten aus dem
+#               Build-Kontext (`COPY . .` nimmt sonst alles mit, auch ins build-Ziel und seinen Cache).
 # Herkunft:  YourBrand: backend/Dockerfile, backend/docker-entrypoint.sh,
 #            backend/docs/architecture.md (Eintrag 2026-10-24)
 # Braucht:   Docker mit BuildKit; im Projekt `npm run build` nach dist/ und das Entrypoint-Skript
 #            dockerfile-nestjs-mehrstufig.sh (liegt im selben Ordner; im Projekt als docker-entrypoint.sh).
-# Starten:   docker build -f Dockerfile.dev-und-prod -t app:dev .                  (Default = dev)
-#            docker build -f Dockerfile.dev-und-prod --target prod -t app:prod .
-# Geprüft:   nein, kein Docker-Daemon in der Prüfumgebung (Inhalt folgt dem laufenden Original)
+# Starten:   docker build -f Dockerfile.dev-und-prod -t app:prod .                 (Default = prod)
+#            docker build -f Dockerfile.dev-und-prod --target dev -t app:dev .
+# Geprüft:   nein, kein Docker-Daemon in der Prüfumgebung (Inhalt folgt dem laufenden Original; die
+#            Reihenfolge prod zuletzt ist gegenüber dem Original umgestellt)
 #
 # Grund für das prod-Ziel (so in der Quelle dokumentiert): Der einzige Deploy-Pfad startete vorher den
 # Dev-Server, dessen Entrypoint bei jedem Start Demo-Daten zurücksetzt. Das darf in Produktion nie laufen.
@@ -25,6 +29,21 @@ COPY package*.json ./
 RUN npm ci
 COPY . .
 RUN npm run build
+
+# Fallstrick Reihenfolge: Ohne --target baut Docker das LETZTE Ziel der Datei. Darum steht prod am Ende:
+# wer das Ziel vergisst, bekommt das sichere Image, nicht still das Dev-Image (root, Quelltext, Seeds,
+# Entrypoint, der Demo-Daten zurücksetzt). Im Original war es umgekehrt (dev zuletzt).
+FROM node:22-alpine AS dev
+WORKDIR /app
+COPY package*.json ./
+RUN npm install
+COPY . .
+EXPOSE 3000
+# Über `sh` starten, nicht als ["./docker-entrypoint.sh"]: Das node-Basis-Image bringt selbst ein
+# ENTRYPOINT namens docker-entrypoint.sh mit, das per `command -v` prüft, ob CMD ein Befehl ist. Einen
+# relativen Pfad erkennt es wegen eines ash/dash-Fehlers nicht zuverlässig und ruft dann
+# `node ./docker-entrypoint.sh` auf, was abstürzt. Nebenbei braucht die Datei so kein Ausführungsrecht.
+CMD ["sh", "./docker-entrypoint.sh"]
 
 FROM node:22-alpine AS prod
 WORKDIR /app
@@ -37,19 +56,3 @@ USER node
 EXPOSE 3000
 # Der Worker nutzt dieses Image mit anderem Kommando: command: ["node", "dist/worker"]
 CMD ["node", "dist/main"]
-
-# Fallstrick Reihenfolge: Ohne --target baut Docker das LETZTE Ziel der Datei. Hier ist das mit Absicht
-# dev, damit alle bestehenden Compose-Dateien ohne `target` weiter funktionieren. Die Kehrseite: wer
-# für Produktion `--target prod` vergisst, bekommt still das Dev-Image. Wer das umgekehrt haben will,
-# stellt prod ans Ende und gibt in den Dev-Compose-Dateien `target: dev` an.
-FROM node:22-alpine AS dev
-WORKDIR /app
-COPY package*.json ./
-RUN npm install
-COPY . .
-EXPOSE 3000
-# Über `sh` starten, nicht als ["./docker-entrypoint.sh"]: Das node-Basis-Image bringt selbst ein
-# ENTRYPOINT namens docker-entrypoint.sh mit, das per `command -v` prüft, ob CMD ein Befehl ist. Einen
-# relativen Pfad erkennt es wegen eines ash/dash-Fehlers nicht zuverlässig und ruft dann
-# `node ./docker-entrypoint.sh` auf, was abstürzt. Nebenbei braucht die Datei so kein Ausführungsrecht.
-CMD ["sh", "./docker-entrypoint.sh"]
