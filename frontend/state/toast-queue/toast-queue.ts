@@ -9,6 +9,7 @@
  *            3. Die Anzeige abonniert den Store und gleicht den Container mit der Liste ab: für neue IDs entsteht
  *               ein Element, für verschwundene IDs wird es entfernt. Vorhandene Elemente bleiben unangetastet.
  *            4. Beim Anlegen eines Elements startet SEIN Timer (5 s), der dismiss(id) ruft; beim Entfernen wird er gelöscht.
+ *            5. Ein Link wird nur gesetzt, wenn safeHref() ihn als relativ oder http(s) anerkennt.
  * Herkunft:  YourBrand.0.1: frontend/src/store/toast.ts, frontend/src/components/layout/Toasts.tsx;
  *            YourBrand: frontend/lib/store/toastStore.ts, frontend/components/ui/ToastNotification.tsx
  * Braucht:   nichts (TypeScript 6 zum Übersetzen); Seite: toast-queue.html, toast-queue.css
@@ -94,6 +95,19 @@ function mountToasts(container: HTMLElement, store: ToastStore, autoDismissMs = 
   }
 }
 
+// Nur relative Ziele ("/chat", "#chat") oder http(s). Der Link kann aus Nutzerdaten stammen (Socket-Ereignis):
+// "javascript:…" oder "data:…" würden beim Klick Code ausführen. Der URL-Parser entscheidet wie der Browser,
+// also auch bei " JaVaScript:" mit Leerzeichen. Relatives löst gegen die Platzhalter-Basis zu http: auf.
+function safeHref(href: string | undefined): string | undefined {
+  if (!href) return undefined
+  try {
+    const { protocol } = new URL(href, 'http://intern.invalid')
+    return protocol === 'http:' || protocol === 'https:' ? href : undefined
+  } catch {
+    return undefined
+  }
+}
+
 function buildToast(toast: Toast, onDismiss: () => void): HTMLElement {
   const element = document.createElement('div')
   element.className = 'toast'
@@ -105,9 +119,10 @@ function buildToast(toast: Toast, onDismiss: () => void): HTMLElement {
   const text = document.createElement('p')
   text.textContent = toast.text // textContent, nie innerHTML: der Text kann von anderen Nutzern stammen
   body.append(text)
-  if (toast.href) {
+  const href = safeHref(toast.href) // unsicheres Ziel: Meldung ohne Link
+  if (href) {
     const link = document.createElement('a')
-    link.href = toast.href
+    link.href = href
     link.textContent = `${toast.linkText ?? 'Öffnen'} →`
     link.addEventListener('click', onDismiss)
     body.append(link)
