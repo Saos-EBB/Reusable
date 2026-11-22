@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-22 — fix(git-ci): Actions per SHA, Secret-Hook kennt Stripe, AWS, GitHub-PAT
+**Was:** Audit 🟡: Fremde Actions per Tag mit `contents: write` → SHA-Pins (`checkout` v4.4.0, `Platane/snk` v3.5.0, `ghaction-github-pages` v3.1.0), `persist-credentials: false`. Pre-Commit-Hook erkennt zusätzlich `sk_/rk_live|test_`, `whsec_`, `AKIA…`, `github_pat_`.
+**Nicht gebaut:** —
+
 ## 2026-11-22 — fix(db): Sortier-Lookup ohne Prototyp-Schlüssel, Refresh-Token gehasht
 **Was:** Audit 🟡: `ORDER_BY[sort]` mit `__proto__` gab 500, negatives `limit` ebenso → `Object.hasOwn` und `clampInt`. `refresh_tokens` im Pseudonymisierungs-Schema speichert `token_hash` statt Klartext.
 **Nicht gebaut:** SQL nicht gelaufen.

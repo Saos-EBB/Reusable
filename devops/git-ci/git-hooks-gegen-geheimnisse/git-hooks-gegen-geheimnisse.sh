@@ -19,7 +19,7 @@
 # Starten:   sh git-hooks-gegen-geheimnisse.sh install   (im Ziel-Repo: legt .githooks/ an und setzt
 #                                                        `git config core.hooksPath .githooks`)
 #            sh git-hooks-gegen-geheimnisse.sh demo      (Selbsttest in einem Wegwerf-Repo)
-# Geprüft:   ja, am 2026-11-15 mit `sh git-hooks-gegen-geheimnisse.sh demo`
+# Geprüft:   ja, am 2026-11-22 mit `sh git-hooks-gegen-geheimnisse.sh demo`
 #
 # Wird ein Hook ausgelöst, ist der Commit falsch, nicht der Hook: nicht mit --no-verify umgehen.
 # Grenze: Hooks laufen nur lokal und nur, wenn core.hooksPath gesetzt ist (pro Klon einmal nötig).
@@ -71,7 +71,10 @@ LIST
 
   if [ -n "$added" ]; then
     # Bekannte Präfixe gängiger Anbieter plus PEM-Kopf. Liste bei Bedarf erweitern.
-    keys='sk-[A-Za-z0-9_-]{16,}|AIza[A-Za-z0-9_-]{30,}|ghp_[A-Za-z0-9]{30,}|xox[abprs]-[A-Za-z0-9-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY-----'
+    # sk-/AIza/ghp_/github_pat_/xox: OpenAI, Google, GitHub, Slack. sk_/rk_ (live UND test: auch ein
+    # Testschlüssel liest alle Testdaten) und whsec_: Stripe. AKIA: AWS-Zugangsschlüssel.
+    keys='sk-[A-Za-z0-9_-]{16,}|AIza[A-Za-z0-9_-]{30,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{20,}|xox[abprs]-[A-Za-z0-9-]{10,}'
+    keys="$keys|(sk|rk)_(live|test)_[A-Za-z0-9]{16,}|whsec_[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----"
     # `--` vor dem Muster: es beginnt teils mit "-" und würde sonst als Option gelesen.
     if printf '%s\n' "$added" | grep -qE -- "$keys"; then
       report "der Zuwachs sieht nach einem API-Schlüssel oder privaten Schlüssel aus"
@@ -169,6 +172,16 @@ demo() {
   git add notes.txt
   blocked git commit -m "key"
 
+  fake="sk_live_$(printf '%024d' 0)"
+  echo "stripe: $fake" > notes.txt
+  git add notes.txt
+  blocked git commit -m "stripe key"
+
+  fake="AKIA$(printf '%016d' 0)"
+  echo "aws: $fake" > notes.txt
+  git add notes.txt
+  blocked git commit -m "aws key"
+
   echo 'API_KEY = "abcdefghijkl1234"' > settings.txt
   git add settings.txt
   blocked git commit -m "assignment"
@@ -186,7 +199,7 @@ demo() {
   ok git commit -m "clean message"
 
   [ "$(git rev-list --count HEAD)" = 4 ] || { echo "FEHLER: erwartet 4 Commits" >&2; exit 1; }
-  echo "demo ok: 4 Commits angenommen, 6 blockiert"
+  echo "demo ok: 4 Commits angenommen, 8 blockiert"
 }
 
 # Verzweigung nach Aufrufname: als Hook heißt die Datei (über den Symlink) pre-commit bzw. commit-msg.
