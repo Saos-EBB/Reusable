@@ -9,11 +9,13 @@
 #            4. dist/ wird als einziger Inhalt in den Branch `output` geschoben.
 #            5. README bindet ein: https://raw.githubusercontent.com/<user>/<repo>/output/<datei>.svg
 # Herkunft:  Saos-EBB: .github/workflows/snake.yml, README.md
-# Braucht:   GitHub Actions; Platane/snk v3 (SVG-Erzeuger), crazy-max/ghaction-github-pages v3.1.0;
+# Braucht:   GitHub Actions; Platane/snk v3.5.0 (SVG-Erzeuger), crazy-max/ghaction-github-pages v3.1.0,
+#            beide per Commit-Hash festgelegt;
 #            ein Skript postprocess.py im Repo (Beispiel: Eintrag svg-nachbearbeiten-game-of-life).
 #            Ablegen als .github/workflows/profile-svg.yml im Profil-Repo (<user>/<user>).
 # Starten:   automatisch; von Hand: gh workflow run profile-svg.yml
-# Geprüft:   syntax, am 2026-11-15 mit PyYAML geladen und Struktur per Assertion geprüft.
+# Geprüft:   syntax, am 2026-11-15 mit PyYAML geladen und Struktur per Assertion geprüft; Hashes am
+#            2026-11-22 mit git ls-remote gegen die Tags geprüft.
 #            Nicht auf GitHub ausgeführt.
 
 name: Generate profile svg
@@ -46,11 +48,15 @@ jobs:
     # Stündlicher Job: hängt er, sollen sich die Läufe nicht stapeln (Voreinstellung wären 6 Stunden).
     timeout-minutes: 10
     steps:
-      # Tags wie im Original. Strenger ist ein fester Commit-Hash (siehe Eintrag
-      # ci-github-actions-mit-diensten); hier wiegt es schwerer, weil der Job Schreibrecht hat.
-      - uses: actions/checkout@v4
+      # Feste Commit-Hashes statt Tags (Original: @v4, @v3): ein Tag kann der Besitzer der Action jederzeit
+      # auf anderen Code umhängen, und dieser Job hat Schreibrecht. Die Version steht als Kommentar daneben,
+      # Dependabot (package-ecosystem: github-actions) aktualisiert beides. Hashes per
+      # `git ls-remote --tags https://github.com/<owner>/<action>` aufgelöst am 2026-11-22.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false # Token nicht in .git/config liegen lassen; gepusht wird unten mit eigenem
 
-      - uses: Platane/snk/svg-only@v3
+      - uses: Platane/snk/svg-only@d8f6715049803e982ee5ff501b6b9b7d5deeb09b # v3.5.0
         with:
           # Besitzer des Repos statt eines festen Namens: der Workflow funktioniert in jedem Fork.
           github_user_name: ${{ github.repository_owner }}
@@ -69,7 +75,7 @@ jobs:
 
       # Schiebt den INHALT von dist/ als Wurzel in den Branch `output` (legt ihn bei Bedarf an).
       # Der Branch hat keine gemeinsame Historie mit main und enthält nur die erzeugten Dateien.
-      - uses: crazy-max/ghaction-github-pages@v3.1.0
+      - uses: crazy-max/ghaction-github-pages@c0d7ff0487ee0415efb7f32dab10ea880330b1dd # v3.1.0
         with:
           target_branch: output
           build_dir: dist

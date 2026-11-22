@@ -4,18 +4,20 @@
 #            Redis, hochgeladene Dateien auf der Platte) soll auf EINEM günstigen Server laufen, mit HTTPS
 #            und einem einzigen Befehl zum Starten und Aktualisieren.
 # Ablauf:    1. Pflichtwerte kommen aus einer `.env` neben der Datei; fehlt einer, bricht Compose ab.
-#            2. Postgres und Redis starten, beide mit Healthcheck und Volume.
-#            3. API und Worker sind dasselbe Image mit unterschiedlichem Befehl; ihre Umgebung steht einmal
-#               als YAML-Anker.
+#            2. Postgres und Redis starten, beide mit Healthcheck und Volume. Beim ersten Start legt ein
+#               Init-Skript die Anwendungs-Rolle `shop_app` an (nur DML-Rechte, kein Superuser).
+#            3. Der Einmal-Dienst `migrate` migriert als Besitzer-Rolle `shop`; erst danach starten API und
+#               Worker, beide als `shop_app`. Sie sind dasselbe Image (Build-Ziel `prod`) mit unterschiedlichem
+#               Befehl; ihre Umgebung steht einmal als YAML-Anker.
 #            4. Das Frontend bekommt die öffentlichen Adressen beim BUILD (args), nicht zur Laufzeit.
 #            5. Caddy ist als einziger Dienst nach außen offen, holt das Zertifikat selbst und verteilt
 #               nach Pfad (siehe gleichnamige .conf = Caddyfile).
 # Herkunft:  shop00: deploy/compose.yml, deploy/.env.example, docs/deploy.md
-# Braucht:   Docker Compose v2, Images postgres:16-alpine, redis:7-alpine, caddy:2-alpine; eigene Dockerfiles
+# Braucht:   Docker Compose v2.23 oder neuer (`configs.content`), Images postgres:16-alpine, redis:7-alpine, caddy:2-alpine; eigene Dockerfiles
 #            in ../backend und ../frontend; daneben `Caddyfile` und `.env`
 # Starten:   docker compose -f compose.yml --env-file .env up -d --build
 #            (dieselbe Zeile nach `git pull` zum Aktualisieren)
-# Geprüft:   syntax, am 2026-11-15 mit `docker compose -f <datei> config -q` (mit und ohne Pflichtvariablen:
+# Geprüft:   syntax, am 2026-11-22 mit `docker compose -f <datei> config -q` (mit und ohne Pflichtvariablen:
 #            ohne bricht es mit der Meldung ab). Kein Docker-Daemon in der Prüfumgebung, nicht gestartet.
 #
 # Warum ein Server und kein Funktions-Hosting (so in der Deploy-Doku des Projekts begründet): API und Worker
@@ -26,8 +28,10 @@
 # Die .env dazu (nie committen, Secrets mit `openssl rand -hex 32`):
 #   SITE_ADDRESS=shop.example.com          # zum lokalen Test ohne Zertifikat: SITE_ADDRESS=:80
 #   PUBLIC_URL=https://shop.example.com
-#   POSTGRES_PASSWORD=…  JWT_SECRET=…  APP_ENCRYPTION_KEY=…
+#   POSTGRES_PASSWORD=…  APP_DB_PASSWORD=…  JWT_SECRET=…  APP_ENCRYPTION_KEY=…
 #   PAYMENT_SECRET_KEY=  PAYMENT_PUBLISHABLE_KEY=  MAIL_API_KEY=     # optional
+#   PAYMENT_SECRET_KEY in Produktion nur sk_live_… (bzw. rk_live_…). Die API sollte beim Start mit
+#   NODE_ENV=production einen sk_test_-Schlüssel ablehnen: sonst nimmt der Shop Testkarten als Zahlung an.
 #
 # Fallstricke:
 #   - `${VAR:?Meldung}`: Pflichtwert, Abbruch mit Meldung wenn leer. `${VAR:-}`: optional, leer ist erlaubt
@@ -42,8 +46,15 @@
 #     spät. Ändert sich die Domain, muss das Frontend-Image neu gebaut werden.
 #   - Schalter für Entwicklungs-Hintertüren (Demo-Login, Schein-Bezahlung) hier fest auf "aus" schreiben und
 #     NICHT aus der .env lesen. Dann kann eine kopierte Entwickler-.env sie nicht einschalten.
-#   - API und Worker starten beide mit der Migration davor. Das geht nur gut, weil das Migrationsprogramm
-#     eine Sperre in der Datenbank nimmt (pg_advisory_lock); ohne Sperre nur EINEN Dienst migrieren lassen.
+#   - Zwei DB-Rollen: `shop` (POSTGRES_USER, Besitzer, nur für `migrate`) und `shop_app` (API, Worker).
+#     Wäre die Anwendung Besitzer oder Superuser, könnte eine SQL-Injection Tabellen löschen, RLS abschalten
+#     und Dateien lesen. ALTER DEFAULT PRIVILEGES gibt `shop_app` die Rechte auch an künftigen Tabellen.
+#   - Das Init-Skript läuft nur, wenn das Volume pg_data leer ist. Bei einer bestehenden Datenbank die
+#     Befehle aus `configs.db-init` einmal von Hand als `shop` ausführen.
+#   - Nur `migrate` migriert (Einmal-Container, API und Worker warten auf service_completed_successfully).
+#     Migrieren beide Dauerläufer selbst, braucht das Migrationsprogramm eine Sperre (pg_advisory_lock).
+#   - `build.target: prod`: ohne Ziel baut Docker die LETZTE Stufe des Dockerfiles, und das ist oft die
+#     Dev-Stufe (root, Quellcode, .env).
 #   - Nur Caddy hat `ports:`. Datenbank und Redis sind von außen nicht erreichbar. Achtung: von Docker
 #     veröffentlichte Ports gehen an einer ufw-Firewall vorbei.
 #   - Volume `caddy_data` nicht weglassen: darin liegen die Zertifikate. Ohne es holt Caddy bei jedem
@@ -53,14 +64,18 @@
 
 name: shop # fest, sonst hängt der Projektname (und damit die Volume-Namen) am Ordnernamen
 
+x-backend-build: &backend-build
+  context: ../backend
+  target: prod
+
 x-backend-env: &backend-env
   NODE_ENV: production
   PORT: "4200"
   DB_HOST: db
   DB_PORT: "5432"
   DB_NAME: shop
-  DB_USER: shop
-  DB_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD fehlt}
+  DB_USER: shop_app # nicht POSTGRES_USER: die Anwendung besitzt keine Tabellen
+  DB_PASSWORD: ${APP_DB_PASSWORD:?APP_DB_PASSWORD fehlt}
   REDIS_HOST: redis
   REDIS_PORT: "6379"
   APP_URL: ${PUBLIC_URL:?PUBLIC_URL fehlt}
@@ -79,9 +94,13 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER: shop
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: shop # Besitzer/Migration, nie von der Anwendung benutzt
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD fehlt}
       POSTGRES_DB: shop
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?APP_DB_PASSWORD fehlt}
+    configs:
+      - source: db-init
+        target: /docker-entrypoint-initdb.d/10-app-role.sh
     volumes:
       - pg_data:/var/lib/postgresql/data
     healthcheck:
@@ -100,24 +119,37 @@ services:
       interval: 5s
       retries: 20
 
+  # Einmal-Container: migriert als Besitzer und endet.
+  migrate:
+    build: *backend-build
+    restart: "no"
+    command: ["node", "dist/cli/migrate"]
+    environment:
+      <<: *backend-env
+      DB_USER: shop
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+    depends_on:
+      db: { condition: service_healthy }
+
   api:
-    build: ../backend # dessen CMD: Migration, dann Server
+    build: *backend-build
     restart: unless-stopped
+    command: ["node", "dist/main"] # ohne Migration: die läuft in `migrate`
     environment: *backend-env
     volumes:
       - uploads:/uploads
     depends_on:
-      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
 
   # Dasselbe Image, anderer Befehl. Kein Upload-Volume: der Worker braucht es nicht.
   worker:
-    build: ../backend
+    build: *backend-build
     restart: unless-stopped
-    command: ["sh", "-c", "node dist/cli/migrate && node dist/worker"]
+    command: ["node", "dist/worker"]
     environment: *backend-env
     depends_on:
-      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
       redis: { condition: service_healthy }
 
   web:
@@ -146,6 +178,23 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
     depends_on: [web, api]
+
+# Läuft beim ersten Start von Postgres (leeres Volume). $$ = ein $ für die Shell, nicht für Compose.
+configs:
+  db-init:
+    content: |
+      #!/bin/sh
+      set -e
+      psql -v ON_ERROR_STOP=1 -v app_pw="$$APP_DB_PASSWORD" -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" <<'SQL'
+      CREATE ROLE shop_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS PASSWORD :'app_pw';
+      REVOKE ALL ON DATABASE shop FROM PUBLIC;
+      GRANT CONNECT ON DATABASE shop TO shop_app;
+      GRANT USAGE ON SCHEMA public TO shop_app;
+      ALTER DEFAULT PRIVILEGES FOR ROLE shop IN SCHEMA public
+        GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO shop_app;
+      ALTER DEFAULT PRIVILEGES FOR ROLE shop IN SCHEMA public
+        GRANT USAGE, SELECT ON SEQUENCES TO shop_app;
+      SQL
 
 volumes:
   pg_data:

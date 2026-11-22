@@ -7,6 +7,7 @@
  *            2. <Toasts /> steht einmal im Layout und rendert pro Eintrag ein <ToastItem key={id}>.
  *            3. Jedes ToastItem startet beim Mount einen Timer (5 s), der dismiss(id) ruft, und löscht ihn beim Unmount.
  *            4. Außerhalb von React: useToasts.getState().show({ text: '…' }).
+ *            5. Ein Link wird nur gesetzt, wenn safeHref() ihn als relativ oder http(s) anerkennt.
  * Herkunft:  YourBrand.0.1: frontend/src/store/toast.ts, frontend/src/components/layout/Toasts.tsx;
  *            YourBrand: frontend/lib/store/toastStore.ts, frontend/components/ui/ToastNotification.tsx
  * Braucht:   react 19, zustand 5; Klassen aus toast-queue.css
@@ -43,6 +44,19 @@ export const useToasts = create<ToastState>()((set) => ({
 
 const AUTO_DISMISS_MS = 5000
 
+// Nur relative Ziele ("/chat", "#chat") oder http(s). Der Link kann aus Nutzerdaten stammen (Socket-Ereignis):
+// "javascript:…" oder "data:…" würden beim Klick Code ausführen. Der URL-Parser entscheidet wie der Browser,
+// also auch bei " JaVaScript:" mit Leerzeichen. Relatives löst gegen die Platzhalter-Basis zu http: auf.
+function safeHref(href: string | undefined): string | undefined {
+  if (!href) return undefined
+  try {
+    const { protocol } = new URL(href, 'http://intern.invalid')
+    return protocol === 'http:' || protocol === 'https:' ? href : undefined
+  } catch {
+    return undefined
+  }
+}
+
 function ToastItem({ toast }: { toast: Toast }) {
   // Nur die Aktion auswählen: sie ist stabil, das Element rendert also nicht bei jeder Listenänderung neu
   const dismiss = useToasts((s) => s.dismiss)
@@ -53,14 +67,15 @@ function ToastItem({ toast }: { toast: Toast }) {
     const timer = setTimeout(() => dismiss(toast.id), AUTO_DISMISS_MS)
     return () => clearTimeout(timer)
   }, [toast.id, dismiss])
+  const href = safeHref(toast.href) // unsicheres Ziel: Meldung ohne Link
 
   return (
     <div role="alert" className="toast">
       <div className="toast__body">
         <p>{toast.text}</p>
-        {toast.href && (
+        {href && (
           // Im Projekt die Link-Komponente des Routers nehmen (kein voller Seitenwechsel)
-          <a href={toast.href} onClick={() => dismiss(toast.id)}>
+          <a href={href} onClick={() => dismiss(toast.id)}>
             {toast.linkText ?? 'Öffnen'} →
           </a>
         )}

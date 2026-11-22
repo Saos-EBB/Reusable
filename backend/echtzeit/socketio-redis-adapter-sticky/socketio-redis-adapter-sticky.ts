@@ -7,14 +7,16 @@
  *            einen Client immer zur selben Instanz schicken) steht in socketio-redis-adapter-sticky.conf.
  * Ablauf:    1. Zwei Redis-Verbindungen öffnen: eine zum Veröffentlichen, eine Kopie zum Abonnieren.
  *            2. createAdapter(pub, sub, { key }) erzeugen und dem Socket.IO-Server geben.
- *            3. Sockets treten wie gewohnt Räumen bei; emit an einen Raum geht lokal UND über Redis hinaus.
- *            4. In NestJS: Unterklasse von IoAdapter, die den Adapter in createIOServer anhängt (siehe unten).
+ *            3. io.use() prüft das JWT aus handshake.auth.token und legt die User-ID in socket.data ab.
+ *            4. Sockets treten Räumen bei (ID nur aus socket.data); emit an einen Raum geht lokal UND über Redis hinaus.
+ *            5. In NestJS: Unterklasse von IoAdapter, die den Adapter in createIOServer anhängt (siehe unten).
  * Herkunft:  YourBrand: backend/src/common/realtime/redis-io.adapter.ts, backend/src/main.ts (useWebSocketAdapter)
- * Braucht:   socket.io 4.8, socket.io-client 4.8 (nur Demo), @socket.io/redis-adapter 8.3, ioredis 6.0, Redis 7
- *            (npm i socket.io socket.io-client @socket.io/redis-adapter ioredis)
+ * Braucht:   socket.io 4.8, socket.io-client 4.8 (nur Demo), @socket.io/redis-adapter 8.3, ioredis 6.0, jsonwebtoken 9,
+ *            Redis 7 (npm i socket.io socket.io-client @socket.io/redis-adapter ioredis jsonwebtoken)
  * Starten:   REDIS_URL=redis://127.0.0.1:6379 node socketio-redis-adapter-sticky.ts
  * Geprüft:   ja, am 2026-11-15 mit dem Befehl oben (zwei Instanzen in einem Prozess gegen redis-server 7).
- *            Der NestJS-Ausschnitt im Kommentar wurde nicht ausgeführt.
+ *            Der NestJS-Ausschnitt im Kommentar wurde nicht ausgeführt. Die JWT-Prüfung (2026-11-22) ist ohne
+ *            Redis in der Prüfumgebung nicht gelaufen.
  */
 import { createServer, type Server as HttpServer } from "node:http";
 import type { AddressInfo } from "node:net";
@@ -22,11 +24,13 @@ import { Server } from "socket.io";
 import { createAdapter } from "@socket.io/redis-adapter";
 import { Redis } from "ioredis";
 import { io as connectClient } from "socket.io-client";
+import jwt from "jsonwebtoken";
 import assert from "node:assert/strict";
+import { randomBytes } from "node:crypto";
 
 export interface Instance { io: Server; http: HttpServer; port: number; close(): Promise<void> }
 
-export async function startInstance(redisUrl: string, channelPrefix: string): Promise<Instance> {
+export async function startInstance(redisUrl: string, channelPrefix: string, jwtSecret: string): Promise<Instance> {
   // Zwei Verbindungen sind Pflicht: Eine Redis-Verbindung im Subscribe-Modus nimmt keine anderen Befehle
   // mehr an, also auch kein PUBLISH. duplicate() übernimmt Host, Port und Optionen.
   const pub = new Redis(redisUrl);
@@ -40,9 +44,21 @@ export async function startInstance(redisUrl: string, channelPrefix: string): Pr
     adapter: createAdapter(pub, sub, { key: `${channelPrefix}socket.io` }),
   });
 
+  // Handshake-Middleware: ohne gültiges Token kein Socket. Eine User-ID, die der Client selbst schickt,
+  // wäre ein Freifahrtschein in den Raum jedes anderen Users.
+  io.use((socket, next) => {
+    try {
+      const payload = jwt.verify(String(socket.handshake.auth?.token), jwtSecret, { algorithms: ["HS256"] });
+      if (typeof payload === "string" || typeof payload.sub !== "string") throw new Error("sub fehlt");
+      socket.data.userId = payload.sub;
+      next();
+    } catch {
+      next(new Error("unauthorized")); // Client bekommt connect_error
+    }
+  });
+
   io.on("connection", (socket) => {
-    // Im echten Projekt kommt die ID aus dem geprüften Token, nie ungeprüft vom Client.
-    void socket.join(`user:${socket.handshake.auth.userId}`);
+    void socket.join(`user:${socket.data.userId as string}`);
   });
 
   await new Promise<void>((resolve) => http.listen(0, "127.0.0.1", resolve));
@@ -90,15 +106,18 @@ const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 async function demo(): Promise<void> {
   const redisUrl = process.env.REDIS_URL ?? "redis://127.0.0.1:6379";
-  const a = await startInstance(redisUrl, "tenant-one:");
-  const b = await startInstance(redisUrl, "tenant-one:");
-  const other = await startInstance(redisUrl, "tenant-two:"); // gleiches Redis, anderer Mandant
+  const secret = randomBytes(32).toString("hex"); // nur Demo; im Projekt aus der Umgebung, Pflicht
+  const a = await startInstance(redisUrl, "tenant-one:", secret);
+  const b = await startInstance(redisUrl, "tenant-one:", secret);
+  const other = await startInstance(redisUrl, "tenant-two:", secret); // gleiches Redis, anderer Mandant
 
   // transports: ["websocket"] überspringt den Polling-Handshake. Nur deshalb braucht die Demo keinen
   // Sticky-Proxy. Browser-Clients starten standardmäßig mit Polling (mehrere HTTP-Requests je Sitzung),
   // und die müssen alle bei derselben Instanz ankommen, siehe die .conf-Datei.
   const client = (port: number) =>
-    connectClient(`http://127.0.0.1:${port}`, { auth: { userId: 7 }, transports: ["websocket"] });
+    connectClient(`http://127.0.0.1:${port}`, {
+      auth: { token: jwt.sign({ sub: "7" }, secret, { expiresIn: "5m" }) }, transports: ["websocket"],
+    });
   const onB = client(b.port);
   const onOther = client(other.port);
   const received: string[] = [];
@@ -106,6 +125,11 @@ async function demo(): Promise<void> {
   onOther.on("message", (text: string) => received.push(`other:${text}`));
   await Promise.all([onB, onOther].map((s) => new Promise<void>((resolve) => s.on("connect", () => resolve()))));
   await sleep(200); // Raumbeitritt und Redis-Abos sind asynchron; in der Demo kurz warten
+
+  // Nur eine behauptete ID, kein Token: abgelehnt.
+  const forged = connectClient(`http://127.0.0.1:${b.port}`, { auth: { userId: 7 }, transports: ["websocket"], reconnection: false });
+  const error = await new Promise<Error>((resolve) => forged.on("connect_error", resolve));
+  assert.equal(error.message, "unauthorized");
 
   // Instanz A hat keinen einzigen Client, löst aber das Ereignis aus.
   assert.equal(a.io.engine.clientsCount, 0);

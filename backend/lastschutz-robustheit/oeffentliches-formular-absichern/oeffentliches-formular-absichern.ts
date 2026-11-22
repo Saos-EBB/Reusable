@@ -11,6 +11,8 @@
  *            4. Honeypot: DTO hat ein Feld `website`, das im Formular unsichtbar ist. Ist es gefüllt,
  *               antwortet der Server wie bei Erfolg und speichert nichts.
  *            5. Nebenwirkungen (Bestätigungsmail, Alarm) dürfen die Anfrage nicht scheitern lassen.
+ *            6. Bestätigungsmails pro EMPFÄNGER begrenzen (3 pro 24 h): das IP-Limit hilft nicht, wenn jemand
+ *               von vielen IPs fremde Adressen einträgt und unseren Server als Mailbombe benutzt.
  * Herkunft:  shop00: backend/src/modules/core/shop/shop-requests.service.ts, dto/request.dto.ts,
  *            shop.controller.ts, backend/src/modules/auth/auth.controller.ts, backend/src/app.module.ts, backend/src/main.ts
  * Braucht:   @nestjs/common + core + platform-express 12.5, @nestjs/throttler 6.7, class-validator, class-transformer,
@@ -18,7 +20,7 @@
  * Starten:   npm i @nestjs/common @nestjs/core @nestjs/platform-express @nestjs/throttler class-validator class-transformer reflect-metadata rxjs
  *            tsc --experimentalDecorators --emitDecoratorMetadata --target es2022 --module commonjs --esModuleInterop --skipLibCheck --outDir out oeffentliches-formular-absichern.ts
  *            node out/oeffentliches-formular-absichern.js
- * Geprüft:   ja, am 2026-11-15 mit genau diesen Befehlen (tsc --strict, dann node; Demo am Dateiende)
+ * Geprüft:   ja, am 2026-11-22 mit genau diesen Befehlen (tsc --strict, dann node; Demo am Dateiende)
  *
  * Passendes Formularfeld im Frontend (nicht display:none per Inline-Style am Feld selbst, manche Bots
  * erkennen das; besser Wrapper aus dem Bild schieben, kein Autofill, nicht per Tab erreichbar):
@@ -64,17 +66,37 @@ class LoginDto {
 @Injectable()
 class MailService {
     fail = false; // nur für die Demo
+    sent = 0;
     async sendConfirmation(_to: string): Promise<void> {
         if (this.fail) throw new Error('mail provider down');
+        this.sent += 1;
     }
 }
+
+const MAILS_PER_RECIPIENT = 3;
+const RECIPIENT_WINDOW_MS = 24 * 3_600_000;
 
 @Injectable()
 class RequestsService {
     private readonly logger = new Logger(RequestsService.name);
     readonly saved: CreateRequestDto[] = []; // steht für die Tabelle
+    // Zähler pro Empfänger. Im Speicher reicht für EINE Instanz; sonst Redis: INCR mail:<adresse> + EXPIRE.
+    // Bei vielen Adressen wächst die Map: im Projekt Redis oder regelmäßig abgelaufene Einträge löschen.
+    private readonly sentTo = new Map<string, { count: number; since: number }>();
 
     constructor(private readonly mail: MailService) { }
+
+    /** true, solange diese Adresse im Fenster noch Mails bekommen darf. */
+    private allowMailTo(email: string, now = Date.now()): boolean {
+        const key = email.toLowerCase();
+        const entry = this.sentTo.get(key);
+        if (!entry || now - entry.since > RECIPIENT_WINDOW_MS) {
+            this.sentTo.set(key, { count: 1, since: now });
+            return true;
+        }
+        entry.count += 1;
+        return entry.count <= MAILS_PER_RECIPIENT;
+    }
 
     async create(dto: CreateRequestDto): Promise<{ ok: true }> {
         // Bot hat das versteckte Feld ausgefüllt: gleiche Antwort wie bei Erfolg, nichts speichern, keine Mail.
@@ -82,6 +104,12 @@ class RequestsService {
         if (dto.website) return { ok: true };
 
         this.saved.push(dto);
+        // Über dem Empfänger-Limit: Anfrage trotzdem speichern (vielleicht ein echter Kunde), nur keine Mail.
+        // Die Antwort bleibt gleich, sonst verrät sie, welche Adressen schon oft eingetragen wurden.
+        if (!this.allowMailTo(dto.email)) {
+            this.logger.warn(`confirmation for request #${this.saved.length} skipped: recipient limit`);
+            return { ok: true };
+        }
         // Die Anfrage ist gespeichert, also ist sie für den Kunden erfolgreich. Fällt der Mailanbieter aus,
         // nur loggen. (Im Log die ID, nicht die Adresse.)
         await this.mail.sendConfirmation(dto.email)
@@ -200,7 +228,15 @@ async function demo() {
     assert.equal(res.status, 429);
     assert.ok(Number(res.headers.get('retry-after')) > 0);
 
-    // 6. Andere Routen haben eigene Zähler; Health liegt außerhalb des Prefix und ohne Limit-Header
+    // 6. Empfänger-Limit, direkt am Service (das IP-Limit der Route ist ja schon erschöpft):
+    //    1. und 4. haben die Adresse schon zweimal gezählt, also kommt von fünf weiteren nur noch eine Mail.
+    app.get(MailService).fail = false;
+    const mails = app.get(MailService);
+    const before = mails.sent;
+    for (let i = 0; i < 5; i++) await service.create({ ...valid, name: 'Ada', email: 'ADA@example.com' } as CreateRequestDto);
+    assert.equal(mails.sent - before, 1, 'nur noch eine Mail bis zum Limit von 3');
+
+    // 7. Andere Routen haben eigene Zähler; Health liegt außerhalb des Prefix und ohne Limit-Header
     assert.equal((await post('/api/v1/auth/login', { email: 'ada@example.com', password: 'x' })).status, 200);
     res = await fetch(`${base}/health`);
     assert.equal(res.status, 200);

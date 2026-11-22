@@ -3,7 +3,10 @@
 --            jede Abfrage sieht nur die Zeilen des eigenen Users, auch wenn im Anwendungscode
 --            ein WHERE vergessen wurde. Die Anwendung meldet sich mit EINER DB-Rolle an und teilt
 --            der Datenbank pro Transaktion mit, für welchen User sie gerade arbeitet.
--- Ablauf:    1. Tabelle anlegen, ENABLE und FORCE ROW LEVEL SECURITY.
+-- Ablauf:    0. Zwei Rollen: ref_rls_owner besitzt die Tabellen und migriert; ref_rls_app (die
+--               Anwendung) bekommt nur DML-Rechte, ist nicht Besitzer und hat kein BYPASSRLS.
+--               Die Spalte users.role darf sie nicht schreiben.
+--            1. Tabelle anlegen, ENABLE und FORCE ROW LEVEL SECURITY.
 --            2. Policy "eigene Zeilen": user_id = Einstellung app.current_user_id,
 --               USING (lesen/ändern/löschen) und WITH CHECK (einfügen/neuer Stand) getrennt.
 --            3. Zweite Policy nur für SELECT: Admins dürfen alles lesen (Funktion prüft die Rolle).
@@ -11,16 +14,23 @@
 --               Das "true" heißt LOCAL: der Wert verschwindet am Transaktionsende von selbst.
 -- Herkunft:  YourBrand: backend/migrations/001_baseline.sql (is_admin_context, FORCE ROW LEVEL
 --            SECURITY, Policies auf profile_sensitive_data), backend/src/common/database/rls.helper.ts
--- Braucht:   PostgreSQL 16 (geprüft). Das Skript legt die Rolle ref_rls_app an und entfernt sie wieder.
+-- Braucht:   PostgreSQL 16 (geprüft). Das Skript legt die Rollen ref_rls_owner und ref_rls_app an und
+--            entfernt sie wieder.
 -- Starten:   createdb ref_rls_demo && psql -v ON_ERROR_STOP=1 -d ref_rls_demo -f rls-set-local-pinned-connection.sql
 --            && dropdb ref_rls_demo
--- Geprüft:   ja, am 2026-11-15 mit psql -v ON_ERROR_STOP=1 -d ref_12db_rls -f rls-set-local-pinned-connection.sql (PostgreSQL 16.15)
+-- Geprüft:   ja, am 2026-11-15 mit psql -v ON_ERROR_STOP=1 -d ref_12db_rls -f rls-set-local-pinned-connection.sql (PostgreSQL 16.15).
+--            Die Rollentrennung (2026-11-22) ist nicht gelaufen, kein PostgreSQL in der Prüfumgebung.
 --
 -- Fallstricke:
 --   * Superuser und Rollen mit BYPASSRLS umgehen jede Policy. Die Anwendung muss sich mit einer
 --     gewöhnlichen Rolle anmelden, sonst ist alles hier wirkungslos (und man merkt es nicht).
---   * Der Tabellenbesitzer umgeht die Policies ebenfalls, solange FORCE ROW LEVEL SECURITY fehlt.
---     Meist IST die Anwendungs-Rolle der Besitzer (sie hat migriert), also immer FORCE setzen.
+--   * Der Tabellenbesitzer umgeht die Policies ebenfalls, solange FORCE ROW LEVEL SECURITY fehlt,
+--     und er kann RLS jederzeit mit ALTER TABLE ... DISABLE abschalten. Darum ist die Anwendung NIE
+--     Besitzer: Migrationen laufen als eigene Rolle (ref_rls_owner), die Anwendung bekommt nur
+--     SELECT/INSERT/UPDATE/DELETE. FORCE trotzdem setzen (Wartungsskripte als Besitzer).
+--   * is_admin_context() liest users.role. Darf die Anwendung diese Spalte schreiben, macht eine
+--     SQL-Injection jeden zum Admin. Darum Spaltenrechte: UPDATE/INSERT nur auf die übrigen Spalten.
+--     Rollen ändert nur der Besitzer (Admin-Werkzeug) oder eine SECURITY-DEFINER-Funktion mit eigener Prüfung.
 --   * current_setting('x', true): das "true" liefert NULL statt eines Fehlers, wenn die
 --     Einstellung fehlt. Wurde sie in der Sitzung schon einmal lokal gesetzt, kommt danach ''
 --     zurück, und ''::uuid wirft. Darum NULLIF(..., '') davor.
@@ -32,9 +42,14 @@
 --   * SET LOCAL nimmt keine Bindeparameter ("SET LOCAL x = $1" ist ein Syntaxfehler).
 --     Aus Programmcode deshalb SELECT set_config('x', $1, true) verwenden.
 
--- Die Rolle, mit der sich die Anwendung anmeldet: kein Superuser, kein BYPASSRLS.
+-- Besitzer/Migration und Anwendung getrennt. Die Anwendung: kein Superuser, kein BYPASSRLS,
+-- nicht Besitzer. (NOLOGIN nur für die Demo; echt LOGIN mit Passwort.)
 DO $$ BEGIN
-    CREATE ROLE ref_rls_app NOLOGIN;
+    CREATE ROLE ref_rls_owner NOLOGIN;
+EXCEPTION WHEN duplicate_object THEN NULL;
+END $$;
+DO $$ BEGIN
+    CREATE ROLE ref_rls_app NOLOGIN NOSUPERUSER NOBYPASSRLS;
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 
@@ -49,9 +64,14 @@ CREATE TABLE sensitive_data (
     secret  text NOT NULL
 );
 
--- Wie nach einer Migration durch die Anwendungs-Rolle: sie ist Besitzer der Tabellen.
-ALTER TABLE users OWNER TO ref_rls_app;
-ALTER TABLE sensitive_data OWNER TO ref_rls_app;
+-- Wie nach einer Migration durch die Migrations-Rolle: sie ist Besitzer der Tabellen.
+ALTER TABLE users OWNER TO ref_rls_owner;
+ALTER TABLE sensitive_data OWNER TO ref_rls_owner;
+
+-- Die Anwendung: nur DML. Auf users Spaltenrechte, damit `role` für sie nicht schreibbar ist.
+GRANT SELECT, INSERT, UPDATE, DELETE ON sensitive_data TO ref_rls_app;
+GRANT SELECT, DELETE ON users TO ref_rls_app;
+GRANT INSERT (id, deleted_at), UPDATE (deleted_at) ON users TO ref_rls_app;
 
 INSERT INTO users (id, role) VALUES
     ('aaaaaaaa-0000-0000-0000-000000000001', 'user'),
@@ -85,7 +105,7 @@ $$;
 ALTER TABLE sensitive_data ENABLE ROW LEVEL SECURITY;
 
 -- Zwischenstand zeigen: nur ENABLE, noch kein FORCE -> der Besitzer sieht trotzdem alles.
-SET ROLE ref_rls_app;
+SET ROLE ref_rls_owner;
 DO $$ BEGIN
     ASSERT (SELECT count(*) FROM sensitive_data) = 2, 'Besitzer sollte ohne FORCE alles sehen';
 END $$;
@@ -108,6 +128,20 @@ CREATE POLICY admin_read ON sensitive_data FOR SELECT
 -- Parameter "true" von set_config entspricht SET LOCAL.
 -- ---------------------------------------------------------------------------------------------
 SET ROLE ref_rls_app;
+
+-- Die Anwendung kann RLS nicht abschalten und sich nicht zum Admin machen.
+DO $$ BEGIN
+    BEGIN
+        ALTER TABLE sensitive_data DISABLE ROW LEVEL SECURITY;
+        RAISE EXCEPTION 'Anwendung konnte RLS abschalten';
+    EXCEPTION WHEN insufficient_privilege THEN NULL; -- "must be owner of table"
+    END;
+    BEGIN
+        UPDATE users SET role = 'admin' WHERE id = 'aaaaaaaa-0000-0000-0000-000000000001';
+        RAISE EXCEPTION 'Anwendung konnte users.role ändern';
+    EXCEPTION WHEN insufficient_privilege THEN NULL; -- "permission denied for table users"
+    END;
+END $$;
 
 -- Kein Kontext gesetzt: nichts sichtbar, kein Fehler.
 DO $$ BEGIN
@@ -157,7 +191,8 @@ BEGIN
     RAISE NOTICE 'ok: RLS filtert nach app.current_user_id';
 END $$;
 
--- Aufräumen (nur Demo): die Rolle gilt serverweit und würde das dropdb überleben.
+-- Aufräumen (nur Demo): Rollen gelten serverweit und würden das dropdb überleben.
 RESET ROLE;
-DROP OWNED BY ref_rls_app;
+DROP OWNED BY ref_rls_app, ref_rls_owner;
 DROP ROLE ref_rls_app;
+DROP ROLE ref_rls_owner;

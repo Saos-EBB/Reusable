@@ -9,6 +9,8 @@
  *            3. Adresse als src setzen. Beim Wechsel der Quelle und beim Entfernen des Elements die
  *               alte Adresse mit URL.revokeObjectURL freigeben, sonst bleibt der Blob im Speicher.
  *            4. Download: unsichtbaren <a download> erzeugen, klicken, Adresse verzögert freigeben.
+ *            5. Das Token geht nur an die eigene Herkunft (isOwnOrigin); fremde Adressen bekommen
+ *               ein normales src ohne Token, ein Download dorthin wird abgelehnt.
  * Herkunft:  YourBrand: frontend/lib/hooks/useAuthedMediaSrc.ts, frontend/components/ui/AuthedMedia.tsx,
  *            frontend/lib/api.ts (fetchMediaObjectUrl, downloadApiFile)
  * Braucht:   nichts (Browser). Geprüft mit TypeScript 6 und Chromium (Playwright).
@@ -22,7 +24,22 @@
 /** fetch, das die Anmeldung mitschickt. Die App reicht hier ihren eigenen Wrapper herein. */
 export type AuthFetch = (url: string) => Promise<Response>
 
+/**
+ * Nur die eigene API bekommt das Token. `src` kommt oft aus Daten (Profilbild-URL, Anhang eines
+ * anderen Nutzers); stünde dort https://fremd.example/x.png, ginge der Authorization-Header an den
+ * fremden Server. Relative Pfade und die eigene Herkunft: ja, alles andere: ohne Token als normales src.
+ * Liegt die API auf einer anderen Herkunft (api.example.com), genau diese hier zusätzlich erlauben.
+ */
+export function isOwnOrigin(url: string): boolean {
+  try {
+    return new URL(url, location.href).origin === location.origin
+  } catch {
+    return false
+  }
+}
+
 export async function fetchObjectUrl(authFetch: AuthFetch, url: string): Promise<string> {
+  if (!isOwnOrigin(url)) throw new Error(`Fremde Adresse, kein Token: ${url}`)
   const response = await authFetch(url)
   if (!response.ok) throw new Error(`HTTP ${response.status}`)
   return URL.createObjectURL(await response.blob())
@@ -52,6 +69,10 @@ export function authedSrc(element: HTMLImageElement | HTMLMediaElement, authFetc
     // Sie gehört dem Aufrufer, deshalb merken wir sie nicht in `current` und geben sie nie frei.
     if (url.startsWith('blob:') || url.startsWith('data:')) {
       element.src = url
+      return
+    }
+    if (!isOwnOrigin(url)) {
+      element.src = url // fremder Server: ohne Token, wie ein normales <img>
       return
     }
     try {

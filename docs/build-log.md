@@ -1,0 +1,100 @@
+# Build-Log
+
+Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
+
+## 2026-11-22 — docs(readme): Beschreibungen der gehärteten Snippets
+**Was:** Audit: Die Inhaltsverzeichnis-Zeilen der geänderten Snippets nennen jetzt die Sicherheitsprüfungen, die sie mitbringen.
+**Nicht gebaut:** —
+
+## 2026-11-22 — fix(git-ci): Actions per SHA, Secret-Hook kennt Stripe, AWS, GitHub-PAT
+**Was:** Audit 🟡: Fremde Actions per Tag mit `contents: write` → SHA-Pins (`checkout` v4.4.0, `Platane/snk` v3.5.0, `ghaction-github-pages` v3.1.0), `persist-credentials: false`. Pre-Commit-Hook erkennt zusätzlich `sk_/rk_live|test_`, `whsec_`, `AKIA…`, `github_pat_`.
+**Nicht gebaut:** —
+
+## 2026-11-22 — fix(db): Sortier-Lookup ohne Prototyp-Schlüssel, Refresh-Token gehasht
+**Was:** Audit 🟡: `ORDER_BY[sort]` mit `__proto__` gab 500, negatives `limit` ebenso → `Object.hasOwn` und `clampInt`. `refresh_tokens` im Pseudonymisierungs-Schema speichert `token_hash` statt Klartext.
+**Nicht gebaut:** SQL nicht gelaufen.
+
+## 2026-11-22 — fix(lastschutz): Login fail-closed, Mail-Limit pro Empfänger, Ports lokal
+**Was:** Audit 🟡: Rate-Limit war bei Redis-Ausfall überall offen, auch beim Login → `@AuthRoute()` mit eigenem Throttler, der dann 429 liefert. Öffentliches Formular: höchstens 3 Bestätigungen pro Empfänger und Tag. `routenklassen-schotten` und `compose-web-ws-jobs-tools` binden auf 127.0.0.1 (sonst fälschbares X-Forwarded-For an Caddy vorbei).
+**Nicht gebaut:** Empfänger-Limit nur im Speicher (Redis-Hinweis).
+
+## 2026-11-22 — fix(auth): kleine Härtungen in Token-, Passwort- und Mail-Snippets
+**Was:** Audit 🟡: Gast-Token mit Ablauf (90 Tage) und Hinweis auf `no-referrer`/`replaceState`; Refresh-Rotation erklärt die zweite Abfrage für die Wiederverwendungs-Erkennung; bcrypt lehnt Passwörter > 72 Byte ab (wurden still abgeschnitten); Mail-`button()` nur absolute https/http/mailto-Links.
+**Nicht gebaut:** bcrypt-Snippet nicht gelaufen (kein bcrypt lokal).
+
+## 2026-11-22 — fix(db): Ledger nimmt nur positive ganze Beträge, Ausgeben idempotent
+**Was:** Audit 🟠: `spendCoins(u, -500)` schrieb 500 gut, kein Idempotency-Key beim Ausgeben. Jetzt `assertAmount` (sichere positive Ganzzahl bis 2^31−1), `spendCoins(…, idempotencyKey)`, Schema `CHECK (amount <> 0)`.
+**Nicht gebaut:** nicht gegen Postgres gelaufen.
+
+## 2026-11-22 — fix(devops): Dockerfile endet mit prod, .dockerignore, Backups verschlüsselt
+**Was:** Audit 🟠: Letztes Ziel war `dev` (root, `COPY . .` samt `.env`), keine `.dockerignore`, Backups unverschlüsselt im Projektordner. Jetzt build → dev → prod, `Dockerfile.dev-und-prod.dockerignore`, Backups mit `umask 077`, age-Verschlüsselung (ohne Empfänger Abbruch), Zielordner außerhalb des Projekts.
+**Nicht gebaut:** Sidecar lädt `age` beim Start per `apk add` (braucht Netz).
+
+## 2026-11-22 — fix(db): RLS mit getrennter Owner- und App-Rolle
+**Was:** Audit 🟠: Die App-Rolle besaß die Tabellen (konnte RLS abschalten), Migrationen liefen als App-Rolle, `users.role` war für die App schreibbar (Admin per UPDATE), die Produktions-Compose verband sich als Superuser. Jetzt `ref_rls_owner` besitzt, `ref_rls_app` NOBYPASSRLS mit DML und ohne Schreibrecht auf `role`; Prüfungen erwarten 42501. Compose: `shop` nur für Migrationen (eigener `migrate`-Dienst), API/Worker als `shop_app`, `target: prod`, Caddy mit nosniff und CSP-Grundlinie.
+**Nicht gebaut:** SQL nicht gegen psql gelaufen; Compose braucht ≥ 2.23 (Inline-`configs`).
+
+## 2026-11-22 — fix(zahlung): Betrag, Währung, livemode und Bestand vor dem Abbuchen prüfen
+**Was:** Audit 🟠: `authorize()` verglich Betrag/Währung nicht, Test-Events wurden in Produktion angenommen, Auto-Capture ohne Bestandsprüfung buchte ein Unikat zweimal ab. Jetzt Abweichung → `held`, `livemode` muss zum Schlüssel passen (sonst 400), `takeStock` (alles oder nichts, `FOR UPDATE`, idempotent) vor dem Capture, bei Fehlschlag zurück.
+**Nicht gebaut:** SQL-Geschwister `order_authorized()` im `.sql` prüft Betrag/Währung noch nicht.
+
+## 2026-11-22 — fix(uploads): Roh-Upload privat, sharp begrenzt, Fehlschlag räumt auf
+**Was:** Audit 🟠: Der unverarbeitete Upload lag schon unter dem öffentlichen Schlüssel (mit EXIF/GPS), sharp ohne Pixel-Limit (Bild-Bombe), gescheiterte Dateien blieben. Jetzt `raw/<id>` → öffentlich erst nach Verarbeitung, `limitInputPixels: 40e6`, `failOn: 'error'`, Fehlschlag löscht Roh-Datei und markiert. Demo mit gefälschtem PNG und 10000×10000-Bombe.
+**Nicht gebaut:** —
+
+## 2026-11-22 — fix(auth): Feldverschlüsselung mit GCM, Such-Hash per HMAC
+**Was:** Audit 🟠: AES-256-CBC ohne MAC, Entschlüsselungsfehler wurden zu `null`, Such-Hash `sha256(email + salt)`. Jetzt `0x01 | IV | Chiffrat | Tag` mit AES-256-GCM (wirft bei Manipulation/falschem Schlüssel), Such-Hash HMAC-SHA256 mit eigenem Schlüssel.
+**Nicht gebaut:** kein Migrationshelfer für alte CBC-Daten, keine AAD.
+
+## 2026-11-22 — fix(echtzeit): Spiel-Schwärzung gilt auch für Zuschauer
+**Was:** Audit 🟠: `join_game` ohne Prüfung, Zuschauer sahen das ungeschwärzte Brett – mit Zweitkonto sah man die Züge des Gegners. Jetzt `canJoin` beim Beitritt, Zuschauer geschwärzt solange das Spiel läuft. Secret als Parameter statt Konstante.
+**Nicht gebaut:** —
+
+## 2026-11-22 — fix(auth): keine Secret-Fallbacks, Dev-Login nie in Produktion
+**Was:** Audit 🟠: `JWT_SECRET ?? 'demo-secret…'` plus `DEV_LOGIN` stellte 7-Tage-Owner-Tokens aus, auch in Produktion; `JWT_SECRET ?? ''` signierte mit leerem Schlüssel (jeder konnte `role: admin` fälschen). Beide werfen jetzt ohne Secret (≥ 32 Zeichen), Dev-Modul wirft bei `NODE_ENV=production`. Token ohne `exp` gilt als abgelaufen, `/auth/me` für gelöschte Nutzer 401.
+**Nicht gebaut:** keine Sperrliste im Cookie-Snippet, nur Verweis.
+
+## 2026-11-22 — fix(echtzeit): Socket.IO-Adapter nimmt die User-ID aus dem JWT
+**Was:** Audit 🔴: `socket.join('user:' + handshake.auth.userId)` – jeder Client konnte sich als beliebiger Nutzer ausgeben und dessen Benachrichtigungen lesen. Jetzt `io.use()` mit HS256-Prüfung, Raum nur aus `socket.data.userId`; Demo prüft, dass ein gefälschtes `auth.userId` abgewiesen wird.
+**Nicht gebaut:** nicht gegen Redis gelaufen.
+
+## 2026-11-22 — fix(echtzeit): Chat-Gateway prüft Sperren, Ablauf, Mitgliedschaft und drosselt
+**Was:** Audit 🔴: Nur das JWT beim Verbinden wurde geprüft; Sperre fehlte (nur Kommentar), Sockets wurden nie getrennt, Entfernte bekamen weiter `new_message`, kein Rate-Limit, JWT-Secret hart im Code. Jetzt: Status-Check beim Handshake, pro Event ID-Regex + `exp` + Token-Bucket (10/5 s) + Mitgliedschaft, `disconnectUser`/`removeMember` mit `socketsLeave`, Secret per `registerAsync` (≥ 32 Zeichen). Django-Variante: `topic_visible` wirft `NotImplementedError` (Platzhalter), Rechte in `deliver` neu geprüft, max. 50 Topics.
+**Nicht gebaut:** Django-Variante nur `py_compile`.
+
+## 2026-11-22 — fix(devops): Mandanten-Stacks ohne Superuser und MinIO-Root
+**Was:** Audit 🔴: Jede Mandanten-API lief mit dem Postgres-Superuser und den MinIO-Root-Zugangsdaten – eine Lücke bei einem Mandanten öffnete alle Datenbanken und Buckets, RLS war umgangen. Jetzt `tenant_${TENANT_SLUG}` mit eigenem Passwort und ein Bucket-gebundener MinIO-Nutzer, Admin-Zugang nur im `init`-Container. Ports auf `127.0.0.1`, MinIO-Images auf RELEASE-Tags. Das .sh erzeugt die neuen Passwörter. `compose config -q` für beide Dokumente grün.
+**Nicht gebaut:** Die Standard-API in Dokument 1 nutzt weiter `DB_USER` (Admin); Image-Tags nicht gegen Docker Hub bestätigt.
+
+## 2026-11-22 — fix(tools): Admin-CLI ohne unquotierten Befehl und ohne Override
+**Was:** Audit 🟡: `$cmd` lief unquotiert, `SET_ADMIN_CMD` aus der Umgebung bestimmte, wer das Passwort bekommt. Jetzt Bash-Array, Override entfernt, `ADMIN_CLI_DRY_RUN=1` zeigt nur die Passwortlänge.
+**Nicht gebaut:** —
+
+## 2026-11-22 — fix(frontend): Token nur an eigene Origins, Roh-HTML benannt, SRI, Platzhalter-Hash
+**Was:** Audit 🟡: `useAuthedMediaSrc` schickte das Bearer-Token an jede URL → nur eigene Origin, sonst einfaches `src`. `html`/`fallback` heißen `trustedHtml`/`trustedFallbackHtml`. Lenis/GSAP-Importmap mit `integrity` für alle sechs Module (in Chromium geprüft, manipulierter Hash blockiert). `passwort-schirm`: committeter SHA-256 durch Hash von "beispiel" ersetzt, Kommentar: Sichtschutz, kein Zugriffsschutz.
+**Nicht gebaut:** Git-Historie nicht umgeschrieben, der alte Hash steht weiter drin.
+
+## 2026-11-22 — fix(testing): Lasttest-Modus nie in Produktion
+**Was:** Audit 🟡: Mit geleakter `.env` hätte der Lasttest-Schlüssel in Produktion Rate-Limits umgangen und Coins gutgeschrieben. `loadtestEnabled()` ist bei `NODE_ENV=production` immer aus, `checkLoadtestAtStartup()` wirft dort bei `LOADTEST_MODE=true` und warnt sonst.
+**Nicht gebaut:** —
+
+## 2026-11-22 — fix(llm): Agent-Tools gegen Prompt-Injection und Schlüssel-Abfluss
+**Was:** Audit 🟡: `executePending` nahm jedes Pending-Objekt vom Client → `PendingStore` serverseitig, Lookup per id und Sitzung, einmalig; Change-Tools brauchen `describe()`. `remember`/`forget` sind Change-Tools (eingeschleuster Text würde sonst dauerhaft Teil jedes Prompts). Registry: `envVar` nur `*_API_KEY`, `baseURL` https (http nur localhost), sonst ging z. B. `DATABASE_URL` als Bearer an fremde Hosts. `pkill -f`-Muster escaped. llama-Startskript: `mktemp -d` statt vorhersagbarem `/tmp`.
+**Nicht gebaut:** `PendingStore` nur im Speicher (Kommentar: DB/Redis im echten Projekt).
+
+## 2026-11-22 — fix(frontend): CSP mit Nonce als Standard
+**Was:** Audit 🟠: Die Vorlage nutzte `script-src 'self' 'unsafe-inline'` und schützte damit auf Seiten mit Nutzerinhalten nicht vor XSS. Standard ist jetzt Variante A: `proxy.ts` (Next 16) mit Nonce pro Anfrage, `'strict-dynamic'`; Variante B nur noch für rein statische Seiten. Hinweis auf `frame-src` für das YouTube-Snippet.
+**Nicht gebaut:** Variante A nur typgeprüft, nicht unter `next build` gelaufen.
+
+## 2026-11-22 — fix(architektur): Chat-Tools tragen die Identität des Nutzers
+**Was:** Audit 🟠: `httpApi` rief die eigene API ohne Cookie/Token auf; die Routen mussten dafür offen sein, ein per Prompt-Injection gelenktes Tool handelte als Confused Deputy. Jetzt reicht `httpApi(base, auth)` Cookie/Authorization des Chattenden weiter und lehnt fremde Origins ab; Tools haben `kind: 'read' | 'change'`, `start_run` ist `change` mit `describe()` (Bestätigung per tool-calling-agent-loop-mit-bestaetigung). Demo-Server antwortet ohne Cookie 401.
+**Nicht gebaut:** —
+
+## 2026-11-22 — fix(frontend): Toast-Link nur http(s)
+**Was:** Audit 🟠: `href` aus fremden Daten (Socket-Events) ging ungeprüft ins `<a>` → `javascript:` beim Klick. `safeHref()` lässt nur http/https durch, sonst Toast ohne Link.
+**Nicht gebaut:** —
+
+## 2026-11-22 — fix(frontend): safeNext vergleicht Origins statt Präfixe
+**Was:** Audit 🟠: `startsWith('/') && !startsWith('//')` ließ `/\evil.com`, Tab/Zeilenumbruch (`/%09/evil.com` nach URLSearchParams) und `/.//evil.com` durch → Open Redirect nach dem Login. Jetzt `new URL(next, 'http://intern.invalid')`, nur gleicher Origin und kein `//`-Pfad, sonst Fallback. Inline-Prüfung in `spa-routen-waechter.tsx` nutzt dieselbe Funktion. Tests für alle Umgehungen.
+**Nicht gebaut:** keine gemeinsame Datei für beide Varianten (Top-Level-Checks der .ts liefen beim Import).
+

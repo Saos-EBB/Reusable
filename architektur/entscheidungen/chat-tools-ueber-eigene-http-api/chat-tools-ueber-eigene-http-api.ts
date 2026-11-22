@@ -6,7 +6,11 @@
  * Ablauf:    1. Typ Api festlegen: die einzige Verbindung der Tools zur Anwendung.
  *            2. Tools als Fabrik createTools(api) bauen (Beschreibung fürs Modell + run).
  *            3. Ergebnisse verdichten, bevor das Modell sie sieht (Kurzform, Limit, fertige Zählungen).
- *            4. Server: httpApi(origin) übergeben. Test: einen Fake übergeben.
+ *            4. Server: httpApi(origin, auth) übergeben, auth = Cookie bzw. Authorization-Header aus dem
+ *               Request des Nutzers, der chattet. So prüft die Route dieselben Rechte wie beim Klick.
+ *               Test: einen Fake übergeben.
+ *            5. Ändernde Tools (start_run) tragen kind 'change' und laufen erst nach Bestätigung, siehe
+ *               llm/agenten-tools/tool-calling-agent-loop-mit-bestaetigung (runAgent, executePending).
  * Herkunft:  instantJobbot: lib/chat/tools.ts, scripts/routes/chat.ts
  * Braucht:   nichts (Node 22); im echten Einsatz den laufenden eigenen HTTP-Server
  * Starten:   node chat-tools-ueber-eigene-http-api.ts
@@ -19,7 +23,10 @@ import assert from 'node:assert/strict';
 export type Api = (path: string, init?: { method?: string; body?: unknown }) => Promise<unknown>;
 
 interface ToolSpec { name: string; description: string; parameters: { type: 'object'; properties: Record<string, unknown>; required: string[] } }
-interface Tool { spec: ToolSpec; run: (args: Record<string, unknown>) => Promise<unknown> }
+// kind wie in tool-calling-agent-loop-mit-bestaetigung: 'read' läuft sofort, 'change' nur nach dem "Ja"
+// des Nutzers. Das Modell kann durch eingeschleusten Text (Eintrag, Webseite) zu jedem Aufruf überredet werden.
+type Tool = { spec: ToolSpec; run: (args: Record<string, unknown>) => Promise<unknown> } &
+  ({ kind: 'read' } | { kind: 'change'; describe: (args: Record<string, unknown>) => string });
 
 // Kleine Helfer, damit die JSON-Schemas der Tools kurz bleiben. Ein enum hilft dem Modell mehr als
 // eine Aufzählung im Beschreibungstext: es kann dann keine erfundenen Werte schicken.
@@ -40,6 +47,7 @@ export function createTools(api: Api): Tool[] {
   const items = async () => (await api('/api/items')) as Item[];
   return [
     {
+      kind: 'read',
       spec: tool('list_items', 'Listet Einträge. Alle Filter optional.', {
         folder: str('Ordner', ['inbox', 'done']),
         limit: { type: 'number', description: `höchstens so viele (Standard ${DEFAULT_LIMIT}, max ${MAX_LIMIT})` },
@@ -53,6 +61,7 @@ export function createTools(api: Api): Tool[] {
       },
     },
     {
+      kind: 'read',
       spec: tool('count_items', 'Zählt Einträge pro Ordner, pro Urteil und pro Ordner UND Urteil zusammen.'),
       run: async () => {
         const all = await items();
@@ -68,6 +77,7 @@ export function createTools(api: Api): Tool[] {
       },
     },
     {
+      kind: 'read',
       spec: tool('get_item', 'Details eines Eintrags (Text gekürzt).', { id: str('id aus list_items') }, ['id']),
       run: async args => {
         // Argumente des Modells prüfen, bevor sie in einen Pfad wandern.
@@ -77,22 +87,34 @@ export function createTools(api: Api): Tool[] {
       },
     },
     {
+      kind: 'change', // ändert Zustand: nur als Vorschlag, ausführen erst nach Bestätigung
       spec: tool('start_run', 'Startet den Lauf.'),
+      describe: () => 'Lauf starten',
       // Keine eigene Sperrlogik hier: die Route antwortet 409, wenn schon ein Lauf läuft. Genau das ist der Gewinn.
       run: () => api('/api/run', { method: 'POST', body: {} }),
     },
   ];
 }
 
+// Anmeldung des Nutzers, der gerade chattet: aus SEINEM Request übernommen, pro Chat-Anfrage neu.
+// Ohne sie riefe der Server sich selbst ohne Identität (oder mit einem Dienstkonto) auf, und die
+// Rechteprüfung der Route liefe ins Leere: Jeder Chat-Nutzer dürfte, was der Server darf.
+export interface Auth { cookie?: string; authorization?: string }
+
 // Echte Fassung für den Server. node:http statt fetch: fetch bricht nach 5 Minuten ohne Antwort-Header ab,
 // und manche Routen antworten erst, wenn ein langer Vorgang fertig ist.
-export function httpApi(base: string): Api {
+// Aufruf in der Chat-Route: createTools(httpApi(origin, { cookie: req.headers.cookie, authorization: req.headers.authorization }))
+export function httpApi(base: string, auth: Auth): Api {
   return (path, init = {}) => new Promise((resolve, reject) => {
     const body = init.body === undefined ? undefined : JSON.stringify(init.body);
-    const req = request(new URL(path, base), {
-      method: init.method ?? 'GET',
-      headers: body === undefined ? {} : { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) },
-    }, res => {
+    const url = new URL(path, base);
+    // Nur an den eigenen Server: Ein Pfad wie "//fremd.example" darf das Cookie nicht woandershin tragen.
+    if (url.origin !== new URL(base).origin) { reject(new Error(`${path}: fremder Host`)); return; }
+    const headers: Record<string, string | number> = {};
+    if (auth.cookie) headers.Cookie = auth.cookie;
+    if (auth.authorization) headers.Authorization = auth.authorization;
+    if (body !== undefined) Object.assign(headers, { 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(body) });
+    const req = request(url, { method: init.method ?? 'GET', headers }, res => {
       let text = '';
       res.setEncoding('utf8');
       res.on('data', chunk => { text += chunk; });
@@ -130,6 +152,8 @@ await assert.rejects(byName(fakeTools, 'get_item').run({ id: '../secret' }), /un
 let running = false;
 const server = createServer((req, res) => {
   const send = (status: number, body: unknown) => res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
+  // Dieselbe Prüfung wie für die Oberfläche: ohne gültige Sitzung kein Zugriff.
+  if (req.headers.cookie !== 'sid=mia') return send(401, { error: 'nicht angemeldet' });
   if (req.method === 'GET' && req.url === '/api/items') return send(200, DATA);
   if (req.method === 'POST' && req.url === '/api/run') {
     if (running) return send(409, { error: 'Es läuft schon ein Lauf' });
@@ -139,12 +163,17 @@ const server = createServer((req, res) => {
   send(404, { error: 'not found' });
 });
 await new Promise<void>(r => server.listen(0, '127.0.0.1', r));
-const tools = createTools(httpApi(`http://127.0.0.1:${(server.address() as AddressInfo).port}`));
+const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+const tools = createTools(httpApi(origin, { cookie: 'sid=mia' })); // Cookie aus dem Chat-Request
 try {
+  await assert.rejects(byName(createTools(httpApi(origin, {})), 'list_items').run({}), /401/); // ohne Anmeldung
+  await assert.rejects(httpApi(origin, { cookie: 'sid=mia' })('//evil.example/x'), /fremder Host/);
+  assert.equal(byName(tools, 'start_run').kind, 'change'); // im Chat nur als Vorschlag
   assert.equal(((await byName(tools, 'list_items').run({})) as { total: number }).total, 3);
+  // start_run direkt aufgerufen, wie es executePending nach dem "Ja" des Nutzers täte.
   assert.deepEqual(await byName(tools, 'start_run').run({}), { ok: true });
   await assert.rejects(byName(tools, 'start_run').run({}), /409/); // zweiter Start: dieselbe Sperre wie beim Klick
-  console.log('ok: Tools laufen mit Fake und über HTTP, Sperre kommt aus der Route');
+  console.log('ok: Tools laufen mit Fake und über HTTP mit der Anmeldung des Nutzers, Sperre kommt aus der Route');
 } finally {
   server.close();
 }

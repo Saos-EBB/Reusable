@@ -6,7 +6,8 @@
  *            rausgeht. Dafür reichen ein paar String-Funktionen; eine Template-Engine braucht es nicht.
  * Ablauf:    1. Bausteine `p`, `small`, `button`, `facts` liefern HTML-Schnipsel mit Inline-Styles.
  *            2. `layout()` setzt Rahmen, Preheader, Überschrift, Inhalt und Fußzeile zusammen.
- *            3. Alles Dynamische geht durch `esc()`.
+ *            3. Alles Dynamische geht durch `esc()`. Links in `button()` nur mit https: (bzw. http: oder mailto:),
+ *               sonst wirft er: esc() entschärft Zeichen, aber nicht `javascript:` oder `data:` als Ziel.
  *            4. `Mailer.send()`: ohne API-Key wird nichts verschickt; Betreff ins Log, HTML und Anhänge
  *               als Dateien in einen Vorschau-Ordner. Mit Key geht es an den Anbieter.
  *            5. Der Anbieter (Resend) wirft bei Fehlern nicht, sondern liefert `{ error }`: selbst werfen.
@@ -16,7 +17,7 @@
  * Starten:   node mail-layout-und-lokale-vorschau.ts
  *            (schreibt eine Beispielmail nach $TMPDIR/mail-preview-demo/ und gibt den Pfad aus;
  *            das fertige HTML zum Ansehen liegt auch als mail-layout-und-lokale-vorschau.html daneben)
- * Geprüft:   ja, am 2026-11-15 mit `node mail-layout-und-lokale-vorschau.ts` und `tsc --noEmit --strict`;
+ * Geprüft:   ja, am 2026-11-22 mit `node mail-layout-und-lokale-vorschau.ts` und `tsc --noEmit --strict`;
  *            der Versand über Resend selbst nicht (kein API-Key), nur gegen eine Attrappe mit gleicher Schnittstelle
  */
 import assert from 'node:assert/strict';
@@ -44,10 +45,22 @@ export function esc(s: string): string {
 export const p = (html: string) => `<p style="margin:0 0 14px;font:16px/1.6 ${SANS};color:${C.ink}">${html}</p>`;
 export const small = (html: string) => `<p style="margin:0 0 10px;font:14px/1.6 ${SANS};color:${C.muted}">${html}</p>`;
 
+/** Nur absolute Links mit erlaubtem Schema. Ein relativer Link ist in einer Mail ohnehin kaputt. */
+export function safeHref(href: string): string {
+    let url: URL;
+    try {
+        url = new URL(href);
+    } catch {
+        throw new Error(`Kein absoluter Link: ${href}`);
+    }
+    if (!['https:', 'http:', 'mailto:'].includes(url.protocol)) throw new Error(`Link-Schema nicht erlaubt: ${url.protocol}`);
+    return url.href;
+}
+
 // Button als Tabellenzelle mit Hintergrundfarbe: ein <a> mit padding allein verliert in Outlook seine Fläche.
 export const button = (href: string, label: string) =>
     `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:22px 0 8px"><tr><td style="border-radius:6px;background:${C.accent}">` +
-    `<a href="${esc(href)}" style="display:inline-block;padding:13px 26px;font:600 15px ${SANS};color:#ffffff;text-decoration:none;border-radius:6px">${esc(label)}</a></td></tr></table>`;
+    `<a href="${esc(safeHref(href))}" style="display:inline-block;padding:13px 26px;font:600 15px ${SANS};color:#ffffff;text-decoration:none;border-radius:6px">${esc(label)}</a></td></tr></table>`;
 
 /** Zeilen wie "Bestellnummer   #ABCD1234". role="presentation": Screenreader sollen das Layout nicht als Datentabelle vorlesen. */
 export const facts = (rows: [string, string][]) =>
@@ -154,6 +167,9 @@ async function demo() {
     const html = orderConfirmation(brand, { number: '#AB12', customer: '<b>Ada</b> & Co', total: '42,00 €', url: 'https://example.com/orders/1?a=1&b=2' });
     assert.match(html, /Hallo &lt;b&gt;Ada&lt;\/b&gt; &amp; Co/);            // Kundeneingabe ist entschärft
     assert.match(html, /href="https:\/\/example\.com\/orders\/1\?a=1&amp;b=2"/);
+    assert.throws(() => button('javascript:alert(1)', 'x'), /Schema/);
+    assert.throws(() => button(' JaVaScRiPt:alert(1)', 'x'), /Schema/);
+    assert.throws(() => button('/orders/1', 'x'), /absoluter/);
     assert.match(html, /Musterweg 1, 12345 Musterstadt/);
     assert.doesNotMatch(html, /<style|<link|display:flex/);                    // nur Inline-Styles und Tabellen
 

@@ -11,7 +11,8 @@
 --            YourBrand: backend/migrations/001_baseline.sql
 -- Braucht:   PostgreSQL 13+ (gen_random_uuid), geprüft mit 16
 -- Starten:   createdb ref_gdpr && psql -v ON_ERROR_STOP=1 -d ref_gdpr -f soft-delete-und-pseudonymisierung.sql
--- Geprüft:   ja, am 2026-11-15 mit psql -v ON_ERROR_STOP=1 -d ref_12_db_soft_delete -f soft-delete-und-pseudonymisierung.sql
+-- Geprüft:   ja, am 2026-11-15 mit psql -v ON_ERROR_STOP=1 -d ref_12_db_soft_delete -f soft-delete-und-pseudonymisierung.sql;
+--            die Spalte token_hash (2026-11-22) ohne erneuten Lauf, kein PostgreSQL in der Prüfumgebung
 
 CREATE TABLE IF NOT EXISTS users (
     id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -25,10 +26,12 @@ CREATE TABLE IF NOT EXISTS profiles (
     nickname text NOT NULL,
     bio      text
 );
+-- Nur der SHA-256 des Tokens (hex), nie das Token selbst: wer einen DB-Dump hat, soll sich damit nicht
+-- anmelden können (siehe backend/auth/refresh-token-rotation-cookie).
 CREATE TABLE IF NOT EXISTS refresh_tokens (
-    id      bigserial PRIMARY KEY,
-    user_id uuid NOT NULL REFERENCES users(id),
-    token   text NOT NULL
+    id         bigserial PRIMARY KEY,
+    user_id    uuid NOT NULL REFERENCES users(id),
+    token_hash char(64) NOT NULL UNIQUE
 );
 CREATE TABLE IF NOT EXISTS sensitive_data (
     user_id uuid PRIMARY KEY REFERENCES users(id),
@@ -106,7 +109,7 @@ BEGIN
         (recent, 'recent@example.com', 'hash', now() - interval '5 days'),
         (active, 'active@example.com', 'hash', NULL);
     INSERT INTO profiles VALUES (due, 'anna', 'Bio');
-    INSERT INTO refresh_tokens (user_id, token) VALUES (due, 't1');
+    INSERT INTO refresh_tokens (user_id, token_hash) VALUES (due, encode(sha256('t1'), 'hex'));
     INSERT INTO sensitive_data VALUES (due, 'geheim');
     INSERT INTO consent_logs (user_id, document) VALUES (due, 'agb-v1');
 

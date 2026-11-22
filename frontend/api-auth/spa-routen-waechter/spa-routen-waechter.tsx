@@ -104,6 +104,21 @@ function moduleForPath(pathname: string): string | null {
 // 404-Seite auf. Die API antwortet für ein abgeschaltetes Modul ohnehin mit 404.
 const moduleOn = (modules: string[] | null, name: string): boolean => !modules || modules.includes(name)
 
+// Rücksprungziel nach dem Login: nur ein Pfad der eigenen App. Der URL-Parser löst auf wie beim
+// Navigieren, damit "//host", "/\host", "/<Tab>/host" und "https://…" auffallen; "/.//host" ergibt
+// den Pfad "//host". Gleiche Funktion samt Tests: safeNext in spa-routen-waechter.ts.
+const BASE = 'http://intern.invalid' // nur zum Auflösen, wird nie aufgerufen
+function safeNext(next: string | null, fallback = '/'): string {
+  if (!next) return fallback
+  try {
+    const url = new URL(next, BASE)
+    if (url.origin !== BASE || url.pathname.startsWith('//')) return fallback
+    return url.pathname + url.search + url.hash
+  } catch {
+    return fallback
+  }
+}
+
 function ModuleRoute() {
   const modules = useSession((state) => state.modules)
   const { pathname } = useLocation()
@@ -148,9 +163,8 @@ function Login() {
   function submit() {
     fakeBackend.loggedIn = true
     useSession.getState().signedIn({ name: 'Mia' })
-    const next = params.get('next') ?? '/'
     // Nur interne Ziele annehmen: "/x" ja, "//fremde.seite" und "https://…" nein.
-    void navigate(next.startsWith('/') && !next.startsWith('//') ? next : '/', { replace: true })
+    void navigate(safeNext(params.get('next')), { replace: true })
   }
   return (
     <div>

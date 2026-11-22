@@ -15,7 +15,7 @@
  * Starten:   node dynamischer-sql-filter-als-reine-funktion.ts                      (nur die reine Funktion)
  *            npm i pg && PGHOST=/var/run/postgresql PGDATABASE=ref_filter node dynamischer-sql-filter-als-reine-funktion.ts
  * Geprüft:   ja, am 2026-11-15 mit node dynamischer-sql-filter-als-reine-funktion.ts, ohne und mit PGDATABASE
- *            (PostgreSQL 16, pg 8), und tsc --noEmit --strict
+ *            (PostgreSQL 16, pg 8), und tsc --noEmit --strict; am 2026-11-22 ohne PGDATABASE und mit tsc.
  */
 import assert from 'node:assert/strict';
 
@@ -62,7 +62,10 @@ export function buildProductFilter(query: ListQuery): { where: string; params: u
   if (query.minPrice !== undefined) add((n) => `p.price_cents >= ${n}`, query.minPrice);
   if (query.maxPrice !== undefined) add((n) => `p.price_cents <= ${n}`, query.maxPrice);
   // Unbekannter sort-Wert (z. B. direkt aus der URL): auf den Standard fallen, nicht undefined ins SQL.
-  const orderBy = ORDER_BY[query.sort ?? 'newest'] ?? ORDER_BY.newest;
+  // Object.hasOwn statt `ORDER_BY[sort] ?? …`: sonst liefert sort=constructor oder toString eine geerbte
+  // Funktion, deren Quelltext dann im ORDER BY steht.
+  const sort = query.sort ?? 'newest';
+  const orderBy = Object.hasOwn(ORDER_BY, sort) ? ORDER_BY[sort] : ORDER_BY.newest;
   return { where: conditions.join(' AND '), params, orderBy };
 }
 
@@ -71,10 +74,17 @@ interface Db {
   query(sql: string, params?: unknown[]): Promise<{ rows: any[] }>;
 }
 
+/** Ganze Zahl in [min, max]; NaN, Brüche und fehlende Werte ergeben den Standard bzw. werden gekürzt. */
+export function clampInt(value: number | undefined, fallback: number, min: number, max: number): number {
+  const n = Number.isFinite(value) ? Math.trunc(value as number) : fallback;
+  return Math.min(Math.max(n, min), max);
+}
+
 export async function listProducts(db: Db, query: ListQuery) {
   const { where, params, orderBy } = buildProductFilter(query);
-  const limit = Math.min(query.limit ?? 24, 100);
-  const page = Math.max(query.page ?? 1, 1);
+  // limit=0 oder -5 aus der URL: LIMIT -5 ist ein SQL-Fehler, 0 eine leere Seite. Darum mindestens 1.
+  const limit = clampInt(query.limit, 24, 1, 100);
+  const page = clampInt(query.page, 1, 1, 10_000); // Obergrenze: OFFSET 10^9 zwingt die DB, alles zu lesen
   const [items, count, categories] = await Promise.all([
     db.query(
       `SELECT p.id, p.title, p.category, p.price_cents FROM products p
@@ -108,6 +118,10 @@ assert.equal(f.orderBy, 'p.price_cents ASC, p.id');
 // Böse Eingaben landen nur in params, nie im SQL-Text.
 const evil = buildProductFilter({ q: "'; DROP TABLE products; --", sort: 'id; DROP TABLE x' as Sort });
 assert.ok(!evil.where.includes('DROP') && !evil.orderBy.includes('DROP'));
+for (const inherited of ['constructor', 'toString', '__proto__']) {
+  assert.equal(buildProductFilter({ sort: inherited as Sort }).orderBy, 'p.created_at DESC, p.id');
+}
+assert.deepEqual([clampInt(0, 24, 1, 100), clampInt(-5, 24, 1, 100), clampInt(NaN, 24, 1, 100), clampInt(2.7, 24, 1, 100), clampInt(999, 24, 1, 100)], [1, 1, 24, 2, 100]);
 
 // ---- Demo 2: gegen PostgreSQL, wenn eine Datenbank angegeben ist -----------------------------
 if (process.env.PGDATABASE) {

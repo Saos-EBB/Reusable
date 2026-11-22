@@ -11,6 +11,8 @@
  *            4. redisOr() merkt sich den Fehler prozessweit und überspringt Redis danach 5 s lang,
  *               sonst kostet jeder Request während des Ausfalls einen vollen Timeout.
  *            5. Warnung höchstens alle 10 s loggen.
+ *            6. Ausnahme fail-closed: Routen mit @AuthRoute() zählen zusätzlich im Throttler "auth". Für ihn
+ *               sperrt der Wrapper bei Redis-Ausfall (429), statt durchzulassen.
  * Herkunft:  YourBrand: backend/src/common/redis/fail-open-throttler-storage.ts, redis-fail-open.ts,
  *            redis.module.ts, backend/src/app.module.ts (ThrottlerModule.forRootAsync)
  * Braucht:   @nestjs/common + core + platform-express 12.5, @nestjs/throttler 6.7, ioredis 6, reflect-metadata, rxjs;
@@ -19,18 +21,21 @@
  *            Minimalfassung, damit die Datei für sich läuft.
  * Starten:   tsc --experimentalDecorators --emitDecoratorMetadata --target es2022 --module commonjs --esModuleInterop --skipLibCheck --outDir out rate-limit-mit-redis.nestjs.ts
  *            node out/rate-limit-mit-redis.nestjs.js
- * Geprüft:   ja, am 2026-11-15 mit diesen Befehlen (tsc zusätzlich mit --strict)
+ * Geprüft:   ja, am 2026-11-15 mit diesen Befehlen (tsc zusätzlich mit --strict). Der fail-closed-Teil
+ *            (2026-11-22) nur mit tsc, kein redis-server in der Prüfumgebung.
  *
- * Wann NICHT fail-open: bei Login/Registrierung/Passwort-Reset kann "lieber gesperrt als ungeschützt" richtig
- * sein (siehe rate-limit-mit-redis.django.py, dort je Route wählbar).
+ * Wann NICHT fail-open: Login, Registrierung, Passwort-Reset, 2FA. Dort öffnet "ohne Limit" das Durchprobieren
+ * von Passwörtern, sobald jemand Redis lahmlegt. Darum hier @AuthRoute() + fail-closed
+ * (die Django-Fassung daneben wählt es ebenfalls je Route).
  */
 import 'reflect-metadata';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { Controller, Get, Logger, Module } from '@nestjs/common';
+import { Controller, Get, Logger, Module, SetMetadata } from '@nestjs/common';
+import type { ExecutionContext } from '@nestjs/common';
 import { APP_GUARD, NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { Throttle, ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import type { ThrottlerStorage } from '@nestjs/throttler';
 import { Redis } from 'ioredis';
 
@@ -71,16 +76,20 @@ export class RedisThrottlerStorage implements ThrottlerStorage {
 
 // ---- 3. Wrapper: ohne Redis kein Totalausfall ------------------------------------------------------
 const PASS: StorageRecord = { totalHits: 0, timeToExpire: 0, isBlocked: false, timeToBlockExpire: 0 };
+// fail-closed: blockiert, Retry-After = so lange, wie Redis übersprungen wird.
+const BLOCK: StorageRecord = { totalHits: 0, timeToExpire: SKIP_MS / 1000, isBlocked: true, timeToBlockExpire: SKIP_MS / 1000 };
 
 export class FailOpenThrottlerStorage implements ThrottlerStorage {
     private readonly logger = new Logger('Throttler');
     private lastWarn = 0;
 
-    constructor(private readonly inner: ThrottlerStorage) { }
+    /** failClosed: Namen der Throttler, die bei Redis-Ausfall sperren statt durchlassen. */
+    constructor(private readonly inner: ThrottlerStorage, private readonly failClosed: string[] = []) { }
 
     async increment(key: string, ttl: number, limit: number, blockDuration: number, throttlerName: string): Promise<StorageRecord> {
         const record = await redisOr<StorageRecord | null>(() => this.inner.increment(key, ttl, limit, blockDuration, throttlerName), null);
         if (record) return record;
+        if (this.failClosed.includes(throttlerName)) return BLOCK;
         // Nicht pro Request warnen: bei 1000 req/s wäre das Log sonst das nächste Problem.
         if (Date.now() - this.lastWarn > 10_000) {
             this.lastWarn = Date.now();
@@ -92,6 +101,11 @@ export class FailOpenThrottlerStorage implements ThrottlerStorage {
 
 // ---- 4. Verdrahtung --------------------------------------------------------------------------------
 const REDIS_CLIENT = 'REDIS_CLIENT';
+
+// Markiert Login & Co.: dort zählt zusätzlich der Throttler "auth" (strenger, fail-closed).
+const AUTH_ROUTE = 'rate-limit:auth-route';
+export const AuthRoute = () => SetMetadata(AUTH_ROUTE, true);
+const isAuthRoute = (ctx: ExecutionContext) => Reflect.getMetadata(AUTH_ROUTE, ctx.getHandler()) === true;
 const REDIS_PORT = Number(process.env.REDIS_PORT) || 6391;
 
 @Controller()
@@ -99,8 +113,8 @@ class DemoController {
     @Get('data')
     data() { return { ok: true }; }
 
-    // Strengeres Limit für eine einzelne Route, gleicher Speicher.
-    @Throttle({ default: { ttl: 60_000, limit: 2 } })
+    // Strengeres Limit (Throttler "auth") und fail-closed, gleicher Speicher.
+    @AuthRoute()
     @Get('login')
     login() { return { ok: true }; }
 }
@@ -121,13 +135,20 @@ class DemoController {
                 redis.on('error', () => { });
                 return {
                     throttlers: [{
+                        name: 'default',
                         ttl: 60_000,
                         limit: 5, // im Projekt 100 pro Minute und IP; hier klein für die Demo
                         // Fallstrick: Bei der Array-Form ("throttlers: [...]") muss skipIf IM einzelnen
                         // Throttler stehen. Ein skipIf daneben wird stillschweigend ignoriert.
                         skipIf: (ctx) => ctx.switchToHttp().getRequest().path === '/health',
+                    }, {
+                        // Jeder Throttler gilt für JEDE Route; dieser überspringt alles ohne @AuthRoute().
+                        name: 'auth',
+                        ttl: 60_000,
+                        limit: 2,
+                        skipIf: (ctx) => !isAuthRoute(ctx),
                     }],
-                    storage: new FailOpenThrottlerStorage(new RedisThrottlerStorage(redis)),
+                    storage: new FailOpenThrottlerStorage(new RedisThrottlerStorage(redis), ['auth']),
                 };
             },
         }),
@@ -165,7 +186,9 @@ async function demo() {
         for (let i = 0; i < 20; i++) assert.equal(await status('/data'), 200);
         const perRequest = (Date.now() - t0) / 20;
         assert.ok(perRequest < 50, `Redis wird übersprungen, kein Timeout pro Request (${perRequest} ms)`);
-        console.log(`ok: Limit greift mit Redis; ohne Redis fail-open, ${perRequest.toFixed(1)} ms pro Request`);
+        // Login dagegen fail-closed: ohne Redis kein unbegrenztes Durchprobieren.
+        assert.equal(await status('/login'), 429);
+        console.log(`ok: Limit greift mit Redis; ohne Redis fail-open (Login fail-closed), ${perRequest.toFixed(1)} ms pro Request`);
     } finally {
         redisServer.kill('SIGKILL');
         await app.close();

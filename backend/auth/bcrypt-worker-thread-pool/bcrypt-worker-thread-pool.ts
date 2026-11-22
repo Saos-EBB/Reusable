@@ -9,13 +9,16 @@
  *            2. hashPassword/comparePassword schicken einen Task an den Pool und geben ein Promise zurück.
  *            3. Im Worker laufen die *Sync-Varianten: der Worker-Thread blockiert, der Event-Loop nicht.
  *            4. Login: compare → wenn ok und needsRehash(hash) → neu hashen und speichern.
+ *            5. Passwörter über 72 Byte (UTF-8) werden abgelehnt: bcrypt liest nur die ersten 72 Byte, alles
+ *               dahinter wäre egal ("<72 Byte>A" und "<72 Byte>B" wären dasselbe Passwort).
  * Herkunft:  YourBrand: backend/src/common/bcrypt/bcrypt-pool.helper.ts, bcrypt.worker.ts,
  *            backend/src/modules/core/auth/auth.service.ts; Begründung in backend/docs/architecture.md
  *            (dort gemessen: Login-Grenze von ~20–30 auf ~70–90 Requests/s).
  * Braucht:   piscina 5, bcrypt 6 (geprüft mit Node 22.23).
  * Starten:   npm i piscina bcrypt && node bcrypt-worker-thread-pool.ts
  * Geprüft:   ja, am 2026-11-15 mit `node bcrypt-worker-thread-pool.ts` (piscina 5, bcrypt 6) und
- *            `tsc --noEmit --strict --target es2022 --module esnext --moduleResolution bundler --skipLibCheck --types node`
+ *            `tsc --noEmit --strict --target es2022 --module esnext --moduleResolution bundler --skipLibCheck --types node`.
+ *            Die 72-Byte-Prüfung (2026-11-22) ist nicht gelaufen (piscina/bcrypt fehlen in der Prüfumgebung).
  *
  * Hinweis zur Dateiform: Im Projekt sind es zwei Dateien (Pool-Helfer und Worker). Hier ist die Datei ihr
  * eigener Worker: piscina lädt sie im Worker-Thread noch einmal und ruft die exportierten Funktionen
@@ -64,11 +67,19 @@ function getPool(): Piscina {
     return pool;
 }
 
+// Bytes, nicht Zeichen: ein Emoji sind 4 Byte, ein Umlaut 2. Die Registrierung sollte dieselbe Grenze
+// vorher als Validierungsfehler melden (z. B. "höchstens 72 Byte" bzw. sicherheitshalber 64 Zeichen).
+export const MAX_PASSWORD_BYTES = 72;
+export const passwordTooLong = (password: string) => Buffer.byteLength(password, 'utf8') > MAX_PASSWORD_BYTES;
+
 export function hashPassword(password: string, rounds = BCRYPT_ROUNDS): Promise<string> {
+    if (passwordTooLong(password)) return Promise.reject(new RangeError('Passwort länger als 72 Byte'));
     return getPool().run({ password, rounds }, { name: 'hash' }); // name = exportierte Funktion im Worker
 }
 
 export function comparePassword(password: string, encrypted: string): Promise<boolean> {
+    // Zu lang kann nie das richtige sein (hashPassword nimmt es nicht an); spart außerdem den Worker.
+    if (passwordTooLong(password)) return Promise.resolve(false);
     return getPool().run({ password, encrypted }, { name: 'compare' });
 }
 
@@ -97,6 +108,10 @@ if (isMainThread) {
     assert.equal(await comparePassword('correct horse', fresh), true);
     assert.equal(await comparePassword('wrong', fresh), false);
     assert.equal(needsRehash(fresh), false);
+
+    // 72-Byte-Grenze: längere Passwörter werden abgelehnt statt still abgeschnitten.
+    await assert.rejects(hashPassword('ä'.repeat(37)), RangeError); // 74 Byte
+    assert.equal(await comparePassword('x'.repeat(72) + 'y', await hashPassword('x'.repeat(72))), false);
 
     // Alter Hash mit Stufe 12: Login klappt und hebt ihn auf die aktuelle Stufe.
     const user: User = { passwordHash: await hashPassword('correct horse', 12) };

@@ -24,6 +24,8 @@
  *   demselben Token bekamen sonst beide ein neues Paar.
  * - Wird ein schon widerrufenes Token noch einmal vorgelegt, werden alle Tokens des Users widerrufen:
  *   entweder wurde es gestohlen oder der Dieb war schneller. (Fehlte im Original.)
+ * - Widerrufene Zeilen NICHT löschen (weder beim Refresh noch im Aufräum-Job), solange sie nicht abgelaufen
+ *   sind: nur an ihnen erkennt der Server die Wiederverwendung. Aufräumen: DELETE … WHERE expires_at < now().
  */
 import { createHash, randomBytes } from 'node:crypto';
 import assert from 'node:assert/strict';
@@ -108,7 +110,10 @@ export class AuthService {
         // In SQL sind Prüfen und Widerrufen EINE Anweisung, sonst gewinnen zwei parallele Requests beide:
         //   UPDATE refresh_tokens SET is_revoked = true
         //    WHERE token_hash = $1 AND NOT is_revoked RETURNING user_id, expires_at
-        // (0 Zeilen zurück → unbekannt oder schon verbraucht.)
+        // 0 Zeilen zurück → unbekannt ODER schon verbraucht. Das UPDATE allein unterscheidet das nicht,
+        // darum dann ein zweites SELECT für die Wiederverwendungs-Erkennung (der if-Zweig oben):
+        //   SELECT user_id FROM refresh_tokens WHERE token_hash = $1 AND is_revoked
+        //   → Treffer: UPDATE refresh_tokens SET is_revoked = true WHERE user_id = $2, dann 401.
         row.revoked = true;
         if (row.expiresAt < this.now()) throw new AuthError('Token abgelaufen');
 

@@ -7,23 +7,28 @@ Wozu:      Live-Zustellung (Chat, Benachrichtigungen) ohne eigenes Token-System:
            Validierung, CSRF und Rate-Limits schon vorhanden sind.
 Ablauf:    1. ASGI-Einstieg: HTTP → Django, WebSocket → Origin-Prüfung → Session/Auth → Consumer.
            2. connect: anonym → schließen mit eigenem Code 4401; sonst Gruppe `user_<id>` betreten.
-           3. Der Client darf nur `{"type": "ping"}` senden und ein Thema abonnieren (mit Rechteprüfung).
-           4. Irgendein Code ruft `push_to_user(id, event, data)`; der Channel-Layer ruft `deliver` im Consumer.
+           3. Der Client darf nur `{"type": "ping"}` senden und ein Thema abonnieren (mit Rechteprüfung,
+              höchstens MAX_TOPICS pro Socket). topic_visible() ist ein Platzhalter und MUSS ersetzt werden.
+           4. Irgendein Code ruft `push_to_user(id, event, data)` bzw. `push_to_topic(...)`; der Channel-Layer
+              ruft `deliver` im Consumer.
            5. `deliver` liest vor JEDER Zustellung die Session neu. Ist sie beendet (Logout, Passwortwechsel,
-              gesperrtes Konto), wird der Socket geschlossen statt zugestellt.
+              gesperrtes Konto), wird der Socket geschlossen statt zugestellt. Bei Themen prüft `deliver`
+              auch das Leserecht neu; ist es weg, verlässt der Socket die Gruppe.
            6. disconnect: Gruppen verlassen, höchstens DISCARD_SLOTS gleichzeitig.
 Herkunft:  YourBrand.0.1: backend/chat/consumers.py, backend/config/asgi.py,
            backend/tests/asgi_helpers.py, backend/tests/test_chat_live.py, backend/tests/test_ws_disconnect.py
 Braucht:   Django 6.1, channels 4.3 (Produktion zusätzlich channels-redis und uvicorn). Die Demo nimmt den
            InMemoryChannelLayer und eine SQLite-Datei im Temp-Ordner.
 Starten:   pip install django channels && python websocket-server-auth-und-raeume.django.py
-Geprüft:   ja, am 2026-11-15 mit python websocket-server-auth-und-raeume.django.py (Python 3.13, Django 6.1.3, channels 4.3.2)
+Geprüft:   ja, am 2026-11-15 mit python websocket-server-auth-und-raeume.django.py (Python 3.13, Django 6.1.3, channels 4.3.2);
+           die Themen-Neuprüfung und MAX_TOPICS (2026-11-22) nur mit py_compile, kein Django in der Prüfumgebung.
 """
 
 import asyncio
 import json
 import logging
 import os
+import secrets
 import tempfile
 import weakref
 from importlib import import_module
@@ -34,7 +39,7 @@ from django.conf import settings
 # --- Nur für die Ein-Datei-Demo; im Projekt steht das in settings.py -------------------------------
 if not settings.configured:
     settings.configure(
-        SECRET_KEY="demo-secret-nur-fuer-das-beispiel",
+        SECRET_KEY=secrets.token_urlsafe(50),  # Demo: bei jedem Start neu; im Projekt aus der Umgebung
         ALLOWED_HOSTS=["localhost"],
         INSTALLED_APPS=[
             "django.contrib.auth", "django.contrib.contenttypes", "django.contrib.sessions", "channels",
@@ -70,6 +75,8 @@ CLOSE_NOT_ALLOWED = 4401
 # seine Gruppen und der Verbindungs-Pool des Redis-Channel-Layers läuft über. Darum höchstens so viele
 # gleichzeitig pro Prozess. Ein asyncio.Semaphore gehört zu einem Event-Loop, deshalb einer pro Loop.
 DISCARD_SLOTS = 200
+# Jedes Abo ist ein Gruppeneintrag im Channel-Layer. Ohne Obergrenze füllt ein Client Redis mit Abos.
+MAX_TOPICS = 50
 _discard_gates: "weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Semaphore]" = weakref.WeakKeyDictionary()
 
 
@@ -105,8 +112,10 @@ def session_still_valid(session_key: str | None) -> bool:
 
 @database_sync_to_async
 def topic_visible(user, topic_id: int) -> bool:
-    """Platzhalter für die echte Rechteprüfung (darf dieser User dieses Thema sehen?)."""
-    return topic_id < 100
+    """MUSS ERSETZT WERDEN: echte Rechteprüfung (darf dieser User dieses Thema sehen?), z. B.
+    Topic.objects.filter(pk=topic_id, members=user).exists(). Bewusst kein Standardwert, damit ein
+    vergessener Platzhalter nicht still alles freigibt."""
+    raise NotImplementedError("topic_visible() durch die echte Rechteprüfung ersetzen")
 
 
 class LiveConsumer(AsyncJsonWebsocketConsumer):
@@ -136,7 +145,9 @@ class LiveConsumer(AsyncJsonWebsocketConsumer):
             return
         if content.get("type") == "ping":
             await self.send_json({"type": "pong"})
-        elif content.get("subscribe") == "topic" and isinstance(content.get("id"), int):
+        elif content.get("subscribe") == "topic" and type(content.get("id")) is int:  # bool ist auch int
+            if len(self.topics) >= MAX_TOPICS:
+                return
             if await topic_visible(self.scope["user"], content["id"]):
                 group = f"topic_{content['id']}"
                 self.topics.add(group)
@@ -150,6 +161,13 @@ class LiveConsumer(AsyncJsonWebsocketConsumer):
         if not await session_still_valid(self.session_key):
             await self.close(code=CLOSE_NOT_ALLOWED)
             return
+        topic_id = event.get("topic")
+        if topic_id is not None and not await topic_visible(self.scope["user"], topic_id):
+            # Recht entzogen (aus dem Thema entfernt, Thema privat): Gruppe verlassen statt zustellen.
+            group = f"topic_{topic_id}"
+            self.topics.discard(group)
+            await self.channel_layer.group_discard(group, self.channel_name)
+            return
         await self.send_json({"type": event["event"], "data": event["data"]})
 
 
@@ -157,6 +175,13 @@ async def push_to_user(user_id: int, event: str, data: dict) -> None:
     """Aus Views/Services aufrufen (synchron: async_to_sync(push_to_user)(...)). Am besten in
     transaction.on_commit, sonst sieht der Empfänger etwas, das nach einem Rollback nie existiert hat."""
     await get_channel_layer().group_send(group_name(user_id), {"type": "deliver", "event": event, "data": data})
+
+
+async def push_to_topic(topic_id: int, event: str, data: dict) -> None:
+    """An alle Abonnenten eines Themas; `deliver` prüft das Leserecht pro Empfänger erneut."""
+    await get_channel_layer().group_send(
+        f"topic_{topic_id}", {"type": "deliver", "topic": topic_id, "event": event, "data": data}
+    )
 
 
 def build_application():
@@ -176,6 +201,13 @@ if __name__ == "__main__":
     from asgiref.testing import ApplicationCommunicator
     from django.contrib.auth import BACKEND_SESSION_KEY
     from django.core.management import call_command
+
+    # Nur Demo: Platzhalter ersetzen. Themen unter 100 sind sichtbar, Thema 7 nur bis zum Entzug.
+    revoked: set[int] = set()
+
+    @database_sync_to_async
+    def topic_visible(user, topic_id: int) -> bool:  # noqa: F811 - ersetzt den Platzhalter im Modul
+        return topic_id < 100 and topic_id not in revoked
 
     call_command("migrate", verbosity=0)
     User = get_user_model()
@@ -233,6 +265,13 @@ if __name__ == "__main__":
 
         await push_to_user(user.pk, "notification", {"text": "hallo"})
         assert await ws.recv() == {"type": "notification", "data": {"text": "hallo"}}
+
+        await push_to_topic(7, "post", {"n": 1})
+        assert await ws.recv() == {"type": "post", "data": {"n": 1}}
+        revoked.add(7)  # Leserecht entzogen: nichts mehr zustellen, Gruppe verlassen
+        await push_to_topic(7, "post", {"n": 2})
+        await push_to_user(user.pk, "notification", {"text": "nach entzug"})
+        assert await ws.recv() == {"type": "notification", "data": {"text": "nach entzug"}}
 
         # Passwortwechsel auf einem anderen Gerät: die nächste Zustellung schließt den Socket.
         await database_sync_to_async(change_password)()

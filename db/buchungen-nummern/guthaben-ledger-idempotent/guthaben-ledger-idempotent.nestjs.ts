@@ -5,14 +5,19 @@
  *            Abbuchungen das Konto nicht überziehen.
  * Ablauf:    1. Gutschrift: in einer Transaktion Journalzeile einfügen und Saldo per Upsert erhöhen.
  *            2. Der Unique-Index auf idempotency_key entscheidet über Duplikate: Fehler 23505 = schon gebucht.
- *            3. Abbuchung: Saldo-Zeile mit SELECT ... FOR UPDATE sperren, Deckung prüfen, abziehen, Journalzeile.
+ *            3. Abbuchung: Journalzeile (mit eigenem Idempotency-Key), Saldo-Zeile mit SELECT ... FOR UPDATE
+ *               sperren, Deckung prüfen, abziehen.
+ *            Beträge sind immer positive ganze Zahlen; das Vorzeichen setzt der Service (sonst ist eine
+ *            "Abbuchung" von -100 eine Gutschrift). Die DB prüft es per CHECK noch einmal.
  *            4. Kaufbestätigung: Zahlung beim Anbieter abfragen, Besitzer prüfen, Session-ID als Schlüssel nehmen.
  * Herkunft:  monorepo/backend/xxx: src/modules/(intern)/coin.service.ts, migrations/027_coin_idempotency_key.sql
  *            YourBrand: backend/src/modules/(intern)/coin.service.ts
  * Braucht:   PostgreSQL 16, npm-Paket pg 8 (im Original TypeORM: dataSource.transaction + manager.query,
  *            das SQL ist dasselbe). Hier ohne NestJS-Dekoratoren, damit die Datei allein läuft.
  * Starten:   npm i pg && PGHOST=/var/run/postgresql PGDATABASE=ref_ledger node guthaben-ledger-idempotent.nestjs.ts
- * Geprüft:   ja, am 2026-11-15 mit node guthaben-ledger-idempotent.nestjs.ts (PostgreSQL 16, pg 8) und tsc --noEmit --strict
+ * Geprüft:   ja, am 2026-11-15 mit node guthaben-ledger-idempotent.nestjs.ts (PostgreSQL 16, pg 8) und tsc --noEmit --strict.
+ *            Betragsprüfung, CHECK und Schlüssel bei der Abbuchung (2026-11-22) nur mit tsc, kein PostgreSQL
+ *            in der Prüfumgebung.
  */
 import assert from 'node:assert/strict';
 import pg from 'pg';
@@ -25,7 +30,7 @@ const SCHEMA = `
   CREATE TABLE IF NOT EXISTS coin_transactions (
     id bigserial PRIMARY KEY,
     user_id text NOT NULL,
-    amount integer NOT NULL,
+    amount integer NOT NULL CHECK (amount <> 0), -- positiv = Gutschrift, negativ = Abbuchung
     type text NOT NULL,
     idempotency_key text
   );
@@ -35,6 +40,13 @@ const SCHEMA = `
 `;
 
 export class InsufficientCoinsError extends Error {}
+
+/** Nur positive ganze Zahlen bis zur integer-Grenze. 0.5, -100, NaN oder "100" kommen gar nicht erst in die DB. */
+function assertAmount(amount: number): void {
+  if (!Number.isSafeInteger(amount) || amount <= 0 || amount > 2_147_483_647) {
+    throw new RangeError(`Ungültiger Betrag: ${amount}`);
+  }
+}
 
 export class CoinService {
   private readonly pool: pg.Pool;
@@ -60,6 +72,7 @@ export class CoinService {
 
   /** Gutschrift. Gibt false zurück, wenn der Schlüssel schon gebucht war. */
   async addCoins(userId: string, amount: number, type: string, idempotencyKey?: string): Promise<boolean> {
+    assertAmount(amount);
     try {
       await this.tx(async (c) => {
         // Journal zuerst: scheitert es am Unique-Index, ist am Saldo noch nichts passiert.
@@ -83,24 +96,38 @@ export class CoinService {
     }
   }
 
-  /** Abbuchung mit Zeilensperre. Wirft InsufficientCoinsError, wenn das Guthaben nicht reicht. */
-  async spendCoins(userId: string, amount: number, type: string): Promise<void> {
-    await this.tx(async (c) => {
-      // FOR UPDATE: eine zweite Abbuchung desselben Users wartet hier bis zum COMMIT der ersten
-      // und liest danach den verringerten Saldo. Ohne die Sperre läsen beide denselben Stand.
-      const { rows } = await c.query<{ balance: number }>(
-        `SELECT balance FROM user_coin_balance WHERE user_id = $1 FOR UPDATE`,
-        [userId],
-      );
-      const current = rows[0]?.balance ?? 0;
-      if (current < amount) throw new InsufficientCoinsError('Nicht genug Coins');
-      await c.query(`UPDATE user_coin_balance SET balance = balance - $1 WHERE user_id = $2`, [amount, userId]);
-      await c.query(`INSERT INTO coin_transactions (user_id, amount, type) VALUES ($1, $2, $3)`, [
-        userId,
-        -amount,
-        type,
-      ]);
-    });
+  /**
+   * Abbuchung mit Zeilensperre. Wirft InsufficientCoinsError, wenn das Guthaben nicht reicht.
+   * Gibt false zurück, wenn der Schlüssel schon gebucht war. Für alles, was ein Client auslöst
+   * (Kauf-Knopf, Retry nach Timeout), einen Schlüssel mitgeben, z. B. `spend:<request-id>`.
+   */
+  async spendCoins(userId: string, amount: number, type: string, idempotencyKey?: string): Promise<boolean> {
+    assertAmount(amount);
+    try {
+      await this.tx(async (c) => {
+        // Journal zuerst: eine gleichzeitige Wiederholung mit demselben Schlüssel wartet am Unique-Index
+        // und bekommt danach 23505, statt am Saldo "nicht genug" zu melden.
+        await c.query(`INSERT INTO coin_transactions (user_id, amount, type, idempotency_key) VALUES ($1, $2, $3, $4)`, [
+          userId,
+          -amount,
+          type,
+          idempotencyKey ?? null,
+        ]);
+        // FOR UPDATE: eine zweite Abbuchung desselben Users wartet hier bis zum COMMIT der ersten
+        // und liest danach den verringerten Saldo. Ohne die Sperre läsen beide denselben Stand.
+        const { rows } = await c.query<{ balance: number }>(
+          `SELECT balance FROM user_coin_balance WHERE user_id = $1 FOR UPDATE`,
+          [userId],
+        );
+        const current = rows[0]?.balance ?? 0;
+        if (current < amount) throw new InsufficientCoinsError('Nicht genug Coins'); // ROLLBACK nimmt das Journal mit
+        await c.query(`UPDATE user_coin_balance SET balance = balance - $1 WHERE user_id = $2`, [amount, userId]);
+      });
+      return true;
+    } catch (err) {
+      if (idempotencyKey && (err as { code?: string }).code === '23505') return false;
+      throw err;
+    }
   }
 
   /**
@@ -151,9 +178,20 @@ try {
   assert.ok(rejected.reason instanceof InsufficientCoinsError);
   assert.equal(await coins.getBalance('u1'), 40);
 
+  // Abbuchung mit Schlüssel zweimal: nur einmal abgezogen.
+  assert.equal(await coins.spendCoins('u1', 10, 'spend', 'spend:req-1'), true);
+  assert.equal(await coins.spendCoins('u1', 10, 'spend', 'spend:req-1'), false);
+  assert.equal(await coins.getBalance('u1'), 30);
+
+  // Negative, gebrochene und Null-Beträge: abgelehnt, bevor die DB sie sieht.
+  for (const bad of [-100, 0, 0.5, Number.NaN]) {
+    await assert.rejects(coins.spendCoins('u1', bad, 'spend'), RangeError);
+    await assert.rejects(coins.addCoins('u1', bad, 'gift'), RangeError);
+  }
+
   // Invariante: Saldo = Summe des Journals.
   const { rows } = await pool.query(`SELECT sum(amount)::int AS s FROM coin_transactions WHERE user_id = 'u1'`);
-  assert.equal(rows[0].s, 40);
+  assert.equal(rows[0].s, 30);
   console.log('ok');
 } finally {
   await pool.end();

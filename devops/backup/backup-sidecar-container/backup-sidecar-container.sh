@@ -5,31 +5,39 @@
 #            Image: ein Container aus dem Postgres-Image (bringt pg_dump in der passenden Version mit) führt
 #            dieses Skript als Endlosschleife aus.
 # Ablauf:    1. Sekunden bis zur nächsten Laufzeit (BACKUP_TIME, Standard 03:00) selbst ausrechnen, `sleep`.
-#            2. `pg_dump -Fc` in eine .tmp-Datei, erst bei Erfolg umbenennen.
-#            3. Upload-Verzeichnis als tar.gz, ebenfalls über .tmp.
+#            2. `pg_dump -Fc | age -r <öffentlicher Schlüssel>` in eine .tmp-Datei, erst bei Erfolg umbenennen.
+#            3. Upload-Verzeichnis als tar.gz, ebenso verschlüsselt und über .tmp.
 #            4. Alles löschen, was älter als KEEP_DAYS Tage ist.
 #            5. Von vorn.
+#            Alle Dateien mit umask 077 (nur der Besitzer liest). Ohne BACKUP_AGE_RECIPIENT startet das Skript
+#            nicht, außer BACKUP_UNENCRYPTED=1 ist ausdrücklich gesetzt.
 # Herkunft:  shop00: deploy/backup.sh (Einbindung: deploy/compose.yml, Wiederherstellung: docs/deploy.md)
-# Braucht:   POSIX-sh, pg_dump (geprüft mit PostgreSQL 16), tar, find. Env: DB_HOST, POSTGRES_USER, POSTGRES_DB,
-#            PGPASSWORD (liest pg_dump selbst), TZ. Einbindung siehe backup-sidecar-container.yml.
+# Braucht:   POSIX-sh, pg_dump (geprüft mit PostgreSQL 16), tar, find, age (https://age-encryption.org; Alpine:
+#            `apk add age`). Env: DB_HOST, POSTGRES_USER, POSTGRES_DB, PGPASSWORD (liest pg_dump selbst), TZ,
+#            BACKUP_AGE_RECIPIENT (age1…, öffentlicher Schlüssel). Einbindung siehe backup-sidecar-container.yml.
 # Starten:   im Container als entrypoint: /bin/sh /backup.sh
 #            einmal sofort (Test, vor einem Update):  BACKUP_ONCE=1 sh backup-sidecar-container.sh
 # Geprüft:   ja, am 2026-11-15 mit `BACKUP_ONCE=1 sh backup-sidecar-container.sh` (dash) gegen lokales
 #            PostgreSQL 16 samt pg_restore des Dumps, und mit `SELFTEST=1 sh backup-sidecar-container.sh`
 #            (Zeitrechnung). Die Endlosschleife im Container selbst lief nicht (kein Docker-Daemon).
+#            Die Verschlüsselung (2026-11-22) nur mit Attrappen für pg_dump und age (sh = bash im POSIX-Modus).
+#
+# Schlüssel: einmal auf dem EIGENEN Rechner `age-keygen -o backup-key.txt`; nur die Zeile "public key: age1…"
+# kommt als BACKUP_AGE_RECIPIENT auf den Server. Wer den Server übernimmt, kann alte Sicherungen nicht lesen.
 #
 # Wiederherstellen (gehört zu jedem Backup dazu, sonst ist es nur eine Hoffnung):
-#   docker compose exec -T db pg_restore -U app -d app --clean --if-exists < backups/db-2026-11-01.dump
-#   docker compose run --rm -v "$PWD/backups:/b" backup sh -c 'tar -xzf /b/files-2026-11-01.tar.gz -C /uploads'
+#   age -d -i backup-key.txt db-2026-11-01.dump.age | docker compose exec -T db pg_restore -U app -d app --clean --if-exists
+#   age -d -i backup-key.txt files-2026-11-01.tar.gz.age | docker compose run --rm -T backup tar -xzf - -C /uploads
 #   (für den zweiten Befehl das Upload-Volume ohne :ro einhängen)
 #
 # Was dieses Skript NICHT löst:
 #   - Die Sicherungen liegen auf demselben Server. Regelmäßig wegkopieren, z. B. vom eigenen Rechner:
-#     rsync -a server.example.com:app/backups/ ~/app-backups/
+#     rsync -a server.example.com:/srv/backups/app/ ~/app-backups/
 #   - Schlüssel, mit denen Felder in der DB verschlüsselt sind (APP_ENCRYPTION_KEY o. ä.), stehen nicht im Dump.
 #     Ohne sie sind diese Felder verloren. Den Schlüssel getrennt und sicher aufbewahren.
 
 set -eu
+umask 077 # Dumps enthalten alles (Passwort-Hashes, Kundendaten): nur für den Besitzer lesbar
 
 BACKUP_DIR="${BACKUP_DIR:-/backups}"
 UPLOAD_DIR="${UPLOAD_DIR:-/uploads}"
@@ -57,29 +65,46 @@ now_seconds_of_day() {
     echo $(( ${h:-0} * 3600 + ${m:-0} * 60 + ${s:-0} ))
 }
 
+# Verschlüsseln mit dem öffentlichen Schlüssel; der private liegt nicht auf dem Server.
+if [ -n "${BACKUP_AGE_RECIPIENT:-}" ]; then
+    SUFFIX=.age
+    encrypt() { age -r "$BACKUP_AGE_RECIPIENT"; }
+elif [ "${BACKUP_UNENCRYPTED:-}" = 1 ]; then
+    SUFFIX=
+    encrypt() { cat; }
+elif [ "${SELFTEST:-}" != 1 ]; then
+    echo "FEHLER: BACKUP_AGE_RECIPIENT fehlt (oder BACKUP_UNENCRYPTED=1 ausdrücklich setzen)" >&2; exit 1
+fi
+
+# save <zieldatei> <befehl…>: Befehl | encrypt > .tmp, erst bei Erfolg umbenennen. Bricht der Befehl ab,
+# bleibt keine halbe Datei liegen, die wie ein Backup aussieht. POSIX-sh kennt kein pipefail: den Erfolg
+# des ersten Befehls darum über eine Merker-Datei prüfen, sonst zählt nur der Exit-Code von age.
+save() {
+    target=$1; shift
+    flag="$target.ok"
+    rm -f "$flag"
+    if { "$@" && : > "$flag"; } | encrypt > "$target.tmp" && [ -f "$flag" ]; then
+        mv "$target.tmp" "$target"; rm -f "$flag"; return 0
+    fi
+    rm -f "$target.tmp" "$flag"; return 1
+}
+
 run_backup() {
     stamp=$(date +%Y-%m-%d)
     ok=0
     # -Fc = komprimiertes Custom-Format: pg_restore kann daraus einzelne Tabellen holen und --clean benutzen.
-    # Erst in .tmp schreiben: bricht pg_dump ab, bleibt keine halbe Datei liegen, die wie ein Backup aussieht.
     # `if` statt nacktem Befehl, weil `set -e` sonst die ganze Schleife beendet und die Dateien nie gesichert werden.
-    if pg_dump -h "$DB_HOST" -U "$POSTGRES_USER" -Fc "$POSTGRES_DB" > "$BACKUP_DIR/db-$stamp.dump.tmp"; then
-        mv "$BACKUP_DIR/db-$stamp.dump.tmp" "$BACKUP_DIR/db-$stamp.dump"
-    else
-        rm -f "$BACKUP_DIR/db-$stamp.dump.tmp"; ok=1
-        echo "FEHLER: pg_dump fehlgeschlagen" >&2
+    if ! save "$BACKUP_DIR/db-$stamp.dump$SUFFIX" pg_dump -h "$DB_HOST" -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"; then
+        ok=1; echo "FEHLER: pg_dump fehlgeschlagen" >&2
     fi
     # -C wechselt ins Verzeichnis, damit das Archiv relative Pfade enthält und überall entpackt werden kann.
-    if tar -czf "$BACKUP_DIR/files-$stamp.tar.gz.tmp" -C "$UPLOAD_DIR" .; then
-        mv "$BACKUP_DIR/files-$stamp.tar.gz.tmp" "$BACKUP_DIR/files-$stamp.tar.gz"
-    else
-        rm -f "$BACKUP_DIR/files-$stamp.tar.gz.tmp"; ok=1
-        echo "FEHLER: tar fehlgeschlagen" >&2
+    if ! save "$BACKUP_DIR/files-$stamp.tar.gz$SUFFIX" tar -czf - -C "$UPLOAD_DIR" .; then
+        ok=1; echo "FEHLER: tar fehlgeschlagen" >&2
     fi
     # Nur aufräumen, wenn die neue Sicherung da ist. Sonst löscht ein dauerhaft kaputtes Backup
     # nach KEEP_DAYS Tagen still die letzte brauchbare Sicherung.
     if [ "$ok" -eq 0 ]; then
-        find "$BACKUP_DIR" -type f \( -name 'db-*.dump' -o -name 'files-*.tar.gz' \) -mtime +"$KEEP_DAYS" -delete
+        find "$BACKUP_DIR" -type f \( -name 'db-*.dump*' -o -name 'files-*.tar.gz*' \) ! -name '*.tmp' -mtime +"$KEEP_DAYS" -delete
         echo "Sicherung $stamp fertig"
     fi
     return "$ok"

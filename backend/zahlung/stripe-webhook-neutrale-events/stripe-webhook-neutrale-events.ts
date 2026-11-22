@@ -6,7 +6,8 @@
  *            `refunded`, `dispute_opened`, `dispute_closed`). Fachmodule (Shop, Abo, …) melden sich für ihre
  *            Art (`metadata.kind`) an und sehen nie ein Stripe-Objekt. Anbieterwechsel oder Testattrappe
  *            betreffen dann nur diese eine Datei.
- * Ablauf:    1. Body ROH (als Bytes) lesen und die Signatur darüber prüfen. Falsch -> 400.
+ * Ablauf:    1. Body ROH (als Bytes) lesen und die Signatur darüber prüfen. Falsch -> 400. Passt `livemode`
+ *               des Events nicht zum Schlüssel (Testevent an Live-Shop oder umgekehrt) -> ebenfalls 400.
  *            2. `toPaymentEvent(lookups, event)`: reine Übersetzung. Was fehlt (Metadaten an Charges und
  *               Disputes), über ein schmales `StripeLookups`-Interface nachschlagen. Unbekannter Typ -> null.
  *            3. Empfänger über `metadata.kind` suchen und aufrufen.
@@ -17,7 +18,7 @@
  *            YourBrand: backend/src/modules/core/payment/payment-events.ts, payment.controller.ts, payment.service.ts
  * Braucht:   nichts für die Demo (Node 22, node:http, node:crypto). Im Original: stripe, NestJS, @nestjs/throttler.
  * Starten:   node stripe-webhook-neutrale-events.ts
- * Geprüft:   ja, am 2026-11-15 mit node stripe-webhook-neutrale-events.ts und tsc --noEmit --strict
+ * Geprüft:   ja, am 2026-11-22 mit node stripe-webhook-neutrale-events.ts und tsc --noEmit --strict
  *            (Signaturprüfung hier von Hand nach Stripes dokumentiertem Schema; `stripe.webhooks.constructEvent`
  *            und die NestJS-Stellen aus den Kommentaren sind nicht ausgeführt)
  *
@@ -28,6 +29,7 @@
  *     let event;
  *     try { event = stripe.webhooks.constructEvent(req.rawBody, sig, process.env.STRIPE_WEBHOOK_SECRET); }
  *     catch (err) { throw new BadRequestException(`Webhook-Fehler: ${err.message}`); }
+ *     if (event.livemode !== isLiveKey(process.env.STRIPE_SECRET_KEY)) throw new BadRequestException('livemode');
  *     …
  *   }
  *   - Ohne Raw-Body scheitert die Prüfung IMMER: der JSON-Parser hat den Body schon geparst, und neu
@@ -45,7 +47,8 @@ import assert from "node:assert/strict";
 type Base = { paymentIntentId: string | null; metadata: Record<string, string> };
 export type PaymentEvent =
   // Betrag reserviert (manual capture), mit dem, was Risiko-Regeln und Rechnung brauchen
-  | (Base & { type: "authorized"; amountCents: number; risk: { level: string | null }; billing: { name: string | null; email: string | null } })
+  // currency: der Empfänger vergleicht Betrag UND Währung mit der Bestellung (4200 JPY sind keine 42 €).
+  | (Base & { type: "authorized"; amountCents: number; currency: string; risk: { level: string | null }; billing: { name: string | null; email: string | null } })
   // Reservierung aufgehoben (von uns oder von Stripe nach Ablauf)
   | (Base & { type: "canceled" })
   // Kasse nie abgeschlossen
@@ -92,6 +95,7 @@ export async function toPaymentEvent(
       out = {
         type: "authorized", paymentIntentId: obj.id, metadata,
         amountCents: obj.amount_capturable ?? obj.amount,
+        currency: String(obj.currency ?? "").toLowerCase(),
         risk: { level: charge?.outcome?.risk_level ?? null },
         billing: { name: charge?.billing_details?.name ?? null, email: charge?.billing_details?.email ?? null },
       };
@@ -178,7 +182,10 @@ export function sign(rawBody: string, secret: string, t = Math.floor(Date.now() 
 }
 
 // ---------------------------------------------------------------- Webhook-Route
-export function webhookServer(secret: string, lookups: StripeLookups, bus: PaymentEventBus) {
+/** Aus dem API-Schlüssel ableiten, nicht aus einer eigenen Variable: dann können sie nicht auseinanderlaufen. */
+export const isLiveKey = (apiKey: string) => apiKey.startsWith("sk_live_") || apiKey.startsWith("rk_live_");
+
+export function webhookServer(secret: string, lookups: StripeLookups, bus: PaymentEventBus, livemode: boolean) {
   return createServer(async (req, res) => {
     const reply = (status: number, body: object) => res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));
     // Roh einsammeln, nichts parsen, bevor die Signatur stimmt.
@@ -190,6 +197,9 @@ export function webhookServer(secret: string, lookups: StripeLookups, bus: Payme
     }
     try {
       const event = JSON.parse(rawBody.toString("utf8"));
+      // Testzahlungen (Karte 4242…) dürfen im Live-Shop keine Bestellung freischalten. Passiert, wenn das
+      // Webhook-Secret des Testmodus in Produktion steht. 400 statt 200, damit es im Dashboard auffällt.
+      if (event.livemode !== livemode) return reply(400, { message: "Webhook-Fehler: livemode passt nicht zum Schlüssel" });
       const forModule = await toPaymentEvent(lookups, event);
       // "Kennen wir nicht" ist ein Erfolg. Ein Fehlercode würde Stripe zum Wiederholen bringen und den
       // Endpunkt nach Tagen voller Fehlschläge abschalten.
@@ -212,14 +222,14 @@ async function demo(): Promise<void> {
     paymentIntents: { retrieve: async (id) => ({ id, metadata: id === "pi_shop" ? { kind: "shop", orderId: "o1" } : {} }) },
     refunds: { list: async () => ({ data: [{ id: "re_1", amount: 500, status: "succeeded" }, { id: "re_2", amount: 100, status: "failed" }] }) },
   };
-  const ev = (type: string, object: Obj) => ({ type, data: { object } });
+  const ev = (type: string, object: Obj, livemode = false) => ({ type, livemode, data: { object } });
 
   // --- reine Übersetzung
   const auth = await toPaymentEvent(lookups, ev("payment_intent.amount_capturable_updated",
-    { id: "pi_shop", amount: 4200, amount_capturable: 4200, latest_charge: "ch_1", metadata: { kind: "shop", orderId: "o1" } }));
+    { id: "pi_shop", amount: 4200, amount_capturable: 4200, currency: "EUR", latest_charge: "ch_1", metadata: { kind: "shop", orderId: "o1" } }));
   assert.equal(auth?.kind, "shop");
   assert.deepEqual(auth?.event, {
-    type: "authorized", paymentIntentId: "pi_shop", metadata: { kind: "shop", orderId: "o1" }, amountCents: 4200,
+    type: "authorized", paymentIntentId: "pi_shop", metadata: { kind: "shop", orderId: "o1" }, amountCents: 4200, currency: "eur",
     risk: { level: "normal" }, billing: { name: "Erika Muster", email: "erika@example.com" },
   });
   // Charge ohne eigene Metadaten, payment_intent einmal als ID und einmal als Objekt.
@@ -252,7 +262,8 @@ async function demo(): Promise<void> {
     if (failOnce) { failOnce = false; throw new Error("DB gerade nicht erreichbar"); }
     received.push(e);
   });
-  const server = webhookServer(secret, lookups, bus);
+  assert.equal(isLiveKey("sk_test_123"), false);
+  const server = webhookServer(secret, lookups, bus, isLiveKey("sk_test_placeholder"));
   await new Promise<void>((r) => server.listen(0, "127.0.0.1", r));
   const addr = server.address();
   assert(addr && typeof addr === "object");
@@ -264,6 +275,8 @@ async function demo(): Promise<void> {
   console.error = () => {};
   try {
     assert.equal((await post(body, "t=1,v1=00")).status, 400);
+    const live = JSON.stringify(ev("payment_intent.canceled", { id: "pi_shop", metadata: { kind: "shop", orderId: "o1" } }, true));
+    assert.equal((await post(live)).status, 400, "Live-Event an Test-Schlüssel");
     assert.equal((await post(body)).status, 500, "Empfänger wirft -> Stripe stellt erneut zu");
     assert.deepEqual(await post(body), { status: 200, body: { received: true } }); // die erneute Zustellung
     assert.deepEqual(received.map((e) => e.type), ["canceled"]);
