@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-22 — fix(auth): kleine Härtungen in Token-, Passwort- und Mail-Snippets
+**Was:** Audit 🟡: Gast-Token mit Ablauf (90 Tage) und Hinweis auf `no-referrer`/`replaceState`; Refresh-Rotation erklärt die zweite Abfrage für die Wiederverwendungs-Erkennung; bcrypt lehnt Passwörter > 72 Byte ab (wurden still abgeschnitten); Mail-`button()` nur absolute https/http/mailto-Links.
+**Nicht gebaut:** bcrypt-Snippet nicht gelaufen (kein bcrypt lokal).
+
 ## 2026-11-22 — fix(db): Ledger nimmt nur positive ganze Beträge, Ausgeben idempotent
 **Was:** Audit 🟠: `spendCoins(u, -500)` schrieb 500 gut, kein Idempotency-Key beim Ausgeben. Jetzt `assertAmount` (sichere positive Ganzzahl bis 2^31−1), `spendCoins(…, idempotencyKey)`, Schema `CHECK (amount <> 0)`.
 **Nicht gebaut:** nicht gegen Postgres gelaufen.
