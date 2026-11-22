@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-22 — fix(echtzeit): Socket.IO-Adapter nimmt die User-ID aus dem JWT
+**Was:** Audit 🔴: `socket.join('user:' + handshake.auth.userId)` – jeder Client konnte sich als beliebiger Nutzer ausgeben und dessen Benachrichtigungen lesen. Jetzt `io.use()` mit HS256-Prüfung, Raum nur aus `socket.data.userId`; Demo prüft, dass ein gefälschtes `auth.userId` abgewiesen wird.
+**Nicht gebaut:** nicht gegen Redis gelaufen.
+
 ## 2026-11-22 — fix(echtzeit): Chat-Gateway prüft Sperren, Ablauf, Mitgliedschaft und drosselt
 **Was:** Audit 🔴: Nur das JWT beim Verbinden wurde geprüft; Sperre fehlte (nur Kommentar), Sockets wurden nie getrennt, Entfernte bekamen weiter `new_message`, kein Rate-Limit, JWT-Secret hart im Code. Jetzt: Status-Check beim Handshake, pro Event ID-Regex + `exp` + Token-Bucket (10/5 s) + Mitgliedschaft, `disconnectUser`/`removeMember` mit `socketsLeave`, Secret per `registerAsync` (≥ 32 Zeichen). Django-Variante: `topic_visible` wirft `NotImplementedError` (Platzhalter), Rechte in `deliver` neu geprüft, max. 50 Topics.
 **Nicht gebaut:** Django-Variante nur `py_compile`.
