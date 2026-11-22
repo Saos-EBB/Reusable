@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-22 — fix(db): Sortier-Lookup ohne Prototyp-Schlüssel, Refresh-Token gehasht
+**Was:** Audit 🟡: `ORDER_BY[sort]` mit `__proto__` gab 500, negatives `limit` ebenso → `Object.hasOwn` und `clampInt`. `refresh_tokens` im Pseudonymisierungs-Schema speichert `token_hash` statt Klartext.
+**Nicht gebaut:** SQL nicht gelaufen.
+
 ## 2026-11-22 — fix(lastschutz): Login fail-closed, Mail-Limit pro Empfänger, Ports lokal
 **Was:** Audit 🟡: Rate-Limit war bei Redis-Ausfall überall offen, auch beim Login → `@AuthRoute()` mit eigenem Throttler, der dann 429 liefert. Öffentliches Formular: höchstens 3 Bestätigungen pro Empfänger und Tag. `routenklassen-schotten` und `compose-web-ws-jobs-tools` binden auf 127.0.0.1 (sonst fälschbares X-Forwarded-For an Caddy vorbei).
 **Nicht gebaut:** Empfänger-Limit nur im Speicher (Redis-Hinweis).
