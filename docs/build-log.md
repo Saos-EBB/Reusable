@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-22 — fix(db): Ledger nimmt nur positive ganze Beträge, Ausgeben idempotent
+**Was:** Audit 🟠: `spendCoins(u, -500)` schrieb 500 gut, kein Idempotency-Key beim Ausgeben. Jetzt `assertAmount` (sichere positive Ganzzahl bis 2^31−1), `spendCoins(…, idempotencyKey)`, Schema `CHECK (amount <> 0)`.
+**Nicht gebaut:** nicht gegen Postgres gelaufen.
+
 ## 2026-11-22 — fix(devops): Dockerfile endet mit prod, .dockerignore, Backups verschlüsselt
 **Was:** Audit 🟠: Letztes Ziel war `dev` (root, `COPY . .` samt `.env`), keine `.dockerignore`, Backups unverschlüsselt im Projektordner. Jetzt build → dev → prod, `Dockerfile.dev-und-prod.dockerignore`, Backups mit `umask 077`, age-Verschlüsselung (ohne Empfänger Abbruch), Zielordner außerhalb des Projekts.
 **Nicht gebaut:** Sidecar lädt `age` beim Start per `apk add` (braucht Netz).
