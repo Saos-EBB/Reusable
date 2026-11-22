@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-22 — fix(echtzeit): Chat-Gateway prüft Sperren, Ablauf, Mitgliedschaft und drosselt
+**Was:** Audit 🔴: Nur das JWT beim Verbinden wurde geprüft; Sperre fehlte (nur Kommentar), Sockets wurden nie getrennt, Entfernte bekamen weiter `new_message`, kein Rate-Limit, JWT-Secret hart im Code. Jetzt: Status-Check beim Handshake, pro Event ID-Regex + `exp` + Token-Bucket (10/5 s) + Mitgliedschaft, `disconnectUser`/`removeMember` mit `socketsLeave`, Secret per `registerAsync` (≥ 32 Zeichen). Django-Variante: `topic_visible` wirft `NotImplementedError` (Platzhalter), Rechte in `deliver` neu geprüft, max. 50 Topics.
+**Nicht gebaut:** Django-Variante nur `py_compile`.
+
 ## 2026-11-22 — fix(devops): Mandanten-Stacks ohne Superuser und MinIO-Root
 **Was:** Audit 🔴: Jede Mandanten-API lief mit dem Postgres-Superuser und den MinIO-Root-Zugangsdaten – eine Lücke bei einem Mandanten öffnete alle Datenbanken und Buckets, RLS war umgangen. Jetzt `tenant_${TENANT_SLUG}` mit eigenem Passwort und ein Bucket-gebundener MinIO-Nutzer, Admin-Zugang nur im `init`-Container. Ports auf `127.0.0.1`, MinIO-Images auf RELEASE-Tags. Das .sh erzeugt die neuen Passwörter. `compose config -q` für beide Dokumente grün.
 **Nicht gebaut:** Die Standard-API in Dokument 1 nutzt weiter `DB_USER` (Admin); Image-Tags nicht gegen Docker Hub bestätigt.
