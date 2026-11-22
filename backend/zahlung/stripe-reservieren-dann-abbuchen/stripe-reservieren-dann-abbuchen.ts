@@ -10,8 +10,11 @@
  *               speichern, DANN die Checkout-Session mit `capture_method: 'manual'` und
  *               `metadata { kind, orderId }` öffnen. Scheitert das: Bestellung `cancelled`, Fehler ins Protokoll, 503.
  *            2. Webhook "reserviert" (`payment_intent.amount_capturable_updated`): über `metadata.orderId` zuordnen,
- *               reservierten Betrag mit `total_cents` vergleichen. Unauffällig -> `authorized`, auffällig -> `held`.
- *            3. Annahme (System bei `authorized`, Mensch bei `held`): `capture`, dann Status `approved`.
+ *               reservierten Betrag und Währung mit der Bestellung vergleichen. Unauffällig -> `authorized`,
+ *               auffällig -> `held`.
+ *            3. Annahme (System bei `authorized`, Mensch bei `held`): Bestand sperren und abziehen (alles oder
+ *               nichts), DANN `capture`, dann Status `approved`. Bestand fehlt -> `held` (out_of_stock), kein capture.
+ *               Scheitert das capture, wird der Bestand zurückgebucht.
  *            4. Ablehnen oder Frist abgelaufen: `cancel`, dann Status `rejected` bzw. `expired`.
  * Herkunft:  shop00: backend/src/modules/core/payment/payment-gateway.provider.ts,
  *            backend/src/modules/core/shop/shop-checkout.service.ts, shop-intake.service.ts,
@@ -20,7 +23,7 @@
  * Braucht:   nichts für die Demo (Node 22; Zahlungsanbieter und Bestell-Tabelle als Attrappen im Speicher).
  *            Im Original: stripe, PostgreSQL, NestJS.
  * Starten:   node stripe-reservieren-dann-abbuchen.ts
- * Geprüft:   ja, am 2026-11-15 mit node stripe-reservieren-dann-abbuchen.ts und tsc --noEmit --strict
+ * Geprüft:   ja, am 2026-11-22 mit node stripe-reservieren-dann-abbuchen.ts und tsc --noEmit --strict
  *            (kein echter Stripe-Aufruf; die Stripe-Parameter unten stehen nur im Kommentar)
  *
  *   pending ──reserviert──> authorized ──capture──> approved
@@ -50,6 +53,9 @@
  *     und Stripe schickt `payment_intent.canceled`. Deshalb die Entscheidungsfrist (`decide_by`) deutlich kürzer.
  *   - Nicht jede Zahlungsart kann reservieren. Im Checkout nur solche anbieten, die es können (Karten).
  *   - Der Client schickt nur Produkt-IDs und Mengen. Preise, Titel und Versand kommen aus der DB.
+ *   - Die Bestandsprüfung im Checkout ist nur ein Vorab-Blick: zwischen Checkout und Annahme kauft ein anderer
+ *     Kunde das Einzelstück. Verbindlich ist erst takeStock() vor dem capture (SQL siehe
+ *     db/sperren-nebenlaeufigkeit/bestand-abziehen-mit-cte-und-sperre, hier mit "zu wenig -> nichts abziehen").
  */
 
 import assert from "node:assert/strict";
@@ -87,20 +93,31 @@ export interface PaymentGateway {
 }
 
 export type Status = "pending" | "authorized" | "held" | "approved" | "rejected" | "expired" | "cancelled";
-export type Order = { id: string; status: Status; totalCents: number; paymentId: string | null; holdReasons: string[] };
+export type Order = {
+  id: string; status: Status; totalCents: number; currency: string; items: CartItem[]; paymentId: string | null; holdReasons: string[];
+};
 
 /** Steht für die Tabelle. `transition` ist das bewachte UPDATE: `… SET status = $to WHERE id = $1 AND status = $from`. */
 export interface Orders {
-  insert(totalCents: number): Promise<Order>;
+  insert(totalCents: number, currency: string, items: CartItem[]): Promise<Order>;
   get(id: string): Promise<Order | undefined>;
   /** true, wenn genau eine Zeile geändert wurde. false = jemand anderes war schneller. */
   transition(id: string, from: Status, to: Status, patch?: Partial<Order>): Promise<boolean>;
   logEvent(orderId: string, type: string, data?: object): Promise<void>;
+  /** In EINER Transaktion: Bestandszeilen der Positionen `FOR UPDATE` sperren; reicht es überall, abziehen und
+   *  `stock_taken = true` an der Bestellung setzen, sonst nichts ändern. false = zu wenig da. Idempotent pro
+   *  Bestellung (ist stock_taken schon true: true ohne zweites Abziehen). */
+  takeStock(orderId: string): Promise<boolean>;
+  /** Gegenstück, falls das capture danach scheitert: zurückbuchen und stock_taken = false. */
+  releaseStock(orderId: string): Promise<void>;
 }
 
 export class HttpError extends Error {
   readonly status: number;
   constructor(status: number, message: string) { super(message); this.status = status; }
+}
+export class OutOfStock extends HttpError {
+  constructor() { super(409, "Nicht mehr genug Bestand"); }
 }
 
 // ---------------------------------------------------------------- 1. Checkout
@@ -111,7 +128,7 @@ export async function checkout(deps: { orders: Orders; gateway: PaymentGateway }
   // Erst speichern, dann Stripe. Umgekehrt gäbe es bei einem Absturz dazwischen eine bezahlbare Session ohne
   // Bestellung: der Kunde zahlt, der Webhook findet nichts. So herum bleibt schlimmstenfalls eine
   // `pending`-Bestellung ohne Session liegen, die niemand bezahlen kann.
-  const order = await deps.orders.insert(totalCents);
+  const order = await deps.orders.insert(totalCents, "eur", items);
   await deps.orders.logEvent(order.id, "created", { total_cents: totalCents });
 
   let session;
@@ -134,7 +151,7 @@ export async function checkout(deps: { orders: Orders; gateway: PaymentGateway }
 // ---------------------------------------------------------------- 2. Webhook: Betrag ist reserviert
 export async function onAuthorized(
   deps: { orders: Orders; gateway: PaymentGateway },
-  event: { paymentId: string; amountCents: number; metadata: Partial<Metadata> },
+  event: { paymentId: string; amountCents: number; currency: string; metadata: Partial<Metadata> },
   riskReasons: string[] = [], // Ergebnis der eigenen Risiko-Regeln (hier von außen hereingereicht)
 ): Promise<void> {
   const order = event.metadata.orderId ? await deps.orders.get(event.metadata.orderId) : undefined;
@@ -143,7 +160,7 @@ export async function onAuthorized(
   const reasons = [...riskReasons];
   // Reserviert ist nicht dasselbe wie bestellt (Session manipuliert, Preisänderung, Fehler im eigenen Code).
   // Nie automatisch annehmen, wenn der Betrag nicht stimmt: ein Mensch schaut hin.
-  if (event.amountCents !== order.totalCents) reasons.push("amount_mismatch");
+  if (event.amountCents !== order.totalCents || event.currency.toLowerCase() !== order.currency) reasons.push("amount_mismatch");
 
   const to: Status = reasons.length ? "held" : "authorized";
   // Bewachter Übergang nur aus `pending`: die zweite Zustellung desselben Events ändert nichts.
@@ -154,10 +171,11 @@ export async function onAuthorized(
   if (to === "authorized") {
     try {
       await decide(deps, order.id, "approved", "authorized"); // unauffällig: das System nimmt an
-    } catch {
-      // Abbuchen gescheitert: nicht im Webhook explodieren, sondern einem Menschen vorlegen.
-      if (await deps.orders.transition(order.id, "authorized", "held", { holdReasons: ["capture_failed"] })) {
-        await deps.orders.logEvent(order.id, "held", { reasons: ["capture_failed"] });
+    } catch (err) {
+      // Bestand fehlt oder Abbuchen gescheitert: nicht im Webhook explodieren, sondern einem Menschen vorlegen.
+      const reason = err instanceof OutOfStock ? "out_of_stock" : "capture_failed";
+      if (await deps.orders.transition(order.id, "authorized", "held", { holdReasons: [reason] })) {
+        await deps.orders.logEvent(order.id, "held", { reasons: [reason] });
       }
     }
   }
@@ -175,6 +193,12 @@ export async function decide(
   if (order.status !== from) throw new HttpError(409, "Bestellung ist schon entschieden");
   if (!order.paymentId && decision === "approved") throw new HttpError(409, "Keine Zahlung reserviert");
 
+  // Bestand VOR dem Geld: erst sicher haben, was verkauft wird, dann abbuchen. Andersherum bucht der zweite
+  // Käufer des Einzelstücks ab und bekommt danach eine Erstattung.
+  if (decision === "approved" && !(await deps.orders.takeStock(orderId))) {
+    await deps.orders.logEvent(orderId, "out_of_stock");
+    throw new OutOfStock();
+  }
   if (order.paymentId) {
     try {
       // Fester Schlüssel pro Bestellung und Aktion: ein Doppelklick oder eine Wiederholung nach Absturz
@@ -182,6 +206,7 @@ export async function decide(
       if (decision === "approved") await deps.gateway.capture(order.paymentId, `shop-approve-${orderId}`);
       else await deps.gateway.cancel(order.paymentId, `shop-${decision === "rejected" ? "reject" : "expire"}-${orderId}`);
     } catch (err) {
+      if (decision === "approved") await deps.orders.releaseStock(orderId);
       await deps.orders.logEvent(orderId, "stripe_error", { action: decision, message: (err as Error).message });
       throw new HttpError(502, "Zahlungsanbieter: Fehler, Status unverändert");
     }
@@ -195,12 +220,13 @@ export async function decide(
 }
 
 // ---------------------------------------------------------------- Demo
-function fakes() {
+function fakes(stock = new Map<string, number>([["p1", 1], ["p2", 99]])) {
   const table = new Map<string, Order>();
   const events: { orderId: string; type: string }[] = [];
+  const taken = new Set<string>(); // = Spalte stock_taken
   const orders: Orders = {
-    async insert(totalCents) {
-      const order: Order = { id: `o${table.size + 1}`, status: "pending", totalCents, paymentId: null, holdReasons: [] };
+    async insert(totalCents, currency, items) {
+      const order: Order = { id: `o${table.size + 1}`, status: "pending", totalCents, currency, items, paymentId: null, holdReasons: [] };
       table.set(order.id, order);
       return { ...order };
     },
@@ -212,6 +238,18 @@ function fakes() {
       return true;
     },
     async logEvent(orderId, type) { events.push({ orderId, type }); },
+    async takeStock(id) {
+      if (taken.has(id)) return true;
+      const items = table.get(id)!.items;
+      if (items.some((i) => (stock.get(i.productId) ?? 0) < i.quantity)) return false; // alles oder nichts
+      for (const i of items) stock.set(i.productId, stock.get(i.productId)! - i.quantity);
+      taken.add(id);
+      return true;
+    },
+    async releaseStock(id) {
+      if (!taken.delete(id)) return;
+      for (const i of table.get(id)!.items) stock.set(i.productId, stock.get(i.productId)! + i.quantity);
+    },
   };
   const calls: string[] = [];
   const state = { failNext: false };
@@ -221,7 +259,7 @@ function fakes() {
     async capture(id, key) { boom(); calls.push(`capture ${id} ${key}`); },
     async cancel(id, key) { boom(); calls.push(`cancel ${id} ${key}`); },
   };
-  return { deps: { orders, gateway }, table, events, calls, state };
+  return { deps: { orders, gateway }, table, events, calls, state, stock };
 }
 
 async function demo(): Promise<void> {
@@ -238,16 +276,17 @@ async function demo(): Promise<void> {
   const { orderId } = await checkout(a.deps, [{ productId: "p1", quantity: 1 }, { productId: "p2", quantity: 2 }], products);
   assert.equal(a.table.get(orderId)!.totalCents, 10500, "Summe aus DB-Preisen");
   assert.equal(a.table.get(orderId)!.status, "pending");
-  const authorized = { paymentId: "pi_1", amountCents: 10500, metadata: { kind: "shop", orderId } };
+  const authorized = { paymentId: "pi_1", amountCents: 10500, currency: "eur", metadata: { kind: "shop", orderId } };
   await onAuthorized(a.deps, authorized);
   assert.equal(a.table.get(orderId)!.status, "approved");
   await onAuthorized(a.deps, authorized); // doppelte Zustellung
   assert.deepEqual(a.calls, [`session shop/${orderId}`, `capture pi_1 shop-approve-${orderId}`], "genau ein capture");
+  assert.equal(a.stock.get("p1"), 0, "Bestand einmal abgezogen");
 
   // B) Betrag stimmt nicht: angehalten, ein Mensch lehnt ab, Reservierung wird freigegeben, kein capture.
   const b = fakes();
   const ob = (await checkout(b.deps, [{ productId: "p2", quantity: 1 }], products)).orderId;
-  await onAuthorized(b.deps, { paymentId: "pi_2", amountCents: 100, metadata: { kind: "shop", orderId: ob } });
+  await onAuthorized(b.deps, { paymentId: "pi_2", amountCents: 100, currency: "eur", metadata: { kind: "shop", orderId: ob } });
   assert.deepEqual([b.table.get(ob)!.status, b.table.get(ob)!.holdReasons], ["held", ["amount_mismatch"]]);
   await decide(b.deps, ob, "rejected");
   assert.equal(b.table.get(ob)!.status, "rejected");
@@ -265,14 +304,29 @@ async function demo(): Promise<void> {
   const d = fakes();
   const od = (await checkout(d.deps, [{ productId: "p2", quantity: 1 }], products)).orderId;
   d.state.failNext = true;
-  await onAuthorized(d.deps, { paymentId: "pi_4", amountCents: 4000, metadata: { kind: "shop", orderId: od } });
+  await onAuthorized(d.deps, { paymentId: "pi_4", amountCents: 4000, currency: "eur", metadata: { kind: "shop", orderId: od } });
   assert.deepEqual([d.table.get(od)!.status, d.table.get(od)!.holdReasons], ["held", ["capture_failed"]]);
+  assert.equal(d.stock.get("p2"), 99, "Bestand nach gescheitertem capture zurückgebucht");
   await decide(d.deps, od, "approved");
   assert.equal(d.table.get(od)!.status, "approved");
 
+  // F) Einzelstück zweimal bestellt (beide Checkouts sahen Bestand 1): der zweite wird angehalten, kein capture.
+  const f = fakes();
+  const [f1, f2] = [await checkout(f.deps, [{ productId: "p1", quantity: 1 }], products), await checkout(f.deps, [{ productId: "p1", quantity: 1 }], products)];
+  await onAuthorized(f.deps, { paymentId: "pi_f1", amountCents: 2500, currency: "eur", metadata: { kind: "shop", orderId: f1.orderId } });
+  await onAuthorized(f.deps, { paymentId: "pi_f2", amountCents: 2500, currency: "eur", metadata: { kind: "shop", orderId: f2.orderId } });
+  assert.equal(f.table.get(f1.orderId)!.status, "approved");
+  assert.deepEqual([f.table.get(f2.orderId)!.status, f.table.get(f2.orderId)!.holdReasons], ["held", ["out_of_stock"]]);
+  assert.equal(f.calls.filter((c) => c.startsWith("capture")).length, 1);
+  // Falsche Währung zählt wie falscher Betrag.
+  const g = fakes();
+  const og = (await checkout(g.deps, [{ productId: "p2", quantity: 1 }], products)).orderId;
+  await onAuthorized(g.deps, { paymentId: "pi_g", amountCents: 4000, currency: "jpy", metadata: { kind: "shop", orderId: og } });
+  assert.deepEqual(g.table.get(og)!.holdReasons, ["amount_mismatch"]);
+
   // E) Event ohne oder mit unbekannter Bestellung: still ignoriert.
-  await onAuthorized(d.deps, { paymentId: "pi_x", amountCents: 1, metadata: {} });
-  await onAuthorized(d.deps, { paymentId: "pi_x", amountCents: 1, metadata: { kind: "shop", orderId: "o99" } });
+  await onAuthorized(d.deps, { paymentId: "pi_x", amountCents: 1, currency: "eur", metadata: {} });
+  await onAuthorized(d.deps, { paymentId: "pi_x", amountCents: 1, currency: "eur", metadata: { kind: "shop", orderId: "o99" } });
   console.log("ok: reservieren -> annehmen/abbuchen, anhalten -> ablehnen/freigeben, Fehlerpfade");
 }
 

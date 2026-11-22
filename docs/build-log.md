@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-22 — fix(zahlung): Betrag, Währung, livemode und Bestand vor dem Abbuchen prüfen
+**Was:** Audit 🟠: `authorize()` verglich Betrag/Währung nicht, Test-Events wurden in Produktion angenommen, Auto-Capture ohne Bestandsprüfung buchte ein Unikat zweimal ab. Jetzt Abweichung → `held`, `livemode` muss zum Schlüssel passen (sonst 400), `takeStock` (alles oder nichts, `FOR UPDATE`, idempotent) vor dem Capture, bei Fehlschlag zurück.
+**Nicht gebaut:** SQL-Geschwister `order_authorized()` im `.sql` prüft Betrag/Währung noch nicht.
+
 ## 2026-11-22 — fix(uploads): Roh-Upload privat, sharp begrenzt, Fehlschlag räumt auf
 **Was:** Audit 🟠: Der unverarbeitete Upload lag schon unter dem öffentlichen Schlüssel (mit EXIF/GPS), sharp ohne Pixel-Limit (Bild-Bombe), gescheiterte Dateien blieben. Jetzt `raw/<id>` → öffentlich erst nach Verarbeitung, `limitInputPixels: 40e6`, `failOn: 'error'`, Fehlschlag löscht Roh-Datei und markiert. Demo mit gefälschtem PNG und 10000×10000-Bombe.
 **Nicht gebaut:** —
