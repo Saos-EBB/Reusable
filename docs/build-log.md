@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-22 — fix(echtzeit): Spiel-Schwärzung gilt auch für Zuschauer
+**Was:** Audit 🟠: `join_game` ohne Prüfung, Zuschauer sahen das ungeschwärzte Brett – mit Zweitkonto sah man die Züge des Gegners. Jetzt `canJoin` beim Beitritt, Zuschauer geschwärzt solange das Spiel läuft. Secret als Parameter statt Konstante.
+**Nicht gebaut:** —
+
 ## 2026-11-22 — fix(auth): keine Secret-Fallbacks, Dev-Login nie in Produktion
 **Was:** Audit 🟠: `JWT_SECRET ?? 'demo-secret…'` plus `DEV_LOGIN` stellte 7-Tage-Owner-Tokens aus, auch in Produktion; `JWT_SECRET ?? ''` signierte mit leerem Schlüssel (jeder konnte `role: admin` fälschen). Beide werfen jetzt ohne Secret (≥ 32 Zeichen), Dev-Modul wirft bei `NODE_ENV=production`. Token ohne `exp` gilt als abgelaufen, `/auth/me` für gelöschte Nutzer 401.
 **Nicht gebaut:** keine Sperrliste im Cookie-Snippet, nur Verweis.
