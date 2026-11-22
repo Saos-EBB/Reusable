@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-22 — fix(lastschutz): Login fail-closed, Mail-Limit pro Empfänger, Ports lokal
+**Was:** Audit 🟡: Rate-Limit war bei Redis-Ausfall überall offen, auch beim Login → `@AuthRoute()` mit eigenem Throttler, der dann 429 liefert. Öffentliches Formular: höchstens 3 Bestätigungen pro Empfänger und Tag. `routenklassen-schotten` und `compose-web-ws-jobs-tools` binden auf 127.0.0.1 (sonst fälschbares X-Forwarded-For an Caddy vorbei).
+**Nicht gebaut:** Empfänger-Limit nur im Speicher (Redis-Hinweis).
+
 ## 2026-11-22 — fix(auth): kleine Härtungen in Token-, Passwort- und Mail-Snippets
 **Was:** Audit 🟡: Gast-Token mit Ablauf (90 Tage) und Hinweis auf `no-referrer`/`replaceState`; Refresh-Rotation erklärt die zweite Abfrage für die Wiederverwendungs-Erkennung; bcrypt lehnt Passwörter > 72 Byte ab (wurden still abgeschnitten); Mail-`button()` nur absolute https/http/mailto-Links.
 **Nicht gebaut:** bcrypt-Snippet nicht gelaufen (kein bcrypt lokal).

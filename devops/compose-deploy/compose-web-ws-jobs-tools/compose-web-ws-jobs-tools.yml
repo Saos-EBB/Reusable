@@ -95,7 +95,7 @@ services:
         exec uv run gunicorn config.wsgi:application --bind 0.0.0.0:8000
         --worker-class gthread --workers $${WEB_WORKERS:-1} --threads $${WEB_THREADS:-2} --backlog 2048
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000" # nur lokal; Docker-Ports gehen sonst an ufw vorbei ins Netz
     environment:
       REDIS_URL: redis://redis:6379/0
       # Vom Host durchreichen, mit Vorgabe. Der Befehl oben liest sie IM Container (darum dort $$).
@@ -111,7 +111,7 @@ services:
     command: ["uv", "run", "uvicorn", "config.asgi:application", "--host", "0.0.0.0", "--port", "8001",
               "--backlog", "4096", "--no-access-log"]
     ports:
-      - "8001:8001"
+      - "127.0.0.1:8001:8001"
     environment:
       REDIS_URL: redis://redis:6379/0
     ulimits:
