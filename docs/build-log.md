@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(devops): minecraft-server-start-in-tmux: Seed in der Python-Fassung begrenzt
+**Was:** Audit 🟡 S-dv-12: `newworld` prüfte den Seed nur in der Bash-Fassung (`[A-Za-z0-9_-]*`); in Python konnte ein Seed mit Zeilenumbruch zusätzliche Zeilen in server.properties schreiben. Jetzt `re.fullmatch` mit demselben Muster, Abbruch vor dem Anlegen des Weltordners. Demo prüft Seeds mit Zeilenumbruch, Leerzeichen und nachgestelltem Umbruch. Beleg erneut: `python3 …py demo` gibt 'demo ok' (echte tmux-Sitzung).
+**Nicht gebaut:** —
+
 ## 2026-11-25 — fix(devops): nginx-lb-ueberlast-fest: X-Upstream-Header standardmäßig aus
 **Was:** Audit 🟡 S-dv-11: `add_header X-Upstream $upstream_addr always` gab die interne Backend-Adresse an jeden Client. Jetzt auskommentiert mit Hinweis 'nur in Entwicklung/Lasttest einkommentieren'; der Vererbungs-Kommentar im location-Block angepasst. Beleg erneut: `nginx -t` (nginx:1.30.5-alpine, Datei als conf.d/default.conf) 'syntax is ok / test is successful'; ohne den Header liefert `curl -D-` keine interne Adresse mehr.
 **Nicht gebaut:** Kein Realtest mit Backends wiederholt; der Hinweis zu proxy_cache micro (Schlüssel ohne Cookie/Authorization) bleibt ein Hinweis, die Kopfzeile 'Geprüft: nein' ist veraltet und gehört nicht zu diesem Schritt.

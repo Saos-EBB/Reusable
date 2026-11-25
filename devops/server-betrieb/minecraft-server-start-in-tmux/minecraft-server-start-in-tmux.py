@@ -129,6 +129,8 @@ def new_world(name: str, seed: str = "") -> str:
     root = server_dir()
     if not re.fullmatch(r"[A-Za-z0-9_-]+", name):  # wird Ordnername: keine Pfadtrenner, kein ".."
         raise SystemExit("Nur Buchstaben, Ziffern, _ und - erlaubt.")
+    if not re.fullmatch(r"[A-Za-z0-9_-]*", seed):  # wie in der Bash-Fassung; ein Zeilenumbruch würde Zeilen in server.properties einschleusen
+        raise SystemExit("Seed: nur Buchstaben, Ziffern, _ und - erlaubt.")
     # Ein laufender Server liest server.properties nicht neu und überschreibt sie beim Stoppen.
     if is_running() or session_exists():
         raise SystemExit("Server läuft. Erst in der Konsole 'stop' tippen.")
@@ -198,6 +200,13 @@ def demo() -> None:
                 raise AssertionError("ungültiger Name angenommen")
             except SystemExit:
                 pass
+        for bad_seed in ("1\nop=x", "a b", "1\n"):
+            try:
+                new_world("world3", bad_seed)
+                raise AssertionError("ungültiger Seed angenommen")
+            except SystemExit:
+                pass
+        assert not (root / "world3").exists()
         assert "world2" in new_world("world2", "12345")
         assert (root / "world2/datapacks/terrain.zip").exists()
         lines = props.read_text().splitlines()
