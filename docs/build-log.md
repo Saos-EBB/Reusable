@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(algorithmen): perzentile-und-fehlerklassen: gleiche Rundung und Status-Prüfung in allen Fassungen
+**Was:** Audit 🟠 S-al-3: Die Summary-Zeile war nicht in allen Sprachen gleich: `error_rate` (JS/TS `toFixed(1)` rundet 6.25 auf 6.3, Python/awk/C++ `%.1f` auf 6.2) und das Status-Parsing (JS `Number('2e2')` = 200 gilt als Erfolg, Python `int('2_00')` = 200). Jetzt rechnen alle sieben Fassungen (js, ts, py, sh, java, cs, cpp) die Fehlerquote ganzzahlig in Promille mit 'halb aufrunden' (`(2*errors*1000 + n) / (2*n)`, dann Zehntel-Format) und lassen als Status nur genau drei Ziffern gelten (js/ts/py per Regex, awk per Länge plus Ziffernprüfung; die typisierten Fassungen erhalten schon ein int). Neue Prüfungen: 15 x 200 + 1 x 500 → `error_rate=6.3`; `2e2`, `0x10`, `2_00` → error. Beleg erneut: alle sieben laufen grün (node 22, py, bash/awk, g++ -Wall -Wextra, java 21, dotnet 8); 6.25 ergibt überall 6.3.
+**Nicht gebaut:** —
+
 ## 2026-11-25 — fix(algorithmen): elo-aus-ereignissen: Wasserzeichen wandert nie zurück
 **Was:** Audit 🟠 S-al-2: `run_rating_update` setzte das Wasserzeichen auf `p_now`, auch wenn `p_now` älter war als das bisherige (Handaufruf, Uhr-Sprung); der nächste Lauf zählte schon gewertete Ereignisse noch einmal. Jetzt früh `RETURN 0`, wenn `p_now <= v_since` (SQL), in allen fünf weiteren Fassungen (ts, py, java, cs, cpp) ebenso (`now <= since` → 0, py mit ROLLBACK). Gegenprobe in jeder Fassung: Lauf mit älterem Zeitpunkt liefert 0 und das Wasserzeichen bleibt (SQL: bleibt bei 12:15). Beleg erneut: Postgres 16 (Lauf 12:30, dann `run_rating_update('12:03')` → 0, kein doppeltes Ereignis), py, node 22, java 21, dotnet 8 und g++ -Wall -Wextra grün.
 **Nicht gebaut:** —

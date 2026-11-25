@@ -29,7 +29,8 @@ summarize() {
       sum += $2
       # $1 + 0 erzwingt eine Zahl: "000" wird 0, "FAIL" wird 0, beides landet bei den Fehlern.
       # Der Regex davor verhindert, dass "2xx" oder "200abc" als 200 durchgeht.
-      status = ($1 ~ /^[0-9]+$/) ? $1 + 0 : 0
+      # Genau drei Ziffern (wie in den anderen Fassungen): "2e2", "0x10" und "2000" sind keine Status.
+      status = (length($1) == 3 && $1 ~ /^[0-9]+$/) ? $1 + 0 : 0
       if (status >= 200 && status < 300) ok++
       else if (status >= 400 && status < 500) rejected++
       else errors++
@@ -45,9 +46,12 @@ summarize() {
       # printf "%.0f" rundet 10.5 auf 10 (zur geraden Zahl), JavaScript macht 11 daraus.
       # int(x + 0.5) rundet wie Math.round und hält die Fassungen deckungsgleich.
       avg = (n > 0) ? int(sum / n + 0.5) : 0
-      rate = (n > 0) ? errors * 100 / n : 0
+      # Fehlerquote wie in den anderen Fassungen ganzzahlig in Promille, halb aufrunden (6,25 % -> 6.3);
+      # printf "%.1f" würde 6.25 zu 6.2 runden.
+      tenths = (n > 0) ? int((2 * errors * 1000 + n) / (2 * n)) : 0
+      rate = sprintf("%d.%d", int(tenths / 10), tenths % 10)
       # "+ 0" macht aus nie gesetzten Variablen eine 0 statt eines leeren Textes.
-      printf "n=%d ok=%d rejected=%d errors=%d error_rate=%.1f avg=%d p50=%d p95=%d max=%d\n",
+      printf "n=%d ok=%d rejected=%d errors=%d error_rate=%s avg=%d p50=%d p95=%d max=%d\n",
         n + 0, ok + 0, rejected + 0, errors + 0, rate, avg, percentile(50), percentile(95), (n > 0) ? dur[n - 1] : 0
     }'
 }
@@ -86,4 +90,6 @@ expect "$line" "n=20 ok=12 rejected=5 errors=3 error_rate=15.0 avg=11 p50=11 p95
 # Keine Zeilen: nichts wird durch 0 geteilt, alle Werte sind 0.
 expect "$(summarize < /dev/null)" "n=0 ok=0 rejected=0 errors=0 error_rate=0.0 avg=0 p50=0 p95=0 max=0"
 expect "$(printf 'FAIL,5\n302,7\n429,9\n' | summarize)" "n=3 ok=0 rejected=1 errors=2 error_rate=66.7 avg=7 p50=7 p95=9 max=9"
+expect "$(for _ in {1..15}; do echo '200,10'; done | { cat; echo '500,10'; } | summarize)" "n=16 ok=15 rejected=0 errors=1 error_rate=6.3 avg=10 p50=10 p95=10 max=10"  # 6,25 % wie in allen Fassungen
+expect "$(printf '2e2,5\n2000,5\n200,5\n' | summarize)" "n=3 ok=1 rejected=0 errors=2 error_rate=66.7 avg=5 p50=5 p95=5 max=5"
 echo "ok"

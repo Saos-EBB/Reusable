@@ -15,15 +15,16 @@ Braucht:   nichts (geprüft mit Python 3.13).
 Starten:   python3 perzentile-und-fehlerklassen.py
 Geprüft:   ja, am 2026-11-15 mit python3 perzentile-und-fehlerklassen.py
 """
+import re
 from collections import Counter
 
 
 def classify_status(status: str | int) -> str:
     """4xx ist bei einem Lasttest eine richtige Antwort eines gesunden Servers und kein Fehler."""
-    try:
-        n = int(status)  # "000" -> 0
-    except ValueError:
-        return "error"   # "FAIL" und anderes Nicht-Numerisches
+    # Nur genau drei Ziffern gelten als Status: int() liest auch "2_00" (200), " 7 " und Unicode-Ziffern.
+    if not re.fullmatch(r"[0-9]{3}", str(status)):
+        return "error"   # "FAIL", "2_00" und anderes Nicht-Dreistelliges
+    n = int(status)      # "000" -> 0, landet unten bei "error"
     if 200 <= n < 300:
         return "success"
     if 400 <= n < 500:
@@ -62,10 +63,18 @@ def summarize(rows: list[tuple[str, int]]) -> dict[str, float]:
     }
 
 
+def percent_text(errors: int, n: int) -> str:
+    # Fehlerquote ganzzahlig in Promille, halb aufrunden (6,25 % -> 6.3), dann als Prozent mit einer Stelle.
+    # toFixed/%.1f/F1/String.format runden je Sprache verschieden (6.25 -> 6.3 oder 6.2)
+    # und machen die Summary-Zeilen unvergleichbar.
+    tenths = (2 * errors * 1000 + n) // (2 * n) if n else 0
+    return f"{tenths // 10}.{tenths % 10}"
+
+
 def format_summary(s: dict[str, float]) -> str:
     """Eine Zeile in festem Format: die Ausgaben aller Sprachfassungen lassen sich per diff vergleichen."""
     return (f"n={s['n']} ok={s['ok']} rejected={s['rejected']} errors={s['errors']} "
-            f"error_rate={s['error_rate'] * 100:.1f} avg={s['avg']} p50={s['p50']} p95={s['p95']} max={s['max']}")
+            f"error_rate={percent_text(s['errors'], s['n'])} avg={s['avg']} p50={s['p50']} p95={s['p95']} max={s['max']}")
 
 
 def sample_rows() -> list[tuple[str, int]]:
@@ -89,6 +98,8 @@ if __name__ == "__main__":
     assert line == "n=20 ok=12 rejected=5 errors=3 error_rate=15.0 avg=11 p50=11 p95=20 max=20"
     assert format_summary(summarize([])) == "n=0 ok=0 rejected=0 errors=0 error_rate=0.0 avg=0 p50=0 p95=0 max=0"
     assert [classify_status(s) for s in ("FAIL", 302, "429")] == ["error", "error", "rejected"]
+    assert [classify_status(s) for s in ("2_00", "2e2", " 200", "200")] == ["error", "error", "error", "success"]
+    assert "error_rate=6.3 " in format_summary(summarize([("200", 10)] * 15 + [("500", 10)]))  # 6,25 % wie in allen Fassungen
     assert percentile([42], 95) == 42
     assert round(10.5) == 10 and int(100 * 0.57) == 56  # die beiden Fallen, die die Regel umgeht
     print("ok")

@@ -69,8 +69,15 @@ public class LoadTestStats {
     /** Eine Zeile in festem Format: die Ausgaben aller Sprachfassungen lassen sich per diff vergleichen. */
     static String formatSummary(Summary s) {
         // Locale.ROOT: sonst schreibt Java auf einem deutschen System "15,0" statt "15.0".
-        return String.format(Locale.ROOT, "n=%d ok=%d rejected=%d errors=%d error_rate=%.1f avg=%d p50=%d p95=%d max=%d",
-                s.n(), s.ok(), s.rejected(), s.errors(), s.errorRate() * 100, s.avg(), s.p50(), s.p95(), s.max());
+        return String.format(Locale.ROOT, "n=%d ok=%d rejected=%d errors=%d error_rate=%s avg=%d p50=%d p95=%d max=%d",
+                s.n(), s.ok(), s.rejected(), s.errors(), percentText(s.errors(), s.n()), s.avg(), s.p50(), s.p95(), s.max());
+    }
+
+    // Fehlerquote ganzzahlig in Promille, halb aufrunden (6,25 % -> 6.3), dann als Prozent mit einer Stelle:
+    // F1, %.1f und toFixed runden je Sprache verschieden (6.25 -> 6.3 oder 6.2), das macht die Zeilen unvergleichbar.
+    static String percentText(long errors, long n) {
+        long tenths = n == 0 ? 0 : (2 * errors * 1000 + n) / (2 * n);
+        return (tenths / 10) + "." + (tenths % 10);
     }
 
     /** Dieselben 20 Messwerte wie in allen anderen Sprachfassungen. */
@@ -92,6 +99,7 @@ public class LoadTestStats {
         check(line.equals("n=20 ok=12 rejected=5 errors=3 error_rate=15.0 avg=11 p50=11 p95=20 max=20"));
         check(formatSummary(summarize(List.of()))
                 .equals("n=0 ok=0 rejected=0 errors=0 error_rate=0.0 avg=0 p50=0 p95=0 max=0"));
+        check(percentText(1, 16).equals("6.3") && percentText(2, 3).equals("66.7")); // 6,25 % wie in allen Fassungen
         check(classifyStatus(302) == StatusClass.ERROR && classifyStatus(429) == StatusClass.REJECTED);
         check(percentile(new long[]{42}, 95) == 42);
         System.out.println("ok");

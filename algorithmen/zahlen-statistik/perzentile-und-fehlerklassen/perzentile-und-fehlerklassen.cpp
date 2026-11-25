@@ -79,11 +79,18 @@ Summary summarize(const std::vector<Sample>& samples) {
     return s;
 }
 
+// Fehlerquote ganzzahlig in Promille, halb aufrunden (6,25 % -> 6.3), dann als Prozent mit einer Stelle:
+// F1, %.1f und toFixed runden je Sprache verschieden (6.25 -> 6.3 oder 6.2), das macht die Zeilen unvergleichbar.
+std::string percent_text(std::size_t errors, std::size_t n) {
+    const std::size_t tenths = n == 0 ? 0 : (2 * errors * 1000 + n) / (2 * n);
+    return std::to_string(tenths / 10) + "." + std::to_string(tenths % 10);
+}
+
 // Eine Zeile in festem Format: die Ausgaben aller Sprachfassungen lassen sich per diff vergleichen.
 std::string format_summary(const Summary& s) {
     char buffer[200];
-    std::snprintf(buffer, sizeof buffer, "n=%zu ok=%zu rejected=%zu errors=%zu error_rate=%.1f avg=%ld p50=%ld p95=%ld max=%ld",
-                  s.n, s.ok, s.rejected, s.errors, s.error_rate * 100, s.avg, s.p50, s.p95, s.max);
+    std::snprintf(buffer, sizeof buffer, "n=%zu ok=%zu rejected=%zu errors=%zu error_rate=%s avg=%ld p50=%ld p95=%ld max=%ld",
+                  s.n, s.ok, s.rejected, s.errors, percent_text(s.errors, s.n).c_str(), s.avg, s.p50, s.p95, s.max);
     return buffer;
 }
 
@@ -113,6 +120,7 @@ int main() {
     check(line == "n=20 ok=12 rejected=5 errors=3 error_rate=15.0 avg=11 p50=11 p95=20 max=20", "Summary-Zeile");
     check(format_summary(summarize({})) == "n=0 ok=0 rejected=0 errors=0 error_rate=0.0 avg=0 p50=0 p95=0 max=0",
           "leere Liste");
+    check(percent_text(1, 16) == "6.3" && percent_text(2, 3) == "66.7", "6,25 Prozent wie in allen Fassungen");
     check(classify_status(302) == StatusClass::Error && classify_status(429) == StatusClass::Rejected, "Klassen");
     check(percentile({42}, 95) == 42, "ein Wert: Index wird geklemmt");
     std::cout << "ok\n";
