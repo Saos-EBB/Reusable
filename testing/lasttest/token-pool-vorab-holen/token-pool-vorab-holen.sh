@@ -5,14 +5,15 @@
 # Wozu:      Beim Lasttest der EIGENEN Anwendung soll der Login (teuer: Passwort-Hash) nicht
 #            mitgemessen werden und die Messung nicht verfälschen. Ein Vorlauf loggt jeden
 #            Test-User genau einmal ein und legt `email,token` in einer CSV ab. Im Last-Loop
-#            bekommt Worker i das Token `i % Poolgröße`. Die Zahl gleichzeitiger Worker (= Last)
+#            bekommt Worker i das Token `i % <Zahl der erfolgreich geholten Tokens>`. Die Zahl gleichzeitiger Worker (= Last)
 #            ist damit von der Zahl angelegter Test-Accounts entkoppelt.
 # Ablauf:    1. Lokalen Demo-Server starten (Port 0 = freier Port), der /login und /items anbietet.
 #            2. users.csv erzeugen (email,password je Zeile).
 #            3. Prefetch: Logins in Batches von BATCH_SIZE parallel, mit Retries; jeder Login
 #               schreibt in eine eigene Datei, nach dem Batch werden sie in Reihenfolge angehängt.
 #               Pro Batch eine Zeile `PREFETCH x/y` auf stdout (maschinenlesbar, z. B. fürs Dashboard).
-#            4. Last-Loop: Worker i nimmt Token (i % Pool). Kein Login im Loop.
+#            4. Last-Loop: Worker i nimmt Token (i % AVAILABLE, nur erfolgreich geholte). Fehlgeschlagene Logins
+#               bleiben Lücken im Pool; ihre Zahl steht beim Start. Kein Login im Loop.
 #            5. Auswertung: Statuscodes zählen, Assertions.
 # Herkunft:  loadtest: engine/prefetch-tokens.sh, engine/loadtest.sh, engine/run-loadtest.sh,
 #            engine/generate-users-csv.sh
@@ -90,9 +91,12 @@ done > "$USERS_FILE"
 # ── 3. Prefetch ─────────────────────────────────────────────────────────────
 # Gibt "status<newline>body" aus. -m 10: ein hängender Login blockiert den Batch nicht ewig.
 login_raw() {
+  # Anführungszeichen und Backslash maskieren, sonst bricht ein `"` im Passwort das JSON.
+  local e="${1//\\/\\\\}" p="${2//\\/\\\\}"
+  e="${e//\"/\\\"}"; p="${p//\"/\\\"}"
   curl -s -m 10 -o - -w '\n%{http_code}' -X POST "$BASE_URL/login" \
     -H 'Content-Type: application/json' \
-    -d "{\"email\":\"$1\",\"password\":\"$2\"}" | awk '{ lines[NR] = $0 } END { print lines[NR]; for (i = 1; i < NR; i++) print lines[i] }'
+    -d "{\"email\":\"$e\",\"password\":\"$p\"}" | awk '{ lines[NR] = $0 } END { print lines[NR]; for (i = 1; i < NR; i++) print lines[i] }'
 }
 
 # Schreibt bei Erfolg "email,token" in die eigene Ausgabedatei. Eine Datei pro Login, weil
@@ -158,7 +162,8 @@ AVAILABLE="${#TOKEN_LINES[@]}"
 
 worker() {
   local idx="$1" token="$2" logfile="$WORK_DIR/worker_$1.csv" n status
-  # Leeres Token = der Prefetch hat für diesen Platz nichts geliefert. Das ist ein eigener,
+  # Leeres Token: kommt nur aus einer von Hand geänderten tokens.csv (der Prefetch schreibt nur
+  # erfolgreiche Logins; Lücken stehen beim Start im Log). Defensiv. Der Prefetch hat für diesen Platz nichts geliefert. Das ist ein eigener,
   # benannter Fall im Log und kein "401 unter Last", sonst sucht man später am falschen Ort.
   if [ -z "$token" ]; then
     echo "LOGIN,-,PREFETCH_GAP" >> "$logfile"
@@ -170,7 +175,8 @@ worker() {
   done
 }
 
-echo "Start: ${NUM_WORKERS} Worker teilen sich ${AVAILABLE} Tokens"
+GAPS=$(( POOL_SIZE > AVAILABLE ? POOL_SIZE - AVAILABLE : 0 ))
+echo "Start: ${NUM_WORKERS} Worker teilen sich ${AVAILABLE} Tokens (${GAPS} Lücken im Pool: Login fehlgeschlagen, kein Worker nutzt sie)"
 PIDS=()
 for (( i = 0; i < NUM_WORKERS; i++ )); do
   # Mehrere Worker benutzen dasselbe Token gleichzeitig. Für reine Last ist das in Ordnung

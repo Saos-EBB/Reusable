@@ -449,7 +449,7 @@
 - [Lasttest für WebSockets und CPU-Profiling im Container](testing/lasttest/lasttest-websocket-und-profiling/) `js py sh yml` – Ein Node-Skript ohne Pakete öffnet N WebSockets mit Session-Cookies, hält sie und misst Verbindungs- und Zustellzeit; dazu eine Rampe je Verbindungszahl, Störlast-Messung des Hosts und Compose-Overrides für Load Balancer, getuntes Postgres und ein Backend-Image mit py-spy.
 - [Lasttest-Modus der App nur mit geteiltem Schlüssel im Header](testing/lasttest/loadtest-modus-per-schluessel/) `sh ts` – Der Lastgenerator schickt bei jedem Request `X-Loadtest-Key`; die App schaltet Sonderverhalten (keine Rate-Limits, langlebige Tokens, Test-Endpunkte) nur frei, wenn ihr eigener Schlüssel gleich ist, und nie mit NODE_ENV=production.
 - [Gestufte Raten-Rampe: N Requests pro Sekunde als Hintergrundjobs, pro Stufe auswerten](testing/lasttest/raten-rampe-in-bash/) `sh` – Pro Stufe werden `RATE` Requests je Sekunde gestartet und der Rest der Sekunde geschlafen; danach wird auf alle PIDs gewartet und mit awk zu Versuchen, Erfolgen, avg/p95/max aggregiert, bis die Erfolgsquote unter die Schwelle fällt.
-- [Tokens vor dem Lasttest einmal holen und als Pool wiederverwenden](testing/lasttest/token-pool-vorab-holen/) `sh` – Ein gedrosselter Vorlauf loggt jeden Test-User einmal ein und schreibt email,token in eine CSV; Worker i nutzt Token i % Poolgröße.
+- [Tokens vor dem Lasttest einmal holen und als Pool wiederverwenden](testing/lasttest/token-pool-vorab-holen/) `sh` – Ein gedrosselter Vorlauf loggt jeden Test-User einmal ein und schreibt email,token in eine CSV; Worker i nutzt Token i % Zahl der erfolgreich geholten Tokens; Lücken (fehlgeschlagene Logins) stehen beim Start im Log.
 
 ### spiel-tests
 

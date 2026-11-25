@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(testing): token-pool-vorab-holen: README/Kopf zu i % AVAILABLE, Lücken im Log, Login-Body maskiert
+**Was:** Audit 🟡 S-te-6: (a) README und Kopf sagten 'Token i % Poolgröße', der Code nutzt `i % AVAILABLE` (nur erfolgreich geholte Tokens); beide Stellen angepasst. (b) Der Start meldet jetzt die Zahl der Lücken (fehlgeschlagene Logins); der Zweig PREFETCH_GAP im Worker ist als defensiv für eine von Hand geänderte tokens.csv kommentiert. (c) `login_raw` maskiert `\\` und `"` in E-Mail und Passwort, das JSON bricht nicht mehr (in reinem bash, kein jq nötig). Beleg erneut: `bash …sh` gibt 'OK: alle Prüfungen bestanden', Startzeile nennt '1 Lücken im Pool'; Maskierung mit `a"b\\c` ergibt gültiges JSON (python json.load).
+**Nicht gebaut:** Kein Demo-Fall mit `"` im Passwort (nur Einzelprobe der Maskierung); Steuerzeichen werden nicht maskiert.
+
 ## 2026-11-25 — fix(testing): raten-rampe-in-bash: p95 als Rangmethode
 **Was:** Audit 🟡 S-te-5: `idx = int(ok*0.95)` war 0-basiert um einen Rang zu hoch (bei 20 Erfolgen das Maximum) und wich vom Verfahren in lasttest-als-bestanden-check.js ab. Jetzt `idx = int((ok*95+99)/100) - 1` (ceil in Ganzzahlrechnung, kein Fließkommafehler), mit Kommentar. Beleg erneut: `aggregate_step` mit 20 Werten 1..20 gibt p95 19 (vorher 20), mit 22 Werten 20; `bash …sh` läuft bis 'Stopp: Erfolgsquote …' und 'ok'.
 **Nicht gebaut:** Die Demo selbst prüft den p95-Rang nicht (nur der Einzelaufruf von aggregate_step).
