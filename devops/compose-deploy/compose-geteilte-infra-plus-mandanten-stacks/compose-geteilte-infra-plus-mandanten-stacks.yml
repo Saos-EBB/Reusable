@@ -47,6 +47,11 @@
 #     oder für ein anderes Betriebssystem gebaute) Ordner vom Host die im Image installierten Pakete.
 #   - Dienstnamen mit Unterstrich taugen nicht als S3-Endpunkt: das AWS-SDK lehnt solche Hostnamen ab.
 #     Postgres und Redis prüfen das nicht. Einfach überall Namen ohne Unterstrich nehmen.
+#   - Der Dienstname `api` ist in platform_net mehrdeutig (Standard-Stack und jeder Mandant haben einen). Darum
+#     hängt `web` nur im eigenen Netz `private` (zusammen mit der api desselben Mandanten) und nutzt dort
+#     `http://api:3000`; db, redis und minio erreichen nur api, worker und init über platform_net.
+#   - Image-Tags je Mandant (`platform-backend:<slug>`): ein Build für einen Mandanten ändert nie das Image
+#     eines anderen.
 #   - Feste `container_name` gehen im Mandanten-Stack nur mit dem Slug im Namen, sonst kollidieren sie.
 #   - Admin-Zugänge (Postgres-Superuser, MinIO-Root) bekommen NUR die Einmal-Container: `db-init` (Rolle
 #     des Standard-Stacks, Dokument 1) und `init` (Mandanten, Dokument 2). Die Standard-api läuft mit
@@ -221,7 +226,8 @@ x-backend-env: &backend-env
 
 # Auch ganze Dienst-Bausteine lassen sich so teilen (Image, Build, Mounts).
 x-backend: &backend
-  image: platform-backend:local
+  # Tag pro Mandant: ein `up --build` ersetzt sonst das Image für ALLE Mandanten (gleicher Tag).
+  image: platform-backend:${TENANT_SLUG}
   build:
     context: ./backend
   volumes:
@@ -248,6 +254,9 @@ services:
     <<: *backend
     container_name: tenant-${TENANT_SLUG}-api
     restart: unless-stopped
+    networks:
+      - default   # platform_net: db, redis, minio
+      - private   # nur zusammen mit dem eigenen web
     environment:
       <<: *backend-env
       SEED_USERS: ${SEED_USERS:-20} # optionaler Wert mit Vorgabe
@@ -269,15 +278,17 @@ services:
         condition: service_completed_successfully
 
   web:
-    image: platform-frontend:local
+    image: platform-frontend:${TENANT_SLUG}   # Tag pro Mandant, siehe Backend-Image
     build:
       context: ./frontend
     restart: unless-stopped
     environment:
-      # Browser → veröffentlichter Port; Server-zu-Server → Containername im gemeinsamen Netz.
-      # Der Dienstname "api" wäre dort mehrdeutig: im Netz gibt es ihn einmal pro Projekt.
+      # Browser → veröffentlichter Port; Server-zu-Server → Dienstname im EIGENEN Netz `private`.
+      # web hängt nur dort (nicht in platform_net), "api" meint also immer die API dieses Mandanten.
       PUBLIC_API_URL: http://localhost:${BACKEND_PORT}/api
-      INTERNAL_API_URL: http://tenant-${TENANT_SLUG}-api:3000
+      INTERNAL_API_URL: http://api:3000
+    networks:
+      - private
     ports:
       - "127.0.0.1:${FRONTEND_PORT}:3001"
     depends_on:
@@ -287,3 +298,4 @@ networks:
   default:
     name: platform_net
     external: true # nicht anlegen, nur anhängen; fehlt das Netz, scheitert `up` mit klarer Meldung
+  private: {}      # je Projekt eigenes Netz (tenant-<slug>_private): nur api und web dieses Mandanten
