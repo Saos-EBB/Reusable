@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(backend): api-clients-graphql-und-token-login: Zeitlimit bei allen fetch-Aufrufen
+**Was:** Audit 🟡 S-be-13: Die drei fetch-Aufrufe (GraphQL, Login, Token-GET) hatten kein Zeitlimit; ein hängender Dienst hielt den Aufrufer für immer fest. Jetzt `signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)` (15 s, eine Konstante) an allen dreien. Beleg erneut: `node api-clients-graphql-und-token-login.ts` gibt 'ok'.
+**Nicht gebaut:** Kein Test mit hängendem Server (15 s Wartezeit wäre in der Demo zu lang); Limit nicht per Parameter einstellbar.
+
 ## 2026-11-25 — fix(backend): media-proxy-mit-freigabestatus: .. nur als ganzes Segment ablehnen
 **Was:** Audit 🟡 S-be-12: `extractKey` lehnte jeden Schlüssel mit `..` ab, auch den legitimen Namen `a..b.jpg` (404 statt Datei). Jetzt wird nach `/` und `\\` zerlegt und nur ein Segment genau `..` abgelehnt. Demo: `profiles/a..b.png` liefert 200, `profiles/..\\secret` (%5C) und `profiles/../secret` bleiben 404. Beleg erneut: `node media-proxy-mit-freigabestatus.ts` grün.
 **Nicht gebaut:** —
