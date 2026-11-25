@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(algorithmen): kollision-raster-kreise-boxen: Demo-Hilfsfunktion close umbenannt
+**Was:** Audit 🟡 S-al-10: Die Datei hat weder import noch export und gilt für tsc als Skript; die Demo-Konstante `const close` kollidierte mit dem globalen DOM-`close()` (TS2451 und Folgefehler, wenn die lib DOM aktiv ist). Umbenannt in `nearly`; der Kopf nennt den Grund. Beleg erneut: `tsc --noEmit --strict` mit lib es2022,dom vorher TS2451 (Stand vor dem Commit per stash gegengeprüft), jetzt ohne Fehler; `node …ts` gibt 'ok'.
+**Nicht gebaut:** Weitere Top-Level-Namen der Demo (check, world …) kollidieren mit keinem DOM-Global; ein `export {}` wurde nicht ergänzt.
+
 ## 2026-11-25 — fix(algorithmen): rpn-rechner-mit-stack: nur endliche Ergebnisse auf den Stack
 **Was:** Audit 🟡 S-al-9: Der Kopf verspricht, dass Fehler den Stack unverändert lassen, aber NaN/Infinity-Ergebnisse (`-8 0.5 yx`, `1e999 1e999 -`) landeten still auf dem Stack. Jetzt prüft `enter` das Ergebnis vor dem `splice` mit `Number.isFinite` und wirft sonst einen RpnError; Literale wie `1e999` (passen aufs Muster, ergeben Infinity) werden ebenfalls abgelehnt. Neue Prüfungen: `yx` mit negativer Basis, Überlauf bei `*`, `1e999`, jeweils Stack unverändert. Beleg erneut: `node …ts` gibt 'ok', `tsc --noEmit --strict` ohne Fehler.
 **Nicht gebaut:** —

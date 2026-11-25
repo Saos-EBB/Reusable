@@ -17,7 +17,8 @@
  *            (steer), Treppen-Routen, Schwerkraft (settle), Kartenrand.
  * Braucht:   nichts (Node 22 führt .ts direkt aus)
  * Starten:   node kollision-raster-kreise-boxen.ts
- * Geprüft:   ja, am 2026-11-15 mit tsc --noEmit --strict und node kollision-raster-kreise-boxen.ts
+ * Geprüft:   ja, am 2026-11-15 mit tsc --noEmit --strict und node kollision-raster-kreise-boxen.ts;
+ *            am 2026-11-25 auch mit lib DOM (Demo-Hilfsfunktion heißt nearly, nicht close: das kollidierte mit window.close)
  */
 
 /** Stufenhöhe: so viel höher als die Füße darf eine Kante liegen, damit man noch hinaufkommt. */
@@ -217,7 +218,7 @@ class CollisionWorld {
 function check(condition: boolean, message: string): void {
   if (!condition) throw new Error("Prüfung fehlgeschlagen: " + message);
 }
-const close = (a: number, b: number) => Math.abs(a - b) < 1e-9;
+const nearly = (a: number, b: number) => Math.abs(a - b) < 1e-9;
 
 const world = new CollisionWorld();
 const tree = world.addCircle(0, 0, 1); // Wand: top = Infinity
@@ -231,7 +232,7 @@ check(world.near(-50, -50, 1).length === 0, "leere Gegend");
 
 // Kreis: Figur (Radius 0.5) steckt im Baum und wird an den Rand geschoben.
 const p: Position = { x: 0.5, y: 0, z: 0 };
-check(world.resolve(p, 0.5) && close(p.x, 1.5) && close(p.z, 0), "aus dem Kreis geschoben");
+check(world.resolve(p, 0.5) && nearly(p.x, 1.5) && nearly(p.z, 0), "aus dem Kreis geschoben");
 check(!world.resolve(p, 0.5), "danach frei");
 
 // Stufenhöhe: 0.3 hoch ist begehbar (keine Kollision, Boden hebt sich).
@@ -244,14 +245,14 @@ world.addBox(20, 0, 2, 2, 0, 2);
 check(world.groundAt(20, 0, 0) === 0, "von unten nicht erreichbar");
 check(world.groundAt(20, 0, 1.5) === 2, "von 1.5 aus erreichbar (1.5 + 0.6 >= 2)");
 const atCrate: Position = { x: 18.8, y: 0, z: 0 };
-check(world.resolve(atCrate, 0.5) && close(atCrate.x, 18.5), "Kiste blockiert am Boden");
+check(world.resolve(atCrate, 0.5) && nearly(atCrate.x, 18.5), "Kiste blockiert am Boden");
 const above: Position = { x: 18.8, y: 1.5, z: 0 };
 check(!world.resolve(above, 0.5), "auf Höhe 1.5 blockiert sie nicht mehr");
 
 // Gleiten: Mauer bei x = 2..3. Die Figur wird nur in x zurückgeschoben, z bleibt erhalten.
 world.addBox(2.5, 30, 1, 10);
 const slider: Position = { x: 1.8, y: 0, z: 31 };
-check(world.resolve(slider, 0.5) && close(slider.x, 1.5) && slider.z === 31, "gleitet an der Mauer");
+check(world.resolve(slider, 0.5) && nearly(slider.x, 1.5) && slider.z === 31, "gleitet an der Mauer");
 
 // Gedrehte Box: 4 x 1, um 45 Grad gedreht. Ihre lange Achse zeigt dann nach (cos, -sin).
 const angle = Math.PI / 4;
@@ -264,7 +265,7 @@ check(!world.resolve(beside, 0.3), "Drehung wird berücksichtigt");
 
 // Mittelpunkt genau im Kreiszentrum: keine Division durch 0.
 const center: Position = { x: 0, y: 0, z: 0 };
-check(world.resolve(center, 0.5) && close(center.x, 1.5), "Sonderfall Mittelpunkt");
+check(world.resolve(center, 0.5) && nearly(center.x, 1.5), "Sonderfall Mittelpunkt");
 
 // Ecke aus zwei Mauern: nach EINEM Aufruf frei von beiden (dafür die Durchgänge in resolve).
 world.addBox(80, 0, 1, 6); // senkrecht, x = 79.5..80.5
