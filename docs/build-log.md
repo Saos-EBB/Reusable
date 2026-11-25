@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(testing): lasttest-als-bestanden-check: CHECK_PATHS als Pflichtwert, Warnung bei leerer Klasse
+**Was:** Audit 🟡 S-te-7: `CHECK_PATHS` wird jetzt wie die anderen Pflichtwerte geprüft (neue `str()`, früh in main): Exit 2 mit 'CHECK_PATHS fehlt im Profil' statt TypeError. Eine Routenklasse ohne Requests (z. B. Tippfehler in CHECK_HEAVY_RE) besteht nicht mehr still, sondern gibt 'Warnung: Klasse … ohne Requests' aus. Zwei neue Demo-Fälle (4: fehlendes CHECK_PATHS, 5: leere Klasse). Beleg erneut: `bash …sh` gibt 'ok' (Fälle 1 bis 5); ohne CHECK_PATHS endet `node …js` mit Exit 2 und der neuen Meldung.
+**Nicht gebaut:** Die Warnung macht den Lauf nicht rot (leere Klasse kann gewollt sein); Exit-Code von Fall 5 wird nicht geprüft.
+
 ## 2026-11-25 — fix(testing): token-pool-vorab-holen: README/Kopf zu i % AVAILABLE, Lücken im Log, Login-Body maskiert
 **Was:** Audit 🟡 S-te-6: (a) README und Kopf sagten 'Token i % Poolgröße', der Code nutzt `i % AVAILABLE` (nur erfolgreich geholte Tokens); beide Stellen angepasst. (b) Der Start meldet jetzt die Zahl der Lücken (fehlgeschlagene Logins); der Zweig PREFETCH_GAP im Worker ist als defensiv für eine von Hand geänderte tokens.csv kommentiert. (c) `login_raw` maskiert `\\` und `"` in E-Mail und Passwort, das JSON bricht nicht mehr (in reinem bash, kein jq nötig). Beleg erneut: `bash …sh` gibt 'OK: alle Prüfungen bestanden', Startzeile nennt '1 Lücken im Pool'; Maskierung mit `a"b\\c` ergibt gültiges JSON (python json.load).
 **Nicht gebaut:** Kein Demo-Fall mit `"` im Passwort (nur Einzelprobe der Maskierung); Steuerzeichen werden nicht maskiert.
