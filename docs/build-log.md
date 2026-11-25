@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(devops): dockerfile-nestjs-mehrstufig: dev-Ziel kopiert dist/ aus der Build-Stufe
+**Was:** Audit 🟠 S-dv-6: Das Ziel `dev` startete nicht: die mitgelieferte `.dockerignore` schließt `dist` aus, die Stufe baute nichts und kopierte nichts aus `build`, der Entrypoint ruft aber `node dist/seeds/<name>.js` (MODULE_NOT_FOUND beim ersten Seed). Jetzt `COPY --from=build /app/dist ./dist` im Ziel `dev` (Kommentar und Ablauf angepasst). Beleg erneut mit Stub-Projekt (`npm run build` erzeugt dist/seeds): `docker build --target dev` und `docker run` führen alle vier Seeds aus und starten `start:dev`; `prod` baut, läuft als uid 1000 und enthält nur dist und package-Dateien, keine .env. 'Geprüft'-Zeilen von Dockerfile und .dockerignore aktualisiert.
+**Nicht gebaut:** Echtes NestJS-Projekt nicht gebaut; Stub statt Original.
+
 ## 2026-11-25 — fix(devops): compose-geteilte-infra: ziehbare MinIO-Images, CONNECT auf app/postgres entzogen
 **Was:** Audit 🟠 S-dv-2, S-dv-3. (2) `minio/minio:RELEASE.2025-04-22…` und `minio/mc:RELEASE.2025-04-16…` sind weder auf Docker Hub noch auf quay.io ziehbar; jetzt `bitnamilegacy/minio:2025.4.22-debian-12-r1` für Server und `mc` (läuft als uid 1001: Entrypoint `minio`, Daten unter `/bitnami/minio/data`), im Dienst und in den Fallstricken ausdrücklich als eingefrorenes Archiv ohne Updates vermerkt (Produktion: eigenes Image bauen oder rustfs/garage). (3) `db-init` entzieht PUBLIC zusätzlich CONNECT auf `postgres` (die Standard-DB tat es schon); Fallstrick ergänzt. Beleg erneut mit echtem `docker compose` (Wegwerf-Projekt, Ports entfernt): `up --wait db redis minio` healthy, `minio-init` legt den Bucket an, `db-init` Exit 0 und beim zweiten Lauf ebenfalls; `tenant_acme` → eigene DB ok, `tenant_globex`, `app`, `postgres` → permission denied, `appuser` → app ok.
 **Nicht gebaut:** Dienste api, worker, web und der Mandanten-Stack (Dokument 2) sind nicht gelaufen (kein Backend-Image im Repo).

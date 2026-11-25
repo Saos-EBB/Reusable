@@ -399,7 +399,7 @@
 
 ### docker
 
-- [Dockerfile für NestJS: Build getrennt von Laufzeit](devops/docker/dockerfile-nestjs-mehrstufig/) `dev-und-prod dockerignore laufzeit-schlank sh` – Mehrstufiges Dockerfile in zwei Varianten (schlankes Laufzeit-Image mit Migration vor dem Start; ein Dockerfile mit den Zielen dev und prod, prod als Standard) samt .dockerignore und Entrypoint-Skript mit Seeds und exec.
+- [Dockerfile für NestJS: Build getrennt von Laufzeit](devops/docker/dockerfile-nestjs-mehrstufig/) `dev-und-prod dockerignore laufzeit-schlank sh` – Mehrstufiges Dockerfile in zwei Varianten (schlankes Laufzeit-Image mit Migration vor dem Start; ein Dockerfile mit den Zielen dev und prod, prod als Standard) samt .dockerignore und Entrypoint-Skript mit Seeds und exec. Ziel `dev` bringt dist/ (Seeds) aus der Build-Stufe mit.
 
 ### git-ci
 
