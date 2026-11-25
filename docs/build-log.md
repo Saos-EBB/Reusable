@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(architektur): backend-proxy-rewrites: Pfad vor dem Regelabgleich prüfen
+**Was:** Audit 🔴 S-ar-1: `new URL(req.url, target)` löste `..` auf; `/uploads/../api/v1/orders` passte auf die Regel `/uploads/` und erreichte `/api/v1/orders` am Backend. Jetzt `checkPath`: `..`, `.`, `%2e%2e`, kodierter Schrägstrich, Backslash, `//`-Anfang und doppelte Kodierung → 400, Regeln gegen den geprüften Pfad, Weitergabe unverändert. Hop-by-hop- und Forwarded-Header (`x-forwarded-for` …) werden nicht durchgereicht. Beleg erneut mit rohen Requests: alle Varianten 400, das Backend sieht nur `/uploads/…`.
+**Nicht gebaut:** Next-/Vite-Varianten im .md unverändert (nicht betroffen).
+
 ## 2026-11-25 — fix(devops): compose-geteilte-infra: Standard-api mit eigener Nicht-Superuser-Rolle
 **Was:** Audit 🔴 S-dv-1: Die Standard-`api` lief mit `DB_USER`/`DB_PASSWORD` des Postgres-Admins (Superuser), entgegen dem eigenen Fallstrick. Neuer Einmal-Container `db-init` legt die Rolle `APP_DB_USER` an (NOSUPERUSER, Besitzer der Standard-Datenbank, CONNECT für PUBLIC entzogen, idempotent); die `api` nutzt `APP_DB_USER`/`APP_DB_PASSWORD` (Pflicht in der geteilten .env), der Admin bleibt bei `db-init` und den Mandanten-`init`. Kopf und Fallstrick angeglichen. Beleg erneut mit echtem Postgres: api-Rolle `rolsuper=f`, Besitzer der DB, `CREATE ROLE` abgelehnt, zweiter Lauf grün, fehlende Variable bricht ab.
 **Nicht gebaut:** Standard-api-Image selbst nicht gestartet (kein Backend im Repo); Bestandsdatenbanken brauchen einmal REASSIGN OWNED (Hinweis im Kommentar).
