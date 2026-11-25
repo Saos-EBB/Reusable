@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(backend): dns-mx-pruefung: Umlaut-Domain vor der Prüfung nach Punycode wandeln
+**Was:** Audit 🟡 S-be-14: Adressen mit Nicht-ASCII-Domain (`info@büro.de`) fielen durch `ADDRESS_RE` und galten als 'dead' statt 'unknown'/'ok'. Jetzt wandelt `checkDomain` die Domain per `domainToASCII` (node:url) um, ungültige Domains (leere Antwort) bleiben 'dead'. Demo-Fall `info@büro.de` mit nachgebautem DNS auf `xn--bro-hoa.de` (Netzfehler) liefert 'unknown'. Beleg erneut: Demo grün (der Bericht nannte `xn--bro-kva.de`, Node liefert `xn--bro-hoa.de`).
+**Nicht gebaut:** Echter Resolver weiter nicht gegen das Netz geprüft; `tsc` nicht installiert.
+
 ## 2026-11-25 — fix(backend): api-clients-graphql-und-token-login: Zeitlimit bei allen fetch-Aufrufen
 **Was:** Audit 🟡 S-be-13: Die drei fetch-Aufrufe (GraphQL, Login, Token-GET) hatten kein Zeitlimit; ein hängender Dienst hielt den Aufrufer für immer fest. Jetzt `signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)` (15 s, eine Konstante) an allen dreien. Beleg erneut: `node api-clients-graphql-und-token-login.ts` gibt 'ok'.
 **Nicht gebaut:** Kein Test mit hängendem Server (15 s Wartezeit wäre in der Demo zu lang); Limit nicht per Parameter einstellbar.
