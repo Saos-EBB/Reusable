@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(db): migrations-runner-sql-dateien: trap mit Einzelquotes, Nicht-Atomarität im Kopf
+**Was:** Audit 🟡 S-db-22: `trap "rm -rf '$dir'" EXIT` (shellcheck SC2064) bricht bei einem Verzeichnisnamen mit `'`; der Eintrag in schema_migrations läuft in einer zweiten Verbindung (Absturz dazwischen wiederholt die Datei), was nur für den Node-Runner dokumentiert war. Jetzt globale `DEMO_DIR` und `trap 'rm -rf "$DEMO_DIR"' EXIT`; Kopf nennt die Nicht-Atomarität. Beleg erneut: shellcheck (koalaman/shellcheck:stable) ohne Befund, Demo gegen Postgres 16 'alle Prüfungen bestanden'.
+**Nicht gebaut:** Eintragen nicht in dieselbe Transaktion gezogen (-1 und INSERT in einer Verbindung würde den Runner umbauen); nur dokumentiert.
+
 ## 2026-11-25 — fix(db): seeds: Transaktion je Unterhaltung, CSV-Zahlen strikt prüfen
 **Was:** Audit 🟡 S-db-18, S-db-19: In `idempotente-demo-seeds` liefen Unterhaltung und Nachrichten als getrennte Autocommit-Statements; ein Abbruch dazwischen ließ die Unterhaltung ohne Nachrichten zurück, und `if (!conv) continue` reparierte das nie. Jetzt BEGIN/COMMIT je Unterhaltung (Rollback bei Fehler und im 'gab es schon'-Fall). In `seed-batch-insert-mit-platzhaltern` prüft `parseCsv` lat/lng/population mit `Number.isFinite`, lat/lng auf Bereich, population ganzzahlig und lehnt die Zeile mit Nummer ab (Zeilennummern zählen Leerzeilen mit); Postgres hätte NaN stillschweigend gespeichert. Neue Asserts für 'abc' (Zeile 2) und Koordinate 200 (Zeile 3). Beleg erneut (Postgres 16, node 22, pg und js-yaml im Wegwerf-Ordner): beide Demos 'alle Prüfungen bestanden'.
 **Nicht gebaut:** Kein CHECK (lat BETWEEN ...) im Demo-Schema der Tabelle ergänzt; Abbruch mitten in der Transaktion nicht eigens simuliert.

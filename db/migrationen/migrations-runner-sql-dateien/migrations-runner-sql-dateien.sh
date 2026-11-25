@@ -16,6 +16,9 @@
 #
 # Kein Schutz gegen zwei gleichzeitige Läufe: psql öffnet pro Aufruf eine neue Sitzung, ein Advisory-Lock
 # hielte also nicht über die Schleife. Für parallele Containerstarts den Node-Runner (.cli-lock.ts) nehmen.
+# Nicht atomar: Die Datei läuft in einer Transaktion (-1), der Eintrag in schema_migrations folgt in einer
+# ZWEITEN Verbindung. Stürzt der Lauf dazwischen ab, wird die Datei beim nächsten Start wiederholt;
+# Migrationsdateien müssen für diesen Fall idempotent sein (der Node-Runner trägt in derselben Transaktion ein).
 set -euo pipefail
 
 # ON_ERROR_STOP ist der wichtigste Schalter: ohne ihn macht psql nach einem Fehler mit dem nächsten
@@ -49,8 +52,11 @@ migrate() {
 
 demo() {
   local dir; dir=$(mktemp -d)
-  # Doppelte Anführungszeichen: $dir wird JETZT eingesetzt. Beim EXIT gibt es die lokale Variable nicht mehr.
-  trap "rm -rf '$dir'" EXIT
+  # Einfache Anführungszeichen: der trap-Text bleibt fest, $DEMO_DIR wird erst beim EXIT gelesen.
+  # Globale Variable, weil die lokale $dir beim EXIT nicht mehr existiert; so bricht auch ein
+  # Verzeichnisname mit ' nichts (shellcheck SC2064).
+  DEMO_DIR=$dir
+  trap 'rm -rf "$DEMO_DIR"' EXIT
   echo "CREATE TABLE items (id int PRIMARY KEY);"            >"$dir/001_items.sql"
   echo "ALTER TABLE items ADD COLUMN name text;"             >"$dir/002_name.sql"
   echo "SELECT 1/0;"                                         >"$dir/readme.sql"      # passt nicht aufs Muster
