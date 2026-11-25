@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(db): mandant-anlegen-eigene-db-rolle: Aufräumen nur für selbst angelegte Objekte
+**Was:** Audit 🟠 S-db-10: Die Vorabprüfung war nicht atomar mit `CREATE ROLE`; scheiterte ein paralleler zweiter Aufruf mit demselben Slug, rief der `except` `drop_tenant` auf und löschte Datenbank und Rolle des ersten Mandanten. Jetzt Flags `created_role`/`created_db`: der Fehlerfall entfernt nur, was dieser Aufruf selbst angelegt hat; Kommentar und Kopf angepasst. Neuer Demo-Test simuliert das Rennen (Vorabprüfung übergangen): `DuplicateObject`, Mandant a bleibt mit DB und Rolle bestehen. Beleg erneut: Demo grün (PostgreSQL 16.16, psycopg 3.3).
+**Nicht gebaut:** Slug mit abschließendem Zeilenumbruch (`$` in SLUG_RE) bleibt Kleinbefund; `drop_tenant` selbst unverändert.
+
 ## 2026-11-25 — fix(db): advisory-lock und bestand-abziehen: READ-COMMITTED nennen, Statusübergang nur aus held
 **Was:** Audit 🟠 S-db-8, S-db-9. Lock (sql, ts, django.py): Voraussetzung READ COMMITTED im Kopf, mit Begründung (Snapshot vor der Sperre) und Hinweis auf Sperre als erstes Statement. Bestand (sql, ts): `approve` setzt `status='approved'` nur `WHERE status='held'` (in der SQL-Fassung neue Tabelle `orders`); bei 0 Zeilen Abbruch vor dem Abzug (ts: `AlreadyApproved`, Rollback). Neue Gegenproben: zweites `approve` wird abgelehnt und lässt den Bestand stehen. Beleg erneut: Paar-Test 3 Läufe READ COMMITTED `[false,true]` und 1 Match, REPEATABLE READ `[false,false]` und 0 Matches (jetzt dokumentiert); Bestand ts und sql grün, Variante ohne den Guard fällt an der Gegenprobe durch.
 **Nicht gebaut:** Kein Retry-Code für höhere Isolationsstufen, nur der Hinweis.
