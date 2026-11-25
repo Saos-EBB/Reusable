@@ -60,6 +60,9 @@ def _key() -> str:
 
 
 def new_challenge(valid_for: timedelta = VALID_FOR) -> dict:
+    # Nie länger gültig als die Sperre im Cache (gleiche Konstante VALID_FOR): sonst wäre der Eintrag
+    # schon verfallen, die Lösung aber noch gültig und ließe sich erneut einlösen. Kürzer ist erlaubt.
+    valid_for = min(valid_for, VALID_FOR)
     challenge = create_challenge_v1(
         ChallengeOptionsV1(
             hmac_key=_key(),
@@ -84,7 +87,8 @@ def verify(payload: str | None) -> None:
     # Erst NACH der Prüfung merken, sonst füllt jeder Müll-Payload den Cache.
     # cache.add ist atomar (Redis: SET NX): Von zwei gleichzeitigen Requests mit derselben Lösung
     # gewinnt genau einer. "get, dann set" hätte hier eine Lücke.
-    # TTL = Gültigkeit der Aufgabe: Danach lehnt schon check_expires ab, der Eintrag darf verfallen.
+    # TTL = VALID_FOR = höchstens erlaubte Gültigkeit der Aufgabe (new_challenge kappt darauf): Danach
+    # lehnt schon check_expires ab, der Eintrag darf verfallen.
     if not cache.add(f"altcha:{signature}", 1, int(VALID_FOR.total_seconds())):
         raise AltchaInvalid()
 

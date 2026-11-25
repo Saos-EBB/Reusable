@@ -12,6 +12,7 @@
 --            backend/migrations/003_track_b_missing_indexes.sql
 -- Braucht:   PostgreSQL (geprüft mit 16), sonst nichts.
 -- Starten:   createdb ref_demo && psql -v ON_ERROR_STOP=1 -d ref_demo -f migrations-runner-sql-dateien.sql
+-- Frische DB: Nur auf frischer Wegwerf-DB einspielen (nicht idempotent): zweiter Lauf scheitert mit 'duplicate key ... schema_migrations_pkey'. Vor jedem Lauf dropdb/createdb.
 -- Geprüft:   ja, am 2026-11-15 mit psql -v ON_ERROR_STOP=1 -f (PostgreSQL 16, eigene Datenbank)
 
 -- 1. Sperre. Session-Lock: hält über Transaktionen hinweg, bis pg_advisory_unlock oder Verbindungsende.

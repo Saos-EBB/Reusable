@@ -22,6 +22,7 @@
  */
 import assert from 'node:assert/strict';
 import { Resolver } from 'node:dns/promises';
+import { domainToASCII } from 'node:url';
 
 export type DomainVerdict = 'ok' | 'dead' | 'unknown';
 
@@ -53,7 +54,11 @@ function defaultDns(): DnsLookup {
 }
 
 export async function checkDomain(email: string, dns: DnsLookup = defaultDns()): Promise<DomainVerdict> {
-    const domain = ADDRESS_RE.exec(email)?.[1];
+    // Umlaut-Domains (info@büro.de) vor der Syntaxprüfung in Punycode wandeln (xn--bro-hoa.de), sonst
+    // fielen sie durch ADDRESS_RE und gälten zu Unrecht als 'dead'. Ungültige Domain: domainToASCII gibt ''.
+    const at = email.lastIndexOf('@');
+    const ascii = at > 0 ? domainToASCII(email.slice(at + 1)) : '';
+    const domain = ascii ? ADDRESS_RE.exec(email.slice(0, at + 1) + ascii)?.[1] : undefined;
     if (!domain) return 'dead';
     try {
         const mx = await dns.resolveMx(domain);
@@ -108,6 +113,7 @@ async function demo() {
         'only-a.example': { a: ['192.0.2.2'] },
         'only-aaaa.example': { aaaa: ['2001:db8::1'] },
         'empty.example': {},                                  // Domain da, aber weder MX noch A/AAAA
+        'xn--bro-hoa.de': { mx: 'ETIMEOUT' },                // büro.de in Punycode: Netzfehler = unknown
         'timeout.example': { mx: 'ETIMEOUT' },
         'servfail-on-a.example': { a: 'ESERVFAIL' },
     });
@@ -118,6 +124,7 @@ async function demo() {
         ['jobs@only-aaaa.example', 'ok'],
         ['jobs@empty.example', 'dead'],
         ['jobs@missing.example', 'dead'],
+        ['info@büro.de', 'unknown'],               // Umlaut-Domain wird gewandelt und nachgeschlagen (vorher 'dead')
         ['jobs@timeout.example', 'unknown'],       // nicht 'dead': das Netz war schuld, nicht die Domain
         ['jobs@servfail-on-a.example', 'unknown'],
         ['no-at-sign.example', 'dead'],

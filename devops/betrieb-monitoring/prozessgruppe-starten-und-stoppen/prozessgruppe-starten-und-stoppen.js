@@ -160,7 +160,7 @@ if (require.main === module) {
   const script = `
     echo "Logs: run-logs/demo"
     sleep 300 &                                  # normaler Enkel
-    sh -c 'trap "" TERM; sleep 300' &            # sturer Enkel: ignoriert SIGTERM
+    sh -c 'trap "" TERM; sleep 300; :' &        # sturer Enkel: ignoriert SIGTERM ("; :": sonst ersetzt sh sich per exec durch sleep, die Zählung unten stimmt dann nicht)
     printf 'PROGRESS 1/'; sleep 0.2; echo 2      # Zeile kommt in zwei Chunks an
     wait
   `;

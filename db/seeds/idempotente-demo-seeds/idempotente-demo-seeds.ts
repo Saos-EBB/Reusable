@@ -64,15 +64,27 @@ async function seedRelations(seed: SeedFile, now: Date): Promise<number> {
     for (const c of seed.conversations) {
         // Paar sortieren: "bob, cleo" und "cleo, bob" sind dieselbe Unterhaltung (Unique-Constraint auf dem Paar).
         const [a, b] = c.between.map(idOf).sort((x, y) => Number(x) - Number(y));
-        const { rows: [conv] } = await pool.query(
-            `INSERT INTO conversations (user_a, user_b, created_at) VALUES ($1, $2, $3)
-             ON CONFLICT (user_a, user_b) DO NOTHING RETURNING id`, [a, b, ago(c.started_minutes_ago)]);
-        // Keine Zeile zurück = gab es schon. Dann auch die Nachrichten nicht anfassen: sie haben keinen
-        // eigenen fachlichen Schlüssel, ein zweiter Lauf würde sie sonst verdoppeln.
-        if (!conv) continue;
-        for (const m of c.messages) {
-            await pool.query('INSERT INTO messages (conversation_id, sender_id, body, sent_at) VALUES ($1, $2, $3, $4)',
-                [conv.id, idOf(m.from), m.text, ago(m.minutes_ago)]);
+        // Unterhaltung und Nachrichten in EINER Transaktion: bricht der Lauf dazwischen ab, gibt es
+        // weder die Unterhaltung noch halbe Nachrichten, und der nächste Lauf legt beides vollständig an.
+        const tx = await pool.connect();
+        try {
+            await tx.query('BEGIN');
+            const { rows: [conv] } = await tx.query(
+                `INSERT INTO conversations (user_a, user_b, created_at) VALUES ($1, $2, $3)
+                 ON CONFLICT (user_a, user_b) DO NOTHING RETURNING id`, [a, b, ago(c.started_minutes_ago)]);
+            // Keine Zeile zurück = gab es schon. Dann auch die Nachrichten nicht anfassen: sie haben keinen
+            // eigenen fachlichen Schlüssel, ein zweiter Lauf würde sie sonst verdoppeln.
+            if (!conv) { await tx.query('ROLLBACK'); continue; }
+            for (const m of c.messages) {
+                await tx.query('INSERT INTO messages (conversation_id, sender_id, body, sent_at) VALUES ($1, $2, $3, $4)',
+                    [conv.id, idOf(m.from), m.text, ago(m.minutes_ago)]);
+            }
+            await tx.query('COMMIT');
+        } catch (err) {
+            await tx.query('ROLLBACK').catch(() => undefined);
+            throw err;
+        } finally {
+            tx.release();
         }
         created++;
     }

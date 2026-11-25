@@ -26,6 +26,10 @@
  * Grenzen: Im Passwort sind Doppelpunkte erlaubt, KEINE Kommas (das Komma trennt die Einträge); ein Eintrag ohne
  * "Name:Passwort" lässt people() mit Fehler scheitern, statt still zu kürzen.
  * Ein Passwort identifiziert zugleich die Person, also müssen alle Passwörter verschieden sein.
+ * Die 3-s-Wartezeit bei falschem Passwort ist KEINE echte Bremse: es gibt keinen Zähler, parallele Anfragen
+ * warten jede für sich und umgehen sie vollständig (bei Serverless läuft die Wartezeit sogar auf Kosten des
+ * Betreibers). Gegen Durchprobieren zusätzlich das Rate-Limit der Plattform einschalten (z. B. Vercel Firewall)
+ * und lange Passwörter vergeben.
  * Passwörter stehen im Klartext in der env-Variablen. Für wenige vertraute Leute in Ordnung, für mehr nicht.
  */
 import crypto from 'node:crypto';

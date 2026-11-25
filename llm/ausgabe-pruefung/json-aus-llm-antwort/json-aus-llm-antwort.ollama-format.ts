@@ -78,12 +78,31 @@ export async function analyze(host: string, rawText: string, model = 'demo-model
   // Hülle: { message: { content: "<JSON als String>" }, ... }
   const envelope = await res.json() as { message?: { content?: string } };
   const content = envelope.message?.content ?? '';
+  let parsed: unknown;
   try {
-    return JSON.parse(content) as ParsedNotes;
+    parsed = JSON.parse(content);
   } catch {
     // Kommt trotz Schema vor, wenn die Antwort an der Token-Grenze abgeschnitten wurde.
     throw new Error(`Modell lieferte ungültiges JSON: ${content.slice(0, 200)}`);
   }
+  return validateNotes(parsed, content);
+}
+
+// Das Schema im Aufruf ist eine Bitte an den Server: ältere Versionen ignorieren `format`, und auch
+// gültiges JSON kann die falsche Form haben. Ohne diese Prüfung wirft `bucket` einen TypeError (changes fehlt)
+// oder verwirft Einträge mit unbekanntem type still.
+export function validateNotes(value: unknown, raw = ''): ParsedNotes {
+  const bad = (why: string): never => { throw new Error(`Modell lieferte unerwartete Form (${why}): ${raw.slice(0, 200)}`); };
+  if (typeof value !== 'object' || value === null) return bad('kein Objekt');
+  const { summary, changes } = value as { summary?: unknown; changes?: unknown };
+  if (typeof summary !== 'string') return bad('summary fehlt');
+  if (!Array.isArray(changes)) return bad('changes ist kein Array');
+  for (const [i, c] of changes.entries()) {
+    const item = c as { subject?: unknown; detail?: unknown; type?: unknown } | null;
+    if (typeof item !== 'object' || item === null || typeof item.subject !== 'string' || typeof item.detail !== 'string') bad(`changes[${i}] unvollständig`);
+    if (!(CHANGE_TYPES as readonly unknown[]).includes((item as { type?: unknown }).type)) bad(`changes[${i}].type unbekannt`);
+  }
+  return { summary, changes: changes as Change[] };
 }
 
 // Gruppieren macht der Code. Lässt man das Modell gruppieren, taucht derselbe Eintrag in
@@ -122,7 +141,7 @@ async function demo(): Promise<void> {
       { subject: 'Schild', detail: 'Abklingzeit 30 s → 20 s', type: 'buff' },
     ],
   };
-  const mock = await startMock([JSON.stringify(answer), '{"summary":"abgeschn']);
+  const mock = await startMock([JSON.stringify(answer), '{"summary":"abgeschn', '{"summary":"x"}', JSON.stringify({ summary: 'x', changes: [{ subject: 'a', detail: 'b', type: 'rework' }] })]);
   try {
     const parsed = await analyze(mock.host, 'x'.repeat(20_000));
     assert.equal(parsed.changes.length, 2);
@@ -135,6 +154,9 @@ async function demo(): Promise<void> {
     assert.equal(sent.messages[1].content.length, MAX_INPUT_CHARS, 'Eingabe gekappt');
 
     await assert.rejects(analyze(mock.host, 'x'), /ungültiges JSON: \{"summary":"abgeschn/);
+    // Gültiges JSON in falscher Form (Server ignoriert `format`): klarer Fehler statt TypeError oder stillem Verlust.
+    await assert.rejects(analyze(mock.host, 'x'), /unerwartete Form \(changes ist kein Array\)/);
+    await assert.rejects(analyze(mock.host, 'x'), /changes\[0\]\.type unbekannt/);
     console.log('ok: Ollama-format-Variante geprüft');
   } finally {
     await mock.close();

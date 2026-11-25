@@ -84,7 +84,8 @@ function extractKey(path: string): string | null {
   try {
     const key = decodeURIComponent(path.slice(idx + MARKER.length));
     // Leere Schlüssel und alles, was nach Pfadtricks aussieht, gar nicht erst nachschlagen.
-    if (!key || key.includes("..") || key.startsWith("/") || key.includes("\0")) return null;
+    // ".." nur als ganzes Segment ablehnen: `a..b.jpg` ist ein erlaubter Dateiname, `x/../y` nicht.
+    if (!key || key.split(/[/\\]/).includes("..") || key.startsWith("/") || key.includes("\0")) return null;
     return key;
   } catch {
     return null; // kaputte %-Kodierung: decodeURIComponent wirft, das soll 404 werden, nicht 500
@@ -140,6 +141,7 @@ async function demo(): Promise<void> {
     ["profiles/approved.png", Buffer.from("PNG-APPROVED")],
     ["profiles/pending.webp", Buffer.from("WEBP-PENDING")],
     ["profiles/broken.jpg", Buffer.from("JPG-BROKEN")],
+    ["profiles/a..b.png", Buffer.from("PNG-DOTS")],
   ]);
   const store: ObjectStore = {
     async stream(key) {
@@ -160,6 +162,7 @@ async function demo(): Promise<void> {
     ["profiles/pending.webp", { public: false, ownerId: "u1" }],
     ["profiles/broken.jpg", { public: true, ownerId: "u1" }],
     ["profiles/orphan.png", { public: true, ownerId: "u1" }], // Zeile ohne Objekt
+    ["profiles/a..b.png", { public: true, ownerId: "u1" }],
   ]);
   const index: MediaIndex = { access: async (key) => rows.get(key) ?? null };
   // Attrappe statt JWT: "Bearer <id>:<rolle>". Ungültig oder fehlend -> Gast, nie eine Ablehnung.
@@ -198,6 +201,10 @@ async function demo(): Promise<void> {
     assert.equal((await get("/media/file/profiles/orphan.png")).status, 404, "Zeile da, Objekt fehlt");
     assert.equal((await get("/media/file/%E0%A4%A")).status, 404, "kaputte Kodierung");
     assert.equal((await get("/media/file/profiles%2F..%2Fsecret")).status, 404);
+    assert.equal((await get("/media/file/profiles%2F..%5Csecret")).status, 404, "Rückwärtsstrich");
+    const dots = await get("/media/file/profiles/a..b.png");   // vorher fälschlich 404
+    assert.equal(dots.status, 200);
+    assert.equal(await dots.text(), "PNG-DOTS");
 
     // Abriss mitten im Stream: der Client bekommt einen Fehler statt ewig zu warten.
     const broken = await get("/media/file/profiles/broken.jpg");

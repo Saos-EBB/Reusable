@@ -11,8 +11,9 @@ Ablauf:    1. `watch(element, tick)` trägt die Zeichenfunktion ein.
 Herkunft:  kevdev-casual: src/util.ts
 Braucht:   nichts (Browser)
 Starten:   npx tsc --target es2022 --module es2022 gemeinsamer-raf-loop-nur-sichtbar.ts
-           Dann eine HTML-Datei daneben mit: <script type="module" src="gemeinsamer-raf-loop-nur-sichtbar.js"></script>
-           und über einen lokalen Webserver öffnen (python3 -m http.server). Die Demo baut drei Canvas untereinander.
+           Dann eine HTML-Datei daneben mit: <script type="module" src="gemeinsamer-raf-loop-nur-sichtbar.js?demo"></script>
+           und über einen lokalen Webserver öffnen (python3 -m http.server). Die Demo baut drei Canvas untereinander
+           und läuft nur mit dem Parameter ?demo; beim bloßen Import (`import { watch } from ...`) passiert nichts.
 Geprüft:   ja, am 2026-11-15 mit tsc --strict und Playwright (Chromium headless): nur die sichtbare Canvas zählt Frames,
            nach dem Scrollen die andere, nach dem Abmelden keine; keine Konsolenfehler
 */
@@ -63,7 +64,9 @@ export function watch(element: Element, tick: Tick): () => void {
 
 // ---------------------------------------------------------------- Demo
 // Drei Canvas mit je einer Bildschirmhöhe Abstand. Jede zählt ihre Frames; es zählt nur die sichtbare.
-if (typeof document !== "undefined") {
+// Läuft NUR, wenn das Modul mit ?demo geladen wird (<script type="module" src="....js?demo">). Wer `watch`
+// nur importiert, bekommt keine fremden Canvas in die Seite.
+if (typeof document !== "undefined" && new URL(import.meta.url).searchParams.has("demo")) {
   const counters: number[] = [];
   const stops: (() => void)[] = [];
   for (let i = 0; i < 3; i++) {

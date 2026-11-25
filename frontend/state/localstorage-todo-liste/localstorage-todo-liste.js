@@ -30,7 +30,19 @@
             /* JSON.parse(null) ist null, und jemand kann "{}" hineingeschrieben haben:
                nur ein Array durchlassen, und darin nur Einträge mit id und text. */
             if (!Array.isArray(parsed)) return [];
-            return parsed.filter((t) => t && typeof t.id === 'string' && typeof t.text === 'string');
+            /* Fehlende oder falsch typisierte Felder (alte Version, von Hand bearbeitet) auf Standard setzen,
+               sonst wirft die Sortierung (createdAt.localeCompare) oder das Notizfeld zeigt "undefined". */
+            return parsed
+                .filter((t) => t && typeof t.id === 'string' && typeof t.text === 'string')
+                .map((t) => ({
+                    id: t.id,
+                    text: t.text,
+                    done: t.done === true,
+                    favorite: t.favorite === true,
+                    priority: PRIORITY_CYCLE.includes(t.priority) ? t.priority : null,
+                    notes: typeof t.notes === 'string' ? t.notes : '',
+                    createdAt: typeof t.createdAt === 'string' ? t.createdAt : '',
+                }));
         } catch {
             return [];   /* kaputtes JSON oder gesperrter Speicher */
         }

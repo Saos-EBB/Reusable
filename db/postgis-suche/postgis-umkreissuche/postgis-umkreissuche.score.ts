@@ -11,8 +11,8 @@
  *            ADR backend/docs/adr/0001-matching-engine-isolated-module.md (Algorithmus nur in einem Service, damit austauschbar)
  * Braucht:   PostgreSQL mit PostGIS 3, Node 22, npm-Paket pg 8 (+ @types/pg, @types/node für tsc).
  * Starten:   npm i pg && createdb ref_demo && PGDATABASE=ref_demo node postgis-umkreissuche.score.ts
- * Geprüft:   nein, kein PostGIS in der Prüfumgebung. Am 2026-11-15 mit tsc --noEmit --strict geprüft und ersatzweise
- *            auf PostgreSQL 16 mit Platzhalter-Funktionen gleichen Namens (über earthdistance) ausgeführt: Demo lief durch.
+ * Geprüft:   ja, am 2026-11-25 gegen echtes PostGIS 3.4 (Image postgis/postgis:16-3.4-alpine, PostgreSQL 16, pg 8):
+ *            node postgis-umkreissuche.score.ts, alle Prüfungen bestanden; tsc --noEmit --strict am 2026-11-15.
  */
 import assert from 'node:assert/strict';
 import { Pool } from 'pg';

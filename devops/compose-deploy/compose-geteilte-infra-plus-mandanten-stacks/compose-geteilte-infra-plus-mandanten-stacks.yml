@@ -12,7 +12,7 @@
 #            4. Ein Skript (gleichnamige .sh) vergibt Ports, erzeugt Secrets und ruft compose mit zwei
 #               `--env-file` auf: geteilte Zugangsdaten + Mandanten-Datei.
 # Herkunft:  YourBrand: docker-compose.yml, docker-compose.tenant.yml, scripts/tenant.sh, tenants/README.md
-# Braucht:   Docker Compose v2 (geprüft mit `docker compose` 2.x: nur `config`), Images postgres:16, redis:7,
+# Braucht:   Docker Compose v2 (geprüft mit `docker compose` 2.x, auch echt gestartet), Images postgres:16, redis:7,
 #            minio; eigenes Backend- und Frontend-Image
 # Starten:   Diese Datei enthält ZWEI YAML-Dokumente (getrennt durch `---`), weil das Nachschlagewerk eine
 #            Datei pro Sprache hat. Compose will zwei Dateien: Dokument 1 als `compose.yml`, Dokument 2 als
@@ -21,11 +21,15 @@
 #              NICHT DB_USER/DB_PASSWORD, das ist der Postgres-Admin).
 #              docker compose up -d --wait db redis minio
 #              ./compose-geteilte-infra-plus-mandanten-stacks.sh up acme
-# Geprüft:   syntax, am 2026-11-22: beide Dokumente getrennt mit `docker compose -f <teil> config -q`
-#            (mit gesetzten Variablen), dazu der Fall "TENANT_SLUG fehlt" → Abbruch mit der Meldung.
-#            Kein Docker-Daemon in der Prüfumgebung, die Stacks sind hier nicht gelaufen.
+# Geprüft:   ja, am 2026-11-25 mit echtem `docker compose` im Prüfdurchlauf: Postgres, Redis und MinIO, dazu zwei
+#            Mandanten-Stacks mit Stub-Backend (eigenes Projekt, keine veröffentlichten Ports außer 127.0.0.1 der
+#            Mandanten, danach `down -v`). Dieser Lauf war VOR der Umstellung auf ein eigenes Netz und einen
+#            Image-Tag je Mandant; die neue Fassung ist nur per `config` geprüft (2026-11-25, beide Dokumente
+#            ohne Fehler; zuvor am 2026-11-22 `config -q` mit gesetzten Variablen und der Fall "TENANT_SLUG
+#            fehlt" → Abbruch mit der Meldung).
 #            db-init und die Rolle der Standard-api am 2026-11-25 mit echtem Postgres 16 geprüft (Rolle
 #            ohne Superuser, Besitzer der Datenbank, zweiter Lauf idempotent).
+#            Nicht gelaufen: mit dem echten Anwendungs-Backend und -Frontend (Stub statt eigener Images).
 #
 # Fallstricke:
 #   - `name:` fest setzen. Ohne ihn ist der Projektname der Ordnername. Wird der Ordner umbenannt, hält
@@ -47,6 +51,11 @@
 #     oder für ein anderes Betriebssystem gebaute) Ordner vom Host die im Image installierten Pakete.
 #   - Dienstnamen mit Unterstrich taugen nicht als S3-Endpunkt: das AWS-SDK lehnt solche Hostnamen ab.
 #     Postgres und Redis prüfen das nicht. Einfach überall Namen ohne Unterstrich nehmen.
+#   - Der Dienstname `api` ist in platform_net mehrdeutig (Standard-Stack und jeder Mandant haben einen). Darum
+#     hängt `web` nur im eigenen Netz `private` (zusammen mit der api desselben Mandanten) und nutzt dort
+#     `http://api:3000`; db, redis und minio erreichen nur api, worker und init über platform_net.
+#   - Image-Tags je Mandant (`platform-backend:<slug>`): ein Build für einen Mandanten ändert nie das Image
+#     eines anderen.
 #   - Feste `container_name` gehen im Mandanten-Stack nur mit dem Slug im Namen, sonst kollidieren sie.
 #   - Admin-Zugänge (Postgres-Superuser, MinIO-Root) bekommen NUR die Einmal-Container: `db-init` (Rolle
 #     des Standard-Stacks, Dokument 1) und `init` (Mandanten, Dokument 2). Die Standard-api läuft mit
@@ -221,7 +230,8 @@ x-backend-env: &backend-env
 
 # Auch ganze Dienst-Bausteine lassen sich so teilen (Image, Build, Mounts).
 x-backend: &backend
-  image: platform-backend:local
+  # Tag pro Mandant: ein `up --build` ersetzt sonst das Image für ALLE Mandanten (gleicher Tag).
+  image: platform-backend:${TENANT_SLUG}
   build:
     context: ./backend
   volumes:
@@ -248,6 +258,9 @@ services:
     <<: *backend
     container_name: tenant-${TENANT_SLUG}-api
     restart: unless-stopped
+    networks:
+      - default   # platform_net: db, redis, minio
+      - private   # nur zusammen mit dem eigenen web
     environment:
       <<: *backend-env
       SEED_USERS: ${SEED_USERS:-20} # optionaler Wert mit Vorgabe
@@ -269,15 +282,17 @@ services:
         condition: service_completed_successfully
 
   web:
-    image: platform-frontend:local
+    image: platform-frontend:${TENANT_SLUG}   # Tag pro Mandant, siehe Backend-Image
     build:
       context: ./frontend
     restart: unless-stopped
     environment:
-      # Browser → veröffentlichter Port; Server-zu-Server → Containername im gemeinsamen Netz.
-      # Der Dienstname "api" wäre dort mehrdeutig: im Netz gibt es ihn einmal pro Projekt.
+      # Browser → veröffentlichter Port; Server-zu-Server → Dienstname im EIGENEN Netz `private`.
+      # web hängt nur dort (nicht in platform_net), "api" meint also immer die API dieses Mandanten.
       PUBLIC_API_URL: http://localhost:${BACKEND_PORT}/api
-      INTERNAL_API_URL: http://tenant-${TENANT_SLUG}-api:3000
+      INTERNAL_API_URL: http://api:3000
+    networks:
+      - private
     ports:
       - "127.0.0.1:${FRONTEND_PORT}:3001"
     depends_on:
@@ -287,3 +302,4 @@ networks:
   default:
     name: platform_net
     external: true # nicht anlegen, nur anhängen; fehlt das Netz, scheitert `up` mit klarer Meldung
+  private: {}      # je Projekt eigenes Netz (tenant-<slug>_private): nur api und web dieses Mandanten

@@ -19,6 +19,10 @@
 // Gewichte als GANZE Zahlen übergeben: mit Kommazahlen sammeln sich über tausende Slots Rundungsreste.
 function buildSchedule(weights: readonly number[], length: number): number[] {
   if (weights.length === 0) return [];
+  // Vorab prüfen: ein negatives oder NaN-Gewicht verzerrt den Plan still (NaN gewinnt nie, negativ zieht die Summe herunter).
+  weights.forEach((w, i) => {
+    if (!Number.isInteger(w) || w < 0) throw new Error(`Gewicht ${i} ist keine ganze Zahl ab 0: ${w}`);
+  });
   // Abkürzung: Alle gleich schwer heißt schlichtes Reihum, ein Durchgang genügt als Plan.
   if (weights.every((w) => w === weights[0])) return weights.map((_, i) => i);
 
@@ -51,19 +55,30 @@ interface WeightRules {
 }
 
 function resolveWeights(endpoints: readonly Endpoint[], rules: WeightRules): { key: string; weight: number }[] {
+  // Regelwerte vorab prüfen (NaN, negativ, Kommazahl wäre sonst erst im Plan ein Fehler oder gar keiner).
+  for (const [where, table] of [['byKey', rules.byKey], ['byGroup', rules.byGroup]] as const) {
+    for (const [name, w] of Object.entries(table)) {
+      if (!Number.isFinite(w) || w < 0) throw new Error(`${where}.${name}: Gewicht muss eine Zahl ab 0 sein, ist ${w}`);
+    }
+  }
+  if (!Number.isFinite(rules.rest) || rules.rest < 0) throw new Error(`rest: Gewicht muss eine Zahl ab 0 sein, ist ${rules.rest}`);
+
+  // Object.hasOwn statt `in`/Indexzugriff: Schlüssel wie "toString" oder "constructor" träfen sonst die Prototypkette.
+  const has = (table: Record<string, number>, key: string): boolean => Object.hasOwn(table, key);
+
   // Nicht sendbare ZUERST entfernen: nur so geht ihr Gruppenanteil an die übrigen der Gruppe.
   const usable = endpoints.filter((ep) => ep.sendable !== false);
 
   // Nur Mitglieder OHNE eigenen Key-Anteil teilen sich den Gruppenanteil.
   const groupSize = new Map<string, number>();
   for (const ep of usable) {
-    if (!(ep.key in rules.byKey)) groupSize.set(ep.group, (groupSize.get(ep.group) ?? 0) + 1);
+    if (!has(rules.byKey, ep.key)) groupSize.set(ep.group, (groupSize.get(ep.group) ?? 0) + 1);
   }
 
   return usable
     .map((ep) => {
-      const own = rules.byKey[ep.key];
-      const share = rules.byGroup[ep.group] ?? rules.rest;
+      const own = has(rules.byKey, ep.key) ? rules.byKey[ep.key] : undefined;
+      const share = has(rules.byGroup, ep.group) ? rules.byGroup[ep.group]! : rules.rest;
       // Math.floor hält die Gewichte ganzzahlig; Gewichte fein genug wählen (z. B. Promille).
       return { key: ep.key, weight: own ?? Math.floor(share / groupSize.get(ep.group)!) };
     })
@@ -103,6 +118,19 @@ const resolved = resolveWeights(
 const summary = resolved.map((ep) => `${ep.key}=${ep.weight}`).join(' ');
 console.log(summary);
 check(summary === 'chat_list=150 chat_read=150 chat_send=200 profile_view=500', 'Gewichte aufgelöst');
+
+// Schlüssel aus der Prototypkette sind gewöhnliche Endpunkte, keine Treffer in den Regeln.
+const proto = resolveWeights([{ key: 'toString', group: 'g' }, { key: 'constructor', group: 'constructor' }, { key: 'ok', group: 'g' }], { byKey: {}, byGroup: { g: 100 }, rest: 10 });
+check(proto.map((ep) => `${ep.key}=${ep.weight}`).join(' ') === 'toString=50 constructor=10 ok=50', 'Prototyp-Schlüssel wie normale');
+// Ungültige Gewichte werden abgelehnt.
+for (const bad of [[1, -1], [1, Number.NaN], [1.5, 2]]) {
+  let threw = false;
+  try { buildSchedule(bad, 5); } catch { threw = true; }
+  check(threw, `Gewichte ${bad} abgelehnt`);
+}
+let threwRules = false;
+try { resolveWeights([{ key: 'a', group: 'g' }], { byKey: { a: -5 }, byGroup: {}, rest: 0 }); } catch { threwRules = true; }
+check(threwRules, 'negatives Regelgewicht abgelehnt');
 
 // Benutzung: Plan einmal bauen, dann zyklisch lesen.
 const plan = buildSchedule(resolved.map((ep) => ep.weight), 1000);

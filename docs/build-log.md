@@ -2,6 +2,206 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — docs(snippets): Geprüft-Hinweise nach echtem Lauf aktualisiert
+**Was:** Audit S-db-21, S-te-12 und die 6 OFFEN-BUILDLOG-Snippets: Die Hinweise 'Geprüft: nein', 'nicht gelaufen', 'nur config' sind jetzt der echte Stand vom 2026-11-25 (Wegwerf-Container ohne veröffentlichte Ports, danach entfernt). PostGIS-Umkreissuche (umkreis/score, je .sql und .ts) gegen postgis/postgis:16-3.4-alpine: alle Prüfungen bestanden, der Platzhalter-Hinweis entfällt. atomares-schreiben-temp-rename (.cs) mit dotnet 8: 'ok'. migrations-runner-sql-dateien (Dockerfile): beide Ziele bauen, zwei parallele app-Container gegen das db-Image ('applied: 001_a.sql, 002_b.sql' / 'up to date'). junit5-grundgeruest (.cs) mit xunit: 8 Tests grün. Die sechs: rls-set-local-pinned-connection (Rollentrennung gelaufen, SQL und TS mit SNIPPET_DEMO=1), bcrypt-worker-thread-pool (72-Byte-Prüfung, auch BCRYPT_MAX_THREADS=2), socketio-redis-adapter-sticky (.ts gegen Redis 7, .conf mit `nginx -t` ok), guthaben-ledger-idempotent und soft-delete-und-pseudonymisierung (Schema plus .demo.sql, TS-Demo), compose-geteilte-infra-plus-mandanten-stacks (Kopf in .yml und .sh: echter Lauf, aber vor dem eigenen Netz/Image-Tag je Mandant; neue Fassung per `config` ok). Die README-Zeilen enthielten kein 'nicht gelaufen' mehr; die Einträge im Build-Log mit 'nicht gelaufen' bleiben als Historie.
+**Nicht gebaut:** Compose-Stacks nicht erneut echt gestartet (nur `config` der neuen Fassung); .py-Fassung des Ledgers und Proxy-Lauf mit 12 Clients nicht wiederholt (Kopf nennt sie als Prüfdurchlauf); weitere .cs-Dateien mit 'kein dotnet' im Repo sind nicht Teil dieses Schritts.
+
+## 2026-11-25 — fix(algorithmen): seed-rng-mulberry32 (.cpp): -Wall -Wextra ohne Warnung
+**Was:** Audit 🟡 S-al-11: Die C++-Fassung compilierte mit `-Wall -Wextra` mit der Warnung 'Variable first gesetzt, aber nicht verwendet' (Fall `mix_seed()` ohne Argumente: der Faltausdruck ist leer). Die Variable wird sonst für das Trennzeichen gebraucht, deshalb nicht entfernt, sondern `[[maybe_unused]]` mit Kommentar. Beleg erneut: `g++ -std=c++20 -Wall -Wextra` vorher 1 Warnung, jetzt keine; das Programm gibt weiter 'ok'.
+**Nicht gebaut:** Die Variable first wurde nicht entfernt (sie trägt das Trennzeichen), der Plan nannte beide Wege.
+
+## 2026-11-25 — fix(algorithmen): kollision-raster-kreise-boxen: Demo-Hilfsfunktion close umbenannt
+**Was:** Audit 🟡 S-al-10: Die Datei hat weder import noch export und gilt für tsc als Skript; die Demo-Konstante `const close` kollidierte mit dem globalen DOM-`close()` (TS2451 und Folgefehler, wenn die lib DOM aktiv ist). Umbenannt in `nearly`; der Kopf nennt den Grund. Beleg erneut: `tsc --noEmit --strict` mit lib es2022,dom vorher TS2451 (Stand vor dem Commit per stash gegengeprüft), jetzt ohne Fehler; `node …ts` gibt 'ok'.
+**Nicht gebaut:** Weitere Top-Level-Namen der Demo (check, world …) kollidieren mit keinem DOM-Global; ein `export {}` wurde nicht ergänzt.
+
+## 2026-11-25 — fix(algorithmen): rpn-rechner-mit-stack: nur endliche Ergebnisse auf den Stack
+**Was:** Audit 🟡 S-al-9: Der Kopf verspricht, dass Fehler den Stack unverändert lassen, aber NaN/Infinity-Ergebnisse (`-8 0.5 yx`, `1e999 1e999 -`) landeten still auf dem Stack. Jetzt prüft `enter` das Ergebnis vor dem `splice` mit `Number.isFinite` und wirft sonst einen RpnError; Literale wie `1e999` (passen aufs Muster, ergeben Infinity) werden ebenfalls abgelehnt. Neue Prüfungen: `yx` mit negativer Basis, Überlauf bei `*`, `1e999`, jeweils Stack unverändert. Beleg erneut: `node …ts` gibt 'ok', `tsc --noEmit --strict` ohne Fehler.
+**Nicht gebaut:** —
+
+## 2026-11-25 — fix(algorithmen): smooth-weighted-round-robin: Object.hasOwn statt in, Gewichte vorab validieren
+**Was:** Audit 🟡 S-al-8: `resolveWeights` nutzte `ep.key in rules.byKey` und Indexzugriffe: Schlüssel wie `toString`/`constructor` trafen die Prototypkette, der Endpunkt fiel still weg; `buildSchedule` prüfte negative/NaN-Gewichte nicht. Jetzt `Object.hasOwn` (Hilfsfunktion `has`), `resolveWeights` prüft byKey, byGroup und rest auf Zahl ab 0, `buildSchedule` verlangt ganze Zahlen ab 0 und wirft sonst. Neue Prüfungen (Prototyp-Schlüssel, -1, NaN, 1.5, negatives Regelgewicht). Beleg erneut: der Aufruf aus dem Befund liefert jetzt `toString` mit Gewicht 50 statt nur `ok`; `node …ts` gibt 'ok', `tsc --noEmit --strict` ohne Fehler.
+**Nicht gebaut:** Keine Map statt Record (Signatur bleibt); Summe 0 aller Gewichte wird weiter nur durch die Gleichgewicht-Abkürzung abgefangen.
+
+## 2026-11-25 — fix(algorithmen): csv-import-eigener-parser: Obergrenze und Ganzzahlprüfung für Preis und Bestand
+**Was:** Audit 🟡 S-al-7: '99999999999999999999' ergab `priceCents = 1e22` (über 2^53, ohne Fehler), '99999999999,99' 9999999999 Cent (in einer `integer`-Spalte erst ein Datenbankfehler), und `Number('1e3')`/`'0x10'` galten als Bestand. Jetzt: `parsePriceCents` lehnt Werte über 2^53 ab (`Number.isSafeInteger`), `validateProduct` prüft Preis und Bestand mit `isSafeInteger` und der Obergrenze `MAX_INT` (2 147 483 647) und meldet Zeilenfehler; der Bestand wird nur als reine Ziffernfolge (`/^\\d+$/`) gelesen. Neue Prüfungen für alle genannten Fälle und die Grenzwerte selbst. Beleg erneut: `node …ts` gibt 'ok', `tsc --noEmit --strict` ohne Fehler.
+**Nicht gebaut:** Die Obergrenze ist auf `integer` festgelegt; wer bigint-Spalten hat, passt MAX_INT an.
+
+## 2026-11-25 — fix(llm): bench-skripte-fuer-modelle: HTTP-Fehler melden, Messung je Modus sofort speichern
+**Was:** Audit 🟡 S-ll-10: `llmStrategy` prüfte `res.ok` nicht (bei HTTP-Fehler TypeError und Abbruch des Laufs), und die Vorhersagen wurden erst nach allen Modi gespeichert, ein Absturz im letzten Modus verlor alle vorigen Messungen. Jetzt wirft `llmStrategy` 'Modellserver antwortete HTTP <n> (Modell …)', und `runBench` schreibt die Läufe nach jedem Modus in `<stamp>.json` (nutzbar mit `--rescore`). Dateiname heißt `outBase`, weil `base` in der Schleife schon der Modusname ist. Neuer Demo-Fall: zweiter Modus liefert 500, die Meldung stimmt, die Messung des ersten Modus liegt in der JSON-Datei. Beleg erneut: `node …ts` gibt 'ok: Bench-Skript geprüft', `tsc --noEmit --strict` ohne Fehler.
+**Nicht gebaut:** Der Detailbericht (.md) und results.md entstehen weiter erst nach allen Modi; bei Abbruch gibt es nur die JSON-Datei.
+
+## 2026-11-25 — fix(llm): lokalen-server-bei-bedarf-starten: README zu ohne TTY, parallele Aufrufe teilen einen Start
+**Was:** Audit 🟡 S-ll-9: Ohne TTY (Cron, Pipe, CI) wird ohne Rückfrage gestartet, die README sagte aber 'fragt nach'; der Satz nennt das jetzt, ebenso der Kommentar im Code. Zwei parallele `ensureLocalServer`-Aufrufe starteten den Server beide: jetzt hängt eine `Map<host, Promise>` weitere Aufrufe an den laufenden Start (eine Frage, ein `start()`). Neuer Demo-Fall mit zwei parallelen Aufrufen (1 Start, 1 Frage). Beleg erneut: `node …ts` gibt 'ok: Server bei Bedarf gestartet', `tsc --noEmit --strict` ohne Fehler.
+**Nicht gebaut:** Keine Zusammenfassung über verschiedene Hostnamen desselben Servers (localhost und 127.0.0.1 sind zwei Schlüssel).
+
+## 2026-11-25 — fix(llm): llm-registry-als-config: redirect: error im fetch, null-Eintrag als Konfigurationsfehler
+**Was:** Audit 🟡 S-ll-8: `x-api-key` blieb bei einem Cross-Origin-Redirect erhalten (fetch entfernt nur `Authorization`). `postJson` ruft jetzt `fetch` mit `redirect: 'error'` auf; ein `null`-Eintrag in `providers` ergibt 'providers.<name>: muss ein Objekt sein' statt TypeError. Neue Demo-Fälle: Server A antwortet 307 auf Server B, der Aufruf scheitert und B wird nie angefragt; `{ x: null }`. Beleg erneut: vorher (ohne `redirect: 'error'`) scheitert der neue Fall mit 'Missing expected rejection', jetzt `node …ts` gibt 'ok: Registry als Konfiguration geprüft', `tsc --noEmit --strict` ohne Fehler.
+**Nicht gebaut:** Die Zuordnung envVar zu Host (ein `OPENAI_API_KEY` an eine fremde https-baseURL) wird nicht geprüft: bleibt Sache dessen, der die Registry pflegt (optional laut Befund).
+
+## 2026-11-25 — fix(llm): llama-server-router-startskript: Platzhalter ohne sed-Sonderzeichen, falsche INI-Behauptung entfernt
+**Was:** Audit 🟡 S-ll-7: (a) `sed "s#{{MODELS_DIR}}#${MODELS_DIR}#g"` zerstörte bei `&` im Pfad die model-Zeilen; jetzt ersetzt ein awk-Aufruf den Platzhalter wörtlich (index/substr, Wert aus der Umgebung). (b) Der Kopf der .conf behauptete, Pythons configparser lese die Datei als INI; das ist falsch (`version = 1` steht vor dem ersten Abschnitt) und ist entfernt, die Datei heißt jetzt 'INI-ähnlich'. (c) Ohne XDG_RUNTIME_DIR blieb das `mktemp -d`-Verzeichnis nach dem `exec` liegen; jetzt fester Ordner `~/.cache/llama-router` (Rechte 700). Beleg erneut (Attrappe statt llama-server): Modellpfade `/m/a&b` und `/m/c\\d#e` landen unverändert in der Preset-Datei, kein `{{` bleibt übrig, Ordner 700, keine neuen tmp-Ordner; `configparser` gibt wirklich MissingSectionHeaderError; `bash -n` ok.
+**Nicht gebaut:** Die llama-server-Flags bleiben ungeprüft (kein llama.cpp vorhanden); Zeilenumbruch im Modellpfad wird nicht abgefangen.
+
+## 2026-11-25 — fix(llm): markdown-abschnitt-als-gedaechtnis: atomar schreiben, Überschrift als ganze Zeile
+**Was:** Audit 🟡 S-ll-6: Die vom Nutzer gepflegte Datei wurde mit `writeFileSync` direkt überschrieben (Absturz mitten im Schreiben beschädigt sie), und `indexOf('## Gelernt')` traf auch '## Gelernte Regeln' oder die Überschrift im Fließtext. Jetzt schreibt `writeSheet` in `<pfad>.tmp` und benennt um; die Überschrift wird per `/^## Gelernt[ \\t]*$/m` als ganze Zeile gesucht. Neuer Demo-Fall mit '## Gelernte Regeln' und Fließtext davor (bleibt unverändert, Notiz landet im echten Abschnitt, keine .tmp-Reste). Beleg erneut: `node …ts` gibt 'ok: Markdown-Gedächtnis geprüft', `tsc --noEmit --strict` ohne Fehler.
+**Nicht gebaut:** Kein Absturztest mitten im Schreiben (rename ist atomar, nicht simuliert); Dateimodus der Originaldatei wird beim Umbenennen nicht übernommen.
+
+## 2026-11-25 — fix(llm): klassifizierer-urteile-cachen: nur ENOENT als leerer Cache, kaputte Datei als .corrupt sichern
+**Was:** Audit 🟡 S-ll-5: `readCache` schluckte jeden Fehler (kaputtes JSON, EACCES) und lieferte `{}`; das nächste Urteil schrieb die Datei mit nur einem Eintrag neu und vernichtete alle bisherigen. Jetzt gilt nur ENOENT als leerer Cache, andere Lesefehler werfen, eine nicht parsbare Datei wird nach `<pfad>.corrupt` umbenannt (mit Warnung) und der Lauf startet leer. Zwei neue Demo-Fälle (halbe JSON-Datei, Ordner statt Datei). Beleg erneut: `node …ts` gibt 'ok: Urteils-Cache geprüft', `tsc --noEmit --strict` ohne Fehler.
+**Nicht gebaut:** Zwei gleichzeitige Prozesse (letzter Schreiber gewinnt) sind weiter nicht abgesichert; ein früheres .corrupt wird beim nächsten Fall überschrieben.
+
+## 2026-11-25 — fix(llm): json-aus-llm-antwort (ollama-format): Antwortform nach JSON.parse prüfen
+**Was:** Audit 🟡 S-ll-4: `JSON.parse(content) as ParsedNotes` ohne Prüfung: fehlte `changes` oder hatte ein Eintrag einen anderen `type` (Server ignoriert `format`, ältere Version), warf `bucket` einen TypeError bzw. verwarf Einträge still. Neue `validateNotes` prüft Objekt, `summary`, `changes` als Array, `subject`/`detail` und `type` in CHANGE_TYPES und wirft 'Modell lieferte unerwartete Form (…)' mit Anfang der Antwort; unbekannte Typen sind ein Fehler, keine stille Umdeutung. Zwei neue Demo-Fälle. Beleg erneut: `node …ollama-format.ts` gibt 'ok: Ollama-format-Variante geprüft', `tsc --noEmit --strict` ohne Fehler.
+**Nicht gebaut:** Die fences-Variante hat ihre eigene Prüfung und ist nicht Teil des Befunds; unbekannte Typen werden nicht auf 'neutral' abgebildet.
+
+## 2026-11-25 — fix(testing): fake-payment-gateway-lokal: Fake nur bei NODE_ENV development/test, Body-Limit
+**Was:** Audit 🟡 S-te-11: Der Fake wurde nur bei `NODE_ENV=production` verweigert; mit leerer oder anderer Variable (Staging, Container) und `PAYMENTS=fake` war die Route 'Bezahlen ohne Geld' offen, und die Test-Route las den Body ohne Größenlimit. Jetzt Allowlist: `selectPayments` erlaubt das Fake nur bei `development` oder `test`, sonst Fehler mit dem tatsächlichen Wert; Body auf 10 KB begrenzt (413). Kopf angepasst, Tests: production, staging, leer und nicht gesetzt werden verweigert, development geht; zu großer Body gibt 413. Beleg erneut: `node --test …ts` 4 von 4 grün (vorher 3), `tsc --noEmit --strict` ohne Fehler.
+**Nicht gebaut:** Der Aufrufer muss NODE_ENV=development oder test setzen (bewusst, sonst startet das Fake nicht).
+
+## 2026-11-25 — fix(testing): node-test-mit-mock-http-server-und-tmpdir: NoteStore prüft die id
+**Was:** Audit 🟡 S-te-10: `NoteStore.save/get` setzten `id` ungeprüft in einen Pfad; mit Nutzereingabe 1:1 übernommen hätte `../../x` .json-Dateien außerhalb des Verzeichnisses geschrieben oder gelesen. Jetzt prüft `file(id)` per `/^[\\w-]+$/` (save wirft 'ungültige id', get liefert null); neuer Test mit `../x`, `a/b`, `..` und leerer id, der auch prüft, dass nichts außerhalb entsteht. Beleg erneut: `node --test …ts` 9 von 9 grün (vorher 8), `tsc --noEmit --strict` ohne Fehler.
+**Nicht gebaut:** —
+
+## 2026-11-25 — fix(testing): loadtest-modus-per-schluessel: Schlüssel per Header-Datei statt in den curl-Argumenten
+**Was:** Audit 🟡 S-te-9: Der Schlüssel stand als `-H "X-Loadtest-Key: …"` in der curl-Argumentliste und war damit in `ps` und `/proc/<pid>/cmdline` für andere lokale Benutzer lesbar (widersprach den Dateirechten 600). Jetzt schreibt `load_key_header` den Header in eine Datei (mktemp, umask 077, Modus 600) und übergibt `-H @datei` (curl ≥ 7.55, im Kopf genannt). `KEY_FILE` ohne Wert: `ensure_key` scheitert mit klarer Meldung statt nach "" zu schreiben. Demo prüft: Schlüssel nicht im Array, Header-Datei 600, `ensure_key` ohne KEY_FILE scheitert. Beleg erneut: `bash …sh` gibt 'ok'; gegen einen langsamen lokalen Server steht der Schlüssel während des laufenden curl in keiner `/proc/*/cmdline`, nur `-H @/tmp/tmp.…`.
+**Nicht gebaut:** Aufräumen der Header-Datei bleibt beim Aufrufer (die Demo tut es per trap); der Schlüssel liegt weiter im Klartext in der Datei (Modus 600) und in der Umgebung des Skripts.
+
+## 2026-11-25 — fix(testing): test-fk-braucht-index: Demo im eigenen Schema, Datei mehrfach lauffähig
+**Was:** Audit 🟡 S-te-8: Der Header warb mit 'idempotent, darf beliebig oft laufen', der zweite Lauf der ganzen Datei brach aber mit `relation "users" already exists` ab (nur der DO-Block war idempotent). Jetzt legt die Demo ihr Schema `fk_demo` mit `DROP SCHEMA IF EXISTS … CASCADE` neu an (search_path darauf) und räumt es am Ende per `DROP SCHEMA fk_demo CASCADE` auf; Header präzisiert. Beleg erneut (postgres:16-alpine, ohne Port): zwei Läufe hintereinander je 'OK: alle Fremdschlüssel haben einen Index', danach kein Schema fk_demo mehr.
+**Nicht gebaut:** Die View fk_without_index lebt nur im Demo-Schema; für die echte DB gilt weiter: Abschnitte 1 bis 3 ohne Demo-Teil.
+
+## 2026-11-25 — fix(testing): lasttest-als-bestanden-check: CHECK_PATHS als Pflichtwert, Warnung bei leerer Klasse
+**Was:** Audit 🟡 S-te-7: `CHECK_PATHS` wird jetzt wie die anderen Pflichtwerte geprüft (neue `str()`, früh in main): Exit 2 mit 'CHECK_PATHS fehlt im Profil' statt TypeError. Eine Routenklasse ohne Requests (z. B. Tippfehler in CHECK_HEAVY_RE) besteht nicht mehr still, sondern gibt 'Warnung: Klasse … ohne Requests' aus. Zwei neue Demo-Fälle (4: fehlendes CHECK_PATHS, 5: leere Klasse). Beleg erneut: `bash …sh` gibt 'ok' (Fälle 1 bis 5); ohne CHECK_PATHS endet `node …js` mit Exit 2 und der neuen Meldung.
+**Nicht gebaut:** Die Warnung macht den Lauf nicht rot (leere Klasse kann gewollt sein); Exit-Code von Fall 5 wird nicht geprüft.
+
+## 2026-11-25 — fix(testing): token-pool-vorab-holen: README/Kopf zu i % AVAILABLE, Lücken im Log, Login-Body maskiert
+**Was:** Audit 🟡 S-te-6: (a) README und Kopf sagten 'Token i % Poolgröße', der Code nutzt `i % AVAILABLE` (nur erfolgreich geholte Tokens); beide Stellen angepasst. (b) Der Start meldet jetzt die Zahl der Lücken (fehlgeschlagene Logins); der Zweig PREFETCH_GAP im Worker ist als defensiv für eine von Hand geänderte tokens.csv kommentiert. (c) `login_raw` maskiert `\\` und `"` in E-Mail und Passwort, das JSON bricht nicht mehr (in reinem bash, kein jq nötig). Beleg erneut: `bash …sh` gibt 'OK: alle Prüfungen bestanden', Startzeile nennt '1 Lücken im Pool'; Maskierung mit `a"b\\c` ergibt gültiges JSON (python json.load).
+**Nicht gebaut:** Kein Demo-Fall mit `"` im Passwort (nur Einzelprobe der Maskierung); Steuerzeichen werden nicht maskiert.
+
+## 2026-11-25 — fix(testing): raten-rampe-in-bash: p95 als Rangmethode
+**Was:** Audit 🟡 S-te-5: `idx = int(ok*0.95)` war 0-basiert um einen Rang zu hoch (bei 20 Erfolgen das Maximum) und wich vom Verfahren in lasttest-als-bestanden-check.js ab. Jetzt `idx = int((ok*95+99)/100) - 1` (ceil in Ganzzahlrechnung, kein Fließkommafehler), mit Kommentar. Beleg erneut: `aggregate_step` mit 20 Werten 1..20 gibt p95 19 (vorher 20), mit 22 Werten 20; `bash …sh` läuft bis 'Stopp: Erfolgsquote …' und 'ok'.
+**Nicht gebaut:** Die Demo selbst prüft den p95-Rang nicht (nur der Einzelaufruf von aggregate_step).
+
+## 2026-11-25 — fix(testing): lasttest-engine-und-zielprofile: ACTIONS-Pflicht, Zielname, p95 als Rangmethode, Host-Check im Dashboard
+**Was:** Audit 🟡 S-te-2, S-te-3, S-te-4: (.sh) `load_target` verlangt jetzt eine nicht leere `ACTIONS` (vorher 'Division durch 0' im Worker), beschränkt den Zielnamen auf `[a-z0-9_-]+` (kein `../..` per `source`) und warnt bei nicht lokaler BASE_URL (nur Warnung, keine Sperre). Das Demo-Profil 'minimal' bekommt eine Aktion, ein neues Profil 'empty' belegt den Fehlerfall. (.js) p95 jetzt `ceil(n*0.95)-1` wie in der awk-Auswertung (n=20: 19. Wert statt Maximum); das Dashboard lehnt Anfragen mit fremdem Host-Header mit 403 ab (DNS-Rebinding). Neue Demo-Fälle: fremder Host 403 / lokaler 200, p95 für n=20 und n=1. Beleg erneut: `bash …sh` und `node …js` je 'ok'; `node --check`, `bash -n` ohne Fehler.
+**Nicht gebaut:** Kein Origin-Check in `serve` (Host-Header genügt gegen Rebinding; CSRF deckt der Content-Type); keine harte Sperre für nicht lokale BASE_URL.
+
+## 2026-11-25 — fix(tools): strict-nur-fuer-saubere-dateien: --demo braucht globales typescript im Kopf
+**Was:** Audit 🟡 S-to-3: `--demo` legt das Beispielprojekt im Temp-Ordner an; `npx --no-install tsc` findet dort kein projektlokales typescript, der Kopf versprach aber 'im Projekt (oder global)'. Jetzt nennt 'Braucht' ausdrücklich, dass `--demo` ein globales typescript braucht (`npm i -g typescript`), und 'Geprüft' hält beide Läufe fest. Beleg erneut (node:22-alpine, ohne Port): ohne globales tsc bricht die Demo mit 'tsc lief nicht' ab, nach `npm i -g typescript@5` 'Demo ok'.
+**Nicht gebaut:** Kein Auflösen von typescript aus dem aufrufenden Projekt gebaut (nur Doku); Fix ist reine Kopfzeile.
+
+## 2026-11-25 — fix(tools): mandanten-console-lokal: HTML vor writeHead lesen, headersSent im Fehlerhandler
+**Was:** Audit 🟡 S-to-1: Fehlte die HTML-Datei, lief `writeHead(200)`, dann warf `readFileSync`, der Fehlerhandler rief `writeHead` erneut und ERR_HTTP_HEADERS_SENT beendete den Prozess. Jetzt wird die Datei vor `writeHead` gelesen, und der catch beendet bei `res.headersSent` nur die Antwort. Beleg erneut: Demo mit .html daneben gibt 'Demo ok'; nur die .ts kopiert, liefert `/` jetzt 500 (Demo scheitert an der Zusicherung) statt den Prozess mit ERR_HTTP_HEADERS_SENT zu beenden.
+**Nicht gebaut:** Kein eigener Demo-Fall für die fehlende HTML-Datei (die Demo liegt neben der Datei); nur per Kopie ohne .html belegt.
+
+## 2026-11-25 — fix(architektur): geraetemodus-einmal-entscheiden: assert mit Typannotation, tsc --strict grün
+**Was:** Audit 🟡 S-ar-2: `const assert = (await import('node:assert/strict')).default` ohne Typannotation ließ `tsc --strict` bei jedem `assert.*` mit TS2775 scheitern (Laufzeit ok). Jetzt `const assert: typeof import('node:assert/strict') = …`; ein statischer Import wäre im Browser-Bundle falsch, daher der dynamische Import innerhalb des Node-Zweigs. Kopfzeile 'Geprüft' nennt tsc. Beleg erneut: `tsc --noEmit --strict --target es2022 --module es2022` ohne Fehler; `node …ts` gibt 'ok: Modus einmal entschieden …'.
+**Nicht gebaut:** Browser nicht geprüft (nur nachgebautes matchMedia).
+
+## 2026-11-25 — fix(devops): minecraft-server-start-in-tmux: Seed in der Python-Fassung begrenzt
+**Was:** Audit 🟡 S-dv-12: `newworld` prüfte den Seed nur in der Bash-Fassung (`[A-Za-z0-9_-]*`); in Python konnte ein Seed mit Zeilenumbruch zusätzliche Zeilen in server.properties schreiben. Jetzt `re.fullmatch` mit demselben Muster, Abbruch vor dem Anlegen des Weltordners. Demo prüft Seeds mit Zeilenumbruch, Leerzeichen und nachgestelltem Umbruch. Beleg erneut: `python3 …py demo` gibt 'demo ok' (echte tmux-Sitzung).
+**Nicht gebaut:** —
+
+## 2026-11-25 — fix(devops): nginx-lb-ueberlast-fest: X-Upstream-Header standardmäßig aus
+**Was:** Audit 🟡 S-dv-11: `add_header X-Upstream $upstream_addr always` gab die interne Backend-Adresse an jeden Client. Jetzt auskommentiert mit Hinweis 'nur in Entwicklung/Lasttest einkommentieren'; der Vererbungs-Kommentar im location-Block angepasst. Beleg erneut: `nginx -t` (nginx:1.30.5-alpine, Datei als conf.d/default.conf) 'syntax is ok / test is successful'; ohne den Header liefert `curl -D-` keine interne Adresse mehr.
+**Nicht gebaut:** Kein Realtest mit Backends wiederholt; der Hinweis zu proxy_cache micro (Schlüssel ohne Cookie/Authorization) bleibt ein Hinweis, die Kopfzeile 'Geprüft: nein' ist veraltet und gehört nicht zu diesem Schritt.
+
+## 2026-11-25 — fix(devops): prozessgruppe-starten-und-stoppen: Demo unabhängig von der Shell
+**Was:** Audit 🟡 S-dv-10: Die eigene Demo scheiterte (`1 !== 2`), wenn `/bin/sh` das letzte Kommando von `sh -c 'trap "" TERM; sleep 300'` per exec ersetzt (Fedora, wo sh = bash, und Alpine/busybox); das Snippet selbst (Gruppen-Kill) war nicht betroffen, nur die Zählannahme. Jetzt `…; sleep 300; :` für den sturen Enkel. Beleg erneut: vorher rot auf dem Fedora-Host, jetzt 'ok: Gruppe gestartet…' auf dem Host und in node:22-alpine.
+**Nicht gebaut:** —
+
+## 2026-11-25 — fix(devops): backup-mit-save-off-und-rotation: umask 077 für die Archive
+**Was:** Audit 🟡 S-dv-9: Die Archive entstanden mit Standard-umask und enthalten `server.properties` (kann `rcon.password` enthalten); das Schwestersnippet setzt `umask 077`. Jetzt `umask 077` am Anfang, die Demo prüft Modus 600 am neuesten Archiv. Beleg erneut: `bash …sh --demo` gibt 'Demo ok' (tmux vorhanden).
+**Nicht gebaut:** Bereits vorhandene Archive im Zielordner werden nicht nachträglich auf 600 gesetzt.
+
+## 2026-11-25 — fix(devops): dev-sh-lokale-umgebung: nullglob bei Migrationen, backend/.env mit 600
+**Was:** Audit 🟡 S-dv-8: `migrate()` brach mit leerem `backend/migrations/` ab (das Muster blieb wörtlich stehen, `psql < "$f"` scheiterte unter `set -e`), und `backend/.env` entstand trotz Secrets mit Standard-umask (644). Jetzt `shopt -s nullglob` um die Schleife (danach `-u`) und `umask 077` in einer Subshell um das Erzeugen der .env. Selbsttest prüft zusätzlich Modus 600. Beleg erneut: `selftest ok`; `migrate` mit leerem Ordner (psql-Attrappe) endet mit rc=0 statt Abbruch; `bash -n` ok.
+**Nicht gebaut:** shellcheck meldet weiter die bereits vorhandenen SC2064/SC2155 im Selbsttest (nicht Teil des Befunds).
+
+## 2026-11-25 — fix(devops): compose-geteilte-infra-plus-mandanten-stacks: eigenes Netz je Mandant, Image-Tag je Mandant
+**Was:** Audit 🟡 S-dv-4, S-dv-5: Der Hostname `api` im gemeinsamen Netz platform_net war mehrdeutig (das Web eines Mandanten erreichte per `http://api:3000` die API eines anderen), und beide Mandanten teilten `platform-backend:local`/`platform-frontend:local` (`up --build` für einen ersetzte das Image für alle). Jetzt: neues Projektnetz `private` (tenant-<slug>_private) für api und web; `web` hängt nur dort und nutzt `INTERNAL_API_URL: http://api:3000`; api, worker und init bleiben für db/redis/minio in platform_net. Image-Tags `platform-backend:${TENANT_SLUG}` und `platform-frontend:${TENANT_SLUG}`. Fallstricke im Kopf ergänzt. Beleg erneut: `docker compose config` für beide Dokumente ohne Fehler (Tags acme, Netze platform_net und tenant-acme_private, web nur in private).
+**Nicht gebaut:** Kein echter Lauf mit zwei Mandanten (Backend-/Frontend-Images fehlen im Wegwerf-Ordner, nur `config`); der Kopf-Hinweis 'Geprüft: nur config' bleibt (Aktualisierung gehört zu SK50).
+
+## 2026-11-25 — fix(frontend): state: ESM-sicherer Demo-Wächter, loadTasks normalisiert Felder
+**Was:** Audit 🟡 S-fe-4, S-fe-5: `aktive-zeit-messen-localstorage` startete die Demo nur über `require.main === module` (nur CommonJS): im Ordner mit `"type": "module"` lief `node …js` stumm mit Exit 0. Jetzt prüft der Wächter kein `document` und `process.argv[1]` auf den Dateinamen und nimmt `process.getBuiltinModule` (Node ab 22.3); Kopf angepasst. `localstorage-todo-liste`: `loadTasks` setzt fehlende oder falsch typisierte Felder (done, favorite, priority, notes, createdAt) auf Standard statt sie durchzulassen. Beleg erneut: Demo im CJS-Ordner und im ESM-Ordner (`type: module`) gibt 'ok: Zeit, Hinweise und Befehle wie erwartet'; loadTasks mit Eintrag ohne Felder und mit falschen Typen liefert normalisierte Objekte (Attrappe für localStorage).
+**Nicht gebaut:** Todo-Seite nicht im Browser geöffnet (nur loadTasks mit Attrappe); Demo-Datei des Todo-Snippets hat keinen Selbsttest.
+
+## 2026-11-25 — fix(frontend): fetch-wrapper-cookie-csrf-fehlercodes: Cookie-Leser mit try/catch
+**Was:** Audit 🟡 S-fe-3: Ein `csrftoken`-Cookie mit ungültiger %-Kodierung ließ `request()` mit `URIError` statt `ApiError` scheitern. Jetzt gibt `cookie()` bei kaputter Kodierung `null` zurück; `csrfToken()` holt dann ein frisches Cookie. Neuer Demo-Fall 7 (Cookie `csrftoken=%`: POST holt neues Cookie, Token 'tok=1'). Beleg erneut: Demo `node …ts` ok, `tsc --strict` ohne Fehler.
+**Nicht gebaut:** —
+
+## 2026-11-25 — fix(frontend): scrollspy-aktiver-nav-link: kaputte %-Folge im href überspringen
+**Was:** Audit 🟡 S-fe-2: `decodeURIComponent(href.slice(1))` warf bei `href="#100%"` einen `URIError`, der ganze Aufbau brach ab und kein Link wurde aktiv. Jetzt try/catch, der Link wird übersprungen. Beleg erneut: `node --check` ok; die Schleife mit den Links `#100%` und `#a` (Attrappen) ergibt eine Zuordnung statt Abbruch.
+**Nicht gebaut:** Nicht im Browser gelaufen (nur Schleife mit Attrappen).
+
+## 2026-11-25 — fix(frontend): gemeinsamer-raf-loop-nur-sichtbar: Demo nur mit ?demo
+**Was:** Audit 🟡 S-fe-1: Die Demo (drei Canvas an `document.body`, `window.rafDemo`) lief bei jedem Import in einem Browser; wer nur `watch` importierte, bekam fremde Canvas in die Seite. Jetzt steht sie hinter `new URL(import.meta.url).searchParams.has("demo")`; 'Starten' nennt `src="….js?demo"`. Beleg erneut: `tsc --strict --target es2022 --module es2022` ohne Fehler (typescript 5 im Wegwerf-Ordner).
+**Nicht gebaut:** Browserlauf (Playwright/Chromium) nicht wiederholt, nicht installiert; nur die Guard-Bedingung und der Compile geprüft.
+
+## 2026-11-25 — fix(backend): dns-mx-pruefung: Umlaut-Domain vor der Prüfung nach Punycode wandeln
+**Was:** Audit 🟡 S-be-14: Adressen mit Nicht-ASCII-Domain (`info@büro.de`) fielen durch `ADDRESS_RE` und galten als 'dead' statt 'unknown'/'ok'. Jetzt wandelt `checkDomain` die Domain per `domainToASCII` (node:url) um, ungültige Domains (leere Antwort) bleiben 'dead'. Demo-Fall `info@büro.de` mit nachgebautem DNS auf `xn--bro-hoa.de` (Netzfehler) liefert 'unknown'. Beleg erneut: Demo grün (der Bericht nannte `xn--bro-kva.de`, Node liefert `xn--bro-hoa.de`).
+**Nicht gebaut:** Echter Resolver weiter nicht gegen das Netz geprüft; `tsc` nicht installiert.
+
+## 2026-11-25 — fix(backend): api-clients-graphql-und-token-login: Zeitlimit bei allen fetch-Aufrufen
+**Was:** Audit 🟡 S-be-13: Die drei fetch-Aufrufe (GraphQL, Login, Token-GET) hatten kein Zeitlimit; ein hängender Dienst hielt den Aufrufer für immer fest. Jetzt `signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)` (15 s, eine Konstante) an allen dreien. Beleg erneut: `node api-clients-graphql-und-token-login.ts` gibt 'ok'.
+**Nicht gebaut:** Kein Test mit hängendem Server (15 s Wartezeit wäre in der Demo zu lang); Limit nicht per Parameter einstellbar.
+
+## 2026-11-25 — fix(backend): media-proxy-mit-freigabestatus: .. nur als ganzes Segment ablehnen
+**Was:** Audit 🟡 S-be-12: `extractKey` lehnte jeden Schlüssel mit `..` ab, auch den legitimen Namen `a..b.jpg` (404 statt Datei). Jetzt wird nach `/` und `\\` zerlegt und nur ein Segment genau `..` abgelehnt. Demo: `profiles/a..b.png` liefert 200, `profiles/..\\secret` (%5C) und `profiles/../secret` bleiben 404. Beleg erneut: `node media-proxy-mit-freigabestatus.ts` grün.
+**Nicht gebaut:** —
+
+## 2026-11-25 — docs(backend): cron-lock-redis-mehrere-instanzen: Lua-Text muss in .ts und .lua identisch bleiben
+**Was:** Audit 🟡 S-be-11: Das Lua-Skript steht zweimal (String `RELEASE` in der .ts, daneben die .lua-Datei); eine Änderung an nur einer Stelle würde sie auseinanderlaufen lassen. Beide Stellen tragen jetzt den Hinweis 'muss identisch bleiben'; die .ts liest die Datei bewusst nicht, damit sie allein läuft. Beleg erneut: beide Texte (ohne Kommentare und Leerraum) verglichen: gleich; `node --check` ok.
+**Nicht gebaut:** Redis hier nicht installiert, Demo nicht gelaufen (nur Kommentare geändert); kein Laden der .lua zur Laufzeit.
+
+## 2026-11-25 — docs(backend): refresh-token-rotation-cookie: Grenze ohne Gnadenfenster nennen
+**Was:** Audit 🟡 S-be-10: Wiederverwendungserkennung ohne Gnadenfenster; zwei fast gleichzeitige Refresh-Aufrufe (zwei Tabs, Strict-Mode-Doppelaufruf) sperren alle Sitzungen des Users. Der Kopf nennt die Grenze und zwei Abhilfen (Client bündelt Refresh, serverseitig 10 s Toleranz für das eben verbrauchte Token). Beleg erneut: Demo `node refresh-token-rotation-cookie.ts` grün.
+**Nicht gebaut:** Toleranz nicht eingebaut (Entscheidung des Projekts; Verhalten der Demo unverändert).
+
+## 2026-11-25 — docs(backend): auth-default-login-und-csrf: Login-Drosselung unter Nicht enthalten
+**Was:** Audit 🟡 S-be-9: Die Login-Route (`auth=require_csrf`) hat keine Drosselung, das gezeigte Limit zählt nur Lese-Requests eingeloggter Konten; wer das Muster 1:1 übernimmt, hat ungebremstes Passwort-Durchprobieren. Der Kopf führt das jetzt unter 'Nicht enthalten' und verweist auf lastschutz-robustheit/rate-limit-mit-redis. Beleg erneut: `py_compile` ohne Fehler.
+**Nicht gebaut:** Keine Login-Drosselung eingebaut (eigenes Snippet); Demo nicht gelaufen (Django nicht installiert), nur Kopfkommentar geändert.
+
+## 2026-11-25 — docs(backend): hmac-cookie-session-serverless: Sleep-Bremse als Grenze dokumentieren
+**Was:** Audit 🟡 S-be-8: Die 3-s-Wartezeit bei falschem Passwort hat keinen Zähler; parallele Anfragen umgehen sie, bei Serverless auf Kosten des Betreibers. Der Kopf nennt das jetzt unter Grenzen und empfiehlt das Plattform-Rate-Limit (z. B. Vercel Firewall) und lange Passwörter. Beleg erneut: `node --check` und Demo (`FAIL_DELAY_MS=20`) grün.
+**Nicht gebaut:** Keinen eigenen Zähler eingebaut (Serverless hat keinen Speicher zwischen Aufrufen).
+
+## 2026-11-25 — fix(backend): altcha-proof-of-work-einmalig: Aufgabe nie länger gültig als die Einmal-Sperre
+**Was:** Audit 🟡 S-be-7: `new_challenge(valid_for)` erlaubte eine längere Gültigkeit als die Cache-Sperre (TTL = `VALID_FOR`); danach war der Eintrag verfallen, die Lösung noch gültig und ließ sich erneut einlösen. Jetzt kappt `new_challenge` auf `min(valid_for, VALID_FOR)`, TTL und Gültigkeit stammen so aus derselben Konstante; kürzere Gültigkeit (Demo mit -1 s) bleibt möglich. Kommentar an `cache.add` angepasst. Beleg erneut: `py_compile` ohne Fehler (Django/altcha nicht installiert, Demo nicht gelaufen).
+**Nicht gebaut:** Demo nicht gelaufen (braucht Django und das altcha-Paket); Kappung nur per Syntaxprüfung und Lesen belegt.
+
+## 2026-11-25 — docs(db): guthaben-ledger-idempotent: Idempotency-Key mit anderem Inhalt als Grenze nennen
+**Was:** Audit 🟡 S-db-24: SQL- und NestJS-Fassung erkennen einen wiederverwendeten Idempotency-Key mit anderem Betrag/User nicht (still 'schon gebucht'), die Django-Fassung wirft `IdempotencyConflict`; der Unterschied stand nirgends. Beide Köpfe nennen die Grenze jetzt und den Weg (bei Konflikt user_id, amount, type vergleichen). Beleg erneut: Schema plus Demo in Schema demo_ledger gegen Postgres 16 ohne Fehler; die NestJS-Datei besteht die Syntaxprüfung (`node --check`).
+**Nicht gebaut:** Vergleich bei Konflikt nicht nachgerüstet (nur Hinweis, wie im Befund als Alternative vorgesehen).
+
+## 2026-11-25 — fix(db): skip-locked-zuteilung: assignKeys je Bestellposition idempotent
+**Was:** Audit 🟡 S-db-23: Ein Retry derselben Auslieferung vergab weitere Keys an dieselbe Position (`assignKeys` prüfte `order_item_id` nicht). Jetzt `pg_advisory_xact_lock(order_item_id)` und Vorabprüfung der schon vergebenen (nicht widerrufenen) Keys; gibt es welche, kommen sie zurück. Demo-Fall 1b: zweiter `deliver(100, …)` liefert dieselben vier Keys, in der Tabelle bleiben vier für die Position. Kopf und .sql-Kniffe nennen es. Beleg erneut (Postgres 16, node 22): TS-Demo und SQL-Fassung 'alle Prüfungen bestanden'.
+**Nicht gebaut:** SQL-Fassung (PREPARE) nur um den Hinweis ergänzt, nicht um die Vorabprüfung; TS-Fassung prüft nur 'irgendein Key vorhanden', nicht die Menge (quantity bei Retry gleich vorausgesetzt).
+
+## 2026-11-25 — fix(db): migrations-runner-sql-dateien: trap mit Einzelquotes, Nicht-Atomarität im Kopf
+**Was:** Audit 🟡 S-db-22: `trap "rm -rf '$dir'" EXIT` (shellcheck SC2064) bricht bei einem Verzeichnisnamen mit `'`; der Eintrag in schema_migrations läuft in einer zweiten Verbindung (Absturz dazwischen wiederholt die Datei), was nur für den Node-Runner dokumentiert war. Jetzt globale `DEMO_DIR` und `trap 'rm -rf "$DEMO_DIR"' EXIT`; Kopf nennt die Nicht-Atomarität. Beleg erneut: shellcheck (koalaman/shellcheck:stable) ohne Befund, Demo gegen Postgres 16 'alle Prüfungen bestanden'.
+**Nicht gebaut:** Eintragen nicht in dieselbe Transaktion gezogen (-1 und INSERT in einer Verbindung würde den Runner umbauen); nur dokumentiert.
+
+## 2026-11-25 — fix(db): seeds: Transaktion je Unterhaltung, CSV-Zahlen strikt prüfen
+**Was:** Audit 🟡 S-db-18, S-db-19: In `idempotente-demo-seeds` liefen Unterhaltung und Nachrichten als getrennte Autocommit-Statements; ein Abbruch dazwischen ließ die Unterhaltung ohne Nachrichten zurück, und `if (!conv) continue` reparierte das nie. Jetzt BEGIN/COMMIT je Unterhaltung (Rollback bei Fehler und im 'gab es schon'-Fall). In `seed-batch-insert-mit-platzhaltern` prüft `parseCsv` lat/lng/population mit `Number.isFinite`, lat/lng auf Bereich, population ganzzahlig und lehnt die Zeile mit Nummer ab (Zeilennummern zählen Leerzeilen mit); Postgres hätte NaN stillschweigend gespeichert. Neue Asserts für 'abc' (Zeile 2) und Koordinate 200 (Zeile 3). Beleg erneut (Postgres 16, node 22, pg und js-yaml im Wegwerf-Ordner): beide Demos 'alle Prüfungen bestanden'.
+**Nicht gebaut:** Kein CHECK (lat BETWEEN ...) im Demo-Schema der Tabelle ergänzt; Abbruch mitten in der Transaktion nicht eigens simuliert.
+
+## 2026-11-25 — fix(db): atomares-schreiben-temp-rename: Python übernimmt den Modus des Ziels
+**Was:** Audit 🟡 S-db-17: `tempfile.mkstemp` legt mit 0600 an, `os.replace` übertrug das aufs Ziel (eine 0644-Datei wurde still 0600, anders als in ts/java/cpp/cs). Jetzt `shutil.copymode(target, tmp)` bei bestehendem Ziel, sonst Standardrechte (0666 ohne umask); Kopf angepasst, Demo prüft 0644 nach dem Überschreiben. Beleg erneut: python3 -I gibt 'ok'; die neue Modus-Prüfung wäre vorher mit 0o600 gescheitert.
+**Nicht gebaut:** Die .bak-Kopie ist weiterhin nicht atomar (shutil.copy2); nur die anderen vier Fassungen nicht erneut gelaufen, da unverändert.
+
+## 2026-11-25 — fix(db): sqlite-schema-und-query-helfer: NULL-sicherer Unique-Index und INSERT OR IGNORE
+**Was:** Audit 🟡 S-db-16: Dem TS-Schema fehlte der Index `uq_release_null_safe` der .sql-Fassung (zwei NULL-Staffeln gelten im UNIQUE als verschieden), und `saveReleaseIfNew` war Lesen-dann-Einfügen, bei zwei Prozessen auf einer Datei ein Rennen. Jetzt legt `runMigrations` den Index an, `saveReleaseIfNew` ist ein `INSERT OR IGNORE` und liefert `changes > 0`; Kopf und README-Zeile angepasst. Beleg erneut: `bun run` gibt 'ok' (die NULL-Staffel-Probe beweist den Index, ohne ihn wäre sie true).
+**Nicht gebaut:** Kein Mehrprozess-Test; tsc mit bun-types nicht erneut gelaufen.
+
+## 2026-11-25 — docs(db): sechs SQL-Snippets: Kopf verlangt frische Wegwerf-DB
+**Was:** Audit 🟡 S-db-15: Ein zweiter Lauf auf derselben DB scheitert in sechs Snippets (rls-set-local-pinned-connection, migrations-runner-sql-dateien, append-only-tabelle-per-trigger, check-constraints-als-geschaeftsregeln, trigger-sammlung-geschaeftsregeln, denormalisierter-aggregatwert-per-trigger), ohne dass der Kopf es sagt. Jeder Kopf hat jetzt die Zeile 'Frische DB' mit der konkreten Fehlermeldung des zweiten Laufs. Beleg erneut (Postgres 16): erster Lauf je Datei fehlerfrei, zweiter Lauf liefert genau die genannten Fehler.
+**Nicht gebaut:** Aufräumen im rls-Snippet nicht vor die Funktionsdefinitionen gezogen (Snippet ist als Einmal-Demo gekennzeichnet; DROP FUNCTION IF EXISTS würde fremde gleichnamige Funktionen löschen).
+
+## 2026-11-25 — fix(db): idempotente-sql-migrationen: Beispieldaten und Prüfblock als nur Demo markieren
+**Was:** Audit 🟡 S-db-14: Der Prüfblock am Dateiende (ASSERT auf genau 1 Produkt) bricht bei echten Produkten ab, die Demo-Bestellung ist wegen des Löschtriggers nie mehr entfernbar; das stand nirgends. Jetzt Hinweis ACHTUNG im Kopf und Trennzeile 'AB HIER NUR DEMO (Wegwerf-DB)' vor Beispielprodukt, Demo-Bestellung und Prüfung. Beleg erneut (Postgres 16, zwei Läufe fehlerfrei); die Warnung benennt genau den Fall aus dem Bericht.
+**Nicht gebaut:** Prüfblock nicht in eine eigene Datei ausgelagert (Kennzeichnung genügt; die Datei bleibt als Ganzes lauffähig).
+
 ## 2026-11-25 — fix(gamedev): hud-layout-editor: gespeicherte Lagen je Eintrag validieren
 **Was:** Audit 🟠 S-gd-2: `clean` prüfte für `hudOverrides` nur 'ist ein Objekt'. Ein unbekannter Anker (`"zz"`) ließ `ANCHORS[p.anchor]` in `place()` mit TypeError scheitern (läuft beim Start und bei jedem `uisettings`: HUD kaputt, solange der Eintrag im Speicher steht), Zahlen wurden nicht auf endlich/Bereich geprüft (NaN-Transform). Jetzt `cleanPlacement`/`cleanOverrides`: Anker muss in `ANCHORS` stehen, x/y endlich und höchstens ±500 %, scale endlich und auf `SCALE.min..max` geklemmt, hidden boolesch, nur bekannte HUD-Elemente; kaputte Lagen fallen weg, für sie gilt das Layout. Außerdem `layout` als String und `hudScale` als endliche Zahl (50 bis 200). `let ui = loadUi()` steht jetzt nach `ANCHORS`, `HUD_NAMES` und `SCALE` (sonst Zugriff vor der Initialisierung). Selbsttest um den kaputten Speicher erweitert. Beleg erneut in Node 22 mit Browser-Attrappen und Speicher `{anchor:'zz'…}`: alter Stand wirft in `place()` einen TypeError, neuer Stand platziert (hp bleibt `bl`, minimap.scale 2); die neuen Selbsttest-Behauptungen laufen dort ebenfalls.
 **Nicht gebaut:** Selbsttest im Browser (Playwright/Chromium) und tsc nicht wiederholt (nicht installiert); nur die Speicher- und Platzier-Logik ohne DOM geprüft.

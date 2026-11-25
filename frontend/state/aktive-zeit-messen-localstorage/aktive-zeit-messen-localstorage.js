@@ -12,7 +12,7 @@
  *            4. Ein zweiter Takt prüft die Schwellen. Jeder Hinweis hat einen eigenen "done"-Key.
  *            5. Zusatzskripte greifen über ein globales Objekt (window.pageKit) auf Befehle und Zeit zu.
  * Herkunft:  SAOS.ME: JavaScript/Playground.js, JavaScript/EggHello.js
- * Braucht:   nichts (Browser mit localStorage; die Demo läuft mit Node 22)
+ * Braucht:   nichts (Browser mit localStorage; die Demo läuft ab Node 22.3, in CommonJS- und ESM-Ordnern)
  * Starten:   node aktive-zeit-messen-localstorage.js   (Demo mit falscher Uhr)
  *            Im Browser: <script src="aktive-zeit-messen-localstorage.js"></script>, danach eigene Skripte.
  * Geprüft:   ja, am 2026-11-15 mit node aktive-zeit-messen-localstorage.js
@@ -143,8 +143,13 @@ if (typeof document !== 'undefined') {
 }
 
 /* ---------- Demo unter Node: falsche Uhr, falscher Speicher ---------- */
-if (typeof document === 'undefined' && typeof require !== 'undefined' && require.main === module) {
-    const assert = require('node:assert/strict');
+/* Wächter ohne require.main: der gilt nur für CommonJS, in einem Ordner mit "type": "module" liefe die Demo sonst
+   still nicht. Stattdessen: kein document (Node) und die Datei ist das Startskript (process.argv[1]).
+   process.getBuiltinModule gibt es ab Node 22.3 in CommonJS und ESM. */
+const isNodeMain = typeof document === 'undefined' && typeof process !== 'undefined'
+    && /aktive-zeit-messen-localstorage\.js$/.test(process.argv[1] ?? '');
+if (isNodeMain) {
+    const assert = process.getBuiltinModule('node:assert/strict');
     const data = new Map();
     const storage = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, String(v)) };
     let clock = 0;

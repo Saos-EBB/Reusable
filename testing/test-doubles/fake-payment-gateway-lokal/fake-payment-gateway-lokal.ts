@@ -24,8 +24,8 @@
  *   über dem @Module-Dekorator). Das passiert, bevor ein Config-Modul eine .env-Datei liest: der Wert muss
  *   also wirklich in der Prozessumgebung stehen (Startskript, Compose), nicht nur in einer .env.
  * - In Produktion den Schalter fest verdrahten, nicht aus einer Variable durchreichen
- *   (Compose: `DEV_PAYMENTS: "stripe"`). Zusätzlich verweigert `selectPayments` hier den Start, falls
- *   doch jemand `fake` in Produktion setzt. Eine offene "Bezahlen ohne Geld"-Route wäre teuer.
+ *   (Compose: `DEV_PAYMENTS: "stripe"`). Zusätzlich verweigert `selectPayments` hier den Start, außer bei
+ *   NODE_ENV=development oder test (Allowlist: eine leere Variable in Staging oder im Container zählt als verboten). Eine offene "Bezahlen ohne Geld"-Route wäre teuer.
  * - Sitzungen liegen nur im Speicher: nach einem Neustart ist eine offene Testkasse weg (klare Fehlermeldung).
  * - Der Karten-Fingerabdruck wird aus der Mailadresse abgeleitet. So bleiben Regeln wie
  *   "gleiche Karte bei mehreren Bestellungen" auch mit dem Fake testbar.
@@ -147,9 +147,14 @@ function selectPayments(env: Env, broker: Broker): { fake: FakePaymentGateway | 
     // Hier würde sich das echte Gateway beim Broker anmelden und die Webhook-Route geladen.
     return { fake: null };
   }
-  if (env.NODE_ENV === 'production') throw new Error('PAYMENTS=fake ist in Produktion nicht erlaubt');
+  // Allowlist statt Blocklist: ist NODE_ENV leer (Staging, Container ohne Variable), bleibt das Fake aus.
+  if (env.NODE_ENV !== 'development' && env.NODE_ENV !== 'test') {
+    throw new Error(`PAYMENTS=fake ist nur bei NODE_ENV=development oder test erlaubt (ist: ${env.NODE_ENV ?? 'nicht gesetzt'})`);
+  }
   return { fake: new FakePaymentGateway(broker) };
 }
+
+const MAX_BODY = 10 * 1024;
 
 /** Die Test-Route gibt es nur, wenn das Fake geladen ist. Sonst 404, als gäbe es sie nicht. */
 function createApp(fake: FakePaymentGateway | null): Server {
@@ -161,7 +166,12 @@ function createApp(fake: FakePaymentGateway | null): Server {
     if (!fake || req.method !== 'POST' || req.url !== '/payment/fake/pay') return send(404, { error: 'not found' });
     try {
       const chunks: Buffer[] = [];
-      for await (const chunk of req) chunks.push(chunk as Buffer);
+      let size = 0;
+      for await (const chunk of req) {
+        size += (chunk as Buffer).length;
+        if (size > MAX_BODY) return send(413, { error: 'Anfrage zu groß' }); // 10 KB reichen für diese Route
+        chunks.push(chunk as Buffer);
+      }
       const body = JSON.parse(Buffer.concat(chunks).toString('utf8')) as { clientSecret?: unknown; email?: unknown; name?: unknown };
       // Auch eine Test-Route prüft ihre Eingabe (im Original: DTO mit class-validator).
       if (typeof body.clientSecret !== 'string' || typeof body.email !== 'string' || !body.email.includes('@')) {
@@ -186,7 +196,7 @@ const pay = (base: string, body: unknown) =>
 
 test('ganzer Weg mit Fake: Kasse anlegen, bezahlen, Shop bekommt "authorized", abbuchen', async (t) => {
   const broker = new Broker();
-  const { fake } = selectPayments({ PAYMENTS: 'fake' }, broker);
+  const { fake } = selectPayments({ PAYMENTS: 'fake', NODE_ENV: 'test' }, broker);
   assert.ok(fake);
   const server = createApp(fake);
   t.after(() => server.close());
@@ -233,6 +243,18 @@ test('ohne Schalter gibt es weder Fake noch Test-Route', async (t) => {
   assert.equal((await pay(base, { clientSecret: 'fake_x', email: 'a@example.com' })).status, 404);
 });
 
-test('Fake in Produktion wird beim Start verweigert', () => {
-  assert.throws(() => selectPayments({ PAYMENTS: 'fake', NODE_ENV: 'production' }, new Broker()), /nicht erlaubt/);
+test('Fake nur bei NODE_ENV development/test: Produktion, Staging und leere Variable werden verweigert', () => {
+  for (const NODE_ENV of ['production', 'staging', '', undefined]) {
+    assert.throws(() => selectPayments({ PAYMENTS: 'fake', NODE_ENV }, new Broker()), /nur bei NODE_ENV/);
+  }
+  assert.ok(selectPayments({ PAYMENTS: 'fake', NODE_ENV: 'development' }, new Broker()).fake);
+});
+
+test('Test-Route lehnt zu große Anfragen ab (413), ohne den Prozess zu belasten', async (t) => {
+  const { fake } = selectPayments({ PAYMENTS: 'fake', NODE_ENV: 'test' }, new Broker());
+  const server = createApp(fake);
+  t.after(() => server.close());
+  const base = await listen(server);
+  const res = await pay(base, { clientSecret: 'fake_x', email: 'a@example.com', name: 'x'.repeat(20_000) });
+  assert.equal(res.status, 413);
 });

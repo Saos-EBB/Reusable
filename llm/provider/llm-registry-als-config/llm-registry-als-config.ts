@@ -103,6 +103,7 @@ export function parseRegistry(raw: unknown): Registry {
   }
   for (const [name, e] of Object.entries(root.providers)) {
     const at = (field: string, message: string) => problems.push(`providers.${name}.${field}: ${message}`);
+    if (typeof e !== 'object' || e === null) { problems.push(`providers.${name}: muss ein Objekt sein`); continue; }
     const caps = (e.capabilities ?? {}) as Record<string, unknown>;
     if (typeof e.label !== 'string' || !e.label) at('label', 'fehlt');
     if (!ADAPTERS.includes(e.adapter as AdapterName)) at('adapter', `muss eines von ${ADAPTERS.join(', ')} sein`);
@@ -184,7 +185,9 @@ interface AdapterArgs { name: string; model: string; entry: ProviderEntry; apiKe
 type CompleteRequest = Parameters<LlmProvider['complete']>[0];
 
 async function postJson(url: string, headers: Record<string, string>, body: unknown, signal?: AbortSignal): Promise<unknown> {
-  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body), signal });
+  // redirect: 'error': fetch entfernt bei einem Cross-Origin-Redirect nur `Authorization`, `x-api-key` bliebe
+  // erhalten und ginge an den fremden Host. Ein Anbieter, der umleitet, ist eine Fehlkonfiguration.
+  const res = await fetch(url, { method: 'POST', redirect: 'error', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body), signal });
   if (!res.ok) throw new Error(`${new URL(url).pathname} ${res.status}`);
   return res.json();
 }
@@ -252,6 +255,28 @@ async function demo(): Promise<void> {
   assert.throws(() => parseRegistry({ providers: { x: { ...cloud, baseURL: 'http://api.example.com' } } }), /baseURL: muss eine https-URL/);
   assert.throws(() => parseRegistry({ providers: { x: { ...cloud, baseURL: 'http://localhost.evil.example' } } }), /baseURL/);
   assert.ok(parseRegistry({ providers: { x: { ...cloud, baseURL: 'http://127.0.0.1:8089' } } }));
+
+  assert.throws(() => parseRegistry({ providers: { x: null } }), /providers\.x: muss ein Objekt sein/);
+
+  // Redirect darf den Schlüssel nicht mitnehmen: Server A leitet auf Server B (anderer Port) um, B darf nie angefragt werden.
+  let hitsB = 0;
+  const serverB = createServer((_req, res) => { hitsB++; res.end('{}'); });
+  await new Promise<void>(resolve => serverB.listen(0, '127.0.0.1', resolve));
+  const hostB = `http://127.0.0.1:${(serverB.address() as AddressInfo).port}`;
+  const serverA = createServer((_req, res) => { res.writeHead(307, { Location: `${hostB}/x` }); res.end(); });
+  await new Promise<void>(resolve => serverA.listen(0, '127.0.0.1', resolve));
+  try {
+    const hostA = `http://127.0.0.1:${(serverA.address() as AddressInfo).port}`;
+    const redirecting = createProvider(
+      { registry: parseRegistry({ providers: { cloud: { ...EXAMPLE_REGISTRY.providers.cloud, baseURL: hostA } } }), settings: { llm: { filter: { provider: 'cloud', model: 'm' }, writer: { provider: 'cloud', model: 'm' }, extract: { provider: 'cloud', model: 'm' } } }, env: { CLOUD_API_KEY: 'GEHEIM' } },
+      'writer',
+    );
+    await assert.rejects(redirecting.complete({ system: 'S', user: 'U' }));
+    assert.equal(hitsB, 0, 'der Redirect wurde nicht verfolgt, Schlüssel nicht an Server B');
+  } finally {
+    serverA.close();
+    serverB.close();
+  }
 
   const mock = await startMock();
   try {

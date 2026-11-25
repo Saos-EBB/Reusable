@@ -13,7 +13,7 @@
  *            java-learning: ausbildung-uebungen/src/test/java/PM/PMTest.java (dort Java/JUnit 5)
  * Braucht:   .NET 8 SDK, xunit 2.x (Projekt anlegen mit `dotnet new xunit`)
  * Starten:   dotnet new xunit -o QueueTests && Datei dorthin kopieren (UnitTest1.cs löschen) && dotnet test
- * Geprüft:   nein, kein dotnet in der Prüfumgebung
+ * Geprüft:   ja, am 2026-11-25 mit dotnet 8 und xunit (`dotnet new xunit`, Befehl oben): 8 Tests bestanden
  *
  * Fallstricke:
  * - `Assert.Equal(erwartet, tatsächlich)`: Reihenfolge einhalten, sonst ist die Fehlermeldung verdreht.

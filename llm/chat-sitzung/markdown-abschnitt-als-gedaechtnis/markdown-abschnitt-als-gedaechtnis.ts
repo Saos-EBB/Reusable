@@ -19,11 +19,13 @@
  *            --strict); kein Modell nötig
  */
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
 const SECTION = '## Gelernt';
+// Die Überschrift steht allein in ihrer Zeile: "## Gelernte Regeln" oder ein Satz im Fließtext zählen nicht.
+const SECTION_RE = /^## Gelernt[ \t]*$/m;
 const MAX_LINE = 200;
 
 // Die Datei läuft bei jedem kalten Start durchs Modell. Als Budgetanzeige reicht eine grobe
@@ -42,7 +44,7 @@ export function readSheet(path: string): string {
 interface Parts { head: string; lines: string[]; rest: string }
 
 function splitSheet(text: string): Parts {
-  const i = text.indexOf(SECTION);
+  const i = text.search(SECTION_RE);
   // Abschnitt fehlt noch: er wird ans Ende gehängt, der bisherige Text bleibt unberührt.
   if (i < 0) return { head: `${text.trimEnd()}\n\n${SECTION}`.trimStart(), lines: [], rest: '' };
   const afterHead = text.slice(i + SECTION.length);
@@ -59,6 +61,14 @@ function splitSheet(text: string): Parts {
 
 const join3 = (p: Parts, lines: string[]) => `${p.head}\n${lines.join('\n')}${lines.length ? '\n' : ''}${p.rest}`.trimEnd() + '\n';
 
+// Erst in eine Nachbardatei, dann umbenennen: ein Absturz mitten im Schreiben lässt die handgepflegte
+// Datei nie halb zurück.
+function writeSheet(path: string, content: string): void {
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(`${path}.tmp`, content);
+  renameSync(`${path}.tmp`, path);
+}
+
 export function remember(path: string, note: string, date: Date): string {
   const text = note.replace(/\s+/g, ' ').trim(); // Zeilenumbrüche würden die Liste zerreißen
   if (!text) throw new Error('Leere Notiz');
@@ -68,8 +78,7 @@ export function remember(path: string, note: string, date: Date): string {
   if (parts.lines.some(l => l.toLowerCase().includes(text.toLowerCase()))) throw new Error('Steht schon im Info-Sheet');
   // Datum dazu: nach einem Jahr sieht man, welche Notizen veraltet sein könnten.
   const line = `- ${text} (gemerkt ${date.toISOString().slice(0, 10)})`;
-  mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, join3(parts, [...parts.lines, line]));
+  writeSheet(path, join3(parts, [...parts.lines, line]));
   return line;
 }
 
@@ -87,7 +96,7 @@ export function findLearned(path: string, search: string): string {
 export function forget(path: string, search: string): string {
   const line = findLearned(path, search);
   const parts = splitSheet(readSheet(path));
-  writeFileSync(path, join3(parts, parts.lines.filter(l => l !== line)));
+  writeSheet(path, join3(parts, parts.lines.filter(l => l !== line)));
   return line;
 }
 
@@ -153,6 +162,17 @@ function demo(): void {
     assert.equal(rememberTool.describe({ note: 'Du  zahlst' }), 'Dauerhaft merken: „Du zahlst“');
     assert.ok(!readFileSync(path, 'utf8').includes('Du zahlst'), 'describe schreibt nichts');
     assert.match(forgetTool.describe({ search: 'großraum' }), /Großraumbüros/);
+
+    // Überschrift nur als ganze Zeile: "## Gelernte Regeln" und Fließtext mit der Überschrift sind keine Notiz-Abschnitte.
+    const tricky = '# Sheet\n\n## Gelernte Regeln\n- fremd\n\nText mit ## Gelernt mittendrin\n\n## Gelernt\n- echt (gemerkt 2026-01-01)\n';
+    writeFileSync(path, tricky);
+    remember(path, 'neu', day);
+    const t = readFileSync(path, 'utf8');
+    assert.ok(t.startsWith('# Sheet\n\n## Gelernte Regeln\n- fremd\n\nText mit ## Gelernt mittendrin\n\n## Gelernt\n- echt'), 'Vorspann unverändert');
+    assert.ok(t.endsWith('- echt (gemerkt 2026-01-01)\n- neu (gemerkt 2026-03-04)\n'));
+    assert.equal(forget(path, 'echt'), '- echt (gemerkt 2026-01-01)');
+    assert.throws(() => forget(path, 'fremd'), /nichts mit/, 'Zeilen aus "Gelernte Regeln" sind keine Notizen');
+    assert.ok(!readdirSync(dirname(path)).some(f => f.endsWith('.tmp')), 'keine .tmp-Reste');
 
     assert.equal(estimateTokens('x'.repeat(35)), 10);
     console.log('ok: Markdown-Gedächtnis geprüft');

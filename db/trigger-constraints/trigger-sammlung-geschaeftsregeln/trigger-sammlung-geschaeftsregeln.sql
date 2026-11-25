@@ -10,6 +10,7 @@
 --            backend/migrations/004_drop_redundant_ban_expiry_trigger.sql (Grund für Punkt 3)
 -- Braucht:   PostgreSQL (geprüft mit 16), sonst nichts.
 -- Starten:   createdb ref_demo && psql -v ON_ERROR_STOP=1 -d ref_demo -f trigger-sammlung-geschaeftsregeln.sql
+-- Frische DB: Nur auf frischer Wegwerf-DB einspielen (nicht idempotent): zweiter Lauf scheitert mit 'relation "users" already exists'. Vor jedem Lauf dropdb/createdb.
 -- Geprüft:   ja, am 2026-11-15 mit psql -v ON_ERROR_STOP=1 -f (PostgreSQL 16, eigene Datenbank);
 --            Race-Test (2 Sitzungen, Dateiende) am 2026-11-25 mit PostgreSQL 16 gelaufen.
 

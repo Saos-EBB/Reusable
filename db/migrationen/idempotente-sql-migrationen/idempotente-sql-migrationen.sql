@@ -16,6 +16,10 @@
 -- Starten:   createdb ref_migrations && psql -v ON_ERROR_STOP=1 -d ref_migrations -f idempotente-sql-migrationen.sql
 --            && psql -v ON_ERROR_STOP=1 -d ref_migrations -f idempotente-sql-migrationen.sql   (zweimal!)
 --            && dropdb ref_migrations
+-- ACHTUNG:   Der Block "Beispieldaten und Demo-Prüfung" am Dateiende ist NUR Demo (Beispielprodukt,
+--            Demo-Bestellung, ASSERT auf genau 1 Produkt). In eine echte Migration NICHT kopieren:
+--            mit echten Produkten bricht der ASSERT ab, die Demo-Bestellung lässt sich wegen des
+--            Löschtriggers nie wieder entfernen. Nur Wegwerf-DB.
 -- Geprüft:   ja, am 2026-11-15 mit psql -v ON_ERROR_STOP=1 -f (dreimal hintereinander in derselben DB, PostgreSQL 16)
 --
 -- Grenzen des Musters:
@@ -122,6 +126,10 @@ INSERT INTO settings (key, value) VALUES
     ('currency', 'EUR')
 ON CONFLICT (key) DO NOTHING;
 
+-- ---------------------------------------------------------------------------------------------
+-- AB HIER NUR DEMO (Wegwerf-DB): Beispielprodukt, Demo-Bestellung und Prüfung. Nicht in echte
+-- Migrationen übernehmen (siehe ACHTUNG im Kopf).
+-- ---------------------------------------------------------------------------------------------
 INSERT INTO products (id, title, price_cents, stock) VALUES
     ('00000000-0000-0000-0000-000000000001', 'Sample product', 1900, 1)
 ON CONFLICT (id) DO NOTHING;

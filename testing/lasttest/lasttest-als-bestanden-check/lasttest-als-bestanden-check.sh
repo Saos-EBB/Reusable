@@ -76,4 +76,14 @@ echo "--- 3: Grenzwert fehlt im Profil, Exit 2"
 grep -v CHECK_P95_MS_AUTH "$TMP/target.sh" > "$TMP/broken.sh"
 expect_exit 2 run_check "$TMP/broken.sh"
 
+echo "--- 4: CHECK_PATHS fehlt, Exit 2 mit klarer Meldung (kein TypeError)"
+grep -v CHECK_PATHS "$TMP/target.sh" > "$TMP/nopaths.sh"
+out="$(run_check "$TMP/nopaths.sh" 2>&1)" && fail "ohne CHECK_PATHS darf der Check nicht laufen"
+[[ "$out" == *"CHECK_PATHS fehlt im Profil"* ]] || fail "Meldung 'CHECK_PATHS fehlt im Profil' erwartet, bekam: $out"
+
+echo "--- 5: Tippfehler in der Regex lässt eine Klasse leer, Warnung"
+sed "s|^CHECK_HEAVY_RE=.*|CHECK_HEAVY_RE='^/gibt-es-nicht\$'|" "$TMP/target.sh" > "$TMP/typo.sh"
+out="$(run_check "$TMP/typo.sh" 2>&1)" || true  # Exit-Code egal (die Suche zählt jetzt als fast, Budget kann reißen); nur die Warnung zählt
+[[ "$out" == *"Warnung: Klasse heavy ohne Requests"* ]] || fail "Warnung für leere Klasse erwartet"
+
 echo "ok"

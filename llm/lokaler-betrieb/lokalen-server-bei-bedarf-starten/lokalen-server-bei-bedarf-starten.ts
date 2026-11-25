@@ -33,7 +33,7 @@ const LOCAL_HOSTS = ['localhost', '127.0.0.1', '::1', '[::1]'];
 export type StartQuestion = (label: string) => Promise<boolean>;
 
 async function askInTerminal(label: string): Promise<boolean> {
-  // Ohne Terminal (Cron, Pipe, CI) gibt es niemanden, der antwortet: nicht fragen, starten.
+  // Ohne Terminal (Cron, Pipe, CI) gibt es niemanden, der antwortet: nicht fragen, starten (ohne Rückfrage!).
   if (!process.stdin.isTTY || !process.stdout.isTTY) return true;
   const { createInterface } = await import('node:readline/promises');
   const rl = createInterface({ input: process.stdin, output: process.stdout });
@@ -66,7 +66,19 @@ export async function probe(url: string): Promise<boolean> {
 
 // Das Backend liefert nur zwei Dinge: wie man "läuft?" fragt und wie man startet. Der Ablauf
 // drumherum ist für jeden lokalen Server derselbe.
-export async function ensureLocalServer(opts: {
+// Läuft für einen Host schon ein Start, hängen sich weitere Aufrufe daran: zwei parallele Anfragen starten
+// den Server nicht zweimal (und fragen nicht zweimal).
+const pending = new Map<string, Promise<void>>();
+
+export function ensureLocalServer(opts: Parameters<typeof ensureOnce>[0]): Promise<void> {
+  const running = pending.get(opts.host);
+  if (running) return running;
+  const started = ensureOnce(opts).finally(() => pending.delete(opts.host));
+  pending.set(opts.host, started);
+  return started;
+}
+
+async function ensureOnce(opts: {
   label: string;
   host: string;
   isUp: (host: string) => Promise<boolean>;
@@ -122,6 +134,7 @@ async function demo(): Promise<void> {
   const host = `http://127.0.0.1:${port}`;
   const isUp = (h: string) => probe(`${h}/health`);
   let pid: number | undefined;
+  let pid2: number | undefined;
   let starts = 0;
   const start = () => {
     starts++;
@@ -157,9 +170,22 @@ async function demo(): Promise<void> {
       ensureLocalServer({ ...base, host: `http://127.0.0.1:${deadPort}`, timeoutMs: 1000, start: () => { spawnDetached('/nonexistent/llm-server', [], logPath); } }),
       /Start versucht, keine Antwort nach 1s \(Log: /,
     );
+
+    // Zwei parallele Aufrufe für einen toten Host: ein Start, eine Frage, beide warten auf dasselbe.
+    const port2 = await freePort();
+    let starts2 = 0, asked2 = 0;
+    setStartQuestion(async () => { asked2++; return true; });
+    const host2 = `http://127.0.0.1:${port2}`;
+    const start2 = () => {
+      starts2++;
+      const code = `require('http').createServer((q, s) => s.end('ok')).listen(${port2}, '127.0.0.1')`;
+      pid2 = spawnDetached(process.execPath, ['-e', code], logPath);
+    };
+    await Promise.all([ensureLocalServer({ ...base, host: host2, start: start2 }), ensureLocalServer({ ...base, host: host2, start: start2 })]);
+    assert.deepEqual([starts2, asked2], [1, 1]);
     console.log('ok: Server bei Bedarf gestartet');
   } finally {
-    if (pid) try { process.kill(pid); } catch { /* schon weg */ }
+    for (const p of [pid, pid2]) if (p) try { process.kill(p); } catch { /* schon weg */ }
     rmSync(dir, { recursive: true, force: true });
   }
 }

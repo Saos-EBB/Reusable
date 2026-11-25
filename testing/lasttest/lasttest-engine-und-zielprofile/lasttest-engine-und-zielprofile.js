@@ -54,9 +54,9 @@ function durationStats(durations) {
   const sorted = [...durations].sort((a, b) => a - b);
   const n = sorted.length;
   if (n === 0) return { n: 0, avg: 0, p95: 0, max: 0 };
-  // Dieselbe p95-Formel wie in der awk-Auswertung der Skripte verwenden, sonst zeigen Live-Ansicht
-  // und Abschlussbericht für denselben Lauf verschiedene Zahlen.
-  const p95 = sorted[Math.min(Math.floor(n * 0.95), n - 1)];
+  // Dieselbe p95-Formel wie in der awk-Auswertung der Skripte verwenden (Rangmethode: ceil(n*0.95)-ter Wert,
+  // 1-basiert, also Index ceil(n*0.95)-1), sonst zeigen Live-Ansicht und Abschlussbericht verschiedene Zahlen.
+  const p95 = sorted[Math.min(Math.ceil(n * 0.95), n) - 1];
   return { n, avg: Math.round(sorted.reduce((a, b) => a + b, 0) / n), p95, max: sorted[n - 1] };
 }
 
@@ -299,6 +299,8 @@ function createDashboard({ script, pollMs = 1000, containers = [] }) {
   });
 
   const server = http.createServer(async (req, res) => {
+    // Host-Header prüfen: Bindung an 127.0.0.1 allein wehrt DNS-Rebinding nicht ab (fremde Domain, die auf 127.0.0.1 zeigt).
+    if (!/^(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.host ?? '')) return sendJson(res, 403, { error: 'nur lokal' });
     const route = `${req.method} ${req.url}`;
     if (route === 'GET /') {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
@@ -439,6 +441,16 @@ wait
     assert.equal((await post('/api/start', { workers: '4; rm -rf x', seconds: 1 })).status, 409);
     assert.equal((await fetch(`${base}/api/start`, { method: 'POST', body: 'workers=1' })).status, 415);
     assert.equal(dashboard.server.address().address, '127.0.0.1');
+    // 4) Host-Header (DNS-Rebinding): fremder Host wird abgelehnt, ein lokaler nicht.
+    const hostStatus = (host) => new Promise((resolve, reject) => {
+      http.get({ host: '127.0.0.1', port: dashboard.server.address().port, path: '/api/state', headers: { host } },
+        (r) => { r.resume(); resolve(r.statusCode); }).on('error', reject);
+    });
+    assert.equal(await hostStatus('evil.example.com'), 403);
+    assert.equal(await hostStatus(`localhost:${dashboard.server.address().port}`), 200);
+    // 5) p95 mit Rangmethode wie awk: n=20 -> 19. Wert (Index 18), nicht das Maximum.
+    assert.equal(durationStats(Array.from({ length: 20 }, (_, i) => i + 1)).p95, 19);
+    assert.equal(durationStats([5]).p95, 5);
     console.log('ok');
   } finally {
     abort.abort();

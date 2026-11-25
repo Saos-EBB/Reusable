@@ -11,6 +11,7 @@
 --            YourBrand: backend/migrations/007_shop.sql
 -- Braucht:   PostgreSQL (geprüft mit 16), sonst nichts.
 -- Starten:   createdb ref_demo && psql -v ON_ERROR_STOP=1 -d ref_demo -f append-only-tabelle-per-trigger.sql
+-- Frische DB: Nur auf frischer Wegwerf-DB einspielen (nicht idempotent): zweiter Lauf scheitert mit 'orders_pkey' (Demo-Zeilen bleiben, sind per Trigger nicht löschbar). Vor jedem Lauf dropdb/createdb.
 -- Geprüft:   ja, am 2026-11-15 mit psql -v ON_ERROR_STOP=1 -f (PostgreSQL 16, eigene Datenbank)
 
 CREATE TABLE IF NOT EXISTS users (

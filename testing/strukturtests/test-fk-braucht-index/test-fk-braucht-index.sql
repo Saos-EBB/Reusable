@@ -8,12 +8,13 @@
 -- Ablauf:    1. View `fk_without_index`: Fremdschlüssel, deren Spalten nicht VORN in einem gültigen,
 --               vollständigen Index stehen.
 --            2. Migration: je Treffer `CREATE INDEX IF NOT EXISTS idx_<tabelle>_<spalten>` (idempotent,
---               darf beliebig oft laufen).
+--               darf beliebig oft laufen; die Demo selbst legt ihr Schema `fk_demo` neu an und räumt es am Ende auf,
+--               sodass auch die ganze Datei beliebig oft läuft).
 --            3. Prüfung: die View ist danach leer.
 -- Herkunft:  YourBrand: backend/migrations/014_fk_missing_indexes.sql; YourBrand.0.1: backend/tests/test_fk_indexes.py
 -- Braucht:   PostgreSQL (geprüft mit 16), keine Erweiterungen
 -- Starten:   createdb ref_28_testing_fk_sql && psql -v ON_ERROR_STOP=1 -d ref_28_testing_fk_sql -f test-fk-braucht-index.sql; dropdb ref_28_testing_fk_sql
--- Geprüft:   ja, am 2026-11-16 mit dem Befehl oben
+-- Geprüft:   ja, am 2026-11-16 mit dem Befehl oben; am 2026-11-25 die Datei zweimal hintereinander (Postgres 16)
 --
 -- Fallstricke:
 -- - Auf großen Tabellen im laufenden Betrieb sperrt CREATE INDEX Schreibzugriffe. Dann
@@ -24,6 +25,12 @@
 -- - Nicht jeder Treffer braucht einen Index: wird die Elterntabelle nie gelöscht, ist er nur Schreiblast.
 
 -- ── Demo-Schema ─────────────────────────────────────────────────────────────
+-- Eigenes Schema: die Suche (current_schema()) sieht nur die Demo-Tabellen, ein Neustart räumt Reste auf,
+-- und am Ende der Datei verschwindet alles wieder. In einer echten DB nur die Abschnitte 1 bis 3 verwenden.
+DROP SCHEMA IF EXISTS fk_demo CASCADE;
+CREATE SCHEMA fk_demo;
+SET search_path = fk_demo;
+
 CREATE TABLE users (id int PRIMARY KEY);
 CREATE TABLE posts (id int PRIMARY KEY, author_id int REFERENCES users);
 CREATE TABLE comments (
@@ -94,3 +101,7 @@ BEGIN
         format('unerwartete Indexliste: %s', created);
     RAISE NOTICE 'OK: alle Fremdschlüssel haben einen Index';
 END $$;
+
+-- ── Aufräumen ───────────────────────────────────────────────────────────────
+RESET search_path;
+DROP SCHEMA fk_demo CASCADE;

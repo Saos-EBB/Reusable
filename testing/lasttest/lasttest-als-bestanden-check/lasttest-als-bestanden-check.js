@@ -43,7 +43,7 @@ function localBaseUrl() {
 async function generate(logDir) {
   const base = localBaseUrl();
   const rate = Number(env.CHECK_RATE), duration = Number(env.CHECK_DURATION);
-  const paths = env.CHECK_PATHS.split(',');
+  const paths = str('CHECK_PATHS').split(',');
   const lines = [];
   const pending = [];
   const total = rate * duration;
@@ -67,6 +67,15 @@ async function generate(logDir) {
 }
 
 // --------------------------------------------------------------- Auswertung
+
+// Textwert aus dem Profil, ebenfalls Pflicht (CHECK_PATHS): sonst käme ein TypeError statt "fehlt im Profil".
+function str(name) {
+  if (!env[name]) {
+    console.error(`Fehler: ${name} fehlt im Profil`);
+    process.exit(2);
+  }
+  return env[name];
+}
 
 // Pflichtwert aus dem Profil. Bewusst kein Default: ein Check, der mit stillen Standardwerten
 // „besteht", prüft nichts. Fehlt etwas, endet der Lauf mit Exit 2 und sagt, was fehlt.
@@ -108,16 +117,19 @@ function evaluate(lines, limits) {
   if (counts.s000) failures.push(`${counts.s000} × 000/Timeout`);
   if (counts.s5xx) failures.push(`${counts.s5xx} × 5xx (ohne 503)`);
   if (pct503 > limits.max503) failures.push(`503 ${pct503.toFixed(2)} % > ${limits.max503} %`);
-  const rows = [];
+  const rows = [], warnings = [];
   for (const [cls, values] of Object.entries(classes)) {
     const v = p95(values), ok = v <= limits.budget[cls];
     rows.push(`${cls.padEnd(6)} ${String(values.length).padStart(6)} Requests  p95 ${String(v).padStart(5)} ms  Budget ${limits.budget[cls]} ms  ${ok ? 'ok' : 'ÜBER BUDGET'}`);
+    // Leere Klasse besteht sonst still (p95 0 <= Budget), z. B. bei Tippfehler in CHECK_HEAVY_RE: warnen.
+    if (values.length === 0) warnings.push(`Klasse ${cls} ohne Requests (Pfade/Regex im Profil prüfen)`);
     if (!ok) failures.push(`${cls} p95 ${v} ms > ${limits.budget[cls]} ms`);
   }
-  return { counts, pct503, rows, failures };
+  return { counts, pct503, rows, warnings, failures };
 }
 
 function main() {
+  str('CHECK_PATHS'); // früh prüfen: der Generator läuft als Kindprozess, ein Fehler dort wäre schwerer zu lesen
   const rate = num('CHECK_RATE'), duration = num('CHECK_DURATION');
   const limits = {
     max503: num('CHECK_MAX_503_PCT'),
@@ -146,10 +158,11 @@ function main() {
     .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs)[0];
   const lines = fs.readdirSync(runDir).flatMap((f) => fs.readFileSync(path.join(runDir, f), 'utf8').split('\n'));
 
-  const { counts, pct503, rows, failures } = evaluate(lines, limits);
+  const { counts, pct503, rows, warnings, failures } = evaluate(lines, limits);
   console.log(`== Check (${counts.total} Requests) ==`);
   console.log(`000/Timeout ${counts.s000} · 5xx ohne 503 ${counts.s5xx} · 503 ${counts.s503} (${pct503.toFixed(2)} %, erlaubt ${limits.max503} %)`);
   for (const row of rows) console.log(row);
+  for (const w of warnings) console.log(`Warnung: ${w}`);
   console.log(failures.length ? `NICHT BESTANDEN: ${failures.join('; ')}` : 'BESTANDEN');
   process.exit(failures.length ? 1 : 0);
 }

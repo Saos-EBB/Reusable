@@ -38,7 +38,10 @@ function setupScrollSpy(linkSelector) {
   for (const link of links) {
     const href = link.getAttribute('href') ?? '';
     if (!href.startsWith('#')) continue;
-    const section = document.getElementById(decodeURIComponent(href.slice(1)));
+    // decodeURIComponent wirft bei kaputter %-Folge (href="#100%"): Link überspringen, Rest bleibt intakt.
+    let id;
+    try { id = decodeURIComponent(href.slice(1)); } catch { continue; }
+    const section = document.getElementById(id);
     if (section) linkBySection.set(section, link);
   }
   if (linkBySection.size === 0) return;

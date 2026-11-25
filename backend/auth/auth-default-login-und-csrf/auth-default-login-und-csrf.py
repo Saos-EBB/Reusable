@@ -13,6 +13,9 @@ Ablauf:    1. `NinjaAPI(auth=session_auth)` setzt den Standard für alle Routen.
               Einwilligung (AGB-Version).
            5. Einwilligungs-Routen nehmen eine Variante ohne Schritt 4, sonst käme man nie wieder hinein.
            6. `require_role("moderator")` ist eine Klasse mit `__call__`: gleiche Prüfungen plus Rangvergleich.
+Nicht enthalten: Drosselung der Login-Route. `auth=require_csrf` (Login/Registrierung) hat kein Limit; das
+           gezeigte Limit zählt nur Lese-Requests eingeloggter Konten. Ohne eigene Drosselung ist
+           Passwort-Durchprobieren ungebremst. Muster dafür: backend/lastschutz-robustheit/rate-limit-mit-redis.
 Herkunft:  YourBrand.0.1: backend/accounts/auth.py, backend/config/api.py, backend/tests/test_require_role.py
 Braucht:   Django 6.1, django-ninja 1.8 (geprüft mit Python 3.13). Keine Dienste: SQLite im Speicher, LocMem-Cache.
 Starten:   python auth-default-login-und-csrf.py

@@ -72,7 +72,9 @@ aggregate_step() {
     $1 == "OK" { dur[ok++] = $2; sum += $2 }          # dank sort schon aufsteigend
     END {
       if (ok == 0) { printf "%d\t0\t0\t0\t0\n", n; exit }
-      idx = int(ok * 0.95); if (idx >= ok) idx = ok - 1
+      # p95 als Rangmethode (wie lasttest-als-bestanden-check.js): ceil(ok*0.95)-ter Wert, 1-basiert = Index ceil-1.
+      # Ganzzahlrechnung statt Fließkomma: ceil(ok*95/100). Bei 20 Erfolgen der 19. Wert, nicht das Maximum.
+      idx = int((ok * 95 + 99) / 100) - 1; if (idx >= ok) idx = ok - 1
       printf "%d\t%d\t%.0f\t%d\t%d\n", n, ok, sum / ok, dur[idx], dur[ok - 1]
     }'
 }

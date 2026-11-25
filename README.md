@@ -23,7 +23,7 @@
 
 - [Atomar schreiben: Temp-Datei im Zielordner, dann rename (optional mit .bak davor)](db/dateispeicher/atomares-schreiben-temp-rename/) `cpp cs java py ts` – Temp-Datei mit Zufallssuffix im selben Verzeichnis schreiben und per rename aufs Ziel legen; ein Abbruch hinterlässt nie eine halbe Datei.
 - [JSON-Datei-Store: eine Datei pro Datensatz, atomar geschrieben](db/dateispeicher/json-datei-store/) `ts` – Storage-Interface mit Dateisystem-Implementierung: Suche über die volle id (16 Hex) im Dateinamen, exakter Vergleich, Status als Unterordner, update() liest frisch und mischt den Patch ein.
-- [SQLite mit bun:sqlite: idempotentes Schema beim Start, drei Query-Helfer, Upsert](db/dateispeicher/sqlite-schema-und-query-helfer/) `sql ts` – Schema per CREATE TABLE IF NOT EXISTS bei jedem Öffnen, one/many/run mit benannten Parametern, Upsert, INSERT OR IGNORE und NULL-sicherer Vergleich mit IS.
+- [SQLite mit bun:sqlite: idempotentes Schema beim Start, drei Query-Helfer, Upsert](db/dateispeicher/sqlite-schema-und-query-helfer/) `sql ts` – Schema per CREATE TABLE IF NOT EXISTS bei jedem Öffnen, one/many/run mit benannten Parametern, Upsert, INSERT OR IGNORE und NULL-sicherer Unique-Index (COALESCE) mit INSERT OR IGNORE.
 
 ### datenschutz-loeschung
 
@@ -449,7 +449,7 @@
 - [Lasttest für WebSockets und CPU-Profiling im Container](testing/lasttest/lasttest-websocket-und-profiling/) `js py sh yml` – Ein Node-Skript ohne Pakete öffnet N WebSockets mit Session-Cookies, hält sie und misst Verbindungs- und Zustellzeit; dazu eine Rampe je Verbindungszahl, Störlast-Messung des Hosts und Compose-Overrides für Load Balancer, getuntes Postgres und ein Backend-Image mit py-spy.
 - [Lasttest-Modus der App nur mit geteiltem Schlüssel im Header](testing/lasttest/loadtest-modus-per-schluessel/) `sh ts` – Der Lastgenerator schickt bei jedem Request `X-Loadtest-Key`; die App schaltet Sonderverhalten (keine Rate-Limits, langlebige Tokens, Test-Endpunkte) nur frei, wenn ihr eigener Schlüssel gleich ist, und nie mit NODE_ENV=production.
 - [Gestufte Raten-Rampe: N Requests pro Sekunde als Hintergrundjobs, pro Stufe auswerten](testing/lasttest/raten-rampe-in-bash/) `sh` – Pro Stufe werden `RATE` Requests je Sekunde gestartet und der Rest der Sekunde geschlafen; danach wird auf alle PIDs gewartet und mit awk zu Versuchen, Erfolgen, avg/p95/max aggregiert, bis die Erfolgsquote unter die Schwelle fällt.
-- [Tokens vor dem Lasttest einmal holen und als Pool wiederverwenden](testing/lasttest/token-pool-vorab-holen/) `sh` – Ein gedrosselter Vorlauf loggt jeden Test-User einmal ein und schreibt email,token in eine CSV; Worker i nutzt Token i % Poolgröße.
+- [Tokens vor dem Lasttest einmal holen und als Pool wiederverwenden](testing/lasttest/token-pool-vorab-holen/) `sh` – Ein gedrosselter Vorlauf loggt jeden Test-User einmal ein und schreibt email,token in eine CSV; Worker i nutzt Token i % Zahl der erfolgreich geholten Tokens; Lücken (fehlgeschlagene Logins) stehen beim Start im Log.
 
 ### spiel-tests
 
@@ -715,7 +715,7 @@
 
 - [Exklusiver Modell-Schalter: höchstens N Modelle im RAM, andere warten oder werden entladen](llm/lokaler-betrieb/exklusiver-modell-schalter/) `ts` – Jeder Chat-Aufruf läuft durch exclusive(model, fn): Belegungen über eine Promise-Kette, gleiches Modell parallel, andere warten; vor dem Laden wird entladen, nach Timeout hart beendet, sonst abgelehnt.
 - [llama.cpp im Router-Modus starten (Presets, Modell-Limit, Leerlauf-Schlaf)](llm/lokaler-betrieb/llama-server-router-startskript/) `conf sh` – Ein Bash-Skript ersetzt Platzhalter in der Preset-INI, schreibt sie in ein Laufzeitverzeichnis und startet llama-server mit --models-preset, --models-max und --sleep-idle-seconds.
-- [Lokalen Server bei Bedarf starten: probe, Rückfrage, detached spawn, auf Bereitschaft warten](llm/lokaler-betrieb/lokalen-server-bei-bedarf-starten/) `ts` – ensureLocalServer prüft per Health-Request, ob der Server läuft; wenn nicht und der Host lokal ist, fragt es nach, startet losgelöst mit Logdatei und pollt bis zum Timeout.
+- [Lokalen Server bei Bedarf starten: probe, Rückfrage, detached spawn, auf Bereitschaft warten](llm/lokaler-betrieb/lokalen-server-bei-bedarf-starten/) `ts` – ensureLocalServer prüft per Health-Request, ob der Server läuft; wenn nicht und der Host lokal ist, fragt es nach (nur mit Terminal; ohne TTY wie Cron, Pipe oder CI startet es ohne Rückfrage), startet losgelöst mit Logdatei und pollt bis zum Timeout; parallele Aufrufe für denselben Host teilen sich einen Start.
 - [Vor dem Wecken eines Modells RAM-Bedarf und freien Speicher anzeigen](llm/lokaler-betrieb/ram-rueckfrage-vor-modellstart/) `ts` – Der Server meldet pro Rolle Ladezustand, GGUF-Dateigröße und MemAvailable; die Oberfläche fragt per confirm, bevor ein Lauf ein schlafendes Modell weckt, und fragt nicht, wenn alles geladen ist.
 
 ### provider

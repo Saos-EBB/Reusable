@@ -5,7 +5,8 @@ Wozu:      Ein Abbruch mitten im Schreiben darf keine halbe Datei hinterlassen. 
            alte oder die neue Fassung.
 Ablauf:    1. (optional) bisherige Fassung nach <datei>.bak kopieren.
            2. Inhalt in eine Temp-Datei im selben Verzeichnis schreiben (tempfile vergibt den Zufallsnamen).
-           3. os.replace(temp, ziel) ersetzt das Ziel in einem Schritt.
+           3. Modus des Ziels auf die Temp-Datei übertragen (mkstemp gäbe sonst 0600), dann
+              os.replace(temp, ziel) ersetzt das Ziel in einem Schritt.
            4. restore_backup() kopiert .bak zurück und löscht es.
 Herkunft:  monorepo/tools/oskalizer: oskalizer.py (Config.save, temp.replace); instantJobbot: storage/json-store.ts,
            lib/config-store.ts
@@ -34,6 +35,14 @@ def write_atomic(target: Path, content: str, *, backup: bool = False) -> None:
             f.write(content)
             f.flush()
             os.fsync(f.fileno())  # Daten wirklich auf der Platte, bevor der Name umgehängt wird
+        # mkstemp legt mit 0600 an. Modus des bisherigen Ziels übernehmen (sonst wird z. B. eine
+        # 0644-Konfig still unlesbar für andere Benutzer); neue Datei: Standardrechte wie open().
+        if target.exists():
+            shutil.copymode(target, tmp_name)
+        else:
+            umask = os.umask(0)
+            os.umask(umask)
+            os.chmod(tmp_name, 0o666 & ~umask)
         # os.replace überschreibt auch unter Windows ein bestehendes Ziel; os.rename täte das dort nicht.
         os.replace(tmp_name, target)
     except BaseException:
@@ -65,6 +74,13 @@ if __name__ == "__main__":
 
         (Path(d) / ".tmp-abc-settings.json").write_text('{"v":')  # Rest eines abgebrochenen Laufs
         assert list_files(Path(d), ".json") == ["settings.json"]
+
+        file.chmod(0o644)
+        write_atomic(file, '{"v":3}\n')
+        assert (file.stat().st_mode & 0o777) == 0o644, oct(file.stat().st_mode)  # vorher 0o600
+        write_atomic(file, '{"v":2}\n', backup=True)  # .bak wieder auf v3, Datei v2 wie zuvor
+        assert (Path(d) / "settings.json.bak").read_text() == '{"v":3}\n'
+        (Path(d) / "settings.json.bak").write_text('{"v":1}\n')
 
         assert restore_backup(file) is True
         assert file.read_text() == '{"v":1}\n'

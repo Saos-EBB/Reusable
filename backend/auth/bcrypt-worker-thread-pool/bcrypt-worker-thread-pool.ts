@@ -18,7 +18,8 @@
  * Starten:   npm i piscina bcrypt && node bcrypt-worker-thread-pool.ts
  * Geprüft:   ja, am 2026-11-15 mit `node bcrypt-worker-thread-pool.ts` (piscina 5, bcrypt 6) und
  *            `tsc --noEmit --strict --target es2022 --module esnext --moduleResolution bundler --skipLibCheck --types node`.
- *            Die 72-Byte-Prüfung (2026-11-22) ist nicht gelaufen (piscina/bcrypt fehlen in der Prüfumgebung).
+ *            Die 72-Byte-Prüfung (2026-11-22) lief am 2026-11-25 mit piscina 5 und bcrypt 6 (Node 22): grün,
+ *            auch mit BCRYPT_MAX_THREADS=2.
  *
  * Hinweis zur Dateiform: Im Projekt sind es zwei Dateien (Pool-Helfer und Worker). Hier ist die Datei ihr
  * eigener Worker: piscina lädt sie im Worker-Thread noch einmal und ruft die exportierten Funktionen

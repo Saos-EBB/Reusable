@@ -24,6 +24,9 @@ export function requireEnv(name: string): string {
   return value;
 }
 
+// Zeitlimit für JEDEN fetch: ohne Limit hält ein hängender Dienst den Aufrufer für immer fest.
+const REQUEST_TIMEOUT_MS = 15_000;
+
 // ---------- GraphQL ----------
 
 interface GraphqlBody<T> {
@@ -41,6 +44,7 @@ export async function graphqlQuery<T>(
     headers: { "Content-Type": "application/json", Accept: "application/json" },
     // Variablen nie in den Query-Text einbauen: getrennt schicken, der Server setzt sie typgeprüft ein.
     body: JSON.stringify({ query, variables }),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   const body = (await response.json()) as GraphqlBody<T>;
   // GraphQL meldet Fehler im Body, nicht (nur) über den Status: Manche Server antworten mit 404
@@ -65,6 +69,7 @@ export function createTokenClient(baseUrl: string, apiKeyEnv: string) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ apikey: requireEnv(apiKeyEnv) }),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
     if (!response.ok) throw new Error(`Login failed: ${response.status}`);
     const body = (await response.json()) as { data: { token: string } };
@@ -88,7 +93,10 @@ export function createTokenClient(baseUrl: string, apiKeyEnv: string) {
     // Neustart bei 401 hängen. Hier: bei 401 Token verwerfen und genau einmal neu versuchen.
     for (let attempt = 0; ; attempt++) {
       const token = await getToken();
-      const response = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
+      const response = await fetch(url, {
+        headers: { Authorization: `Bearer ${token}` },
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      });
       if (response.status === 401 && attempt === 0) {
         tokenPromise = null;
         continue;

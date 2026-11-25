@@ -15,7 +15,8 @@
  *            aus @nestjs/schedule; hier ist sie eine normale Funktion.
  * Starten:   npm i pg && SNIPPET_DEMO=1 PGHOST=/var/run/postgresql PGDATABASE=ref_gdpr node soft-delete-und-pseudonymisierung.ts
  *            Die Demo läuft nur bei direktem Aufruf mit SNIPPET_DEMO=1 und im Schema demo_gdpr; ein Import löscht nichts.
- * Geprüft:   ja, am 2026-11-15 mit node soft-delete-und-pseudonymisierung.ts (PostgreSQL 16, pg 8) und tsc --noEmit --strict
+ * Geprüft:   ja, am 2026-11-15 mit node soft-delete-und-pseudonymisierung.ts (PostgreSQL 16, pg 8) und tsc --noEmit --strict;
+ *            erneut am 2026-11-25 mit SNIPPET_DEMO=1 (PostgreSQL 16, pg 8): Demo grün
  */
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';

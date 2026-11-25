@@ -65,7 +65,11 @@ function cookie(name: string): string | null {
   // globalThis.document?: läuft so auch außerhalb des Browsers (Tests, Server-Rendering).
   const jar: string = (globalThis as { document?: { cookie: string } }).document?.cookie ?? ''
   const hit = jar.split('; ').find((c) => c.startsWith(name + '='))
-  return hit ? decodeURIComponent(hit.slice(name.length + 1)) : null
+  if (!hit) return null
+  const raw = hit.slice(name.length + 1)
+  // Kaputte %-Folge (z. B. fremdes Cookie derselben Domain): sonst URIError statt ApiError. Dann null,
+  // csrfToken() holt ein frisches Cookie.
+  try { return decodeURIComponent(raw) } catch { return null }
 }
 
 let csrfRequest: Promise<void> | null = null
@@ -210,6 +214,14 @@ async function demo(): Promise<void> {
   }
   const offline = await caught(api.get('/items'))
   check(offline.status === 0 && offline.code === 'network', 'Netzwerkfehler')
+
+  // 7) Kaputt kodiertes csrftoken-Cookie (fremdes Cookie derselben Domain): kein URIError, ein frisches Cookie wird geholt.
+  fakeDocument.cookie = 'csrftoken=%'
+  calls.length = 0
+  next = () => new Response('{}')
+  await api.post('/items', { a: 4 })
+  check(calls.some((c) => c.url.endsWith('/auth/csrf')), 'frisches Cookie nach kaputtem Wert')
+  check(calls.filter((c) => c.method === 'POST').every((c) => c.headers[CSRF_HEADER] === 'tok=1'), 'Token aus neuem Cookie')
 
   console.log('ok: CSRF-Single-Flight, leerer Body, ApiError, 401-Handler, Netzwerkfehler')
 }

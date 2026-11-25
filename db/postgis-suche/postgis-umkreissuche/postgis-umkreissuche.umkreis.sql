@@ -12,9 +12,9 @@
 --            docker-compose.yml (Image postgis/postgis:16-3.4)
 -- Braucht:   PostgreSQL mit PostGIS 3 (z. B. Image postgis/postgis:16-3.4).
 -- Starten:   createdb ref_demo && psql -v ON_ERROR_STOP=1 -d ref_demo -f postgis-umkreissuche.umkreis.sql
--- Geprüft:   nein, kein PostGIS in der Prüfumgebung. Ersatzweise am 2026-11-15 auf PostgreSQL 16 ausgeführt mit
---            Platzhalter-Funktionen gleichen Namens (ST_MakePoint, ST_DWithin, ST_Distance über earthdistance):
---            Syntax und alle Prüfungen unten liefen damit durch. Gegen echtes PostGIS noch einmal laufen lassen.
+-- Geprüft:   ja, am 2026-11-25 gegen echtes PostGIS 3.4 (Image postgis/postgis:16-3.4-alpine, PostgreSQL 16):
+--            psql -v ON_ERROR_STOP=1 -f postgis-umkreissuche.umkreis.sql, alle Prüfungen bestanden.
+--            (Der frühere Lauf vom 2026-11-15 mit Platzhalter-Funktionen über earthdistance ist damit ersetzt.)
 
 CREATE EXTENSION IF NOT EXISTS postgis;
 

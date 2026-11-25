@@ -46,6 +46,8 @@ function llmStrategy(host: string, model: string): Strategy {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ model, temperature: 0, max_tokens: 4, messages: [{ role: 'user', content: `A=bug B=question C=other\n${item.text}` }] }),
     });
+    // Ohne diese Prüfung wäre ein HTTP-Fehler ein TypeError mitten im Lauf (data.choices ist undefined).
+    if (!res.ok) throw new Error(`Modellserver antwortete HTTP ${res.status} (Modell ${model})`);
     const data = await res.json() as { choices: { message: { content: string } }[] };
     return ({ A: 'bug', B: 'question', C: 'other' } as Record<string, Label>)[data.choices[0].message.content.trim().charAt(0)] ?? 'other';
   };
@@ -113,6 +115,8 @@ export async function runBench(argv: string[], deps: BenchDeps): Promise<{ runFi
 
   let runs: Runs = {};
   const rescore = arg('rescore');
+  const label = arg('label') ?? '';
+  const outBase = join(deps.benchDir, `${stamp.replace(/[:T]/g, '-')}${label ? `_${label}` : ''}${rescore ? '_rescore' : ''}`);
   if (rescore) {
     runs = JSON.parse(await readFile(rescore, 'utf8')) as Runs;
   } else {
@@ -136,13 +140,14 @@ export async function runBench(argv: string[], deps: BenchDeps): Promise<{ runFi
       // (und das zweite nicht langsamer wirkt, weil das erste noch Speicher belegt).
       if (base === 'llm') await deps.unload?.(preset);
       runs[mode] = rows;
+      // Sofort sichern: scheitert ein späterer Modus (Server weg, HTTP-Fehler), bleiben die Messungen davor erhalten
+      // und lassen sich mit --rescore=<datei> auswerten.
+      await writeFile(`${outBase}.json`, JSON.stringify(runs));
     }
   }
 
-  const label = arg('label') ?? '';
   const nLabels = Object.keys(labels).length;
   const summaries = Object.entries(runs).map(([mode, rows]) => summarize(mode, rows, labels));
-  const base = join(deps.benchDir, `${stamp.replace(/[:T]/g, '-')}${label ? `_${label}` : ''}${rescore ? '_rescore' : ''}`);
 
   // Detaildatei: jede Abweichung einzeln, zum Nachlesen, WARUM eine Zahl schlechter wurde.
   let detail = `# Bench ${stamp}${label ? ` — ${label}` : ''}\n`;
@@ -150,9 +155,9 @@ export async function runBench(argv: string[], deps: BenchDeps): Promise<{ runFi
     detail += `\n## ${s.mode}\n\n${s.correct}/${s.n} richtig\n\n| Referenz | vorhergesagt | id | Text |\n|---|---|---|---|\n`;
     for (const w of s.wrong) detail += `| ${w.ref} | ${w.predicted} | ${w.id} | ${w.text.replace(/\|/g, '/').slice(0, 60)} |\n`;
   }
-  await writeFile(`${base}.md`, detail);
+  await writeFile(`${outBase}.md`, detail);
   // Vorhersagen ohne Referenz speichern: die wird beim Neuauswerten frisch dazugerechnet.
-  if (!rescore) await writeFile(`${base}.json`, JSON.stringify(runs));
+  if (!rescore) await writeFile(`${outBase}.json`, JSON.stringify(runs));
 
   // results.md wächst über alle Läufe: appendFile statt neu schreiben, Kopf nur beim ersten Mal.
   const results = join(deps.benchDir, 'results.md');
@@ -164,7 +169,7 @@ export async function runBench(argv: string[], deps: BenchDeps): Promise<{ runFi
   const lines = summaries.map(s =>
     `| ${stamp.replace('T', ' ')} | ${label}${nLabels ? ` (Labels ${nLabels})` : ''}${rescore ? ' (neu ausgewertet)' : ''} | ${s.mode} | ${s.n} | ${pct(s.correct, s.n)} | ${s.recall.join(' / ')} | ${s.msPerItem.toFixed(0)} |`);
   for (const line of lines) await appendFile(results, `${line}\n`);
-  return { runFile: rescore ? null : `${base}.json`, lines };
+  return { runFile: rescore ? null : `${outBase}.json`, lines };
 }
 
 // ---- Demo -------------------------------------------------------------------------------
@@ -179,6 +184,7 @@ async function startMock() {
       const body = JSON.parse(raw);
       res.setHeader('Content-Type', 'application/json');
       if (req.url === '/models/unload') { unloaded.push(body.model); res.end('{}'); return; }
+      if (body.model === 'preset-bad') { res.statusCode = 500; res.end('{}'); return; } // Fehlerfall für die Demo
       chats++;
       // Das "Modell" hält jede Frage für eine Frage und alles andere für "other".
       const letter = String(body.messages[0].content).includes('?') ? 'B' : 'C';
@@ -231,6 +237,15 @@ async function demo(): Promise<void> {
     const results = await readFile(join(benchDir, 'results.md'), 'utf8');
     assert.equal(results.split('\n').filter(l => l.startsWith('| 2026')).length, 4, 'Zeilen sammeln sich über Läufe');
     assert.equal(results.match(/# Bench/g)?.length, 1, 'Kopf nur einmal');
+
+    // HTTP-Fehler im zweiten Modus: klare Meldung, und die Messung des ersten Modus ist schon gespeichert.
+    await assert.rejects(
+      runBench(['--modes=keyword,llm:preset-bad', '--per-class=2', '--label=fail'], { ...deps, now: () => new Date('2026-01-02T05:00:00Z') }),
+      /HTTP 500 \(Modell preset-bad\)/,
+    );
+    const saved = JSON.parse(await readFile(join(benchDir, '2026-01-02-05-00-00_fail.json'), 'utf8')) as Runs;
+    assert.deepEqual(Object.keys(saved), ['keyword']);
+    assert.equal(saved.keyword.length, 6);
     console.log('ok: Bench-Skript geprüft');
   } finally {
     await mock.close();

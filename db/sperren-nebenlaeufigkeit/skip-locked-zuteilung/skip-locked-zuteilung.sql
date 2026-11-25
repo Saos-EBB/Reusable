@@ -39,6 +39,9 @@ PREPARE assign_keys(int, int, int) AS          -- $1 = order_item_id, $2 = produ
     RETURNING id, code;
 
 -- Kniffe:
+-- - Nicht idempotent pro Position: ein Retry derselben Auslieferung vergäbe weitere Keys. Vorher
+--   `SELECT code FROM license_keys WHERE order_item_id = $1 AND revoked_at IS NULL` prüfen (in der
+--   TS-Fassung unter pg_advisory_xact_lock(order_item_id), damit zwei Retries sich nicht überholen).
 -- - SKIP LOCKED liefert bewusst ein "unvollständiges" Bild: was ein anderer gerade in der Hand hat,
 --   existiert für diese Abfrage nicht. Die Anwendung MUSS deshalb die Zahl der zurückgegebenen Zeilen
 --   mit N vergleichen. Weniger als N heißt "gerade vergeben oder wirklich leer", nicht "Fehler".

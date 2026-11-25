@@ -73,7 +73,10 @@ class RpnCalculator {
 
   enter(token: string): void {
     if (NUMBER.test(token)) {
-      this.stack.push(Number(token));
+      const value = Number(token);
+      // "1e999" passt auf das Muster, ergibt aber Infinity und würde damit weiterrechnen.
+      if (!Number.isFinite(value)) fail(`Zahl außerhalb des Bereichs: ${token}`);
+      this.stack.push(value);
       return;
     }
     if (token === "clear") {
@@ -87,6 +90,9 @@ class RpnCalculator {
     if (this.stack.length < command.arity) fail(`${token} braucht ${command.arity} Wert(e) auf dem Stack`);
     const start = this.stack.length - command.arity; // nicht slice(-arity): slice(-0) wäre der ganze Stack
     const results = command.apply(...this.stack.slice(start)); // wirft bei Fehler; Stack noch unberührt
+    // NaN/Infinity (z. B. "-8 0.5 yx", Überlauf bei "*") nie auf den Stack legen: das Versprechen "Fehler lassen
+    // den Stack unverändert" gilt auch dafür, und das Ergebnis würde alle weiteren Rechnungen anstecken.
+    if (!results.every(Number.isFinite)) fail(`${token}: Ergebnis ist keine endliche Zahl`);
     this.stack.splice(start, command.arity, ...results); // Operanden durch Ergebnis ersetzen
   }
 
@@ -144,6 +150,13 @@ c.enterLine("clear -4");
 check(fails(c, "sqrt") && fails(c, "ln") && fails(c, "fact"), "ungültige Operanden");
 check(fails(c, "+") && stackIs(-4), "zu wenige Werte");
 check(fails(c, "foo") && fails(c, "Infinity") && fails(c, "constructor"), "unbekannte Token");
+
+// NaN/Infinity kommen nicht auf den Stack, der Stack bleibt unverändert.
+c.enterLine("clear -8 0.5");
+check(fails(c, "yx") && stackIs(-8, 0.5), "negative Basis mit gebrochenem Exponenten");
+c.enterLine("clear 1e308 10");
+check(fails(c, "*") && stackIs(1e308, 10), "Überlauf");
+check(fails(c, "1e999") && stackIs(1e308, 10), "Zahl außerhalb des Bereichs");
 
 c.enterLine("clear 1 2 3 4 5");
 console.log(c.display()); // zeigt 2 bis 5, die 1 liegt tiefer
