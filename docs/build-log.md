@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(db): sechs SQL-Snippets: Demo-Teil in *.demo.sql, nur Wegwerf-Schema
+**Was:** Audit 🟠 S-db-12: In `guthaben-ledger-idempotent`, `lueckenlose-nummern-zaehlertabelle`, `soft-delete-und-pseudonymisierung`, `dynamischer-sql-filter-als-reine-funktion`, `keyset-pagination-opaker-cursor` und `partielle-indizes-und-trigram-suche` stand der Demo-Teil (`TRUNCATE`/`DELETE FROM users`) in derselben .sql wie das Schema; in eine echte DB eingespielt (soft-delete: zweiter Lauf) gingen Daten verloren. Jetzt: `<name>.sql` enthält nur Schema (Starten-Zeile ohne Löschen), `<name>.demo.sql` die Demo mit Kopf 'nur Wegwerf-DB' und einer Sperre, die abbricht, wenn nicht im Schema `demo_ledger`/`demo_numbers`/`demo_gdpr`/`demo_filter`/`demo_keyset`/`demo_idx` gearbeitet wird. Aufruf: `psql -c 'CREATE SCHEMA …' -c 'SET search_path …' -f x.sql -f x.demo.sql -c 'DROP SCHEMA … CASCADE'`. Beleg erneut: alle sechs laufen so grün; Tabellen gleichen Namens in public (je 1 Zeile) bleiben unberührt, die Demo direkt in public bricht mit Fehler ab, danach kein Demo-Schema übrig.
+**Nicht gebaut:** Ein Fall der Rollen (`CREATE EXTENSION pg_trgm`) landet im Demo-Schema und verschwindet mit ihm; nicht gesondert behandelt.
+
 ## 2026-11-25 — fix(db): vier TS-Snippets: Demo nur mit SNIPPET_DEMO=1, eigenes Schema
 **Was:** Audit 🟠 S-db-11: `lueckenlose-nummern-zaehlertabelle.ts`, `soft-delete-und-pseudonymisierung.ts`, `keyset-pagination-opaker-cursor.ts` und `typeorm-raw-query-returning-form.ts` führten beim Import eine Demo mit `TRUNCATE` auf generischen Tabellennamen (invoices, users, messages, orders) aus. Jetzt wie in S-db-3/4: `demo()` nur bei Direktaufruf mit `SNIPPET_DEMO=1`, in eigenem Schema (`demo_numbers`, `demo_gdpr`, `demo_keyset`, `demo_typeorm`, am Ende `DROP SCHEMA`); Starten-Zeilen und README angepasst. Beleg erneut: Import aller vier lässt echte Tabellen mit Daten stehen, Demo mit SNIPPET_DEMO=1 grün (typeorm 0.3 in Wegwerfordner), danach kein Demo-Schema übrig.
 **Nicht gebaut:** Die zugehörigen .sql-Dateien (S-db-12) folgen im nächsten Schritt.

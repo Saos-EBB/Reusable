@@ -10,7 +10,8 @@
 -- Herkunft:  monorepo/backend/xxx: schema_v4.sql (pseudonymize_user, users_pending_pseudonymization);
 --            YourBrand: backend/migrations/001_baseline.sql
 -- Braucht:   PostgreSQL 13+ (gen_random_uuid), geprüft mit 16
--- Starten:   createdb ref_gdpr && psql -v ON_ERROR_STOP=1 -d ref_gdpr -f soft-delete-und-pseudonymisierung.sql
+-- Starten:   createdb ref_gdpr && psql -v ON_ERROR_STOP=1 -d ref_gdpr -f soft-delete-und-pseudonymisierung.sql   (nur Schema, ohne Daten zu löschen)
+--            Demo mit Prüfungen: soft-delete-und-pseudonymisierung.demo.sql (löscht Daten, nur Wegwerf-DB, siehe dort)
 -- Geprüft:   ja, am 2026-11-15 mit psql -v ON_ERROR_STOP=1 -d ref_12_db_soft_delete -f soft-delete-und-pseudonymisierung.sql;
 --            die Spalte token_hash (2026-11-22) ohne erneuten Lauf, kein PostgreSQL in der Prüfumgebung
 
@@ -92,49 +93,3 @@ WHERE deleted_at IS NOT NULL
   AND pseudonymized_at IS NULL
   AND deleted_at < now() - interval '30 days'
   AND id <> '00000000-0000-0000-0000-000000000000';      -- System-User nie anfassen
-
--- ---- Demo mit Prüfungen -------------------------------------------------------------------
-DELETE FROM consent_logs; DELETE FROM sensitive_data; DELETE FROM refresh_tokens; DELETE FROM profiles;
-DELETE FROM users WHERE id <> '00000000-0000-0000-0000-000000000000';
-
-DO $$
-DECLARE
-    due    uuid := gen_random_uuid();   -- vor 40 Tagen gelöscht
-    recent uuid := gen_random_uuid();   -- vor 5 Tagen gelöscht, Frist läuft
-    active uuid := gen_random_uuid();
-    threw  boolean := false;
-BEGIN
-    INSERT INTO users (id, email, password_hash, deleted_at) VALUES
-        (due, 'due@example.com', 'hash', now() - interval '40 days'),
-        (recent, 'recent@example.com', 'hash', now() - interval '5 days'),
-        (active, 'active@example.com', 'hash', NULL);
-    INSERT INTO profiles VALUES (due, 'anna', 'Bio');
-    INSERT INTO refresh_tokens (user_id, token_hash) VALUES (due, encode(sha256('t1'), 'hex'));
-    INSERT INTO sensitive_data VALUES (due, 'geheim');
-    INSERT INTO consent_logs (user_id, document) VALUES (due, 'agb-v1');
-
-    ASSERT (SELECT array_agg(id) FROM users_pending_pseudonymization) = ARRAY[due];
-
-    PERFORM pseudonymize_user(due);
-    ASSERT (SELECT email IS NULL AND password_hash IS NULL AND pseudonymized_at IS NOT NULL FROM users WHERE id = due);
-    ASSERT (SELECT nickname FROM profiles WHERE user_id = due) = 'Gelöschter Nutzer';
-    ASSERT NOT EXISTS (SELECT 1 FROM refresh_tokens WHERE user_id = due);
-    ASSERT NOT EXISTS (SELECT 1 FROM sensitive_data WHERE user_id = due);
-    ASSERT (SELECT user_id FROM consent_logs WHERE document = 'agb-v1') = '00000000-0000-0000-0000-000000000000',
-           'Nachweis bleibt, aber ohne Personenbezug';
-    ASSERT NOT EXISTS (SELECT 1 FROM users_pending_pseudonymization);
-
-    BEGIN
-        PERFORM pseudonymize_user(active);          -- aktives Konto: muss werfen
-    EXCEPTION WHEN raise_exception THEN threw := true;
-    END;
-    ASSERT threw;
-    threw := false;
-    BEGIN
-        PERFORM pseudonymize_user(due);             -- zweiter Lauf: muss werfen
-    EXCEPTION WHEN raise_exception THEN threw := true;
-    END;
-    ASSERT threw;
-    ASSERT (SELECT email FROM users WHERE id = active) = 'active@example.com';
-    RAISE NOTICE 'ok';
-END $$;

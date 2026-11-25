@@ -8,7 +8,8 @@
 -- Herkunft:  shop00: backend/migrations/007_shop.sql (shop_invoice_counters, shop_invoices), docs/rechnungen.md
 --            YourBrand: backend/migrations/007_shop.sql
 -- Braucht:   PostgreSQL (geprüft mit 16)
--- Starten:   createdb ref_numbers && psql -v ON_ERROR_STOP=1 -d ref_numbers -f lueckenlose-nummern-zaehlertabelle.sql
+-- Starten:   createdb ref_numbers && psql -v ON_ERROR_STOP=1 -d ref_numbers -f lueckenlose-nummern-zaehlertabelle.sql   (nur Schema, ohne Daten zu löschen)
+--            Demo mit Prüfungen: lueckenlose-nummern-zaehlertabelle.demo.sql (löscht Daten, nur Wegwerf-DB, siehe dort)
 -- Geprüft:   ja, am 2026-11-15 mit psql -v ON_ERROR_STOP=1 -d ref_12_db_lueckenlose_nummern -f lueckenlose-nummern-zaehlertabelle.sql
 
 CREATE TABLE IF NOT EXISTS invoice_counters (
@@ -48,37 +49,3 @@ CREATE OR REPLACE FUNCTION business_year(p_at timestamptz) RETURNS integer
 LANGUAGE sql IMMUTABLE AS $$
     SELECT extract(year FROM p_at AT TIME ZONE 'Europe/Berlin')::integer;
 $$;
-
--- ---- Demo mit Prüfungen -------------------------------------------------------------------
-TRUNCATE invoice_counters, invoices;
-
-BEGIN;   -- Rechnung 1
-INSERT INTO invoices (invoice_number, amount_cents)
-VALUES (format_invoice_no('invoice', 2026, next_invoice_no(2026)), 1990);
-COMMIT;
-
-BEGIN;   -- scheitert nach der Nummernvergabe: Zähler geht mit zurück
-INSERT INTO invoices (invoice_number, amount_cents)
-VALUES (format_invoice_no('invoice', 2026, next_invoice_no(2026)), 500);
-ROLLBACK;
-
-BEGIN;   -- Storno bekommt die 2, nicht die 3
-INSERT INTO invoices (kind, invoice_number, amount_cents)
-VALUES ('credit_note', format_invoice_no('credit_note', 2026, next_invoice_no(2026)), -1990);
-COMMIT;
-
--- Zum Vergleich: eine Sequenz verliert die Nummer beim Rollback.
-CREATE SEQUENCE IF NOT EXISTS demo_seq;
-ALTER SEQUENCE demo_seq RESTART;
-BEGIN; SELECT nextval('demo_seq'); ROLLBACK;
-
-DO $$
-BEGIN
-    ASSERT (SELECT array_agg(invoice_number ORDER BY id) FROM invoices)
-           = ARRAY['RE-2026-000001', 'ST-2026-000002'];
-    ASSERT (SELECT last_no FROM invoice_counters WHERE year = 2026) = 2;
-    ASSERT nextval('demo_seq') = 2, 'Sequenz hat die 1 trotz Rollback verbraucht';
-    ASSERT business_year('2026-12-31 23:30:00+00') = 2027, 'in Berlin ist schon Neujahr';
-    RAISE NOTICE 'ok';
-END $$;
-DROP SEQUENCE demo_seq;
