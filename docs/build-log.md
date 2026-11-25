@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(db): json-datei-store: volle id im Dateinamen, exakter Vergleich
+**Was:** Audit 🟠 S-db-13: Dateien wurden nur über die ersten 8 Hex-Zeichen der id gefunden; bei gleichem 8er-Präfix löschte `save()` des zweiten die Datei des ersten, `exists/get/delete` trafen den falschen Datensatz. Jetzt steht die volle id (16 Hex) im Dateinamen und wird exakt verglichen; `idTag()` lässt nur 16 Hex zu (ungültige id wirft, auch kein Pfadzeichen im Dateinamen). Kollisionstest im Selbsttest (`aaaaaaaa11111111`/`aaaaaaaa22222222`: zwei Datensätze, `delete` trifft nur den eigenen). Beleg erneut: beide Datensätze bleiben, Selbsttest grün (Node 22).
+**Nicht gebaut:** Dateien im alten 8er-Namensschema werden nicht mehr gefunden (Hinweis im Kommentar: einmal umbenennen); keine Migration gebaut.
+
 ## 2026-11-25 — fix(db): sechs SQL-Snippets: Demo-Teil in *.demo.sql, nur Wegwerf-Schema
 **Was:** Audit 🟠 S-db-12: In `guthaben-ledger-idempotent`, `lueckenlose-nummern-zaehlertabelle`, `soft-delete-und-pseudonymisierung`, `dynamischer-sql-filter-als-reine-funktion`, `keyset-pagination-opaker-cursor` und `partielle-indizes-und-trigram-suche` stand der Demo-Teil (`TRUNCATE`/`DELETE FROM users`) in derselben .sql wie das Schema; in eine echte DB eingespielt (soft-delete: zweiter Lauf) gingen Daten verloren. Jetzt: `<name>.sql` enthält nur Schema (Starten-Zeile ohne Löschen), `<name>.demo.sql` die Demo mit Kopf 'nur Wegwerf-DB' und einer Sperre, die abbricht, wenn nicht im Schema `demo_ledger`/`demo_numbers`/`demo_gdpr`/`demo_filter`/`demo_keyset`/`demo_idx` gearbeitet wird. Aufruf: `psql -c 'CREATE SCHEMA …' -c 'SET search_path …' -f x.sql -f x.demo.sql -c 'DROP SCHEMA … CASCADE'`. Beleg erneut: alle sechs laufen so grün; Tabellen gleichen Namens in public (je 1 Zeile) bleiben unberührt, die Demo direkt in public bricht mit Fehler ab, danach kein Demo-Schema übrig.
 **Nicht gebaut:** Ein Fall der Rollen (`CREATE EXTENSION pg_trgm`) landet im Demo-Schema und verschwindet mit ihm; nicht gesondert behandelt.

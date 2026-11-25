@@ -22,7 +22,7 @@
 ### dateispeicher
 
 - [Atomar schreiben: Temp-Datei im Zielordner, dann rename (optional mit .bak davor)](db/dateispeicher/atomares-schreiben-temp-rename/) `cpp cs java py ts` – Temp-Datei mit Zufallssuffix im selben Verzeichnis schreiben und per rename aufs Ziel legen; ein Abbruch hinterlässt nie eine halbe Datei.
-- [JSON-Datei-Store: eine Datei pro Datensatz, atomar geschrieben](db/dateispeicher/json-datei-store/) `ts` – Storage-Interface mit Dateisystem-Implementierung: Suche über id-Präfix im Dateinamen, Status als Unterordner, update() liest frisch und mischt den Patch ein.
+- [JSON-Datei-Store: eine Datei pro Datensatz, atomar geschrieben](db/dateispeicher/json-datei-store/) `ts` – Storage-Interface mit Dateisystem-Implementierung: Suche über die volle id (16 Hex) im Dateinamen, exakter Vergleich, Status als Unterordner, update() liest frisch und mischt den Patch ein.
 - [SQLite mit bun:sqlite: idempotentes Schema beim Start, drei Query-Helfer, Upsert](db/dateispeicher/sqlite-schema-und-query-helfer/) `sql ts` – Schema per CREATE TABLE IF NOT EXISTS bei jedem Öffnen, one/many/run mit benannten Parametern, Upsert, INSERT OR IGNORE und NULL-sicherer Vergleich mit IS.
 
 ### datenschutz-loeschung
