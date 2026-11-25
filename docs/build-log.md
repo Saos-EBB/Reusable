@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(frontend): gemeinsamer-raf-loop-nur-sichtbar: Demo nur mit ?demo
+**Was:** Audit 🟡 S-fe-1: Die Demo (drei Canvas an `document.body`, `window.rafDemo`) lief bei jedem Import in einem Browser; wer nur `watch` importierte, bekam fremde Canvas in die Seite. Jetzt steht sie hinter `new URL(import.meta.url).searchParams.has("demo")`; 'Starten' nennt `src="….js?demo"`. Beleg erneut: `tsc --strict --target es2022 --module es2022` ohne Fehler (typescript 5 im Wegwerf-Ordner).
+**Nicht gebaut:** Browserlauf (Playwright/Chromium) nicht wiederholt, nicht installiert; nur die Guard-Bedingung und der Compile geprüft.
+
 ## 2026-11-25 — fix(backend): dns-mx-pruefung: Umlaut-Domain vor der Prüfung nach Punycode wandeln
 **Was:** Audit 🟡 S-be-14: Adressen mit Nicht-ASCII-Domain (`info@büro.de`) fielen durch `ADDRESS_RE` und galten als 'dead' statt 'unknown'/'ok'. Jetzt wandelt `checkDomain` die Domain per `domainToASCII` (node:url) um, ungültige Domains (leere Antwort) bleiben 'dead'. Demo-Fall `info@büro.de` mit nachgebautem DNS auf `xn--bro-hoa.de` (Netzfehler) liefert 'unknown'. Beleg erneut: Demo grün (der Bericht nannte `xn--bro-kva.de`, Node liefert `xn--bro-hoa.de`).
 **Nicht gebaut:** Echter Resolver weiter nicht gegen das Netz geprüft; `tsc` nicht installiert.
