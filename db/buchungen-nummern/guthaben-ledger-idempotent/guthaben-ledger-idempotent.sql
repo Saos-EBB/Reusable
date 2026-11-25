@@ -6,6 +6,9 @@
 --            3. Der Idempotency-Key ist eindeutig; eine zweite Buchung mit demselben Schlüssel fügt nichts ein.
 --            4. Abbuchung als bedingtes UPDATE (`balance + amount >= 0`); trifft es keine Zeile -> ROLLBACK.
 --            5. Prüfabfrage: Saldo muss gleich der Summe der Journalzeilen sein.
+--            Grenze: Ein wiederverwendeter Idempotency-Key mit ANDEREM Inhalt (anderer Betrag/User) wird hier
+--            nicht erkannt, die zweite Buchung gilt still als 'schon gebucht'. Die Django-Fassung wirft dafür
+--            IdempotencyConflict; wer das braucht, vergleicht bei Konflikt user_id, amount und type.
 -- Herkunft:  monorepo/backend/xxx: migrations/027_coin_idempotency_key.sql, src/modules/(intern)/coin.service.ts
 --            YourBrand: backend/migrations/001_baseline.sql; YourBrand.0.1: backend/coins/models.py, services.py
 -- Braucht:   PostgreSQL (geprüft mit 16)

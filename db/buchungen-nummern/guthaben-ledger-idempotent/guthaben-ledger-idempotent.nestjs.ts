@@ -10,6 +10,9 @@
  *            Beträge sind immer positive ganze Zahlen; das Vorzeichen setzt der Service (sonst ist eine
  *            "Abbuchung" von -100 eine Gutschrift). Die DB prüft es per CHECK noch einmal.
  *            4. Kaufbestätigung: Zahlung beim Anbieter abfragen, Besitzer prüfen, Session-ID als Schlüssel nehmen.
+*            Grenze: Ein wiederverwendeter Idempotency-Key mit ANDEREM Inhalt (anderer Betrag/User) wird hier
+ *            nicht erkannt, die zweite Buchung gilt still als 'schon gebucht'. Die Django-Fassung wirft dafür
+ *            IdempotencyConflict; wer das braucht, vergleicht bei Konflikt user_id, amount und type.
  * Herkunft:  monorepo/backend/xxx: src/modules/(intern)/coin.service.ts, migrations/027_coin_idempotency_key.sql
  *            YourBrand: backend/src/modules/(intern)/coin.service.ts
  * Braucht:   PostgreSQL 16, npm-Paket pg 8 (im Original TypeORM: dataSource.transaction + manager.query,

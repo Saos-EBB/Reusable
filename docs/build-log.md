@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — docs(db): guthaben-ledger-idempotent: Idempotency-Key mit anderem Inhalt als Grenze nennen
+**Was:** Audit 🟡 S-db-24: SQL- und NestJS-Fassung erkennen einen wiederverwendeten Idempotency-Key mit anderem Betrag/User nicht (still 'schon gebucht'), die Django-Fassung wirft `IdempotencyConflict`; der Unterschied stand nirgends. Beide Köpfe nennen die Grenze jetzt und den Weg (bei Konflikt user_id, amount, type vergleichen). Beleg erneut: Schema plus Demo in Schema demo_ledger gegen Postgres 16 ohne Fehler; die NestJS-Datei besteht die Syntaxprüfung (`node --check`).
+**Nicht gebaut:** Vergleich bei Konflikt nicht nachgerüstet (nur Hinweis, wie im Befund als Alternative vorgesehen).
+
 ## 2026-11-25 — fix(db): skip-locked-zuteilung: assignKeys je Bestellposition idempotent
 **Was:** Audit 🟡 S-db-23: Ein Retry derselben Auslieferung vergab weitere Keys an dieselbe Position (`assignKeys` prüfte `order_item_id` nicht). Jetzt `pg_advisory_xact_lock(order_item_id)` und Vorabprüfung der schon vergebenen (nicht widerrufenen) Keys; gibt es welche, kommen sie zurück. Demo-Fall 1b: zweiter `deliver(100, …)` liefert dieselben vier Keys, in der Tabelle bleiben vier für die Position. Kopf und .sql-Kniffe nennen es. Beleg erneut (Postgres 16, node 22): TS-Demo und SQL-Fassung 'alle Prüfungen bestanden'.
 **Nicht gebaut:** SQL-Fassung (PREPARE) nur um den Hinweis ergänzt, nicht um die Vorabprüfung; TS-Fassung prüft nur 'irgendein Key vorhanden', nicht die Menge (quantity bei Retry gleich vorausgesetzt).
