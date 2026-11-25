@@ -19,8 +19,9 @@ Braucht:   Node 22, pg 8.23 (npm i pg @types/pg), PostgreSQL 16. Admin-Zugang ü
            PGDATABASE (legt die Demo-Rolle an); die Anwendungs-Rolle meldet sich per Passwort
            über 127.0.0.1 an. Im Original TypeORM: dort ist die festgehaltene Verbindung ein
            QueryRunner (createQueryRunner, connect, startTransaction, qr.manager an den Callback).
-Starten:   createdb ref_rls_demo && PGDATABASE=ref_rls_demo node rls-set-local-pinned-connection.ts
-           && dropdb ref_rls_demo
+Starten:   createdb ref_rls_demo && SNIPPET_DEMO=1 PGDATABASE=ref_rls_demo node rls-set-local-pinned-connection.ts
+           && dropdb ref_rls_demo. Die Demo läuft NUR bei direktem Aufruf mit SNIPPET_DEMO=1 (beim Import
+           passiert nichts) und nutzt ausschließlich die Tabelle demo_sensitive_data und die Rollen ref_rls_*_ts.
 Geprüft:   ja, am 2026-11-15 mit node rls-set-local-pinned-connection.ts (pg 8.23, PostgreSQL 16.15)
            und tsc --noEmit --strict. Die Rollentrennung (2026-11-22) nur mit tsc, kein PostgreSQL
            in der Prüfumgebung.
@@ -50,6 +51,7 @@ Fallstricke:
 
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 
 /**
@@ -89,27 +91,27 @@ const APP_OWNER = 'ref_rls_owner_ts'; // besitzt die Tabelle, migriert; die Anwe
 
 /** Schema wie in der .sql-Datei daneben, auf das Nötigste gekürzt. */
 async function setup(admin: pg.Client, appPassword: string): Promise<void> {
-  await admin.query(`DROP TABLE IF EXISTS sensitive_data`);
+  await admin.query(`DROP TABLE IF EXISTS demo_sensitive_data`);
   await admin.query(`DROP ROLE IF EXISTS ${APP_ROLE}`);
   await admin.query(`DROP ROLE IF EXISTS ${APP_OWNER}`);
   // CREATE ROLE kennt keine Bindeparameter; escapeLiteral quotet das (hier zufällige) Passwort.
   await admin.query(`CREATE ROLE ${APP_ROLE} LOGIN NOSUPERUSER NOBYPASSRLS PASSWORD ${admin.escapeLiteral(appPassword)}`);
   await admin.query(`CREATE ROLE ${APP_OWNER} NOLOGIN`);
   await admin.query(`
-    CREATE TABLE sensitive_data (user_id uuid PRIMARY KEY, secret text NOT NULL);
-    ALTER TABLE sensitive_data OWNER TO ${APP_OWNER};
-    GRANT SELECT, INSERT, UPDATE, DELETE ON sensitive_data TO ${APP_ROLE};
-    ALTER TABLE sensitive_data ENABLE ROW LEVEL SECURITY;
-    ALTER TABLE sensitive_data FORCE ROW LEVEL SECURITY;
-    CREATE POLICY own_data ON sensitive_data
+    CREATE TABLE demo_sensitive_data (user_id uuid PRIMARY KEY, secret text NOT NULL);
+    ALTER TABLE demo_sensitive_data OWNER TO ${APP_OWNER};
+    GRANT SELECT, INSERT, UPDATE, DELETE ON demo_sensitive_data TO ${APP_ROLE};
+    ALTER TABLE demo_sensitive_data ENABLE ROW LEVEL SECURITY;
+    ALTER TABLE demo_sensitive_data FORCE ROW LEVEL SECURITY;
+    CREATE POLICY own_data ON demo_sensitive_data
       USING      (user_id = NULLIF(current_setting('app.current_user_id', true), '')::uuid)
       WITH CHECK (user_id = NULLIF(current_setting('app.current_user_id', true), '')::uuid);
-    INSERT INTO sensitive_data VALUES ('${USER_A}', 'secret of A'), ('${USER_B}', 'secret of B');
+    INSERT INTO demo_sensitive_data VALUES ('${USER_A}', 'secret of A'), ('${USER_B}', 'secret of B');
   `);
 }
 
 const secrets = async (q: { query: pg.Pool['query'] }): Promise<string[]> =>
-  (await q.query('SELECT secret FROM sensitive_data ORDER BY secret')).rows.map((r) => r.secret);
+  (await q.query('SELECT secret FROM demo_sensitive_data ORDER BY secret')).rows.map((r) => r.secret);
 
 async function demo(): Promise<void> {
   // Admin (hier: der Superuser der Prüfumgebung) nur zum Aufsetzen. Er würde RLS umgehen.
@@ -141,8 +143,8 @@ async function demo(): Promise<void> {
     //    ROLLBACK in withRls nimmt auch die erste, erlaubte Änderung wieder zurück.
     await assert.rejects(
       withRls(pool, USER_A, async (client) => {
-        await client.query(`UPDATE sensitive_data SET secret = 'changed'`);
-        await client.query(`UPDATE sensitive_data SET user_id = $1`, [USER_B]);
+        await client.query(`UPDATE demo_sensitive_data SET secret = 'changed'`);
+        await client.query(`UPDATE demo_sensitive_data SET user_id = $1`, [USER_B]);
       }),
       (err: unknown) => (err as { code?: string }).code === '42501' || (err as { code?: string }).code === '23505',
     );
@@ -150,7 +152,7 @@ async function demo(): Promise<void> {
 
     // 3a. Nicht Besitzer: die Anwendung kann RLS nicht abschalten.
     await assert.rejects(
-      pool.query('ALTER TABLE sensitive_data DISABLE ROW LEVEL SECURITY'),
+      pool.query('ALTER TABLE demo_sensitive_data DISABLE ROW LEVEL SECURITY'),
       (err: unknown) => (err as { code?: string }).code === '42501', // must be owner
     );
 
@@ -198,11 +200,15 @@ async function demo(): Promise<void> {
     console.log('ok: withRls hält Kontext und Abfragen auf einer Verbindung');
   } finally {
     await pool.end();
-    await admin.query('DROP TABLE IF EXISTS sensitive_data');
+    await admin.query('DROP TABLE IF EXISTS demo_sensitive_data');
     await admin.query(`DROP ROLE IF EXISTS ${APP_ROLE}`);
     await admin.query(`DROP ROLE IF EXISTS ${APP_OWNER}`);
     await admin.end();
   }
 }
 
-await demo();
+// Läuft nur, wenn die Datei direkt gestartet wird UND SNIPPET_DEMO=1 gesetzt ist. Beim Import
+// (import { withRls } ...) passiert nichts: die Demo legt Rollen an und löscht sie wieder.
+if (process.argv[1] === fileURLToPath(import.meta.url) && process.env.SNIPPET_DEMO === '1') {
+  await demo();
+}

@@ -40,7 +40,7 @@
 ### mandanten-rls
 
 - [Mandant anlegen per Kommando: eigene DB, eigene Rolle, erzeugte Schlüssel](db/mandanten-rls/mandant-anlegen-eigene-db-rolle/) `py sql` – Ein Kommando legt Rolle und Datenbank an, entzieht PUBLIC die Rechte, installiert Admin-Extensions, migriert als Mandanten-Rolle und gibt den .env-Block mit erzeugten Schlüsseln aus.
-- [Row-Level-Security mit SET LOCAL auf einer festgehaltenen Verbindung](db/mandanten-rls/rls-set-local-pinned-connection/) `sql ts` – RLS-Policy liest den User aus app.current_user_id; withRls() setzt ihn transaktionslokal und führt die Abfragen auf genau dieser Verbindung aus; Anwendungs-Rolle ohne Besitz, nur DML, users.role für sie nicht schreibbar.
+- [Row-Level-Security mit SET LOCAL auf einer festgehaltenen Verbindung](db/mandanten-rls/rls-set-local-pinned-connection/) `sql ts` – RLS-Policy liest den User aus app.current_user_id; withRls() setzt ihn transaktionslokal und führt die Abfragen auf genau dieser Verbindung aus; Anwendungs-Rolle ohne Besitz, nur DML, users.role für sie nicht schreibbar. Demo nur mit `SNIPPET_DEMO=1` bei direktem Aufruf (Import löscht nichts).
 
 ### migrationen
 

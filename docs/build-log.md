@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(db): rls-set-local: Demo läuft nur bei Direktaufruf mit SNIPPET_DEMO=1
+**Was:** Audit 🔴 S-db-1: `await demo();` lief beim Import und machte `DROP TABLE IF EXISTS sensitive_data` samt Rollen-Löschung. Jetzt nur wenn `process.argv[1]` die Datei selbst ist UND `SNIPPET_DEMO=1`; Demo-Tabelle heißt `demo_sensitive_data`, die echte Tabelle wird nie angefasst. Beleg erneut: Import mit echter `sensitive_data` lässt sie unberührt, Demo mit Schalter grün.
+**Nicht gebaut:** —
+
 ## 2026-11-22 — docs(readme): Beschreibungen der gehärteten Snippets
 **Was:** Audit: Die Inhaltsverzeichnis-Zeilen der geänderten Snippets nennen jetzt die Sicherheitsprüfungen, die sie mitbringen.
 **Nicht gebaut:** —
