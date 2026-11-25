@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(testing): test-fk-braucht-index: Demo im eigenen Schema, Datei mehrfach lauffähig
+**Was:** Audit 🟡 S-te-8: Der Header warb mit 'idempotent, darf beliebig oft laufen', der zweite Lauf der ganzen Datei brach aber mit `relation "users" already exists` ab (nur der DO-Block war idempotent). Jetzt legt die Demo ihr Schema `fk_demo` mit `DROP SCHEMA IF EXISTS … CASCADE` neu an (search_path darauf) und räumt es am Ende per `DROP SCHEMA fk_demo CASCADE` auf; Header präzisiert. Beleg erneut (postgres:16-alpine, ohne Port): zwei Läufe hintereinander je 'OK: alle Fremdschlüssel haben einen Index', danach kein Schema fk_demo mehr.
+**Nicht gebaut:** Die View fk_without_index lebt nur im Demo-Schema; für die echte DB gilt weiter: Abschnitte 1 bis 3 ohne Demo-Teil.
+
 ## 2026-11-25 — fix(testing): lasttest-als-bestanden-check: CHECK_PATHS als Pflichtwert, Warnung bei leerer Klasse
 **Was:** Audit 🟡 S-te-7: `CHECK_PATHS` wird jetzt wie die anderen Pflichtwerte geprüft (neue `str()`, früh in main): Exit 2 mit 'CHECK_PATHS fehlt im Profil' statt TypeError. Eine Routenklasse ohne Requests (z. B. Tippfehler in CHECK_HEAVY_RE) besteht nicht mehr still, sondern gibt 'Warnung: Klasse … ohne Requests' aus. Zwei neue Demo-Fälle (4: fehlendes CHECK_PATHS, 5: leere Klasse). Beleg erneut: `bash …sh` gibt 'ok' (Fälle 1 bis 5); ohne CHECK_PATHS endet `node …js` mit Exit 2 und der neuen Meldung.
 **Nicht gebaut:** Die Warnung macht den Lauf nicht rot (leere Klasse kann gewollt sein); Exit-Code von Fall 5 wird nicht geprüft.
