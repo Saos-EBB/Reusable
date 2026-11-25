@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(db): append-only: actor_id-Ausnahme nur im FK-Trigger-Kontext
+**Was:** Audit 🔴 S-db-5: Die Ausnahme für `ON DELETE SET NULL` ließ jedes `UPDATE ... SET actor_id = NULL` durch, der Akteur ließ sich nachträglich löschen. Jetzt nur bei `pg_trigger_depth() > 1` und wenn der User in `users` nicht mehr existiert. Gegenprobe im SQL (Demo erwartet 6 statt 5 Ablehnungen). Beleg erneut: direktes UPDATE → Exception, User löschen setzt weiter NULL.
+**Nicht gebaut:** —
+
 ## 2026-11-25 — fix(db): dynamischer-sql-filter: Datenbank-Demo nur mit SNIPPET_DEMO=1, eigenes Schema
 **Was:** Audit 🔴 S-db-4: Der Datenbankteil der Demo lief schon, sobald `PGDATABASE` gesetzt war (normale App-Umgebung), und machte `TRUNCATE products`; ein Import von `listProducts` leerte die echte Tabelle. Jetzt beide Demos in `demo()`, nur bei Direktaufruf mit `SNIPPET_DEMO=1`; die DB-Demo arbeitet im Schema `demo_filter` (am Ende `DROP SCHEMA`). Die reine Funktion bleibt ohne Nebenwirkung. Beleg erneut: Import mit `PGDATABASE` lässt `real` stehen, Demo mit und ohne DB grün.
 **Nicht gebaut:** —

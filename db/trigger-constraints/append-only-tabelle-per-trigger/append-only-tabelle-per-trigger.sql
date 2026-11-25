@@ -4,7 +4,8 @@
 --            wirft deshalb immer; die Tabelle lässt nur INSERT zu.
 -- Ablauf:    1. Protokolltabelle anlegen (Typ, jsonb-Daten, Akteur; actor_id NULL = System).
 --            2. Triggerfunktion wirft bei jedem UPDATE/DELETE eine Exception.
---            3. Einzige Ausnahme: das UPDATE, das "ON DELETE SET NULL" beim Löschen eines Users auslöst.
+--            3. Einzige Ausnahme: das UPDATE, das "ON DELETE SET NULL" beim Löschen eines Users auslöst
+--               (nur im Trigger-Kontext des Fremdschlüssels und nur, wenn der User nicht mehr existiert).
 --            4. Jeder Statuswechsel schreibt sein Event in derselben Transaktion wie das UPDATE der Bestellung.
 -- Herkunft:  shop00: backend/migrations/007_shop.sql (shop_order_events),
 --            YourBrand: backend/migrations/007_shop.sql
@@ -41,10 +42,16 @@ CREATE OR REPLACE FUNCTION order_events_append_only() RETURNS trigger
 BEGIN
     -- Die eine Ausnahme: "ON DELETE SET NULL" ist intern ein UPDATE auf diese Tabelle. Ohne diese
     -- Lücke ließe sich kein User mehr löschen, der je etwas entschieden hat. Erlaubt ist genau
-    -- "actor_id wird NULL, alles andere bleibt gleich". IS NOT DISTINCT FROM statt =, damit der
-    -- Vergleich auch bei NULL-Werten wahr/falsch liefert und nicht NULL (dann würde das IF nie greifen).
+    -- "actor_id wird NULL, alles andere bleibt gleich" UND nur als Folge eines Fremdschlüssel-
+    -- Vorgangs: pg_trigger_depth() > 1 (wir laufen in einem Trigger, nämlich dem des FK) und der
+    -- User existiert wirklich nicht mehr. Ein direktes "UPDATE ... SET actor_id = NULL" hat Tiefe 1
+    -- und wird abgelehnt; sonst könnte jeder mit UPDATE-Recht nachträglich den Akteur löschen.
+    -- IS NOT DISTINCT FROM statt =, damit der Vergleich auch bei NULL-Werten wahr/falsch liefert
+    -- und nicht NULL (dann würde das IF nie greifen).
     IF TG_OP = 'UPDATE'
+       AND pg_trigger_depth() > 1
        AND OLD.actor_id IS NOT NULL AND NEW.actor_id IS NULL
+       AND NOT EXISTS (SELECT 1 FROM users WHERE id = OLD.actor_id)
        AND NEW.id = OLD.id
        AND NEW.order_id = OLD.order_id
        AND NEW.type = OLD.type
@@ -108,11 +115,17 @@ BEGIN
     EXCEPTION WHEN integrity_constraint_violation THEN blocked := blocked + 1;
     END;
     BEGIN
+        -- Gegenprobe: NUR actor_id leeren, solange der User noch existiert. Vorher durchgelassen,
+        -- jetzt abgelehnt (Tiefe 1, User vorhanden).
+        UPDATE order_events SET actor_id = NULL WHERE actor_id = 1;
+    EXCEPTION WHEN integrity_constraint_violation THEN blocked := blocked + 1;
+    END;
+    BEGIN
         -- Bestellung mit Protokoll löschen: scheitert am FK (RESTRICT), nicht am Trigger
         DELETE FROM orders WHERE id = 10;
     EXCEPTION WHEN foreign_key_violation THEN blocked := blocked + 1;
     END;
-    ASSERT blocked = 5, format('erwartet 5 abgelehnte Aenderungen, waren %s', blocked);
+    ASSERT blocked = 6, format('erwartet 6 abgelehnte Aenderungen, waren %s', blocked);
 
     -- Die Ausnahme: User löschen geht, das Event bleibt mit actor_id NULL stehen.
     DELETE FROM users WHERE id = 1;

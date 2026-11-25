@@ -67,7 +67,7 @@
 
 ### trigger-constraints
 
-- [Append-only-Protokolltabelle per Trigger erzwingen](db/trigger-constraints/append-only-tabelle-per-trigger/) `sql` – Ein BEFORE UPDATE OR DELETE-Trigger macht eine Protokolltabelle unveränderbar; einzige Ausnahme ist das SET NULL beim Löschen des Akteurs.
+- [Append-only-Protokolltabelle per Trigger erzwingen](db/trigger-constraints/append-only-tabelle-per-trigger/) `sql` – Ein BEFORE UPDATE OR DELETE-Trigger macht eine Protokolltabelle unveränderbar; einzige Ausnahme ist das SET NULL beim Löschen des Akteurs (nur im FK-Trigger-Kontext, ein direktes `UPDATE ... SET actor_id = NULL` wird abgelehnt).
 - [Geschäftsregeln als CHECK-, partielle Unique- und EXCLUDE-Constraints](db/trigger-constraints/check-constraints-als-geschaeftsregeln/) `sql` – Wertelisten, Summen, Wenn-dann und Genau-dann-wenn als CHECK, höchstens-eine-Zeile als partieller Unique-Index, eine offene Anfrage pro Paar als EXCLUDE.
 - [Durchschnitt und Anzahl per Trigger mitführen](db/trigger-constraints/denormalisierter-aggregatwert-per-trigger/) `sql` – rating_avg und rating_count stehen am Produkt und werden von einem AFTER-Trigger auf der Bewertungstabelle neu berechnet.
 - [Trigger für Regeln, die nie umgangen werden dürfen](db/trigger-constraints/trigger-sammlung-geschaeftsregeln/) `sql` – Sammlung: updated_at, Audit bei Flag-Änderung, nur eine aktuelle Version pro Typ, Daten nur mit Einwilligung, Widerruf löscht, Paar sortieren; dazu der Preis doppelt geführter Regeln.
