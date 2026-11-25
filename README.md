@@ -703,7 +703,7 @@
 
 ### chat-sitzung
 
-- [Chat-Sitzung: feste Regeln im Code, cachefreundliche Prompt-Reihenfolge, Warmup, Markdown-Protokoll](llm/chat-sitzung/chat-session-prompt-cache-und-warmup/) `ts` – System-Prompt aus festen Regeln, Persönlichkeit, Info-Sheet und Datum (Seltenes vorn); Warmup mit maxTokens 1, Vorschläge in einer Map ohne Dubletten, Protokoll per appendFile, ein Turn zur Zeit.
+- [Chat-Sitzung: feste Regeln im Code, cachefreundliche Prompt-Reihenfolge, Warmup, Markdown-Protokoll](llm/chat-sitzung/chat-session-prompt-cache-und-warmup/) `ts` – System-Prompt aus festen Regeln, Persönlichkeit, Info-Sheet und Datum (Seltenes vorn); Warmup mit maxTokens 1, Vorschläge in einer Map ohne Dubletten, Protokoll per appendFile, ein Turn zur Zeit. Tool-Ergebnis steht als Tool-Nachricht am ursprünglichen Aufruf, nicht als user-Notiz.
 - [Dauerhafte Notizen in einem Markdown-Abschnitt („## Gelernt“) pflegen](llm/chat-sitzung/markdown-abschnitt-als-gedaechtnis/) `ts` – Der Agent darf in der vom Nutzer gepflegten Markdown-Datei nur Zeilen im Abschnitt „## Gelernt“ anhängen oder entfernen; die Datei wird in Kopf, Zeilen und Rest zerlegt und wieder zusammengesetzt. Merken und Vergessen sind ändernde Tools, nur nach Bestätigung.
 
 ### klassifizierung
