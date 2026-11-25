@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — docs(db): sechs SQL-Snippets: Kopf verlangt frische Wegwerf-DB
+**Was:** Audit 🟡 S-db-15: Ein zweiter Lauf auf derselben DB scheitert in sechs Snippets (rls-set-local-pinned-connection, migrations-runner-sql-dateien, append-only-tabelle-per-trigger, check-constraints-als-geschaeftsregeln, trigger-sammlung-geschaeftsregeln, denormalisierter-aggregatwert-per-trigger), ohne dass der Kopf es sagt. Jeder Kopf hat jetzt die Zeile 'Frische DB' mit der konkreten Fehlermeldung des zweiten Laufs. Beleg erneut (Postgres 16): erster Lauf je Datei fehlerfrei, zweiter Lauf liefert genau die genannten Fehler.
+**Nicht gebaut:** Aufräumen im rls-Snippet nicht vor die Funktionsdefinitionen gezogen (Snippet ist als Einmal-Demo gekennzeichnet; DROP FUNCTION IF EXISTS würde fremde gleichnamige Funktionen löschen).
+
 ## 2026-11-25 — fix(db): idempotente-sql-migrationen: Beispieldaten und Prüfblock als nur Demo markieren
 **Was:** Audit 🟡 S-db-14: Der Prüfblock am Dateiende (ASSERT auf genau 1 Produkt) bricht bei echten Produkten ab, die Demo-Bestellung ist wegen des Löschtriggers nie mehr entfernbar; das stand nirgends. Jetzt Hinweis ACHTUNG im Kopf und Trennzeile 'AB HIER NUR DEMO (Wegwerf-DB)' vor Beispielprodukt, Demo-Bestellung und Prüfung. Beleg erneut (Postgres 16, zwei Läufe fehlerfrei); die Warnung benennt genau den Fall aus dem Bericht.
 **Nicht gebaut:** Prüfblock nicht in eine eigene Datei ausgelagert (Kennzeichnung genügt; die Datei bleibt als Ganzes lauffähig).

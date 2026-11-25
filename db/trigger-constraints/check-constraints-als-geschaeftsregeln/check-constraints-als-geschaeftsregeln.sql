@@ -10,6 +10,7 @@
 --            YourBrand: backend/migrations/001_baseline.sql, 007_shop.sql
 -- Braucht:   PostgreSQL (geprüft mit 16). Keine Erweiterung: EXCLUDE mit reinem "=" läuft über btree.
 -- Starten:   createdb ref_demo && psql -v ON_ERROR_STOP=1 -d ref_demo -f check-constraints-als-geschaeftsregeln.sql
+-- Frische DB: Nur auf frischer Wegwerf-DB einspielen (nicht idempotent): zweiter Lauf scheitert mit 'relation "users" already exists'. Vor jedem Lauf dropdb/createdb.
 -- Geprüft:   ja, am 2026-11-15 mit psql -v ON_ERROR_STOP=1 -f (PostgreSQL 16, eigene Datenbank)
 
 -- Constraints immer benennen: der Name steht in der Fehlermeldung (und in err.constraint des Treibers),

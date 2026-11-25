@@ -21,6 +21,7 @@
 --            entfernt sie wieder.
 -- Starten:   createdb ref_rls_demo && psql -v ON_ERROR_STOP=1 -d ref_rls_demo -f rls-set-local-pinned-connection.sql
 --            && dropdb ref_rls_demo
+-- Frische DB: Nur auf frischer Wegwerf-DB einspielen (nicht idempotent): zweiter Lauf scheitert mit 'function app_current_user_id already exists', Demo-Rollen bleiben liegen. Vor jedem Lauf dropdb/createdb.
 -- Geprüft:   ja, am 2026-11-15 mit psql -v ON_ERROR_STOP=1 -d ref_12db_rls -f rls-set-local-pinned-connection.sql (PostgreSQL 16.15).
 --            Die Rollentrennung (2026-11-22) ist nicht gelaufen, kein PostgreSQL in der Prüfumgebung.
 --
