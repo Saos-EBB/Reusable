@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — docs(backend): hmac-cookie-session-serverless: Sleep-Bremse als Grenze dokumentieren
+**Was:** Audit 🟡 S-be-8: Die 3-s-Wartezeit bei falschem Passwort hat keinen Zähler; parallele Anfragen umgehen sie, bei Serverless auf Kosten des Betreibers. Der Kopf nennt das jetzt unter Grenzen und empfiehlt das Plattform-Rate-Limit (z. B. Vercel Firewall) und lange Passwörter. Beleg erneut: `node --check` und Demo (`FAIL_DELAY_MS=20`) grün.
+**Nicht gebaut:** Keinen eigenen Zähler eingebaut (Serverless hat keinen Speicher zwischen Aufrufen).
+
 ## 2026-11-25 — fix(backend): altcha-proof-of-work-einmalig: Aufgabe nie länger gültig als die Einmal-Sperre
 **Was:** Audit 🟡 S-be-7: `new_challenge(valid_for)` erlaubte eine längere Gültigkeit als die Cache-Sperre (TTL = `VALID_FOR`); danach war der Eintrag verfallen, die Lösung noch gültig und ließ sich erneut einlösen. Jetzt kappt `new_challenge` auf `min(valid_for, VALID_FOR)`, TTL und Gültigkeit stammen so aus derselben Konstante; kürzere Gültigkeit (Demo mit -1 s) bleibt möglich. Kommentar an `cache.add` angepasst. Beleg erneut: `py_compile` ohne Fehler (Django/altcha nicht installiert, Demo nicht gelaufen).
 **Nicht gebaut:** Demo nicht gelaufen (braucht Django und das altcha-Paket); Kappung nur per Syntaxprüfung und Lesen belegt.
