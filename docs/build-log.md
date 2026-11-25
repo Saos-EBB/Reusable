@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(frontend): state: ESM-sicherer Demo-Wächter, loadTasks normalisiert Felder
+**Was:** Audit 🟡 S-fe-4, S-fe-5: `aktive-zeit-messen-localstorage` startete die Demo nur über `require.main === module` (nur CommonJS): im Ordner mit `"type": "module"` lief `node …js` stumm mit Exit 0. Jetzt prüft der Wächter kein `document` und `process.argv[1]` auf den Dateinamen und nimmt `process.getBuiltinModule` (Node ab 22.3); Kopf angepasst. `localstorage-todo-liste`: `loadTasks` setzt fehlende oder falsch typisierte Felder (done, favorite, priority, notes, createdAt) auf Standard statt sie durchzulassen. Beleg erneut: Demo im CJS-Ordner und im ESM-Ordner (`type: module`) gibt 'ok: Zeit, Hinweise und Befehle wie erwartet'; loadTasks mit Eintrag ohne Felder und mit falschen Typen liefert normalisierte Objekte (Attrappe für localStorage).
+**Nicht gebaut:** Todo-Seite nicht im Browser geöffnet (nur loadTasks mit Attrappe); Demo-Datei des Todo-Snippets hat keinen Selbsttest.
+
 ## 2026-11-25 — fix(frontend): fetch-wrapper-cookie-csrf-fehlercodes: Cookie-Leser mit try/catch
 **Was:** Audit 🟡 S-fe-3: Ein `csrftoken`-Cookie mit ungültiger %-Kodierung ließ `request()` mit `URIError` statt `ApiError` scheitern. Jetzt gibt `cookie()` bei kaputter Kodierung `null` zurück; `csrfToken()` holt dann ein frisches Cookie. Neuer Demo-Fall 7 (Cookie `csrftoken=%`: POST holt neues Cookie, Token 'tok=1'). Beleg erneut: Demo `node …ts` ok, `tsc --strict` ohne Fehler.
 **Nicht gebaut:** —
