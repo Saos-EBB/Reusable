@@ -693,7 +693,7 @@
 
 ### ausgabe-pruefung
 
-- [JSON aus einer LLM-Antwort holen und Schema erzwingen](llm/ausgabe-pruefung/json-aus-llm-antwort/) `ts` – Code-Fences und Prosa abschneiden und das äußerste Objekt/Array parsen; ohne JSON-Modus steht das Schema im System-Prompt, mit Ollama erzwingt ein JSON-Schema als format die Enum-Werte.
+- [JSON aus einer LLM-Antwort holen und Schema erzwingen](llm/ausgabe-pruefung/json-aus-llm-antwort/) `ts` – Code-Fences und Prosa abschneiden und das äußerste Objekt/Array parsen; ohne JSON-Modus steht das Schema im System-Prompt, mit Ollama erzwingt ein JSON-Schema als format die Enum-Werte. `extractJson` mit klammerbewusstem Scanner (erstes vollständiges JSON, `expect` optional).
 - [LLM-Text hart validieren und gestuft neu generieren](llm/ausgabe-pruefung/llm-ausgabe-pruefen-und-neu-generieren/) `ts` – Die Antwort wird gegen harte Regeln geprüft (Absatzzahl, Floskel-Regexe, Mengenangaben, Pflichtbegriffe) und bei Verstoß oder Timeout mit eigenen Einstellungen pro Versuch neu erzeugt, sonst übersprungen und protokolliert.
 - [Wiederholung über eine Timeout-Liste; Nutzer-Abbruch gewinnt sofort](llm/ausgabe-pruefung/retry-mit-timeout-plan-und-abbruch/) `ts` – withRetry läuft über ein Array von Timeouts (Länge = Anzahl Versuche); jeder Versuch bekommt ein Signal aus Timeout und Aufrufer-Signal, ein Abbruch des Aufrufers beendet den Lauf ohne weiteren Versuch.
 

@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(llm): json-aus-llm-antwort: klammerbewusster Scanner statt erstem bis letztem
+**Was:** Audit 🟠 S-ll-1: `extractJson` gab bei häufigen Antworten falsches oder kein JSON zurück: JSON gefolgt von Text, Fence mit Erklärung dahinter, `[1]` vor dem Objekt, zwei Objekte hintereinander. Jetzt ein Scanner, der Tiefe und Strings (mit Maskierung) beachtet, den Inhalt des ersten Fence bevorzugt und das ERSTE vollständige, parsebare Objekt/Array liefert; `expect: 'object'|'array'` (in `judge` 'object') schließt Prosa wie `[1]` aus; abgeschnittene Antworten liefern wie bisher den Text und damit den Parse-Fehler. Neue Fälle in der Demo (alle vier aus dem Bericht plus Klammern in Strings). Beleg erneut: Demo grün (Node 22). Ohne `expect` liefert `Siehe [1]: {"a":1}` weiter `[1]` (dokumentiert).
+**Nicht gebaut:** ollama-format-Variante unverändert (Server erzwingt das Schema).
+
 ## 2026-11-25 — fix(devops): git-hooks-gegen-geheimnisse: Dateiköpfe per awk, nur hooks.sh ausgenommen
 **Was:** Audit 🟠 S-dv-7: `grep '^+' | grep -v '^+++'` verwarf auch echte Inhaltszeilen, die selbst mit `++` beginnen (im Diff `+++ …`): ein Token hinter `++` kam durch. Außerdem war ganz `.githooks/` vom Scan ausgenommen. Jetzt trennt `awk` die Dateiköpfe über den Aufbau ab (ab `diff --git` bis zum ersten `@@` ist Kopf), und nur `.githooks/hooks.sh` ist ausgenommen. Zwei neue Fälle im Selbsttest (Token hinter `++`, Token in `.githooks/x.txt`); Demo-Meldung '10 blockiert'. Beleg erneut: `sh git-hooks-gegen-geheimnisse.sh demo` → 'demo ok: 4 Commits angenommen, 10 blockiert'; die beiden Fälle aus dem Bericht sind jetzt blockiert.
 **Nicht gebaut:** —
