@@ -32,6 +32,8 @@ set -euo pipefail
 # Setzt TARGET_DIR, DATA_DIR und alles, was das Profil definiert. Args: <root> <ziel>
 load_target() {
   local root="$1" target="$2"
+  # Zielname wird Teil eines Pfads und per `source` geladen: nur einfache Namen, nie `../..`.
+  [[ $target =~ ^[a-z0-9_-]+$ ]] || { echo "Ungültiger Zielname '$target' (erlaubt: a-z, 0-9, _ und -)" >&2; return 1; }
   TARGET_DIR="$root/targets/$target"
   if [ ! -f "$TARGET_DIR/target.sh" ]; then
     echo "Unbekanntes Ziel '$target'. Verfügbar: $(ls "$root/targets" | tr '\n' ' ')" >&2
@@ -56,6 +58,10 @@ load_target() {
   for name in TARGET_NAME BASE_URL LOGIN_PATH; do
     [ -n "${!name:-}" ] || { echo "Profil $target: $name fehlt" >&2; return 1; }
   done
+  # ACTIONS leer: `RANDOM % ${#ACTIONS[@]}` im Worker würde mit "Division durch 0" abbrechen.
+  [ "${#ACTIONS[@]}" -gt 0 ] || { echo "Profil $target: ACTIONS ist leer oder fehlt" >&2; return 1; }
+  # Keine Sperre, nur ein Hinweis: ein Lasttest gegen einen fremden Host ist selten gewollt.
+  [[ $BASE_URL =~ ^https?://(localhost|127\.0\.0\.1|\[::1\])([:/]|$) ]] || echo "Warnung: BASE_URL $BASE_URL ist nicht lokal" >&2
   for name in login_body user_line; do
     declare -F "$name" >/dev/null || { echo "Profil $target: Funktion $name fehlt" >&2; return 1; }
   done
@@ -193,8 +199,13 @@ BASE_URL="http://localhost:9"
 LOGIN_PATH="/auth/dev-login"
 login_body() { printf '{"nickname":"%s"}' "$1"; }
 user_line()  { printf 'user%s,\n' "$1"; }
-ACTIONS=()
+action_ping() { :; }
+ACTIONS=(action_ping)
 PROFILE
+
+# Profil 3: ACTIONS leer, muss beim Laden scheitern (statt später im Worker mit "Division durch 0").
+mkdir -p "$ROOT/targets/empty"
+sed 's/^ACTIONS=.*/ACTIONS=()/' "$ROOT/targets/minimal/target.sh" > "$ROOT/targets/empty/target.sh"
 
 lt "$ROOT" demo run 4 2
 [ -d "$ROOT/data/demo/logs" ] || fail "Laufdaten sollten unter data/demo liegen"
@@ -211,5 +222,9 @@ unset BASE_URL
 (das Profil nennt keinen Start-Befehl)" ] || fail "Default für stack_hint"
 [ "$( (BASE_URL=http://localhost:3999 lt "$ROOT" minimal info) | head -1 )" = "Minimal → http://localhost:3999" ] || fail "Env-BASE_URL muss gewinnen"
 (lt "$ROOT" nope info) 2>/dev/null && fail "unbekanntes Ziel muss scheitern"
+(lt "$ROOT" empty info) 2>/dev/null && fail "leere ACTIONS müssen scheitern"
+(lt "$ROOT" ../targets/demo info) 2>/dev/null && fail "Zielname mit .. muss scheitern"
+[[ "$( (lt "$ROOT" minimal info) 2>&1 >/dev/null )" == *"nicht lokal"* ]] && fail "lokale BASE_URL darf nicht warnen"
+[[ "$( (BASE_URL=https://example.com lt "$ROOT" minimal info) 2>&1 >/dev/null )" == *"nicht lokal"* ]] || fail "fremde BASE_URL soll warnen"
 
 echo "ok"

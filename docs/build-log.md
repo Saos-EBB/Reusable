@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(testing): lasttest-engine-und-zielprofile: ACTIONS-Pflicht, Zielname, p95 als Rangmethode, Host-Check im Dashboard
+**Was:** Audit 🟡 S-te-2, S-te-3, S-te-4: (.sh) `load_target` verlangt jetzt eine nicht leere `ACTIONS` (vorher 'Division durch 0' im Worker), beschränkt den Zielnamen auf `[a-z0-9_-]+` (kein `../..` per `source`) und warnt bei nicht lokaler BASE_URL (nur Warnung, keine Sperre). Das Demo-Profil 'minimal' bekommt eine Aktion, ein neues Profil 'empty' belegt den Fehlerfall. (.js) p95 jetzt `ceil(n*0.95)-1` wie in der awk-Auswertung (n=20: 19. Wert statt Maximum); das Dashboard lehnt Anfragen mit fremdem Host-Header mit 403 ab (DNS-Rebinding). Neue Demo-Fälle: fremder Host 403 / lokaler 200, p95 für n=20 und n=1. Beleg erneut: `bash …sh` und `node …js` je 'ok'; `node --check`, `bash -n` ohne Fehler.
+**Nicht gebaut:** Kein Origin-Check in `serve` (Host-Header genügt gegen Rebinding; CSRF deckt der Content-Type); keine harte Sperre für nicht lokale BASE_URL.
+
 ## 2026-11-25 — fix(tools): strict-nur-fuer-saubere-dateien: --demo braucht globales typescript im Kopf
 **Was:** Audit 🟡 S-to-3: `--demo` legt das Beispielprojekt im Temp-Ordner an; `npx --no-install tsc` findet dort kein projektlokales typescript, der Kopf versprach aber 'im Projekt (oder global)'. Jetzt nennt 'Braucht' ausdrücklich, dass `--demo` ein globales typescript braucht (`npm i -g typescript`), und 'Geprüft' hält beide Läufe fest. Beleg erneut (node:22-alpine, ohne Port): ohne globales tsc bricht die Demo mit 'tsc lief nicht' ab, nach `npm i -g typescript@5` 'Demo ok'.
 **Nicht gebaut:** Kein Auflösen von typescript aus dem aufrufenden Projekt gebaut (nur Doku); Fix ist reine Kopfzeile.
