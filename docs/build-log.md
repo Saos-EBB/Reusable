@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(llm): llm-registry-als-config: redirect: error im fetch, null-Eintrag als Konfigurationsfehler
+**Was:** Audit 🟡 S-ll-8: `x-api-key` blieb bei einem Cross-Origin-Redirect erhalten (fetch entfernt nur `Authorization`). `postJson` ruft jetzt `fetch` mit `redirect: 'error'` auf; ein `null`-Eintrag in `providers` ergibt 'providers.<name>: muss ein Objekt sein' statt TypeError. Neue Demo-Fälle: Server A antwortet 307 auf Server B, der Aufruf scheitert und B wird nie angefragt; `{ x: null }`. Beleg erneut: vorher (ohne `redirect: 'error'`) scheitert der neue Fall mit 'Missing expected rejection', jetzt `node …ts` gibt 'ok: Registry als Konfiguration geprüft', `tsc --noEmit --strict` ohne Fehler.
+**Nicht gebaut:** Die Zuordnung envVar zu Host (ein `OPENAI_API_KEY` an eine fremde https-baseURL) wird nicht geprüft: bleibt Sache dessen, der die Registry pflegt (optional laut Befund).
+
 ## 2026-11-25 — fix(llm): llama-server-router-startskript: Platzhalter ohne sed-Sonderzeichen, falsche INI-Behauptung entfernt
 **Was:** Audit 🟡 S-ll-7: (a) `sed "s#{{MODELS_DIR}}#${MODELS_DIR}#g"` zerstörte bei `&` im Pfad die model-Zeilen; jetzt ersetzt ein awk-Aufruf den Platzhalter wörtlich (index/substr, Wert aus der Umgebung). (b) Der Kopf der .conf behauptete, Pythons configparser lese die Datei als INI; das ist falsch (`version = 1` steht vor dem ersten Abschnitt) und ist entfernt, die Datei heißt jetzt 'INI-ähnlich'. (c) Ohne XDG_RUNTIME_DIR blieb das `mktemp -d`-Verzeichnis nach dem `exec` liegen; jetzt fester Ordner `~/.cache/llama-router` (Rechte 700). Beleg erneut (Attrappe statt llama-server): Modellpfade `/m/a&b` und `/m/c\\d#e` landen unverändert in der Preset-Datei, kein `{{` bleibt übrig, Ordner 700, keine neuen tmp-Ordner; `configparser` gibt wirklich MissingSectionHeaderError; `bash -n` ok.
 **Nicht gebaut:** Die llama-server-Flags bleiben ungeprüft (kein llama.cpp vorhanden); Zeilenumbruch im Modellpfad wird nicht abgefangen.
