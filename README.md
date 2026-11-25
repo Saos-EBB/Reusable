@@ -631,7 +631,7 @@
 ### eingabe
 
 - [Gamepad API: einmal pro Frame abfragen, radiale Deadzone, Flanken erkennen, Rumble](gamedev/eingabe/gamepad-polling-deadzone/) `ts` – navigator.getGamepads() pro Frame lesen, Knöpfe mit dem Vorframe vergleichen, Sticks durch radiale Deadzone; Touch speist dieselbe Struktur.
-- [Eingabe mit umstellbarer Tastenbelegung: Aktionen als Tabelle, Belegung im Storage, gehaltene Tasten als Set](gamedev/eingabe/tastenbelegung-umstellbar/) `ts` – Standard-Belegung aus einer Aktions-Tabelle, gespeicherte Belegung darüber; gehaltene Tasten als e.code im Set, blur lässt alles los.
+- [Eingabe mit umstellbarer Tastenbelegung: Aktionen als Tabelle, Belegung im Storage, gehaltene Tasten als Set](gamedev/eingabe/tastenbelegung-umstellbar/) `ts` – Standard-Belegung aus einer Aktions-Tabelle, gespeicherte Belegung darüber; gehaltene Tasten als e.code im Set, blur lässt alles los. Gespeicherte Belegung wird je Aktion geprüft (falsche Form → Standard).
 - [Virtueller Joystick für Touch-Geräte, der Tastatur-Ereignisse simuliert](gamedev/eingabe/touch-joystick-ueber-emulator/) `css html ts tsx` – Zwei Daumen-Sticks über einem eingebetteten Spiel übersetzen Berührungen in keydown/keyup am Fenster; sichtbar nur bei pointer: coarse.
 - [Handy-Modus: Gerätewahl vor dem Laden, Vollbild und Querformat, gedrehte Seite als Ersatz, Touch-Stick](gamedev/eingabe/touch-steuerung-und-gedrehte-seite/) `css ts` – Startbildschirm wählt Desktop oder Handy; ohne Querformat-Sperre wird die Seite per CSS um 90° gedreht und jede Berührung über toView umgerechnet.
 
