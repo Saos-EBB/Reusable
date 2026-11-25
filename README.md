@@ -493,7 +493,7 @@
 
 ### hashing-abgleich
 
-- [Duplikate nach neu berechnetem Schlüssel gruppieren, Merge erst planen, dann ausführen](algorithmen/hashing-abgleich/duplikate-finden-und-mergen/) `cpp cs java py ts` – Gruppiert nach frisch berechnetem Schlüssel, plant den Merge rein funktional (neuester bleibt, ältestes Erstdatum) und führt ihn über injizierte Speicher- und Anhang-Operationen aus.
+- [Duplikate nach neu berechnetem Schlüssel gruppieren, Merge erst planen, dann ausführen](algorithmen/hashing-abgleich/duplikate-finden-und-mergen/) `cpp cs java py ts` – Gruppiert nach frisch berechnetem Schlüssel, plant den Merge rein funktional (neuester bleibt, ältestes Erstdatum) und führt ihn über injizierte Speicher- und Anhang-Operationen aus (erst speichern, dann die alten Stände löschen; bei Fehler bleibt alles erhalten).
 - [Mails Datensätzen zuordnen: Adresse, rekonstruierter Betreff, mehrdeutig heißt nichts setzen](algorithmen/hashing-abgleich/mail-zuordnung-heuristik/) `cpp cs java py ts` – Gesendete Mails und Antworten per Adresse, rekonstruiertem Betreff und Domain zuordnen; Mehrdeutiges wird nicht geraten, sondern als Kandidatenliste angeboten.
 - [Stabile ID aus normalisierten Feldern per SHA-256](algorithmen/hashing-abgleich/stabile-id-per-hash/) `cs java py ts` – ID aus normalisiertem Titel und Firma (Gender-Marker, Rechtsform, Diakritika, Interpunktion), als JSON-Array gehasht und auf 16 Hex-Zeichen gekürzt.
 - [Zwei Datenstände zusammenführen: nur ergänzen, Konflikte melden statt entscheiden](algorithmen/hashing-abgleich/verlustfreier-merge-mit-konflikten/) `cpp cs java py ts` – Ein zweiter Import füllt nur Lücken; zwei verschiedene gefüllte Werte werden als Konflikt gemeldet, der bestehende Wert bleibt.

@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(algorithmen): duplikate-finden-und-mergen: erst speichern, dann löschen
+**Was:** Audit 🔴 S-al-1: `mergeGroups` löschte erst alle Zwillinge und den zu behaltenden Datensatz und speicherte danach; warf `save` (Platte voll), war die ganze Gruppe weg. Jetzt in allen fünf Fassungen (ts, py, java, cs, cpp): zusammengeführten Datensatz speichern, danach die alten Stände löschen, außer ein alter Stand hat denselben Dateinamen (gleiche id und firstSeen) wie der neue. Je Fassung Fehlerfall-Test (save wirft, alle Dateien bleiben) und Gleicher-Name-Test. Beleg erneut: ts `Dateien danach` = alle vier statt `[]`; py, java 21, dotnet 8 (die C#-Fassung lief damit erstmals, Kopfzeile aktualisiert) und g++ -Wall -Wextra grün.
+**Nicht gebaut:** —
+
 ## 2026-11-25 — fix(testing): sicherheits-regressionstest: Umlaut-Dateinamen, große Dateien, laute Fehler
 **Was:** Audit 🔴 S-te-1: Der Test wurde still blind: `ls-files` quotete Umlaut-Namen (oktal), `git show` scheiterte und `catch { continue }` verwarf es; `isIgnored` prüfte den gequoteten Namen; Dateien über 1 MB (maxBuffer) wurden ebenfalls verschluckt. Jetzt `-c core.quotePath=false`, `ls-files -z` (an NUL trennen), `maxBuffer` 1 GiB, `isIgnored` wertet nur Exit 1 als "nicht ignoriert", `foreignAddresses` überspringt nur "not at stage 0", alles andere wirft. Neuer Test mit größe.md, 2-MB-Datei und per `add -f` verfolgter data/ü.json. Beim Test aufgefallen: die Adress-Regex brauchte bei langen Zeilen ohne @ quadratische Zeit, Längen jetzt begrenzt ({1,64}/{1,255}).
 **Nicht gebaut:** —

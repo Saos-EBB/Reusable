@@ -7,11 +7,12 @@
  *               danach gruppieren. Datensätze mit zu wenig Angaben überspringen.
  *            2. planMerge (reine Funktion): der neueste bleibt, übernimmt aber das älteste Erstdatum; alle anderen gehen.
  *            3. mergeGroups: Plan ausführen. Abhängige Dateien (hier: ein Anhang je Datensatz) über übergebene
- *               Operationen retten, dann löschen, dann den behaltenen Datensatz unter dem alten Datum neu speichern.
+ *               Operationen retten, dann den zusammengeführten Datensatz unter dem alten Datum SPEICHERN, erst danach
+ *               die alten Stände löschen. Schlägt das Speichern fehl, ist noch nichts gelöscht.
  * Herkunft:  instantJobbot: lib/duplicates.ts, test/duplicates.test.ts (TypeScript, hier nach Java übertragen)
  * Braucht:   Java 17+ (records; geprüft mit OpenJDK 21)
  * Starten:   java DuplicateMerge.java
- * Geprüft:   ja, am 2026-11-15 mit java DuplicateMerge.java
+ * Geprüft:   ja, am 2026-11-15 mit java DuplicateMerge.java; Reihenfolge speichern-dann-löschen und Fehlerfall am 2026-11-25
  */
 import java.time.Instant;
 import java.util.ArrayList;
@@ -99,19 +100,27 @@ public class DuplicateMerge {
                     break;
                 }
             }
-            plan.remove().forEach(storage::delete);
-            // Den behaltenen Datensatz exakt löschen und neu speichern, NICHT "update": der Dateiname hängt vom
-            // Datum ab. Ein Update mit geändertem firstSeen schriebe eine neue Datei und ließe die alte liegen.
-            storage.delete(plan.keep());
+            // ERST speichern, DANN löschen: wirft save (Platte voll, Absturz), sind alle alten Stände noch da.
+            // In der umgekehrten Reihenfolge wäre bei einem Fehler der ganze Gruppenbestand weg.
             Item keep = plan.keep();
-            storage.save(new Item(keep.id(), keep.title(), keep.company(), plan.firstSeen(), now.get()));
+            Item merged = new Item(keep.id(), keep.title(), keep.company(), plan.firstSeen(), now.get());
+            storage.save(merged);
+            // Alte Stände exakt löschen, NICHT "update": der Dateiname hängt vom Datum ab, ein geändertes firstSeen
+            // schriebe eine neue Datei und ließe die alte liegen. Ausnahme: gleiche id UND gleiches firstSeen wie der
+            // neue Stand = dieselbe Datei, die save schon überschrieben hat; löschen würde den neuen Datensatz entfernen.
+            List<Item> old = new ArrayList<>(plan.remove());
+            old.add(keep);
+            for (Item item : old) {
+                if (item.id().equals(merged.id()) && item.firstSeen().equals(merged.firstSeen())) continue;
+                storage.delete(item);
+            }
         }
         return groups.size();
     }
 
     // ---- Demo ----
     /** Attrappe: "Dateien" in einer Map, Dateiname aus Datum + id wie im echten Speicher. */
-    static final class MemoryStorage implements Storage {
+    static class MemoryStorage implements Storage {
         final Map<String, Item> files = new TreeMap<>();
         static String fileName(Item item) { return item.firstSeen().toString().substring(0, 10) + "_" + item.id() + ".json"; }
         @Override public void save(Item item) { files.put(fileName(item), item); }
@@ -161,6 +170,29 @@ public class DuplicateMerge {
         Item kept = storage.files.get("2026-07-01_new-rule-9.json");
         check(kept.title().equals(b.title()) && kept.firstSeen().equals(a.firstSeen()), "Inhalt neu, Erstdatum alt");
         check(kept.updatedAt().equals(Instant.parse("2026-08-01T00:00:00Z")), "updatedAt aus der injizierten Uhr");
+
+        // Fehlerfall: save wirft (Platte voll). Nichts darf gelöscht sein, alle Datensätze bleiben da.
+        MemoryStorage broken = new MemoryStorage() {
+            @Override public void save(Item item) { throw new IllegalStateException("Platte voll"); }
+        };
+        List.of(a, b, c, other).forEach(it -> broken.files.put(MemoryStorage.fileName(it), it));
+        java.util.Set<String> before = new java.util.TreeSet<>(broken.files.keySet());
+        try {
+            mergeGroups(groups, broken, ops, () -> Instant.parse("2026-08-01T00:00:00Z"));
+            throw new AssertionError("save hätte werfen müssen");
+        } catch (IllegalStateException expected) { /* erwartet */ }
+        check(broken.files.keySet().equals(before), "nach Fehler bleiben alle Dateien: " + broken.files.keySet());
+
+        // Gleicher Dateiname: der behaltene Stand hat schon das älteste Datum. Nichts darf versehentlich gelöscht werden.
+        Item d = item("same", "Dev", "Co", "01");
+        Item e = item("same", "DEV", "Co", "01");
+        MemoryStorage same = new MemoryStorage();
+        same.save(d);
+        mergeGroups(findDuplicates(List.of(d, e)), same, new AttachmentOps() {
+            @Override public Optional<String> find(Item item) { return Optional.empty(); }
+            @Override public void carry(String from, Item to) { }
+        }, () -> Instant.parse("2026-08-01T00:00:00Z"));
+        check(same.files.keySet().equals(java.util.Set.of("2026-07-01_same.json")), "gleicher Name bleibt: " + same.files.keySet());
         System.out.println("ok");
     }
 }

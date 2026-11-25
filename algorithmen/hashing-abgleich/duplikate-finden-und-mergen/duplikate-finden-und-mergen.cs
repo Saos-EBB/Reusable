@@ -7,11 +7,12 @@
  *               danach gruppieren. Datensätze mit zu wenig Angaben überspringen.
  *            2. PlanMerge (reine Funktion): der neueste bleibt, übernimmt aber das älteste Erstdatum; alle anderen gehen.
  *            3. MergeGroups: Plan ausführen. Abhängige Dateien (hier: ein Anhang je Datensatz) über übergebene
- *               Operationen retten, dann löschen, dann den behaltenen Datensatz unter dem alten Datum neu speichern.
+ *               Operationen retten, dann den zusammengeführten Datensatz unter dem alten Datum SPEICHERN, erst danach
+ *               die alten Stände löschen. Schlägt das Speichern fehl, ist noch nichts gelöscht.
  * Herkunft:  instantJobbot: lib/duplicates.ts, test/duplicates.test.ts (TypeScript, hier nach C# übertragen)
  * Braucht:   .NET 8 (records, Top-Level-Statements, nullable aktiviert)
  * Starten:   in einem Konsolenprojekt (dotnet new console) als Program.cs ablegen, dann dotnet run
- * Geprüft:   nein, kein dotnet in der Prüfumgebung
+ * Geprüft:   ja, am 2026-11-25 mit dotnet 8 (dotnet new console, Program.cs ersetzt, dotnet run)
  */
 #nullable enable
 using System;
@@ -58,6 +59,26 @@ Check(storage.Files.Keys.SequenceEqual(new[] { "2026-07-01_new-rule-9.json", "20
 Item kept = storage.Files["2026-07-01_new-rule-9.json"];
 Check(kept.Title == b.Title && kept.FirstSeen == a.FirstSeen, "Inhalt neu, Erstdatum alt");
 Check(kept.UpdatedAt == fixedNow, "UpdatedAt aus der injizierten Uhr");
+
+// Fehlerfall: Save wirft (Platte voll). Nichts darf gelöscht sein, alle Datensätze bleiben da.
+var broken = new FailingStorage();
+foreach (Item it in new[] { a, b, c, other }) broken.Files[broken.NameOf(it)] = it;
+var before = broken.Files.Keys.ToList();
+try
+{
+    Duplicates.MergeGroups(groups, broken, _ => null, (_, _) => { }, () => fixedNow);
+    throw new Exception("Save hätte werfen müssen");
+}
+catch (InvalidOperationException) { /* erwartet */ }
+Check(broken.Files.Keys.SequenceEqual(before), "nach Fehler bleiben alle Dateien");
+
+// Gleicher Dateiname: der behaltene Stand hat schon das älteste Datum. Nichts darf versehentlich gelöscht werden.
+Item d = Make("same", "Dev", "Co", 1);
+Item e = Make("same", "DEV", "Co", 1);
+var same = new MemoryStorage();
+same.Save(d);
+Duplicates.MergeGroups(Duplicates.FindDuplicates(new[] { d, e }), same, _ => null, (_, _) => { }, () => fixedNow);
+Check(same.Files.Keys.SequenceEqual(new[] { "2026-07-01_same.json" }), "gleicher Name bleibt");
 Console.WriteLine("ok");
 
 static void Check(bool ok, string what) { if (!ok) throw new Exception(what); }
@@ -134,24 +155,38 @@ public static class Duplicates
                     break;
                 }
             }
-            foreach (Item item in plan.Remove) storage.Delete(item);
-            // Den behaltenen Datensatz exakt löschen und neu speichern, NICHT "update": der Dateiname hängt vom
-            // Datum ab. Ein Update mit geändertem FirstSeen schriebe eine neue Datei und ließe die alte liegen.
-            storage.Delete(plan.Keep);
-            storage.Save(plan.Keep with { FirstSeen = plan.FirstSeen, UpdatedAt = now() });
+            // ERST speichern, DANN löschen: wirft Save (Platte voll, Absturz), sind alle alten Stände noch da.
+            // In der umgekehrten Reihenfolge wäre bei einem Fehler der ganze Gruppenbestand weg.
+            Item mergedItem = plan.Keep with { FirstSeen = plan.FirstSeen, UpdatedAt = now() };
+            storage.Save(mergedItem);
+            // Alte Stände exakt löschen, NICHT "update": der Dateiname hängt vom Datum ab, ein geändertes FirstSeen
+            // schriebe eine neue Datei und ließe die alte liegen. Ausnahme: gleiche Id UND gleiches FirstSeen wie der
+            // neue Stand = dieselbe Datei, die Save schon überschrieben hat; Löschen würde den neuen Datensatz entfernen.
+            foreach (Item old in plan.Remove.Append(plan.Keep))
+            {
+                if (old.Id == mergedItem.Id && old.FirstSeen == mergedItem.FirstSeen) continue;
+                storage.Delete(old);
+            }
         }
         return groups.Count;
     }
 }
 
 /// Attrappe: "Dateien" in einem sortierten Dictionary, Dateiname aus Datum + Id wie im echten Speicher.
-public sealed class MemoryStorage : IStorage
+public class MemoryStorage : IStorage
 {
     public SortedDictionary<string, Item> Files { get; } = new(StringComparer.Ordinal);
 
     private static string FileName(Item item) => $"{item.FirstSeen:yyyy-MM-dd}_{item.Id}.json";
+    public string NameOf(Item item) => FileName(item);
 
-    public void Save(Item item) => Files[FileName(item)] = item;
+    public virtual void Save(Item item) => Files[FileName(item)] = item;
 
     public void Delete(Item item) => Files.Remove(FileName(item));
+}
+
+/// Attrappe, deren Save immer scheitert (Platte voll): zeigt, dass vorher nichts gelöscht wird.
+public sealed class FailingStorage : MemoryStorage
+{
+    public override void Save(Item item) => throw new InvalidOperationException("Platte voll");
 }
