@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(db): seeds: Transaktion je Unterhaltung, CSV-Zahlen strikt prüfen
+**Was:** Audit 🟡 S-db-18, S-db-19: In `idempotente-demo-seeds` liefen Unterhaltung und Nachrichten als getrennte Autocommit-Statements; ein Abbruch dazwischen ließ die Unterhaltung ohne Nachrichten zurück, und `if (!conv) continue` reparierte das nie. Jetzt BEGIN/COMMIT je Unterhaltung (Rollback bei Fehler und im 'gab es schon'-Fall). In `seed-batch-insert-mit-platzhaltern` prüft `parseCsv` lat/lng/population mit `Number.isFinite`, lat/lng auf Bereich, population ganzzahlig und lehnt die Zeile mit Nummer ab (Zeilennummern zählen Leerzeilen mit); Postgres hätte NaN stillschweigend gespeichert. Neue Asserts für 'abc' (Zeile 2) und Koordinate 200 (Zeile 3). Beleg erneut (Postgres 16, node 22, pg und js-yaml im Wegwerf-Ordner): beide Demos 'alle Prüfungen bestanden'.
+**Nicht gebaut:** Kein CHECK (lat BETWEEN ...) im Demo-Schema der Tabelle ergänzt; Abbruch mitten in der Transaktion nicht eigens simuliert.
+
 ## 2026-11-25 — fix(db): atomares-schreiben-temp-rename: Python übernimmt den Modus des Ziels
 **Was:** Audit 🟡 S-db-17: `tempfile.mkstemp` legt mit 0600 an, `os.replace` übertrug das aufs Ziel (eine 0644-Datei wurde still 0600, anders als in ts/java/cpp/cs). Jetzt `shutil.copymode(target, tmp)` bei bestehendem Ziel, sonst Standardrechte (0666 ohne umask); Kopf angepasst, Demo prüft 0644 nach dem Überschreiben. Beleg erneut: python3 -I gibt 'ok'; die neue Modus-Prüfung wäre vorher mit 0o600 gescheitert.
 **Nicht gebaut:** Die .bak-Kopie ist weiterhin nicht atomar (shutil.copy2); nur die anderen vier Fassungen nicht erneut gelaufen, da unverändert.

@@ -28,16 +28,28 @@ function parseCsv(content: string): City[] {
     return content
         .replace(/^﻿/, '')            // BOM von Excel-Exporten: hinge sonst unsichtbar am ersten Spaltennamen
         .split(/\r?\n/)                    // auch Windows-Zeilenenden
-        .filter((line) => line.trim().length > 0)
+        .map((line, i) => ({ line, no: i + 1 }))   // Zeilennummer merken, bevor Leerzeilen wegfallen
+        .filter(({ line }) => line.trim().length > 0)
         .slice(1)                          // Kopfzeile
-        .map((line) => {
+        .map(({ line, no }) => {
             // Naives split(',') reicht NUR, weil diese Daten keine Anführungszeichen und keine Kommas
             // in Feldern enthalten. Für fremde CSVs einen richtigen Parser nehmen.
             const [name, country, population, lat, lng, capital] = line.split(',').map((f) => f.trim());
+            // parseFloat('abc') ist NaN, und Postgres nimmt NaN in double precision ohne Fehler an.
+            // Deshalb strikt prüfen und die Zeile mit ihrer Nummer ablehnen.
+            const num = (field: string, text: string | undefined): number => {
+                const n = text === undefined || text.trim() === '' ? NaN : Number(text);
+                if (!Number.isFinite(n)) throw new Error(`CSV Zeile ${no}: ${field} ist keine Zahl: '${text}'`);
+                return n;
+            };
+            const latN = num('lat', lat), lngN = num('lng', lng);
+            if (latN < -90 || latN > 90 || lngN < -180 || lngN > 180) throw new Error(`CSV Zeile ${no}: Koordinaten außerhalb des Bereichs`);
+            const popN = population ? num('population', population) : null;   // leeres Feld = unbekannt, nicht 0
+            if (popN !== null && !Number.isInteger(popN)) throw new Error(`CSV Zeile ${no}: population ist keine ganze Zahl: '${population}'`);
             return {
                 name, country,
-                population: population ? parseInt(population, 10) : null,   // leeres Feld = unbekannt, nicht 0
-                lat: parseFloat(lat), lng: parseFloat(lng),
+                population: popN,
+                lat: latN, lng: lngN,
                 isCapital: capital === 'True',
             };
         });
@@ -105,6 +117,10 @@ async function main() {
         const rows = parseCsv('﻿' + lines.join('\r\n'));
         assert.equal(rows.length, 1200);
         assert.deepEqual(rows[0], { name: 'Capital City', country: 'Demoland', population: null, lat: 48.2, lng: 16.37, isCapital: true });
+
+        // Kaputte Zahlen werden mit Zeilennummer abgelehnt (vorher: NaN in der Tabelle).
+        assert.throws(() => parseCsv('name,country,population,lat,lng,is_capital\nA,X,1,abc,2,False'), /Zeile 2: lat/);
+        assert.throws(() => parseCsv('h\n\nA,X,1,1,200,False'), /Zeile 3: Koordinaten/);
 
         assert.equal(await seedCities(client, rows), 1200);
         assert.equal(await seedCities(client, rows), 0);                       // zweiter Lauf fügt nichts ein
