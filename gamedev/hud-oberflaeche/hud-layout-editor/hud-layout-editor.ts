@@ -7,7 +7,8 @@
  *            2. Eine Lage (Placement) = Anker (eine von 9 Bildschirmstellen) + x/y in Prozent vom Bildschirm + Größe.
  *            3. Gültige Lage = Lage aus dem aktiven Layout, darüber die eigene Änderung (Override) für dieses Layout.
  *            4. Overrides liegen pro Layout getrennt in den UI-Einstellungen (ein localStorage-Eintrag).
- *            5. Einstellungen laden: Standardwerte, darüber nur die bekannten Felder aus dem Speicher.
+ *            5. Einstellungen laden: Standardwerte, darüber nur die bekannten Felder aus dem Speicher; gespeicherte Lagen
+ *               werden je Eintrag geprüft (Anker bekannt, Zahlen endlich, Größe geklemmt), Kaputtes fällt auf das Layout zurück.
  *            6. Bearbeiten-Modus: ziehen (Raster 0,5 %, Shift = frei), Mausrad = Größe, H = ein/aus, Rechtsklick = zurück auf Layout.
  *            7. Jede Änderung löst das Ereignis `uisettings` aus; darauf hin wird alles neu platziert.
  * Herkunft:  AoeGrinder: src/ui/hud/layout.ts, src/ui/hud/presets.ts, src/ui/uiSettings.ts
@@ -16,7 +17,8 @@
  * Starten:   tsc --target es2022 --module es2022 --lib es2022,dom --strict hud-layout-editor.ts
  *            Seite mit <script type="module" src="hud-layout-editor.js"></script> über einen lokalen Server öffnen.
  *            Die Seite startet im Bearbeiten-Modus; mit ?selftest laufen die Assertions.
- * Geprüft:   ja, am 2026-11-16 mit tsc (Befehl oben) und Playwright/Chromium headless (?selftest)
+ * Geprüft:   ja, am 2026-11-16 mit tsc (Befehl oben) und Playwright/Chromium headless (?selftest);
+ *            die Prüfung gespeicherter Lagen am 2026-11-25 in Node 22 mit nachgebauten Browser-Objekten
  */
 
 // ---- UI-Einstellungen: ein Speicher-Eintrag, Standardwerte als Schema ----------------------------------------------
@@ -41,13 +43,59 @@ function clean(raw: unknown): Partial<UiSettings> {
   const out = Object.fromEntries(Object.entries(raw).filter(([k]) => k in UI_DEFAULTS)) as Partial<UiSettings>;
   // Verschachteltes prüfen: ein `hudOverrides: null` im Speicher würde später bei jedem Zugriff werfen.
   if (!out.hudOverrides || typeof out.hudOverrides !== 'object') delete out.hudOverrides;
+  else out.hudOverrides = cleanOverrides(out.hudOverrides);
+  if (typeof out.layout !== 'string') delete out.layout;
+  // Zahlen müssen endlich sein (NaN gäbe "scale(NaN)") und werden in den Bereich geklemmt, den die Oberfläche selbst erlaubt.
+  if (typeof out.hudScale !== 'number' || !Number.isFinite(out.hudScale)) delete out.hudScale;
+  else out.hudScale = Math.min(200, Math.max(50, out.hudScale));
+  return out;
+}
+
+// Jede gespeicherte Lage einzeln prüfen: ein unbekannter Anker ("zz") ließe `ANCHORS[p.anchor]` in place() mit
+// TypeError scheitern, und place() läuft beim Start und bei jedem 'uisettings': das HUD bliebe kaputt, solange der
+// Eintrag im Speicher steht. Kaputte Lagen (und unbekannte HUD-Elemente, Layouts ohne Objekt) fallen weg; für sie
+// gilt dann das Layout. Alles steht weiter unten (ANCHORS, SCALE, HUD_NAMES): darum wird `ui` erst dort geladen.
+function cleanPlacement(raw: unknown): Partial<Placement> | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const p = raw as Record<string, unknown>, out: Partial<Placement> = {};
+  if ('anchor' in p) {
+    if (typeof p.anchor !== 'string' || !Object.hasOwn(ANCHORS, p.anchor)) return null;
+    out.anchor = p.anchor as Anchor;
+  }
+  for (const k of ['x', 'y'] as const) {
+    if (!(k in p)) continue;
+    const v = p[k];
+    if (typeof v !== 'number' || !Number.isFinite(v) || Math.abs(v) > 500) return null;   // Prozent; weiter weg ist unsichtbar
+    out[k] = v;
+  }
+  if ('scale' in p) {
+    if (typeof p.scale !== 'number' || !Number.isFinite(p.scale)) return null;
+    out.scale = Math.min(SCALE.max, Math.max(SCALE.min, p.scale));
+  }
+  if ('hidden' in p) {
+    if (typeof p.hidden !== 'boolean') return null;
+    out.hidden = p.hidden;
+  }
+  return out;
+}
+function cleanOverrides(raw: object): Record<string, Layout> {
+  const out: Record<string, Layout> = {};
+  for (const [layoutId, layout] of Object.entries(raw)) {
+    if (!layout || typeof layout !== 'object') continue;
+    const mine: Layout = {};
+    for (const [id, placement] of Object.entries(layout)) {
+      const clean = Object.hasOwn(HUD_NAMES, id) ? cleanPlacement(placement) : null;
+      if (clean) mine[id as HudId] = clean as Placement;
+    }
+    out[layoutId] = mine;
+  }
   return out;
 }
 function loadUi(): UiSettings {
   try { return { ...UI_DEFAULTS, ...clean(JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}')) }; }
   catch { return { ...UI_DEFAULTS }; }                         // kaputtes JSON, gesperrter Storage
 }
-let ui = loadUi();
+// `let ui = loadUi();` steht weiter unten, nach ANCHORS, HUD_NAMES und SCALE, die das Prüfen braucht.
 
 // Einziger Schreibweg: setzen, speichern, Bescheid sagen. Wer etwas darstellt, hört auf 'uisettings'.
 function setUi<K extends keyof UiSettings>(key: K, value: UiSettings[K]): void {
@@ -137,6 +185,7 @@ addEventListener('uisettings', applyLayout);
 
 const SNAP = 0.5;                                  // Raster in %
 const SCALE = { min: 0.5, max: 2, step: 0.05 };
+let ui = loadUi();                                 // erst hier: clean() braucht ANCHORS, HUD_NAMES und SCALE
 let editing = false, hover: HudId | null = null;
 let drag: { id: HudId; x: number; y: number; start: Placement; now?: Placement } | null = null;
 
@@ -301,6 +350,21 @@ function selftest(): void {
   assert(ui.layout === 'compact' && typeof ui.hudOverrides === 'object' && ui.hudOverrides !== null, 'falsche Form im Speicher wird abgefangen');
   localStorage.setItem(STORAGE_KEY, 'kein json');
   assert(loadUi().layout === 'classic', 'kaputtes JSON: Standardwerte');
+
+  // Gültiges JSON mit kaputten Lagen: unbekannter Anker, null/Text statt Zahl, riesige Größe, unbekanntes Element.
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    layout: 'classic', hudScale: 'groß',
+    hudOverrides: { classic: {
+      hp: { anchor: 'zz', x: 1, y: 1, scale: 1 }, mana: { anchor: 'tl', x: null, y: 1, scale: 1 },
+      hotbar: { x: '5' }, ghost: { anchor: 'tl', x: 0, y: 0, scale: 1 }, minimap: { anchor: 'tr', x: 1, y: 2, scale: 99 },
+    }, compact: 5 },
+  }));
+  ui = loadUi();
+  applyLayout();   // wirft nicht, obwohl der Speicher kaputte Lagen enthält
+  assert(ui.hudScale === 100, 'hudScale mit falschem Typ: Standard');
+  assert(placementOf('hp')!.anchor === 'bl' && placementOf('mana')!.anchor === 'br' && placementOf('hotbar')!.x === LAYOUTS.classic.hotbar!.x, 'kaputte Lagen verworfen: das Layout gilt');
+  assert(placementOf('minimap')!.scale === SCALE.max && placementOf('minimap')!.x === 1, 'scale geklemmt, gute Felder bleiben');
+  assert(!('ghost' in overridesNow()) && ui.hudOverrides.compact === undefined, 'unbekanntes Element und Layout ohne Objekt verworfen');
 
   localStorage.removeItem(STORAGE_KEY);
   ui = loadUi();

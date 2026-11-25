@@ -637,7 +637,7 @@
 
 ### hud-oberflaeche
 
-- [HUD frei verschiebbar: Elemente in Wrappern, Lage in Prozent ab Anker, Overrides im Storage](gamedev/hud-oberflaeche/hud-layout-editor/) `css ts` – Jedes HUD-Element steckt in einem position: fixed-Wrapper; Lage = Layout plus eigene Änderung in Prozent ab Anker, mit Bearbeiten-Modus.
+- [HUD frei verschiebbar: Elemente in Wrappern, Lage in Prozent ab Anker, Overrides im Storage](gamedev/hud-oberflaeche/hud-layout-editor/) `css ts` – Jedes HUD-Element steckt in einem position: fixed-Wrapper; Lage = Layout plus eigene Änderung in Prozent ab Anker, mit Bearbeiten-Modus. Gespeicherte Lagen werden je Eintrag geprüft (Anker, endliche Zahlen, Größe geklemmt).
 
 ### kampf-regeln
 
