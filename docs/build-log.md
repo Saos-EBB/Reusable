@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(backend): media-proxy-mit-freigabestatus: .. nur als ganzes Segment ablehnen
+**Was:** Audit 🟡 S-be-12: `extractKey` lehnte jeden Schlüssel mit `..` ab, auch den legitimen Namen `a..b.jpg` (404 statt Datei). Jetzt wird nach `/` und `\\` zerlegt und nur ein Segment genau `..` abgelehnt. Demo: `profiles/a..b.png` liefert 200, `profiles/..\\secret` (%5C) und `profiles/../secret` bleiben 404. Beleg erneut: `node media-proxy-mit-freigabestatus.ts` grün.
+**Nicht gebaut:** —
+
 ## 2026-11-25 — docs(backend): cron-lock-redis-mehrere-instanzen: Lua-Text muss in .ts und .lua identisch bleiben
 **Was:** Audit 🟡 S-be-11: Das Lua-Skript steht zweimal (String `RELEASE` in der .ts, daneben die .lua-Datei); eine Änderung an nur einer Stelle würde sie auseinanderlaufen lassen. Beide Stellen tragen jetzt den Hinweis 'muss identisch bleiben'; die .ts liest die Datei bewusst nicht, damit sie allein läuft. Beleg erneut: beide Texte (ohne Kommentare und Leerraum) verglichen: gleich; `node --check` ok.
 **Nicht gebaut:** Redis hier nicht installiert, Demo nicht gelaufen (nur Kommentare geändert); kein Laden der .lua zur Laufzeit.
