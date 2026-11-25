@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(backend): scrypt-passwort-hash: N-Obergrenze 2^16, Passwortlänge begrenzt
+**Was:** Audit 🟠 S-be-2: Der Kommentar versprach, die N-Obergrenze verhindere gigabyteweisen Speicher, erlaubt war aber N bis 2^20 (rund 1 GB, 12 s CPU pro Prüfung) aus einem änderbaren Hash-String. Jetzt `MAX_N = 2^16` (64 MB, gut 0,2 s), Hash-Länge höchstens 64 Byte, Passwort höchstens 1024 Zeichen (`verifyPassword` false, `hashPassword` wirft RangeError); Kommentar korrigiert. Tests: 2^16 geht, 2^17 und 2^20 werden abgelehnt. Beleg erneut: `verifyPassword` mit N=2^20 liefert jetzt `false` in 0 ms statt nach 5 bis 12 s; Demo grün (Node 22).
+**Nicht gebaut:** Hashes mit N über 2^16 (selbst erzeugt) werden nicht mehr akzeptiert; eigenes N bleibt 2^15.
+
 ## 2026-11-25 — fix(backend): hmac-cookie-session: Komma im Passwort laut ablehnen statt still kürzen
 **Was:** Audit 🟠 S-be-1: `SITE_PASSWORDS='Opa:geheim,mit,komma'` wurde still auf `geheim` gekürzt (Liste wird an jedem Komma getrennt), der Nutzer meldete sich mit dem schwächeren Rest an. Jetzt wirft `people()` bei jedem Eintrag ohne `Name:Passwort` einen Fehler mit Hinweis; Kopf ('Grenzen') nennt: Doppelpunkte ja, Kommas nein; leere Stücke (Komma am Ende) bleiben erlaubt. Test im Selbsttest. Beleg erneut: derselbe Befehl liefert jetzt den Fehler statt `[['Opa','geheim']]`, Demo grün (Node 22).
 **Nicht gebaut:** Kein anderes Trennzeichen/JSON-Format eingeführt.

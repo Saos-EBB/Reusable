@@ -24,12 +24,18 @@ const scrypt = promisify(scryptCb) as (password: string, salt: Buffer, keylen: n
 
 // N = Kostenfaktor (Zweierpotenz). Speicherbedarf ≈ 128 · N · r Byte, bei N=2^15, r=8 also 32 MB pro Hash.
 const N = 2 ** 15;
+// Obergrenze für das N aus einem gespeicherten Hash: 2^16 (64 MB, gut 0,2 s). N=2^20 wären rund 1 GB
+// und 12 s CPU pro Prüfung; wer einen Hash-String in der DB ändern kann, soll den Server so nicht lahmlegen.
+const MAX_N = 2 ** 16;
+const MAX_PASSWORD_LENGTH = 1024; // Zeichen; Längeres wird abgelehnt, bevor gerechnet wird
+const MAX_KEY_LENGTH = 64; // Bytes; der Hash-Teil aus der DB bestimmt sonst die Ausgabelänge
 const KEY_LENGTH = 32;
 // maxmem: Nodes Grenze liegt standardmäßig bei 32 MB, und N=2^15 landet knapp darüber →
 // "Invalid scrypt params: memory limit exceeded". Deshalb ausdrücklich höher setzen.
 const params = (n: number): ScryptOptions => ({ N: n, r: 8, p: 1, maxmem: 256 * n * 8 });
 
 export async function hashPassword(password: string): Promise<string> {
+    if (password.length > MAX_PASSWORD_LENGTH) throw new RangeError('Passwort zu lang');
     const salt = randomBytes(16); // pro Passwort neu: gleiche Passwörter ergeben verschiedene Hashes
     const hash = await scrypt(password, salt, KEY_LENGTH, params(N));
     // N steht im String: erhöht man N später, bleiben alte Hashes prüfbar. r und p ändern sich
@@ -38,16 +44,16 @@ export async function hashPassword(password: string): Promise<string> {
 }
 
 export async function verifyPassword(password: string, stored: string | null | undefined): Promise<boolean> {
-    if (!stored) return false;
+    if (!stored || password.length > MAX_PASSWORD_LENGTH) return false;
     const [algo, nRaw, salt, hash] = stored.split('$'); // base64 enthält kein '$', das Trennen ist eindeutig
     const n = Number(nRaw);
     // Alles prüfen, bevor gerechnet wird: ein Wert aus der DB darf den Login nicht mit einer Ausnahme
-    // (500) beenden. Die Obergrenze für N verhindert, dass ein manipulierter Eintrag den Server
-    // gigabyteweise Speicher belegen lässt. (Das Original prüfte N nicht und warf bei Unsinn.)
+    // (500) beenden. Die Obergrenze für N (MAX_N = 2^16: höchstens 64 MB und etwa 0,2 s pro
+    // Prüfung) begrenzt, was ein manipulierter Eintrag dem Server abverlangen kann. (Das Original prüfte N nicht und warf bei Unsinn.)
     if (algo !== 'scrypt' || !salt || !hash) return false;
-    if (!Number.isInteger(n) || n < 2 ** 10 || n > 2 ** 20 || (n & (n - 1)) !== 0) return false;
+    if (!Number.isInteger(n) || n < 2 ** 10 || n > MAX_N || (n & (n - 1)) !== 0) return false;
     const expected = Buffer.from(hash, 'base64');
-    if (expected.length === 0) return false;
+    if (expected.length === 0 || expected.length > MAX_KEY_LENGTH) return false;
     const actual = await scrypt(password, Buffer.from(salt, 'base64'), expected.length, params(n));
     return timingSafeEqual(actual, expected); // gleiche Länge ist durch keylen = expected.length garantiert
 }
@@ -89,8 +95,18 @@ assert.equal(needsRehash(old), true);
 assert.equal(needsRehash(stored), false);
 
 // Unbrauchbare Werte aus der DB: false, keine Ausnahme.
-for (const broken of [null, '', 'plaintext', 'bcrypt$10$abc$def', 'scrypt$abc$c2FsdA==$aGFzaA==', 'scrypt$3$c2FsdA==$aGFzaA==', 'scrypt$32768$$', `scrypt$${2 ** 30}$c2FsdA==$aGFzaA==`]) {
+for (const broken of [null, '', 'plaintext', 'bcrypt$10$abc$def', 'scrypt$abc$c2FsdA==$aGFzaA==', 'scrypt$3$c2FsdA==$aGFzaA==', 'scrypt$32768$$', `scrypt$${2 ** 30}$c2FsdA==$aGFzaA==`, `scrypt$${2 ** 17}$c2FsdA==$aGFzaA==`, `scrypt$${2 ** 20}$c2FsdA==$aGFzaA==`]) {
     assert.equal(await verifyPassword('pw', broken), false, String(broken));
+}
+
+// Obergrenzen: N=2^16 noch erlaubt, 2^17 nicht (vorher bis 2^20 = 1 GB); zu langes Passwort wird abgelehnt.
+{
+  const salt = randomBytes(16);
+  const h = await scrypt('pw', salt, KEY_LENGTH, params(MAX_N));
+  assert.equal(await verifyPassword('pw', `scrypt$${MAX_N}$${salt.toString('base64')}$${h.toString('base64')}`), true);
+  assert.equal(await verifyPassword('x'.repeat(MAX_PASSWORD_LENGTH + 1), stored), false);
+  await assert.rejects(hashPassword('x'.repeat(MAX_PASSWORD_LENGTH + 1)), RangeError);
+  assert.equal(await verifyPassword('pw', `scrypt$${MAX_N}$c2FsdA==$${Buffer.alloc(MAX_KEY_LENGTH + 1).toString('base64')}`), false);
 }
 
 // Login: gleiche Meldung, und auch der unbekannte User kostet eine Hash-Berechnung.
