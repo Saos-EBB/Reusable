@@ -11,7 +11,7 @@
  * Braucht:   nichts. Im Browser als Modul einbinden; unter Node läuft die Demo mit nachgebautem matchMedia.
  * Starten:   node geraetemodus-einmal-entscheiden.ts
  * Geprüft:   ja, am 2026-11-15 mit node geraetemodus-einmal-entscheiden.ts (nachgebautes matchMedia,
- *            nicht im Browser)
+ *            nicht im Browser); am 2026-11-25 zusätzlich tsc --strict ohne Fehler
  */
 
 // max-height gehört dazu: ein 1280×720-Laptop ist breit genug, hat aber zu wenig Höhe für gepinnte Szenen.
@@ -51,7 +51,8 @@ export async function initDeviceMode(env: Env, builders: Record<Mode, () => void
 
 // ---------- Demo (Node): matchMedia nachgebaut, Fensterbreite von Hand geändert ----------
 if (typeof window === 'undefined') {
-  const assert = (await import('node:assert/strict')).default;
+  // Typannotation nötig: ohne sie meldet tsc --strict TS2775 bei jedem assert.*; ein statischer Import ginge im Browser-Bundle nicht.
+  const assert: typeof import('node:assert/strict') = (await import('node:assert/strict')).default;
 
   function fakeEnv(width: number, height: number) {
     const listeners: (() => void)[] = [];
