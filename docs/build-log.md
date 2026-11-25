@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(testing): loadtest-modus-per-schluessel: Schlüssel per Header-Datei statt in den curl-Argumenten
+**Was:** Audit 🟡 S-te-9: Der Schlüssel stand als `-H "X-Loadtest-Key: …"` in der curl-Argumentliste und war damit in `ps` und `/proc/<pid>/cmdline` für andere lokale Benutzer lesbar (widersprach den Dateirechten 600). Jetzt schreibt `load_key_header` den Header in eine Datei (mktemp, umask 077, Modus 600) und übergibt `-H @datei` (curl ≥ 7.55, im Kopf genannt). `KEY_FILE` ohne Wert: `ensure_key` scheitert mit klarer Meldung statt nach "" zu schreiben. Demo prüft: Schlüssel nicht im Array, Header-Datei 600, `ensure_key` ohne KEY_FILE scheitert. Beleg erneut: `bash …sh` gibt 'ok'; gegen einen langsamen lokalen Server steht der Schlüssel während des laufenden curl in keiner `/proc/*/cmdline`, nur `-H @/tmp/tmp.…`.
+**Nicht gebaut:** Aufräumen der Header-Datei bleibt beim Aufrufer (die Demo tut es per trap); der Schlüssel liegt weiter im Klartext in der Datei (Modus 600) und in der Umgebung des Skripts.
+
 ## 2026-11-25 — fix(testing): test-fk-braucht-index: Demo im eigenen Schema, Datei mehrfach lauffähig
 **Was:** Audit 🟡 S-te-8: Der Header warb mit 'idempotent, darf beliebig oft laufen', der zweite Lauf der ganzen Datei brach aber mit `relation "users" already exists` ab (nur der DO-Block war idempotent). Jetzt legt die Demo ihr Schema `fk_demo` mit `DROP SCHEMA IF EXISTS … CASCADE` neu an (search_path darauf) und räumt es am Ende per `DROP SCHEMA fk_demo CASCADE` auf; Header präzisiert. Beleg erneut (postgres:16-alpine, ohne Port): zwei Läufe hintereinander je 'OK: alle Fremdschlüssel haben einen Index', danach kein Schema fk_demo mehr.
 **Nicht gebaut:** Die View fk_without_index lebt nur im Demo-Schema; für die echte DB gilt weiter: Abschnitte 1 bis 3 ohne Demo-Teil.

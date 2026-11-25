@@ -11,17 +11,20 @@
 #            4. Das Array an jeden curl-Aufruf hängen.
 # Herkunft:  loadtest: engine/lib/target.sh (LOADTEST_KEY_HEADER), lt (Kommando key), README.md
 #            (Abschnitt „Loadtest-Schlüssel"). Gegenstück (App-Seite): loadtest-modus-per-schluessel.ts
-# Braucht:   bash ≥ 4.4, curl, openssl; für die Demo node (lokale Beispiel-App).
+# Braucht:   bash ≥ 4.4, curl ≥ 7.55 (-H @datei), openssl; für die Demo node (lokale Beispiel-App).
 # Starten:   ./loadtest-modus-per-schluessel.sh
 #            Die Demo startet eine eigene Beispiel-App auf 127.0.0.1 und spricht nur mit ihr.
 # Geprüft:   ja, am 2026-11-16 mit ./loadtest-modus-per-schluessel.sh
 set -euo pipefail
 
-# Liegt im Projekt unter data/<ziel>/loadtest.key und steht in .gitignore.
+# Liegt im Projekt unter data/<ziel>/loadtest.key und steht in .gitignore. Kein Standardwert:
+# ohne gesetzten Pfad würde `ensure_key` nach "" schreiben. Geprüft wird erst beim Gebrauch,
+# denn mit LOADTEST_KEY in der Umgebung braucht es keine Datei.
 KEY_FILE=${KEY_FILE:-}
 
 # Legt den Schlüssel an, falls er fehlt, und gibt ihn aus (im Original: ./lt <ziel> key).
 ensure_key() {
+  [ -n "$KEY_FILE" ] || { echo "KEY_FILE nicht gesetzt (Pfad der Schlüsseldatei, z. B. data/<ziel>/loadtest.key)" >&2; return 1; }
   if [ ! -s "$KEY_FILE" ]; then
     # umask in einer Subshell: die Datei entsteht gleich mit Rechten 600. Erst anlegen und dann
     # chmod ließe ein kurzes Fenster, in dem andere Benutzer sie lesen können.
@@ -37,7 +40,14 @@ load_key_header() {
   # "$header" wäre dagegen ein leeres Argument, das curl als URL deutet. (Leere Arrays unter
   # `set -u` gehen erst ab bash 4.4.)
   LOADTEST_KEY_HEADER=()
-  [ -n "$key" ] && LOADTEST_KEY_HEADER=(-H "X-Loadtest-Key: ${key}")
+  if [ -n "$key" ]; then
+    # Der Schlüssel steht NICHT in den curl-Argumenten: die wären in `ps` und /proc/<pid>/cmdline für andere
+    # lokale Benutzer lesbar (das wäre die Mühe mit Dateirechten 600 wert). `-H @datei` liest die Header aus
+    # einer Datei (curl ≥ 7.55); mktemp legt sie mit 600 an, umask 077 zusätzlich. Aufräumen ist Sache des Aufrufers.
+    LOADTEST_HEADER_FILE="${LOADTEST_HEADER_FILE:-$(umask 077; mktemp)}"
+    (umask 077; printf 'X-Loadtest-Key: %s\n' "$key" > "$LOADTEST_HEADER_FILE")
+    LOADTEST_KEY_HEADER=(-H "@$LOADTEST_HEADER_FILE")
+  fi
   return 0
 }
 
@@ -49,7 +59,7 @@ status_of() {
 # ------------------------------------------------------------------------ Demo
 TMP="$(mktemp -d)"
 APP_PID=""
-trap '[ -n "$APP_PID" ] && kill "$APP_PID" 2>/dev/null; rm -rf "$TMP"' EXIT
+trap '[ -n "$APP_PID" ] && kill "$APP_PID" 2>/dev/null; rm -rf "$TMP" "${LOADTEST_HEADER_FILE:-}"' EXIT
 fail() { echo "FEHLER: $1" >&2; exit 1; }
 
 KEY_FILE="$TMP/loadtest.key"
@@ -80,6 +90,8 @@ URL="http://127.0.0.1:$(cat "$TMP/port")/"
 
 # Mit Schlüssel: zehn Requests, kein Limit.
 load_key_header
+[[ "${LOADTEST_KEY_HEADER[*]}" != *"$KEY"* ]] || fail "Schlüssel darf nicht in den curl-Argumenten stehen"
+[ "$(stat -c %a "$LOADTEST_HEADER_FILE")" = 600 ] || fail "Header-Datei ist nicht 600"
 for _ in $(seq 10); do [ "$(status_of "$URL")" = 200 ] || fail "mit Schlüssel erwartet 200"; done
 
 # Ohne Schlüsseldatei: leeres Array, die App verhält sich normal und begrenzt.
@@ -93,5 +105,8 @@ for _ in $(seq 4); do codes+="$(status_of "$URL") "; done
 # Falscher Schlüssel per Env: ebenfalls normales Verhalten.
 LOADTEST_KEY="wrong" load_key_header
 [ "$(status_of "$URL")" = 429 ] || fail "falscher Schlüssel darf das Limit nicht aufheben"
+
+# Ohne KEY_FILE und ohne LOADTEST_KEY: harter Fehler statt Schreiben nach "".
+(KEY_FILE=""; ensure_key) 2>/dev/null && fail "ensure_key ohne KEY_FILE muss scheitern"
 
 echo "ok"
