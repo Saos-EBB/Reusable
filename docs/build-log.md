@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(devops): compose-geteilte-infra: ziehbare MinIO-Images, CONNECT auf app/postgres entzogen
+**Was:** Audit 🟠 S-dv-2, S-dv-3. (2) `minio/minio:RELEASE.2025-04-22…` und `minio/mc:RELEASE.2025-04-16…` sind weder auf Docker Hub noch auf quay.io ziehbar; jetzt `bitnamilegacy/minio:2025.4.22-debian-12-r1` für Server und `mc` (läuft als uid 1001: Entrypoint `minio`, Daten unter `/bitnami/minio/data`), im Dienst und in den Fallstricken ausdrücklich als eingefrorenes Archiv ohne Updates vermerkt (Produktion: eigenes Image bauen oder rustfs/garage). (3) `db-init` entzieht PUBLIC zusätzlich CONNECT auf `postgres` (die Standard-DB tat es schon); Fallstrick ergänzt. Beleg erneut mit echtem `docker compose` (Wegwerf-Projekt, Ports entfernt): `up --wait db redis minio` healthy, `minio-init` legt den Bucket an, `db-init` Exit 0 und beim zweiten Lauf ebenfalls; `tenant_acme` → eigene DB ok, `tenant_globex`, `app`, `postgres` → permission denied, `appuser` → app ok.
+**Nicht gebaut:** Dienste api, worker, web und der Mandanten-Stack (Dokument 2) sind nicht gelaufen (kein Backend-Image im Repo).
+
 ## 2026-11-25 — fix(backend): httponly-session-cookie: Secure standardmäßig an, Body-Limit
 **Was:** Audit 🟠 S-be-6: Das Secure-Flag hing an `APP_URL`; fehlte die Variable oder war sie vertippt/http, ging das Session-Cookie in Produktion ohne Secure und ohne Warnung raus. Jetzt ist Secure Standard, nur `COOKIE_INSECURE_DEV=1` schaltet es ab (Kopf und Kommentar erklärt, auch Safari/localhost-Hinweis). `readJson` sammelt Bytes, dekodiert erst am Ende (kein `raw += chunk` mehr, Umlaute bleiben heil) und bricht bei über 1 MB mit 413 ab. Tests in der Demo: ohne Schalter und ohne `APP_URL` steht `Secure` im Header, Body mit 1 MB + 1 Byte → 413. Beleg erneut: Demo grün (Node 22, echter HTTP-Server).
 **Nicht gebaut:** Kein Warnhinweis beim Start, wenn der Dev-Schalter gesetzt ist.
