@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(testing): fake-payment-gateway-lokal: Fake nur bei NODE_ENV development/test, Body-Limit
+**Was:** Audit 🟡 S-te-11: Der Fake wurde nur bei `NODE_ENV=production` verweigert; mit leerer oder anderer Variable (Staging, Container) und `PAYMENTS=fake` war die Route 'Bezahlen ohne Geld' offen, und die Test-Route las den Body ohne Größenlimit. Jetzt Allowlist: `selectPayments` erlaubt das Fake nur bei `development` oder `test`, sonst Fehler mit dem tatsächlichen Wert; Body auf 10 KB begrenzt (413). Kopf angepasst, Tests: production, staging, leer und nicht gesetzt werden verweigert, development geht; zu großer Body gibt 413. Beleg erneut: `node --test …ts` 4 von 4 grün (vorher 3), `tsc --noEmit --strict` ohne Fehler.
+**Nicht gebaut:** Der Aufrufer muss NODE_ENV=development oder test setzen (bewusst, sonst startet das Fake nicht).
+
 ## 2026-11-25 — fix(testing): node-test-mit-mock-http-server-und-tmpdir: NoteStore prüft die id
 **Was:** Audit 🟡 S-te-10: `NoteStore.save/get` setzten `id` ungeprüft in einen Pfad; mit Nutzereingabe 1:1 übernommen hätte `../../x` .json-Dateien außerhalb des Verzeichnisses geschrieben oder gelesen. Jetzt prüft `file(id)` per `/^[\\w-]+$/` (save wirft 'ungültige id', get liefert null); neuer Test mit `../x`, `a/b`, `..` und leerer id, der auch prüft, dass nichts außerhalb entsteht. Beleg erneut: `node --test …ts` 9 von 9 grün (vorher 8), `tsc --noEmit --strict` ohne Fehler.
 **Nicht gebaut:** —
