@@ -18,6 +18,8 @@
 # Geprüft:   ja, am 2026-11-15 mit `bash backup-mit-save-off-und-rotation.sh --demo`
 
 set -u
+# Archive enthalten server.properties (kann rcon.password enthalten): nur für den Besitzer lesbar (600).
+umask 077
 # Kein `set -e`: tar meldet Status 1, wenn sich eine Datei während des Lesens ändert. Das Skript soll dann
 # trotzdem weiterlaufen und aufräumen. Fehler werden unten gezielt ausgewertet.
 
@@ -128,6 +130,7 @@ SRV
     grep -q "plugins/tool.yml" <<<"$listing" || fail "Konfig fehlt"
     grep -q "cache"            <<<"$listing" && fail "Cache im Archiv"
     grep -q "tool.jar"         <<<"$listing" && fail "Jar im Archiv"
+    [ "$(stat -c %a "$newest")" = 600 ] || fail "Archiv nicht 600"
 
     # 3) Reihenfolge im Log: save-off kam, und als Letztes save-on (vom trap).
     sleep 1

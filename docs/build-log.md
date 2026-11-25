@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(devops): backup-mit-save-off-und-rotation: umask 077 für die Archive
+**Was:** Audit 🟡 S-dv-9: Die Archive entstanden mit Standard-umask und enthalten `server.properties` (kann `rcon.password` enthalten); das Schwestersnippet setzt `umask 077`. Jetzt `umask 077` am Anfang, die Demo prüft Modus 600 am neuesten Archiv. Beleg erneut: `bash …sh --demo` gibt 'Demo ok' (tmux vorhanden).
+**Nicht gebaut:** Bereits vorhandene Archive im Zielordner werden nicht nachträglich auf 600 gesetzt.
+
 ## 2026-11-25 — fix(devops): dev-sh-lokale-umgebung: nullglob bei Migrationen, backend/.env mit 600
 **Was:** Audit 🟡 S-dv-8: `migrate()` brach mit leerem `backend/migrations/` ab (das Muster blieb wörtlich stehen, `psql < "$f"` scheiterte unter `set -e`), und `backend/.env` entstand trotz Secrets mit Standard-umask (644). Jetzt `shopt -s nullglob` um die Schleife (danach `-u`) und `umask 077` in einer Subshell um das Erzeugen der .env. Selbsttest prüft zusätzlich Modus 600. Beleg erneut: `selftest ok`; `migrate` mit leerem Ordner (psql-Attrappe) endet mit rc=0 statt Abbruch; `bash -n` ok.
 **Nicht gebaut:** shellcheck meldet weiter die bereits vorhandenen SC2064/SC2155 im Selbsttest (nicht Teil des Befunds).
