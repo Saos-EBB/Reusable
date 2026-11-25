@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(db): idempotente-sql-migrationen: Beispieldaten und Prüfblock als nur Demo markieren
+**Was:** Audit 🟡 S-db-14: Der Prüfblock am Dateiende (ASSERT auf genau 1 Produkt) bricht bei echten Produkten ab, die Demo-Bestellung ist wegen des Löschtriggers nie mehr entfernbar; das stand nirgends. Jetzt Hinweis ACHTUNG im Kopf und Trennzeile 'AB HIER NUR DEMO (Wegwerf-DB)' vor Beispielprodukt, Demo-Bestellung und Prüfung. Beleg erneut (Postgres 16, zwei Läufe fehlerfrei); die Warnung benennt genau den Fall aus dem Bericht.
+**Nicht gebaut:** Prüfblock nicht in eine eigene Datei ausgelagert (Kennzeichnung genügt; die Datei bleibt als Ganzes lauffähig).
+
 ## 2026-11-25 — fix(gamedev): hud-layout-editor: gespeicherte Lagen je Eintrag validieren
 **Was:** Audit 🟠 S-gd-2: `clean` prüfte für `hudOverrides` nur 'ist ein Objekt'. Ein unbekannter Anker (`"zz"`) ließ `ANCHORS[p.anchor]` in `place()` mit TypeError scheitern (läuft beim Start und bei jedem `uisettings`: HUD kaputt, solange der Eintrag im Speicher steht), Zahlen wurden nicht auf endlich/Bereich geprüft (NaN-Transform). Jetzt `cleanPlacement`/`cleanOverrides`: Anker muss in `ANCHORS` stehen, x/y endlich und höchstens ±500 %, scale endlich und auf `SCALE.min..max` geklemmt, hidden boolesch, nur bekannte HUD-Elemente; kaputte Lagen fallen weg, für sie gilt das Layout. Außerdem `layout` als String und `hudScale` als endliche Zahl (50 bis 200). `let ui = loadUi()` steht jetzt nach `ANCHORS`, `HUD_NAMES` und `SCALE` (sonst Zugriff vor der Initialisierung). Selbsttest um den kaputten Speicher erweitert. Beleg erneut in Node 22 mit Browser-Attrappen und Speicher `{anchor:'zz'…}`: alter Stand wirft in `place()` einen TypeError, neuer Stand platziert (hp bleibt `bl`, minimap.scale 2); die neuen Selbsttest-Behauptungen laufen dort ebenfalls.
 **Nicht gebaut:** Selbsttest im Browser (Playwright/Chromium) und tsc nicht wiederholt (nicht installiert); nur die Speicher- und Platzier-Logik ohne DOM geprüft.
