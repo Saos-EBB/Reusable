@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(backend): altcha-proof-of-work-einmalig: Aufgabe nie länger gültig als die Einmal-Sperre
+**Was:** Audit 🟡 S-be-7: `new_challenge(valid_for)` erlaubte eine längere Gültigkeit als die Cache-Sperre (TTL = `VALID_FOR`); danach war der Eintrag verfallen, die Lösung noch gültig und ließ sich erneut einlösen. Jetzt kappt `new_challenge` auf `min(valid_for, VALID_FOR)`, TTL und Gültigkeit stammen so aus derselben Konstante; kürzere Gültigkeit (Demo mit -1 s) bleibt möglich. Kommentar an `cache.add` angepasst. Beleg erneut: `py_compile` ohne Fehler (Django/altcha nicht installiert, Demo nicht gelaufen).
+**Nicht gebaut:** Demo nicht gelaufen (braucht Django und das altcha-Paket); Kappung nur per Syntaxprüfung und Lesen belegt.
+
 ## 2026-11-25 — docs(db): guthaben-ledger-idempotent: Idempotency-Key mit anderem Inhalt als Grenze nennen
 **Was:** Audit 🟡 S-db-24: SQL- und NestJS-Fassung erkennen einen wiederverwendeten Idempotency-Key mit anderem Betrag/User nicht (still 'schon gebucht'), die Django-Fassung wirft `IdempotencyConflict`; der Unterschied stand nirgends. Beide Köpfe nennen die Grenze jetzt und den Weg (bei Konflikt user_id, amount, type vergleichen). Beleg erneut: Schema plus Demo in Schema demo_ledger gegen Postgres 16 ohne Fehler; die NestJS-Datei besteht die Syntaxprüfung (`node --check`).
 **Nicht gebaut:** Vergleich bei Konflikt nicht nachgerüstet (nur Hinweis, wie im Befund als Alternative vorgesehen).
