@@ -7,6 +7,8 @@
  *               FOR UPDATE SKIP LOCKED) RETURNING. Gesperrte Zeilen werden übersprungen.
  *            2. Anzahl der zurückgegebenen Zeilen mit n vergleichen.
  *            3. Zu wenige: Fehler werfen, die ganze Transaktion rollt zurück (nichts bleibt halb vergeben).
+ *            Wiederholung derselben Bestellposition (Retry) gibt die schon vergebenen Keys zurück
+ *            (Advisory-Lock je order_item_id + Vorabprüfung), vergibt nie weitere.
  * Herkunft:  YourBrand: backend/src/modules/core/shop/shop-fulfillment.service.ts (assignKeys)
  * Braucht:   PostgreSQL ab 9.5 (geprüft mit 16), Node 22, npm-Paket pg 8 (+ @types/pg für tsc).
  * Starten:   npm i pg && createdb ref_demo && PGDATABASE=ref_demo node skip-locked-zuteilung.ts
@@ -36,6 +38,14 @@ async function inTransaction<T>(fn: (tx: PoolClient) => Promise<T>): Promise<T> 
 }
 
 async function assignKeys(tx: PoolClient, orderItemId: number, productId: number, quantity: number): Promise<string[]> {
+    // Idempotent pro Bestellposition: Ein Retry derselben Auslieferung (nach Timeout, doppelter Zustellung)
+    // liefert die schon vergebenen Keys zurück, statt weitere zu vergeben. Der Advisory-Lock (gilt bis
+    // Transaktionsende) serialisiert zwei gleichzeitige Versuche für dieselbe Position.
+    await tx.query('SELECT pg_advisory_xact_lock($1)', [orderItemId]);
+    const given = await tx.query<{ code: string }>(
+        `SELECT code FROM license_keys WHERE order_item_id = $1 AND revoked_at IS NULL`, [orderItemId]);
+    if (given.rows.length > 0) return given.rows.map((r) => r.code).sort();
+
     const { rows } = await tx.query<{ code: string }>(
         `UPDATE license_keys SET order_item_id = $1, assigned_at = now()
           WHERE id IN (SELECT id FROM license_keys
@@ -76,6 +86,10 @@ async function main(): Promise<void> {
         const all = batches.flat();
         assert.equal(all.length, 40);
         assert.equal(new Set(all).size, 40, 'kein Key zweimal vergeben');
+
+        // 1b) Retry derselben Position (Timeout, doppelte Zustellung): gleiche Keys, nichts Neues vergeben.
+        assert.deepEqual(await deliver(100, 1, 4), batches[0]);
+        assert.equal((await pool.query(`SELECT count(*)::int AS n FROM license_keys WHERE order_item_id = 100`)).rows[0].n, 4);
 
         // 2) Überspringen sichtbar machen: A hält zwei Keys in einer offenen Transaktion. B wartet NICHT
         //    auf A, sondern bekommt sofort die nächsten beiden.

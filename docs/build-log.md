@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(db): skip-locked-zuteilung: assignKeys je Bestellposition idempotent
+**Was:** Audit 🟡 S-db-23: Ein Retry derselben Auslieferung vergab weitere Keys an dieselbe Position (`assignKeys` prüfte `order_item_id` nicht). Jetzt `pg_advisory_xact_lock(order_item_id)` und Vorabprüfung der schon vergebenen (nicht widerrufenen) Keys; gibt es welche, kommen sie zurück. Demo-Fall 1b: zweiter `deliver(100, …)` liefert dieselben vier Keys, in der Tabelle bleiben vier für die Position. Kopf und .sql-Kniffe nennen es. Beleg erneut (Postgres 16, node 22): TS-Demo und SQL-Fassung 'alle Prüfungen bestanden'.
+**Nicht gebaut:** SQL-Fassung (PREPARE) nur um den Hinweis ergänzt, nicht um die Vorabprüfung; TS-Fassung prüft nur 'irgendein Key vorhanden', nicht die Menge (quantity bei Retry gleich vorausgesetzt).
+
 ## 2026-11-25 — fix(db): migrations-runner-sql-dateien: trap mit Einzelquotes, Nicht-Atomarität im Kopf
 **Was:** Audit 🟡 S-db-22: `trap "rm -rf '$dir'" EXIT` (shellcheck SC2064) bricht bei einem Verzeichnisnamen mit `'`; der Eintrag in schema_migrations läuft in einer zweiten Verbindung (Absturz dazwischen wiederholt die Datei), was nur für den Node-Runner dokumentiert war. Jetzt globale `DEMO_DIR` und `trap 'rm -rf "$DEMO_DIR"' EXIT`; Kopf nennt die Nicht-Atomarität. Beleg erneut: shellcheck (koalaman/shellcheck:stable) ohne Befund, Demo gegen Postgres 16 'alle Prüfungen bestanden'.
 **Nicht gebaut:** Eintragen nicht in dieselbe Transaktion gezogen (-1 und INSERT in einer Verbindung würde den Runner umbauen); nur dokumentiert.
