@@ -32,7 +32,7 @@
 
 ### indizes-abfragen
 
-- [Listen-Filter als reine Funktion bauen (WHERE, Parameter, ORDER BY)](db/indizes-abfragen/dynamischer-sql-filter-als-reine-funktion/) `sql ts` – buildProductFilter(query) liefert Bedingungen, Positionsparameter und eine Sortierung aus fester Tabelle; ohne Datenbank testbar.
+- [Listen-Filter als reine Funktion bauen (WHERE, Parameter, ORDER BY)](db/indizes-abfragen/dynamischer-sql-filter-als-reine-funktion/) `sql ts` – buildProductFilter(query) liefert Bedingungen, Positionsparameter und eine Sortierung aus fester Tabelle; ohne Datenbank testbar. Demo nur mit `SNIPPET_DEMO=1` bei direktem Aufruf, Datenbankteil im Schema `demo_filter`.
 - [Seitenweise Listen mit Keyset-Cursor (opak, base64url) statt OFFSET](db/indizes-abfragen/keyset-pagination-opaker-cursor/) `sql ts` – Listen liefern { data, nextCursor }; der Cursor ist ein base64url-Paar aus Sortierwert und ID, die nächste Seite fragt per Zeilenvergleich danach.
 - [Partielle Indizes, partielle Unique-Indizes und Trigram-Suche](db/indizes-abfragen/partielle-indizes-und-trigram-suche/) `sql` – Indizes auf die Zeilen begrenzen, die Abfragen wirklich treffen; partielles UNIQUE für Teil-Eindeutigkeit; GIN-Trigram-Index für ILIKE-Suche.
 - [Fallstrick: dataSource.query liefert bei UPDATE/DELETE … RETURNING [rows, rowCount]](db/indizes-abfragen/typeorm-raw-query-returning-form/) `ts` – TypeORMs Raw-Query gibt bei UPDATE/DELETE … RETURNING ein Tupel aus Zeilen und Anzahl zurück; der Helfer rowsOf normalisiert das.

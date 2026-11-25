@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(db): dynamischer-sql-filter: Datenbank-Demo nur mit SNIPPET_DEMO=1, eigenes Schema
+**Was:** Audit 🔴 S-db-4: Der Datenbankteil der Demo lief schon, sobald `PGDATABASE` gesetzt war (normale App-Umgebung), und machte `TRUNCATE products`; ein Import von `listProducts` leerte die echte Tabelle. Jetzt beide Demos in `demo()`, nur bei Direktaufruf mit `SNIPPET_DEMO=1`; die DB-Demo arbeitet im Schema `demo_filter` (am Ende `DROP SCHEMA`). Die reine Funktion bleibt ohne Nebenwirkung. Beleg erneut: Import mit `PGDATABASE` lässt `real` stehen, Demo mit und ohne DB grün.
+**Nicht gebaut:** —
+
 ## 2026-11-25 — fix(db): guthaben-ledger: Demo hinter Direktaufruf und SNIPPET_DEMO=1, eigenes Schema
 **Was:** Audit 🔴 S-db-3: Die Demo am Dateiende (`TRUNCATE user_coin_balance, coin_transactions`) lief beim Import von `CoinService`. Jetzt `demo()` nur bei Direktaufruf mit `SNIPPET_DEMO=1`, in einem eigenen Schema `demo_ledger` (search_path, am Ende `DROP SCHEMA`); die Klasse bleibt importierbar. Beleg erneut: Import lässt Konto `real` (500) stehen, Demo grün und echte Tabellen unberührt.
 **Nicht gebaut:** Python/SQL-Fassungen unverändert (keine Demo mit TRUNCATE beim Import).
