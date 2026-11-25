@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — docs(backend): refresh-token-rotation-cookie: Grenze ohne Gnadenfenster nennen
+**Was:** Audit 🟡 S-be-10: Wiederverwendungserkennung ohne Gnadenfenster; zwei fast gleichzeitige Refresh-Aufrufe (zwei Tabs, Strict-Mode-Doppelaufruf) sperren alle Sitzungen des Users. Der Kopf nennt die Grenze und zwei Abhilfen (Client bündelt Refresh, serverseitig 10 s Toleranz für das eben verbrauchte Token). Beleg erneut: Demo `node refresh-token-rotation-cookie.ts` grün.
+**Nicht gebaut:** Toleranz nicht eingebaut (Entscheidung des Projekts; Verhalten der Demo unverändert).
+
 ## 2026-11-25 — docs(backend): auth-default-login-und-csrf: Login-Drosselung unter Nicht enthalten
 **Was:** Audit 🟡 S-be-9: Die Login-Route (`auth=require_csrf`) hat keine Drosselung, das gezeigte Limit zählt nur Lese-Requests eingeloggter Konten; wer das Muster 1:1 übernimmt, hat ungebremstes Passwort-Durchprobieren. Der Kopf führt das jetzt unter 'Nicht enthalten' und verweist auf lastschutz-robustheit/rate-limit-mit-redis. Beleg erneut: `py_compile` ohne Fehler.
 **Nicht gebaut:** Keine Login-Drosselung eingebaut (eigenes Snippet); Demo nicht gelaufen (Django nicht installiert), nur Kopfkommentar geändert.

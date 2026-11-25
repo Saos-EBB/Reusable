@@ -24,6 +24,10 @@
  *   demselben Token bekamen sonst beide ein neues Paar.
  * - Wird ein schon widerrufenes Token noch einmal vorgelegt, werden alle Tokens des Users widerrufen:
  *   entweder wurde es gestohlen oder der Dieb war schneller. (Fehlte im Original.)
+ * Grenze: Es gibt kein Gnadenfenster. Zwei fast gleichzeitige Refresh-Aufrufe mit demselben Cookie (zwei Tabs,
+ * Doppelaufruf im React-Strict-Mode) lassen den zweiten wie eine Wiederverwendung aussehen und sperren ALLE
+ * Sitzungen des Users. Abhilfe: Refresh im Client bündeln (ein Aufruf zugleich) oder serverseitig dem eben
+ * verbrauchten Token eine kurze Toleranz geben (z. B. 10 s: gleiches Paar noch einmal herausgeben statt sperren).
  * - Widerrufene Zeilen NICHT löschen (weder beim Refresh noch im Aufräum-Job), solange sie nicht abgelaufen
  *   sind: nur an ihnen erkennt der Server die Wiederverwendung. Aufräumen: DELETE … WHERE expires_at < now().
  */
