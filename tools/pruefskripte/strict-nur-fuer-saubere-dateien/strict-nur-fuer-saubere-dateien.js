@@ -12,9 +12,12 @@
  *            4. Exit 1, wenn davon welche übrig sind.
  * Herkunft:  AoeGrinder: scripts/strict.mjs, tsconfig.strict.json
  * Braucht:   Node >= 18, typescript im Projekt (oder global). Geprüft mit tsc 6.0.
+ *            `--demo` braucht typescript GLOBAL (`npm i -g typescript`): das Beispielprojekt liegt im Temp-Ordner,
+ *            dort findet `npx --no-install tsc` kein projektlokales typescript.
  * Starten:   node strict-nur-fuer-saubere-dateien.js --demo           (Beispielprojekt im Temp-Ordner)
  *            node strict-nur-fuer-saubere-dateien.js <projektordner> [--all]
  * Geprüft:   ja, am 2026-11-16 mit `node strict-nur-fuer-saubere-dateien.js --demo` (Node 22, tsc 6.0.2).
+ *            Am 2026-11-25 ohne globales tsc: Demo bricht mit "tsc lief nicht" ab (erwartet); mit `npm i -g typescript`: Demo ok.
  *
  * tsconfig.strict.json:
  *     {

@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(tools): strict-nur-fuer-saubere-dateien: --demo braucht globales typescript im Kopf
+**Was:** Audit 🟡 S-to-3: `--demo` legt das Beispielprojekt im Temp-Ordner an; `npx --no-install tsc` findet dort kein projektlokales typescript, der Kopf versprach aber 'im Projekt (oder global)'. Jetzt nennt 'Braucht' ausdrücklich, dass `--demo` ein globales typescript braucht (`npm i -g typescript`), und 'Geprüft' hält beide Läufe fest. Beleg erneut (node:22-alpine, ohne Port): ohne globales tsc bricht die Demo mit 'tsc lief nicht' ab, nach `npm i -g typescript@5` 'Demo ok'.
+**Nicht gebaut:** Kein Auflösen von typescript aus dem aufrufenden Projekt gebaut (nur Doku); Fix ist reine Kopfzeile.
+
 ## 2026-11-25 — fix(tools): mandanten-console-lokal: HTML vor writeHead lesen, headersSent im Fehlerhandler
 **Was:** Audit 🟡 S-to-1: Fehlte die HTML-Datei, lief `writeHead(200)`, dann warf `readFileSync`, der Fehlerhandler rief `writeHead` erneut und ERR_HTTP_HEADERS_SENT beendete den Prozess. Jetzt wird die Datei vor `writeHead` gelesen, und der catch beendet bei `res.headersSent` nur die Antwort. Beleg erneut: Demo mit .html daneben gibt 'Demo ok'; nur die .ts kopiert, liefert `/` jetzt 500 (Demo scheitert an der Zusicherung) statt den Prozess mit ERR_HTTP_HEADERS_SENT zu beenden.
 **Nicht gebaut:** Kein eigener Demo-Fall für die fehlende HTML-Datei (die Demo liegt neben der Datei); nur per Kopie ohne .html belegt.
