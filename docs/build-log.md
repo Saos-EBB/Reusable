@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(devops): nginx-lb-ueberlast-fest: X-Upstream-Header standardmäßig aus
+**Was:** Audit 🟡 S-dv-11: `add_header X-Upstream $upstream_addr always` gab die interne Backend-Adresse an jeden Client. Jetzt auskommentiert mit Hinweis 'nur in Entwicklung/Lasttest einkommentieren'; der Vererbungs-Kommentar im location-Block angepasst. Beleg erneut: `nginx -t` (nginx:1.30.5-alpine, Datei als conf.d/default.conf) 'syntax is ok / test is successful'; ohne den Header liefert `curl -D-` keine interne Adresse mehr.
+**Nicht gebaut:** Kein Realtest mit Backends wiederholt; der Hinweis zu proxy_cache micro (Schlüssel ohne Cookie/Authorization) bleibt ein Hinweis, die Kopfzeile 'Geprüft: nein' ist veraltet und gehört nicht zu diesem Schritt.
+
 ## 2026-11-25 — fix(devops): prozessgruppe-starten-und-stoppen: Demo unabhängig von der Shell
 **Was:** Audit 🟡 S-dv-10: Die eigene Demo scheiterte (`1 !== 2`), wenn `/bin/sh` das letzte Kommando von `sh -c 'trap "" TERM; sleep 300'` per exec ersetzt (Fedora, wo sh = bash, und Alpine/busybox); das Snippet selbst (Gruppen-Kill) war nicht betroffen, nur die Zählannahme. Jetzt `…; sleep 300; :` für den sturen Enkel. Beleg erneut: vorher rot auf dem Fedora-Host, jetzt 'ok: Gruppe gestartet…' auf dem Host und in node:22-alpine.
 **Nicht gebaut:** —
