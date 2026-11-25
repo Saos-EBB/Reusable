@@ -4,7 +4,7 @@ HTML in lesbaren Text wandeln (Reihenfolge der Schritte zählt) (Python-Fassung)
 Wozu:      Aus gescraptem HTML wird schlichter Text mit etwas Struktur (Überschriften als "## ",
            Listenpunkte als "- "), z. B. als Eingabe für Regex-Filter oder ein LLM.
            Nur Regex, kein Parser: reicht für Fließtext, ist aber KEIN Sicherheits-Sanitizer.
-Ablauf:    1. <script>/<style> samt Inhalt entfernen.
+Ablauf:    1. HTML-Kommentare, dann <script>/<style> samt Inhalt entfernen (auch </script > und ein offenes <script>).
            2. Öffnende Struktur-Tags in Textmarker übersetzen (h1-h6, li, br/p/div/ul/ol).
            3. Alle übrigen Tags entfernen, auch am Stringende abgeschnittene ("</ul").
            4. Entities GENAU EINMAL dekodieren, und erst jetzt.
@@ -19,7 +19,10 @@ import re
 _FLAGS = re.IGNORECASE
 # \1 = derselbe Tagname wie beim Öffnen; [\s\S]*? nicht gierig, sonst verschwindet alles
 # zwischen dem ersten <script> und dem letzten </script>.
-SCRIPT_STYLE_RE = re.compile(r"<(script|style)[^>]*>[\s\S]*?</\1>", _FLAGS)
+# Endet bei </script> und </script > (Leerraum); ein nie geschlossenes <script> geht bis zum Ende (\Z).
+SCRIPT_STYLE_RE = re.compile(r"<(script|style)\b[^>]*>[\s\S]*?(?:</\1\s*>|\Z)", _FLAGS)
+# Kommentare zuerst (samt Inhalt, auch ein offener bis zum Ende): ANY_TAG_RE verlangt nach "<" einen Buchstaben.
+COMMENT_RE = re.compile(r"<!--[\s\S]*?(?:-->|\Z)")
 # (?:\s[^<>]*)? erlaubt Attribute, ohne dass <li> auch <link> trifft.
 HEADING_RE = re.compile(r"<h[1-6](?:\s[^<>]*)?\s*/?>", _FLAGS)
 LIST_ITEM_RE = re.compile(r"<li(?:\s[^<>]*)?\s*/?>", _FLAGS)
@@ -52,7 +55,7 @@ def decode_entities_once(text: str) -> str:
 
 
 def html_to_text(html: str) -> str:
-    text = SCRIPT_STYLE_RE.sub("", html)
+    text = SCRIPT_STYLE_RE.sub("", COMMENT_RE.sub("", html))
 
     # Nur öffnende Tags übersetzen; die schließenden fallen im nächsten Schritt weg.
     text = HEADING_RE.sub("\n\n## ", text)
@@ -76,6 +79,9 @@ if __name__ == "__main__":
         ('<h2>Titel</h2><ul><li>Erstens</li><li class="x">Zweitens</li></ul>', "## Titel\n\n- Erstens\n- Zweitens"),
         ("<div>Text<script>alert(1)</script><style>.x{color:red}</style><p>Mehr Text</p></div>", "Text\nMehr Text"),
         ("<ul><li>Punkt</li></ul", "- Punkt"),
+        ("<p>a</p><!-- versteckt: geheim -->b", "ab"),
+        ("a<!-- nie geschlossen <b>x</b>", "a"),
+        ("<script>x()</script >Text<script>unclosed()", "Text"),
         ("Spring &amp; Kotlin", "Spring & Kotlin"),
         ("Spring &amp;amp; Kotlin", "Spring &amp; Kotlin"),
         ("Tippe &lt;b&gt; f&uuml;r fett", "Tippe <b> f&uuml;r fett"),

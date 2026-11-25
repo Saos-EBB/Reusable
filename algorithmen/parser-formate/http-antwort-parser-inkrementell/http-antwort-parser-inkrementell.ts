@@ -9,7 +9,8 @@
  *            2. Statuszeile prüfen: "HTTP/x.y <dreistelliger Code>".
  *            3. Header zeilenweise lesen, Namen kleinschreiben, Content-Length,
  *               Transfer-Encoding und Connection merken.
- *            4. Body-Ende bestimmen: kein Body (1xx/204/304) -> fertig; chunked -> Chunks ablaufen;
+ *            4. Body-Ende bestimmen: 1xx außer 101 sind Zwischenantworten (100 Continue) -> überspringen und
+ *               die echte Antwort dahinter prüfen; 101/204/304 haben keinen Body -> fertig; chunked -> Chunks ablaufen;
  *               Content-Length -> Bytes zählen; sonst endet der Body erst mit dem Verbindungsende.
  * Herkunft:  loadtest: engine/cpp/src/worker.cpp (parse_response), dort C++
  * Braucht:   nichts (Node 22 führt .ts direkt aus)
@@ -23,6 +24,9 @@ type ParseResult =
 
 // Ohne Limit würde ein Server, der nie eine Leerzeile schickt, den Puffer endlos wachsen lassen.
 const MAX_HEADER_BYTES = 16 * 1024;
+// Auch der Body braucht eine Obergrenze: Content-Length und Chunk-Größen kommen vom Server. Ohne Limit bliebe ein
+// Chunk "ffffffff" ewig "incomplete" und der Puffer wüchse, bis der Speicher voll ist.
+const MAX_BODY_BYTES = 64 * 1024 * 1024;
 
 /**
  * @param input alles bisher Gelesene als "latin1"-String (socket.setEncoding("latin1") oder
@@ -50,9 +54,13 @@ function parseResponse(input: string, eof: boolean): ParseResult {
     const name = line.slice(0, colon).trim().toLowerCase();
     const value = line.slice(colon + 1).trim().toLowerCase();
     if (name === "content-length") {
-      // Number("") wäre 0 und parseInt("5x") wäre 5, deshalb vorher das Muster prüfen.
-      if (!/^\d+$/.test(value)) return { state: "broken" };
-      contentLength = Number(value);
+      // Number("") wäre 0 und parseInt("5x") wäre 5, deshalb vorher das Muster prüfen (höchstens 15 Stellen).
+      if (!/^\d{1,15}$/.test(value)) return { state: "broken" };
+      const length = Number(value);
+      // Zwei verschiedene Werte sind ein Angriff (Request/Response-Smuggling) oder ein Fehler: ablehnen.
+      if (contentLength !== undefined && contentLength !== length) return { state: "broken" };
+      if (length > MAX_BODY_BYTES) return { state: "broken" };
+      contentLength = length;
     } else if (name === "transfer-encoding") {
       chunked = value.includes("chunked");
     } else if (name === "connection") {
@@ -64,18 +72,24 @@ function parseResponse(input: string, eof: boolean): ParseResult {
   const body = headEnd + 4;
   // Diese Statuscodes haben nie einen Body, egal was Content-Length behauptet.
   // (Gilt auch für Antworten auf HEAD; das weiß aber nur der Aufrufer.)
-  if (status < 200 || status === 204 || status === 304) return { state: "complete", status, keepAlive };
+  if (status === 101 || status === 204 || status === 304) return { state: "complete", status, keepAlive };
+  // Andere 1xx (100 Continue, 103 Early Hints) sind nur Zwischenantworten: die eigentliche Antwort folgt
+  // dahinter. Als "complete" gemeldet, würde der Aufrufer sie bei keep-alive als neue Antwort lesen.
+  if (status < 200) return parseResponse(input.slice(body), eof);
 
   if (chunked) {
     // hat Vorrang vor Content-Length
     // <Größe hex>[;Erweiterung]\r\n<Daten>\r\n ... 0\r\n[Trailer-Zeilen]\r\n
     let pos = body;
+    let total = 0;
     for (;;) {
       const eol = input.indexOf("\r\n", pos);
       if (eol === -1) return { state: "incomplete", status, keepAlive };
       const sizeText = input.slice(pos, eol).split(";")[0]!.trim();
-      if (!/^[0-9a-f]+$/i.test(sizeText)) return { state: "broken" };
+      if (!/^[0-9a-f]{1,8}$/i.test(sizeText)) return { state: "broken" };
       const size = parseInt(sizeText, 16);
+      total += size;
+      if (size > MAX_BODY_BYTES || total > MAX_BODY_BYTES) return { state: "broken" };
       if (size === 0) {
         // Ab dem \r\n der 0-Zeile suchen, damit "0\r\n\r\n" (ohne Trailer) ebenfalls passt.
         const done = input.indexOf("\r\n\r\n", eol) !== -1;
@@ -136,6 +150,18 @@ const closing = parseResponse("HTTP/1.1 200 OK\r\nCONNECTION:  Close \r\nContent
 check("keepAlive" in closing && !closing.keepAlive, "Connection: close");
 const kept = parseResponse("HTTP/1.0 200 OK\r\nConnection: keep-alive\r\nContent-Length: 0\r\n\r\n", false);
 check("keepAlive" in kept && kept.keepAlive, "1.0 mit keep-alive");
+
+// 1xx ist nur eine Zwischenantwort: erst die Antwort dahinter entscheidet.
+check(state("HTTP/1.1 100 Continue\r\n\r\n") === "incomplete", "100 allein ist nicht fertig");
+const afterContinue = parseResponse("HTTP/1.1 100 Continue\r\n\r\nHTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nhi", false);
+check(afterContinue.state === "complete" && "status" in afterContinue && afterContinue.status === 200, "100, dann 200");
+check(state("HTTP/1.1 100 Continue\r\n\r\nHTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nh") === "incomplete", "100, dann 200 unvollständig");
+check(state("HTTP/1.1 101 Switching Protocols\r\n\r\n") === "complete", "101 endet HTTP");
+// Body-Grenzen und widersprüchliche Content-Length.
+check(state("HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\nffffffff\r\n") === "broken", "Chunk über dem Limit");
+check(state("HTTP/1.1 200 OK\r\nContent-Length: 99999999999\r\n\r\n") === "broken", "Content-Length über dem Limit");
+check(state("HTTP/1.1 200 OK\r\nContent-Length: 0\r\nContent-Length: 50\r\n\r\n") === "broken", "widersprüchliche Content-Length");
+check(state("HTTP/1.1 200 OK\r\nContent-Length: 2\r\nContent-Length: 2\r\n\r\nhi") === "complete", "gleiche Content-Length doppelt");
 
 check(state("SMTP ready\r\n\r\n") === "broken", "kein HTTP");
 check(state("HTTP/1.1 200 OK\r\nContent-Length: 5x\r\n\r\n") === "broken", "Länge keine Zahl");

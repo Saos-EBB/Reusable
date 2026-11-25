@@ -61,8 +61,16 @@ public static class LoadTestStats
     // Eine Zeile in festem Format: die Ausgaben aller Sprachfassungen lassen sich per diff vergleichen.
     // InvariantCulture: sonst schreibt .NET auf einem deutschen System "15,0" statt "15.0".
     public static string FormatSummary(Summary s) => string.Format(CultureInfo.InvariantCulture,
-        "n={0} ok={1} rejected={2} errors={3} error_rate={4:F1} avg={5} p50={6} p95={7} max={8}",
-        s.N, s.Ok, s.Rejected, s.Errors, s.ErrorRate * 100, s.Avg, s.P50, s.P95, s.Max);
+        "n={0} ok={1} rejected={2} errors={3} error_rate={4} avg={5} p50={6} p95={7} max={8}",
+        s.N, s.Ok, s.Rejected, s.Errors, PercentText(s.Errors, s.N), s.Avg, s.P50, s.P95, s.Max);
+
+    // Fehlerquote ganzzahlig in Promille, halb aufrunden (6,25 % -> 6.3), dann als Prozent mit einer Stelle:
+    // F1, %.1f und toFixed runden je Sprache verschieden (6.25 -> 6.3 oder 6.2), das macht die Zeilen unvergleichbar.
+    public static string PercentText(long errors, long n)
+    {
+        long tenths = n == 0 ? 0 : (2 * errors * 1000 + n) / (2 * n);
+        return $"{tenths / 10}.{tenths % 10}";
+    }
 }
 
 public static class Program
@@ -90,6 +98,7 @@ public static class Program
         Check(LoadTestStats.FormatSummary(LoadTestStats.Summarize(new List<Sample>()))
               == "n=0 ok=0 rejected=0 errors=0 error_rate=0.0 avg=0 p50=0 p95=0 max=0");
         Check(LoadTestStats.ClassifyStatus(302) == StatusClass.Error);
+        Check(LoadTestStats.PercentText(1, 16) == "6.3" && LoadTestStats.PercentText(2, 3) == "66.7"); // 6,25 % wie in allen Fassungen
         Check(LoadTestStats.Percentile(new long[] { 42 }, 95) == 42);
         Console.WriteLine("ok");
     }

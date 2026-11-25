@@ -12,10 +12,12 @@
  *            profile/profile.service.ts, notifications/notifications.service.ts; Begründung in
  *            backend/docs/architecture.md (Antworten von 2-3 MB blockierten den Event-Loop)
  * Braucht:   PostgreSQL 16, npm-Paket pg 8
- * Starten:   npm i pg && PGHOST=/var/run/postgresql PGDATABASE=ref_keyset node keyset-pagination-opaker-cursor.ts
+ * Starten:   npm i pg && SNIPPET_DEMO=1 PGHOST=/var/run/postgresql PGDATABASE=ref_keyset node keyset-pagination-opaker-cursor.ts
+ *            Die Demo läuft nur bei direktem Aufruf mit SNIPPET_DEMO=1 und im Schema demo_keyset; ein Import löscht nichts.
  * Geprüft:   ja, am 2026-11-15 mit node keyset-pagination-opaker-cursor.ts (PostgreSQL 16, pg 8) und tsc --noEmit --strict
  */
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 
 const PAGE_SIZE = 50;
@@ -85,47 +87,59 @@ export async function listMessages(
   return { data: page.map(({ id, body }) => ({ id, body })), nextCursor };
 }
 
-// ---- Demo ------------------------------------------------------------------------------------
-const pool = new pg.Pool(); // PGHOST/PGDATABASE/PGUSER aus der Umgebung
-try {
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS messages (
-      id uuid PRIMARY KEY DEFAULT gen_random_uuid(), room_id integer NOT NULL,
-      body text NOT NULL, created_at timestamptz NOT NULL DEFAULT now()
-    );
-    -- Filter + Sortierung + Cursor in einem Index
-    CREATE INDEX IF NOT EXISTS idx_messages_room_feed ON messages (room_id, created_at DESC, id DESC);
-    TRUNCATE messages;
-    -- 230 Nachrichten; je 10 mit identischem Zeitstempel, im Abstand von Mikrosekunden
-    INSERT INTO messages (room_id, body, created_at)
-    SELECT 1, 'msg ' || g, timestamptz '2026-01-01' + (g / 10) * interval '1 microsecond'
-    FROM generate_series(1, 230) g;
-  `);
+// Läuft nur bei direktem Aufruf UND SNIPPET_DEMO=1; ein Import der Funktionen passiert nichts.
+// Die Demo arbeitet in einem eigenen Schema demo_keyset (search_path), ihre TRUNCATE-Befehle treffen
+// also nie die Tabellen der echten Anwendung; am Ende wird das Schema wieder gelöscht.
+async function demo(): Promise<void> {
+  const admin = new pg.Pool();
+  await admin.query('CREATE SCHEMA IF NOT EXISTS demo_keyset');
+  const pool = new pg.Pool({ options: '-c search_path=demo_keyset' }); // PGHOST/PGDATABASE/PGUSER aus der Umgebung
+  try {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS messages (
+        id uuid PRIMARY KEY DEFAULT gen_random_uuid(), room_id integer NOT NULL,
+        body text NOT NULL, created_at timestamptz NOT NULL DEFAULT now()
+      );
+      -- Filter + Sortierung + Cursor in einem Index
+      CREATE INDEX IF NOT EXISTS idx_messages_room_feed ON messages (room_id, created_at DESC, id DESC);
+      TRUNCATE messages;
+      -- 230 Nachrichten; je 10 mit identischem Zeitstempel, im Abstand von Mikrosekunden
+      INSERT INTO messages (room_id, body, created_at)
+      SELECT 1, 'msg ' || g, timestamptz '2026-01-01' + (g / 10) * interval '1 microsecond'
+      FROM generate_series(1, 230) g;
+    `);
 
-  const seen = new Set<string>();
-  let cursor: string | undefined;
-  let pages = 0;
-  do {
-    const page = await listMessages(pool, 1, cursor);
-    for (const m of page.data) {
-      assert.ok(!seen.has(m.id), 'keine Zeile doppelt');
-      seen.add(m.id);
+    const seen = new Set<string>();
+    let cursor: string | undefined;
+    let pages = 0;
+    do {
+      const page = await listMessages(pool, 1, cursor);
+      for (const m of page.data) {
+        assert.ok(!seen.has(m.id), 'keine Zeile doppelt');
+        seen.add(m.id);
+      }
+      pages++;
+      // Während des Blätterns kommt Neues dazu: Keyset-Seiten verschieben sich dadurch nicht.
+      await pool.query(`INSERT INTO messages (room_id, body) VALUES (1, 'neu')`);
+      cursor = page.nextCursor ?? undefined;
+    } while (cursor);
+    assert.equal(seen.size, 230);
+    assert.equal(pages, 5); // 4 volle Seiten à 50 und eine mit 30
+
+    // Kaputte Cursor ergeben einen klaren Eingabefehler, keinen Datenbankfehler.
+    for (const bad of ['', 'kein-base64!', encodeCursor('gestern', 'x'), Buffer.from('[1,2]').toString('base64url')]) {
+      assert.throws(() => decodeCursor(bad), InvalidCursorError);
     }
-    pages++;
-    // Während des Blätterns kommt Neues dazu: Keyset-Seiten verschieben sich dadurch nicht.
-    await pool.query(`INSERT INTO messages (room_id, body) VALUES (1, 'neu')`);
-    cursor = page.nextCursor ?? undefined;
-  } while (cursor);
-  assert.equal(seen.size, 230);
-  assert.equal(pages, 5); // 4 volle Seiten à 50 und eine mit 30
-
-  // Kaputte Cursor ergeben einen klaren Eingabefehler, keinen Datenbankfehler.
-  for (const bad of ['', 'kein-base64!', encodeCursor('gestern', 'x'), Buffer.from('[1,2]').toString('base64url')]) {
-    assert.throws(() => decodeCursor(bad), InvalidCursorError);
+    const roundTrip = decodeCursor(encodeCursor('2026-01-01 00:00:00.000012+00', '00000000-0000-4000-8000-000000000001'));
+    assert.equal(roundTrip.t, '2026-01-01 00:00:00.000012+00');
+    console.log('ok');
+  } finally {
+    await pool.query('DROP SCHEMA demo_keyset CASCADE');
+    await pool.end();
+    await admin.end();
   }
-  const roundTrip = decodeCursor(encodeCursor('2026-01-01 00:00:00.000012+00', '00000000-0000-4000-8000-000000000001'));
-  assert.equal(roundTrip.t, '2026-01-01 00:00:00.000012+00');
-  console.log('ok');
-} finally {
-  await pool.end();
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url) && process.env.SNIPPET_DEMO === '1') {
+  await demo();
 }

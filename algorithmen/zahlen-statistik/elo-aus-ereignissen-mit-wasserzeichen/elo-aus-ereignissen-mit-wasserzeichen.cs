@@ -89,6 +89,8 @@ public class RatingJob
         lock (_gate)
         {
             var since = _watermark ?? now - _cfg.FirstWindow;
+            // Zeitpunkt nicht nach dem Wasserzeichen (Uhr-Sprung, Handaufruf mit älterer Zeit): nichts rechnen. Das Wasserzeichen darf nie zurückwandern, sonst würden schon gewertete Ereignisse im nächsten Lauf noch einmal zählen.
+            if (now <= since) return 0;
             // Links offen (>), rechts geschlossen (<=): ein Ereignis genau auf der Grenze gehört zu
             // genau einem Lauf. ToList(): das Fenster jetzt auswerten, nicht erst beim Durchlaufen.
             var window = Events.Where(ev => ev.At > since && ev.At <= now).ToList();
@@ -134,6 +136,7 @@ public static class Program
             .SequenceEqual(new[] { 1008, 1016, 1008, 992, 1012, 988 }));
         Check(job.Run(t0) == 0);                // leeres Fenster: nichts doppelt
         Check(job.Run(t0.AddMinutes(15)) == 1); // nur das neue Ereignis
+        Check(job.Run(t0.AddMinutes(5)) == 0);  // älterer Zeitpunkt: Wasserzeichen wandert nicht zurück
         Check(job.Ratings[3] == 1016);
 
         // Zehn Körbe gegen eine Wertung von 3: rechnerisch -80, die Wertung bleibt bei 0 stehen.

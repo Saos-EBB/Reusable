@@ -8,8 +8,9 @@
  *            strengeren Weg (Server erzwingt das Schema).
  * Ablauf:    1. System-Prompt um die JSON-Regel (+ Schema) ergänzen.
  *            2. Antwort holen, Code-Fences am Anfang/Ende entfernen.
- *            3. Beginnt der Rest mit { oder [ → fertig. Sonst vom ersten { bzw. [ bis zum
- *               LETZTEN passenden } bzw. ] ausschneiden.
+ *            3. Ein klammerbewusster Scanner (Tiefe, Strings) nimmt das ERSTE vollständige, parsebare
+ *               Objekt/Array; Text davor und danach (auch hinter dem Fence) fällt weg. Mit `expect`
+ *               ('object') wird nur nach dieser Klammer gesucht, damit "siehe [1]: {…}" das Objekt liefert.
  *            4. JSON.parse; bei Fehler mit einem Ausschnitt der Antwort werfen.
  *            5. Felder selbst prüfen: Das Schema im Prompt ist nur eine Bitte, keine Garantie.
  * Herkunft:  JobScout: llm/provider.ts (extrahiereJson, systemMitSchema)
@@ -23,16 +24,48 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
-export function extractJson(answer: string): string {
-  const withoutFence = answer.replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '');
-  const trimmed = withoutFence.trim();
-  if (trimmed.startsWith('{') || trimmed.startsWith('[')) return trimmed;
-  const start = trimmed.search(/[[{]/);
-  if (start === -1) return trimmed; // kein JSON drin: der Aufrufer bekommt den Parse-Fehler
-  const closing = trimmed[start] === '{' ? '}' : ']';
-  // lastIndexOf, nicht das erste Vorkommen: verschachtelte Objekte enden mit derselben Klammer.
-  const end = trimmed.lastIndexOf(closing);
-  return end <= start ? trimmed : trimmed.slice(start, end + 1);
+/** Index der passenden schließenden Klammer ab `start` (Tiefe und Strings beachtet), sonst -1. */
+function matchingEnd(text: string, start: number): number {
+  const stack: string[] = [];
+  let inString = false;
+  for (let i = start; i < text.length; i++) {
+    const c = text[i];
+    if (inString) {
+      if (c === '\\') i++; // maskiertes Zeichen überspringen
+      else if (c === '"') inString = false;
+    } else if (c === '"') inString = true;
+    else if (c === '{') stack.push('}');
+    else if (c === '[') stack.push(']');
+    else if (c === '}' || c === ']') {
+      if (stack.pop() !== c) return -1;
+      if (stack.length === 0) return i;
+    }
+  }
+  return -1; // nicht geschlossen (abgeschnittene Antwort)
+}
+
+/**
+ * Das ERSTE vollständige, parsebare JSON-Objekt/-Array der Antwort. Klammerbewusst (Tiefe, Strings),
+ * statt vom ersten { bis zum letzten } zu schneiden: Text NACH dem JSON ("Hoffe, das hilft!"), eine
+ * Erklärung hinter dem Fence und zwei Objekte hintereinander verschlucken das Ergebnis nicht mehr.
+ * `expect` legt fest, was gesucht wird; ohne Angabe zählt auch ein Array. Steht Prosa wie "siehe [1]:"
+ * vor dem Objekt, ist ohne `expect` das Array der erste Treffer: wer ein Objekt erwartet, sagt es an.
+ */
+export function extractJson(answer: string, expect?: 'object' | 'array'): string {
+  const fenced = answer.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const text = (fenced && /[[{]/.test(fenced[1]) ? fenced[1] : answer).trim();
+  const opener = expect === 'object' ? /\{/g : expect === 'array' ? /\[/g : /[[{]/g;
+  let tries = 0;
+  for (let m = opener.exec(text); m && tries < 50; m = opener.exec(text), tries++) {
+    const end = matchingEnd(text, m.index);
+    if (end === -1) continue;
+    const candidate = text.slice(m.index, end + 1);
+    try {
+      JSON.parse(candidate);
+      return candidate;
+    } catch { /* kein JSON (z. B. "[siehe unten]"): nächste Klammer probieren */ }
+  }
+  return text; // kein JSON drin: der Aufrufer bekommt den Parse-Fehler
 }
 
 // Ersatz für Anbieter ohne JSON-Modus. Schwächer als ein erzwungenes Schema, deshalb nur Ersatz.
@@ -43,8 +76,8 @@ export function systemWithSchema(system: string, jsonSchema?: Record<string, unk
   return `${system}\n\n${rule}`;
 }
 
-export function parseModelJson(answer: string): unknown {
-  const json = extractJson(answer);
+export function parseModelJson(answer: string, expect?: 'object' | 'array'): unknown {
+  const json = extractJson(answer, expect);
   try {
     return JSON.parse(json);
   } catch {
@@ -89,7 +122,7 @@ export async function judge(host: string, text: string): Promise<Judgment> {
   });
   if (!res.ok) throw new Error(`/v1/chat/completions ${res.status}`);
   const data = await res.json() as { choices?: { message?: { content?: string | null } }[] };
-  return toJudgment(parseModelJson(data.choices?.[0]?.message?.content ?? ''));
+  return toJudgment(parseModelJson(data.choices?.[0]?.message?.content ?? '', 'object'));
 }
 
 // ---- Demo -------------------------------------------------------------------------------
@@ -116,6 +149,14 @@ async function demo(): Promise<void> {
   assert.equal(extractJson('Liste: [1,2,3] fertig'), '[1,2,3]');
   assert.equal(extractJson('gar kein json'), 'gar kein json');
   assert.equal(extractJson('} verdreht {'), '} verdreht {');
+  // Text NACH dem JSON, Erklärung hinter dem Fence, zwei Objekte, Prosa mit [1], Klammern in Strings.
+  assert.equal(extractJson('{"a":1}\nHoffe, das hilft!'), '{"a":1}');
+  assert.equal(extractJson('```json\n{"a":1}\n```\nErklärung: das Feld a ist 1.'), '{"a":1}');
+  assert.equal(extractJson('{"a":1} und {"b":2}'), '{"a":1}');
+  assert.equal(extractJson('Siehe [1]: {"a":1}', 'object'), '{"a":1}');
+  assert.equal(extractJson('{"a":"} ] [ {","b":[1,{"c":"\\"}"}]} Ende'), '{"a":"} ] [ {","b":[1,{"c":"\\"}"}]}');
+  assert.equal(extractJson('Antwort: [siehe unten] {"a":1}'), '{"a":1}');
+  assert.equal(extractJson('{"a":1, abgeschnitten'), '{"a":1, abgeschnitten');
 
   const mock = await startMock([
     'Hier ist mein Urteil:\n```json\n{"verdict":"fits","reason":"Stack passt"}\n```',

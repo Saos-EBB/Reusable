@@ -78,6 +78,8 @@ class RatingJob {
   // Ein Lauf; gibt zurück, wie viele Wertungen sich geändert haben.
   run(now: number): number {
     const since = this.watermark ?? now - this.cfg.firstWindowMs;
+    // Zeitpunkt nicht nach dem Wasserzeichen (Uhr-Sprung, Handaufruf mit älterer Zeit): nichts rechnen. Das Wasserzeichen darf nie zurückwandern, sonst würden schon gewertete Ereignisse im nächsten Lauf noch einmal zählen.
+    if (now <= since) return 0;
     // Links offen (>), rechts geschlossen (<=): ein Ereignis genau auf der Grenze gehört zu genau
     // einem Lauf. "now" wird einmal festgehalten und nicht während des Laufs neu gelesen.
     const window = this.events.filter((ev) => ev.at > since && ev.at <= now);
@@ -126,6 +128,7 @@ check(job.run(t0) === 6, 'erster Lauf ändert sechs Wertungen');
 check([1, 2, 3, 4, 5, 6].map((id) => job.ratings.get(id)).join() === '1008,1016,1008,992,1012,988', 'Wertungen nach Lauf 1');
 check(job.run(t0) === 0, 'leeres Fenster: nichts doppelt');
 check(job.run(t0 + 15 * MIN) === 1, 'zweites Fenster enthält nur das neue Ereignis');
+check(job.run(t0 + 5 * MIN) === 0, 'älterer Zeitpunkt: Wasserzeichen wandert nicht zurück');
 check(job.ratings.get(3) === 1016, 'Grenz-Ereignis nicht doppelt gezählt');
 
 // Zehn Körbe gegen eine Wertung von 3: rechnerisch -80, die Wertung bleibt bei 0 stehen.

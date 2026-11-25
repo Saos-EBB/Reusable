@@ -9,7 +9,8 @@ Ablauf:    1. Header-Ende (Leerzeile) suchen; fehlt es, ist die Antwort unvollst
            2. Statuszeile prüfen: "HTTP/x.y <dreistelliger Code>".
            3. Header zeilenweise lesen, Namen kleinschreiben, Content-Length,
               Transfer-Encoding und Connection merken.
-           4. Body-Ende bestimmen: kein Body (1xx/204/304) -> fertig; chunked -> Chunks ablaufen;
+           4. Body-Ende bestimmen: 1xx außer 101 sind Zwischenantworten (100 Continue) -> überspringen und
+              die echte Antwort dahinter prüfen; 101/204/304 haben keinen Body -> fertig; chunked -> Chunks ablaufen;
               Content-Length -> Bytes zählen; sonst endet der Body erst mit dem Verbindungsende.
 Herkunft:  loadtest: engine/cpp/src/worker.cpp (parse_response), dort C++
 Braucht:   nichts (Python 3.13, nur Standardbibliothek)
@@ -22,6 +23,8 @@ from typing import Literal
 
 # Ohne Limit würde ein Server, der nie eine Leerzeile schickt, den Puffer endlos wachsen lassen.
 MAX_HEADER_BYTES = 16 * 1024
+# Auch der Body braucht eine Obergrenze: Content-Length und Chunk-Größen kommen vom Server.
+MAX_BODY_BYTES = 64 * 1024 * 1024
 
 STATUS_LINE = re.compile(rb"HTTP/(\d\.\d) (\d{3})( |$)")
 
@@ -57,9 +60,13 @@ def parse_response(data: bytes, eof: bool) -> ParseResult:
         # Header-Namen sind unabhängig von Groß-/Kleinschreibung.
         name, value = name.strip().lower(), value.strip().lower()
         if name == b"content-length":
-            if not value.isdigit():  # int() würde auch "+5" oder " 5 " annehmen
+            if not value.isdigit() or len(value) > 15:  # int() würde auch "+5" oder " 5 " annehmen
                 return ParseResult("broken")
-            content_length = int(value)
+            length = int(value)
+            # Zwei verschiedene Werte sind ein Angriff (Smuggling) oder ein Fehler: ablehnen.
+            if (content_length is not None and content_length != length) or length > MAX_BODY_BYTES:
+                return ParseResult("broken")
+            content_length = length
         elif name == b"transfer-encoding":
             chunked = b"chunked" in value
         elif name == b"connection":
@@ -71,20 +78,27 @@ def parse_response(data: bytes, eof: bool) -> ParseResult:
     body = head_end + 4
     # Diese Statuscodes haben nie einen Body, egal was Content-Length behauptet.
     # (Gilt auch für Antworten auf HEAD; das weiß aber nur der Aufrufer.)
-    if status < 200 or status in (204, 304):
+    if status in (101, 204, 304):
         return ParseResult("complete", status, keep_alive)
+    # Andere 1xx (100 Continue, 103 Early Hints) sind nur Zwischenantworten: die echte Antwort folgt dahinter.
+    if status < 200:
+        return parse_response(data[body:], eof)
 
     if chunked:  # hat Vorrang vor Content-Length
         # <Größe hex>[;Erweiterung]\r\n<Daten>\r\n ... 0\r\n[Trailer-Zeilen]\r\n
         pos = body
+        total = 0
         while True:
             eol = data.find(b"\r\n", pos)
             if eol == -1:
                 return ParseResult("incomplete", status, keep_alive)
             size_text = data[pos:eol].split(b";")[0].strip()
-            if not re.fullmatch(rb"[0-9a-fA-F]+", size_text):
+            if not re.fullmatch(rb"[0-9a-fA-F]{1,8}", size_text):
                 return ParseResult("broken")
             size = int(size_text, 16)
+            total += size
+            if size > MAX_BODY_BYTES or total > MAX_BODY_BYTES:
+                return ParseResult("broken")
             if size == 0:
                 # Ab dem \r\n der 0-Zeile suchen, damit "0\r\n\r\n" (ohne Trailer) ebenfalls passt.
                 done = data.find(b"\r\n\r\n", eol) != -1
@@ -134,6 +148,18 @@ if __name__ == "__main__":
 
     assert not parse_response(b"HTTP/1.1 200 OK\r\nCONNECTION:  Close \r\nContent-Length: 0\r\n\r\n", False).keep_alive
     assert parse_response(b"HTTP/1.0 200 OK\r\nConnection: keep-alive\r\nContent-Length: 0\r\n\r\n", False).keep_alive
+
+    # 1xx ist nur eine Zwischenantwort: erst die Antwort dahinter entscheidet.
+    assert parse_response(b"HTTP/1.1 100 Continue\r\n\r\n", False).state == "incomplete"
+    after = parse_response(b"HTTP/1.1 100 Continue\r\n\r\nHTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nhi", False)
+    assert after == ParseResult("complete", 200, True)
+    assert parse_response(b"HTTP/1.1 100 Continue\r\n\r\nHTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nh", False).state == "incomplete"
+    assert parse_response(b"HTTP/1.1 101 Switching Protocols\r\n\r\n", False).state == "complete"
+    # Body-Grenzen und widersprüchliche Content-Length.
+    assert parse_response(b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\nffffffff\r\n", False).state == "broken"
+    assert parse_response(b"HTTP/1.1 200 OK\r\nContent-Length: 99999999999\r\n\r\n", False).state == "broken"
+    assert parse_response(b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\nContent-Length: 50\r\n\r\n", False).state == "broken"
+    assert parse_response(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nContent-Length: 2\r\n\r\nhi", False).state == "complete"
 
     assert parse_response(b"SMTP ready\r\n\r\n", False).state == "broken"
     assert parse_response(b"HTTP/1.1 200 OK\r\nContent-Length: 5x\r\n\r\n", False).state == "broken"

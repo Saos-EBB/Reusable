@@ -98,6 +98,10 @@ def update_ratings(db: sqlite3.Connection, now: datetime, cfg: Config = Config()
         db.execute("INSERT OR IGNORE INTO job_watermarks (name) VALUES (?)", (WATERMARK,))
         (last_ok,) = db.execute("SELECT last_ok_at FROM job_watermarks WHERE name = ?", (WATERMARK,)).fetchone()
         since = last_ok if last_ok is not None else (now - cfg.first_window).timestamp()
+        # Zeitpunkt nicht nach dem Wasserzeichen (Uhr-Sprung, Handaufruf mit älterer Zeit): nichts rechnen. Das Wasserzeichen darf nie zurückwandern, sonst würden schon gewertete Ereignisse im nächsten Lauf noch einmal zählen.
+        if until <= since:
+            db.execute("ROLLBACK")
+            return 0
 
         events = _events(db, since, until)
         raw = compute_deltas(events, _ratings(db, events), cfg)
@@ -175,6 +179,7 @@ if __name__ == "__main__":
     assert update_ratings(db, at(15)) == 6
     assert ratings() == [1008, 1016, 1008, 992, 1012, 988], ratings()
     assert update_ratings(db, at(15)) == 0                 # leeres Fenster: nichts doppelt
+    assert update_ratings(db, at(5)) == 0                  # älterer Zeitpunkt: Wasserzeichen wandert nicht zurück
     assert update_ratings(db, at(30)) == 1                 # nur das Ereignis von 12:20
     assert ratings()[2] == 1016
 

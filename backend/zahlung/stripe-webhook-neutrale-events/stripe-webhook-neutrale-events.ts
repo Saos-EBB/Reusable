@@ -6,7 +6,7 @@
  *            `refunded`, `dispute_opened`, `dispute_closed`). Fachmodule (Shop, Abo, …) melden sich für ihre
  *            Art (`metadata.kind`) an und sehen nie ein Stripe-Objekt. Anbieterwechsel oder Testattrappe
  *            betreffen dann nur diese eine Datei.
- * Ablauf:    1. Body ROH (als Bytes) lesen und die Signatur darüber prüfen. Falsch -> 400. Passt `livemode`
+ * Ablauf:    1. Body ROH (als Bytes) lesen und die Signatur darüber prüfen. Falsch -> 400. Body über 1 MB -> 413 (vor der Prüfung), andere Methode als POST -> 405. Passt `livemode`
  *               des Events nicht zum Schlüssel (Testevent an Live-Shop oder umgekehrt) -> ebenfalls 400.
  *            2. `toPaymentEvent(lookups, event)`: reine Übersetzung. Was fehlt (Metadaten an Charges und
  *               Disputes), über ein schmales `StripeLookups`-Interface nachschlagen. Unbekannter Typ -> null.
@@ -185,12 +185,28 @@ export function sign(rawBody: string, secret: string, t = Math.floor(Date.now() 
 /** Aus dem API-Schlüssel ableiten, nicht aus einer eigenen Variable: dann können sie nicht auseinanderlaufen. */
 export const isLiveKey = (apiKey: string) => apiKey.startsWith("sk_live_") || apiKey.startsWith("rk_live_");
 
+/** Stripe-Events sind wenige KB groß; 1 MB ist großzügig und begrenzt den Speicher vor der Signaturprüfung. */
+export const MAX_BODY_BYTES = 1024 * 1024;
+
 export function webhookServer(secret: string, lookups: StripeLookups, bus: PaymentEventBus, livemode: boolean) {
   return createServer(async (req, res) => {
     const reply = (status: number, body: object) => res.writeHead(status, { "content-type": "application/json" }).end(JSON.stringify(body));
-    // Roh einsammeln, nichts parsen, bevor die Signatur stimmt.
+    if (req.method !== "POST") return reply(405, { message: "Nur POST" });
+    // Roh einsammeln, nichts parsen, bevor die Signatur stimmt. Die Signatur lässt sich erst über den
+    // ganzen Body prüfen, also VORHER begrenzen: sonst kann jeder Unbekannte beliebig viel Speicher belegen.
+    const declared = Number(req.headers["content-length"] ?? 0);
+    const tooBig = () => {
+      res.once("finish", () => req.destroy()); // Rest des Bodys nicht weiter lesen
+      return res.writeHead(413, { "content-type": "application/json", connection: "close" }).end(JSON.stringify({ message: "Webhook-Fehler: Body zu groß" }));
+    };
+    if (declared > MAX_BODY_BYTES) return tooBig();
     const chunks: Buffer[] = [];
-    for await (const chunk of req) chunks.push(chunk as Buffer);
+    let size = 0;
+    for await (const chunk of req) {
+      size += (chunk as Buffer).length;
+      if (size > MAX_BODY_BYTES) return tooBig(); // auch bei chunked-Body ohne Content-Length
+      chunks.push(chunk as Buffer);
+    }
     const rawBody = Buffer.concat(chunks);
     if (!verifySignature(rawBody, req.headers["stripe-signature"] as string | undefined, secret)) {
       return reply(400, { message: "Webhook-Fehler: Signatur ungültig" });
@@ -271,6 +287,15 @@ async function demo(): Promise<void> {
     const res = await fetch(`http://127.0.0.1:${addr.port}/payment/webhook`, { method: "POST", body: raw, headers: { "stripe-signature": sig } });
     return { status: res.status, body: (await res.json()) as Record<string, unknown> };
   };
+  // Zu großer Body: 413, bevor irgendetwas geprüft wird (mit Content-Length und als chunked-Strom).
+  const big = await fetch(`http://127.0.0.1:${addr.port}/payment/webhook`, { method: "POST", body: "x".repeat(MAX_BODY_BYTES + 1) });
+  assert.equal(big.status, 413);
+  const streamed = await fetch(`http://127.0.0.1:${addr.port}/payment/webhook`, {
+    method: "POST", duplex: "half", headers: { "stripe-signature": "t=1,v1=00" },
+    body: new ReadableStream({ start(c) { for (let i = 0; i < 20; i++) c.enqueue(new Uint8Array(100_000)); c.close(); } }),
+  } as RequestInit).catch(() => null);
+  assert.ok(streamed === null || streamed.status === 413, "chunked: 413 oder Verbindung beendet");
+  assert.equal((await fetch(`http://127.0.0.1:${addr.port}/payment/webhook`)).status, 405, "GET abgelehnt");
   const quiet = console.error;
   console.error = () => {};
   try {

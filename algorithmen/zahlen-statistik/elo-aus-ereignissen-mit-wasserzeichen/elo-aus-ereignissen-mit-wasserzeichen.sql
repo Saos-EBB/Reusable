@@ -71,6 +71,11 @@ BEGIN
     WHERE name = 'rating'
     FOR UPDATE;
 
+    -- Zeitpunkt nicht nach dem Wasserzeichen (Uhr-Sprung, Handaufruf mit älterer Zeit): nichts rechnen. Das Wasserzeichen darf nie zurückwandern, sonst würden schon gewertete Ereignisse im nächsten Lauf noch einmal zählen.
+    IF p_now <= v_since THEN
+        RETURN 0;
+    END IF;
+
     -- Ein einziges Statement: alle Zeilen sehen die Wertungen zu Beginn. Die Reihenfolge der Ereignisse
     -- im Fenster spielt deshalb keine Rolle (anders als beim klassischen Elo Spiel für Spiel).
     WITH scored AS (
@@ -151,6 +156,9 @@ BEGIN
 
     -- Zweiter Lauf zum selben Zeitpunkt: leeres Fenster, nichts wird doppelt gezählt.
     ASSERT run_rating_update('2026-01-01 12:15+00') = 0;
+    -- Älterer Zeitpunkt (Handaufruf, Uhr-Sprung): nichts rechnen, Wasserzeichen bleibt bei 12:15.
+    ASSERT run_rating_update('2026-01-01 12:03+00') = 0;
+    ASSERT (SELECT last_ok_at FROM job_watermarks WHERE name = 'rating') = '2026-01-01 12:15+00';
 
     -- Dritter Lauf: nur das Ereignis von 12:20, das Grenz-Ereignis von 12:15 nicht noch einmal.
     ASSERT run_rating_update('2026-01-01 12:30+00') = 1;

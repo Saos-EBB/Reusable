@@ -9,8 +9,8 @@
  *            2. Beim Öffnen: warmup() schickt System-Prompt + Tools mit maxTokens 1.
  *            3. send(): Turn laufen lassen, neue Nachrichten an den Verlauf hängen, Vorschläge
  *               (ändernde Tool-Aufrufe) in eine Map legen, Dubletten unterdrücken.
- *            4. confirm(): Vorschlag ausführen oder verwerfen und das Ergebnis als Notiz in den
- *               Verlauf schreiben.
+ *            4. confirm(): Vorschlag ausführen oder verwerfen; das Ergebnis ersetzt den Platzhalter des
+ *               Tool-Aufrufs (Daten, nicht Nutzer-Rolle), als user-Notiz bleibt nur ein fester Statussatz.
  *            5. Alles per appendFile in eine Markdown-Datei pro Sitzung protokollieren.
  *            6. HTTP-Schicht: ein Turn zur Zeit (sonst 409), Warmup antwortet 202 und läuft
  *               im Hintergrund.
@@ -38,7 +38,7 @@ type ChatFn = (req: { messages: Message[]; tools: ToolSpec[]; maxTokens?: number
 // In diesem Beispiel sind alle Tools ändernd: Jeder Aufruf wird zum Vorschlag. Die volle
 // Schleife mit Lese-Tools steht in llm/agenten-tools/tool-calling-agent-loop-mit-bestaetigung.
 interface ChangeTool { spec: ToolSpec; describe(args: Record<string, unknown>): string; run(args: Record<string, unknown>): Promise<string> }
-interface Pending { id: string; tool: string; args: Record<string, unknown>; summary: string }
+interface Pending { id: string; callId: string; tool: string; args: Record<string, unknown>; summary: string }
 
 // ---- System-Prompt ----------------------------------------------------------------------
 
@@ -102,7 +102,7 @@ export function createChatSession(opts: {
         const tool = tools.find(t => t.spec.name === call.name);
         const args = JSON.parse(call.arguments || '{}') as Record<string, unknown>;
         const summary = tool ? tool.describe(args) : `Unbekanntes Tool ${call.name}`;
-        if (tool) proposals.push({ id: `p${++counter}`, tool: call.name, args, summary });
+        if (tool) proposals.push({ id: `p${++counter}`, callId: call.id, tool: call.name, args, summary });
         added.push({ role: 'tool', toolCallId: call.id, content: JSON.stringify({ status: 'noch NICHT ausgeführt, wartet auf Bestätigung', vorschlag: summary }) });
       }
       reply = (await chat({ messages: [{ role: 'system', content: system() }, ...history, ...added], tools: specs })).text;
@@ -134,9 +134,18 @@ export function createChatSession(opts: {
         result = { ok: false, detail: err instanceof Error ? err.message : String(err) };
       }
     }
-    // Als Notiz in den Verlauf, sonst weiß das Modell in der nächsten Runde nicht, ob sein
-    // Vorschlag ausgeführt, abgelehnt oder gescheitert ist.
-    const note = yes ? `[Bestätigt: ${p.summary} → ${result.ok ? 'erledigt' : 'Fehler'}: ${result.detail}]` : `[Abgelehnt: ${p.summary}]`;
+    // In den Verlauf, sonst weiß das Modell in der nächsten Runde nicht, ob sein Vorschlag ausgeführt, abgelehnt
+    // oder gescheitert ist. Das Ergebnis (bei echten Tools fremder, nicht vertrauenswürdiger Text) gehört als
+    // Tool-Ergebnis an den ursprünglichen Aufruf: dort ist es Daten, keine Nutzer-Anweisung. Der Platzhalter
+    // von send() wird ersetzt (der Cache gilt ab dieser Stelle neu, davor bleibt er). Als user-Notiz steht nur
+    // ein fester Satz mit Status, ohne `detail`.
+    const placeholder = history.find(m => m.role === 'tool' && m.toolCallId === p.callId);
+    if (placeholder) {
+      placeholder.content = JSON.stringify(yes
+        ? { status: result.ok ? 'ausgeführt' : 'Fehler', vorschlag: p.summary, ergebnis: result.detail.slice(0, 500) }
+        : { status: 'vom Nutzer abgelehnt', vorschlag: p.summary });
+    }
+    const note = yes ? `[Bestätigt: ${p.summary} → ${result.ok ? 'erledigt' : 'Fehler'}]` : `[Abgelehnt: ${p.summary}]`;
     history.push({ role: 'user', content: note });
     await log(`${note}\n\n`);
     return result;
@@ -273,7 +282,10 @@ async function demo(): Promise<void> {
     assert.equal((await session.confirm(first.pending[0].id, true)).ok, false, 'zweite Bestätigung läuft ins Leere');
     await session.send('Hat es geklappt?');
     const last = mock.bodies.at(-1)!.messages;
-    assert.ok(last.some(m => m.role === 'user' && m.content === '[Bestätigt: Projekt umbenennen in „Alpha“ → erledigt: umbenannt]'));
+    assert.ok(last.some(m => m.role === 'user' && m.content === '[Bestätigt: Projekt umbenennen in „Alpha“ → erledigt]'));
+    // Das Ergebnis steht nur im Tool-Ergebnis zum ursprünglichen Aufruf, nie in einer user-Nachricht.
+    assert.ok(last.some(m => m.role === 'tool' && m.tool_call_id === 'c1' && m.content.includes('"ergebnis":"umbenannt"')));
+    assert.ok(!last.some(m => m.role === 'user' && m.content.includes('umbenannt]')));
 
     const protocol = await readFile(session.file, 'utf8');
     assert.match(protocol, /## Du\n\nNenn es Alpha[\s\S]*- wartet: Projekt umbenennen[\s\S]*\[Bestätigt:/);

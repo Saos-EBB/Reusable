@@ -19,6 +19,7 @@ import { Pool, type PoolClient } from 'pg';
 const pool = new Pool({ max: 10 });   // Verbindung über PG*-Umgebungsvariablen
 
 class OutOfStock extends Error {}
+class AlreadyApproved extends Error {}
 
 async function inTransaction<T>(fn: (tx: PoolClient) => Promise<T>): Promise<T> {
     const tx = await pool.connect();
@@ -83,7 +84,10 @@ async function approve(orderId: number): Promise<void> {
     await checkAvailability(orderId);
     // ... hier würde die Zahlung abgebucht. Ab jetzt darf nichts mehr scheitern.
     await inTransaction(async (tx) => {
-        await tx.query(`UPDATE orders SET status = 'approved' WHERE id = $1`, [orderId]);
+        // Statusübergang nur aus 'held': ein zweiter Aufruf (Doppelklick, erneuter Webhook) findet 0 Zeilen
+        // und bricht VOR dem Abzug ab; die Transaktion rollt zurück, der Bestand wird nicht zweimal gekürzt.
+        const moved = await tx.query(`UPDATE orders SET status = 'approved' WHERE id = $1 AND status = 'held' RETURNING id`, [orderId]);
+        if (moved.rowCount === 0) throw new AlreadyApproved(`Bestellung ${orderId} ist nicht (mehr) in Wartestellung`);
         await takeStock(tx, orderId);
     });
 }
@@ -97,13 +101,13 @@ async function main(): Promise<void> {
         CREATE TABLE order_items (order_id int NOT NULL REFERENCES orders(id), product_id int NOT NULL REFERENCES products(id), quantity int NOT NULL);
         CREATE TABLE order_events (id bigserial PRIMARY KEY, order_id int NOT NULL, type text NOT NULL, data jsonb NOT NULL);
         INSERT INTO products VALUES (1, 'Mütze', 50), (2, 'Schal', 1), (3, 'Decke auf Bestellung', NULL);
-        INSERT INTO orders SELECT g FROM generate_series(1, 22) g;
+        INSERT INTO orders SELECT g FROM generate_series(1, 23) g;
         -- Bestellungen 1-20: je 2 + 1 Mützen (zwei Positionen) und eine Decke
         INSERT INTO order_items SELECT g, 1, 2 FROM generate_series(1, 20) g;
         INSERT INTO order_items SELECT g, 1, 1 FROM generate_series(1, 20) g;
         INSERT INTO order_items SELECT g, 3, 5 FROM generate_series(1, 20) g;
         -- Bestellungen 21 und 22 wollen beide den einen Schal
-        INSERT INTO order_items VALUES (21, 2, 1), (22, 2, 1);`);
+        INSERT INTO order_items VALUES (21, 2, 1), (22, 2, 1), (23, 1, 1);`);
     try {
         // 16 Annahmen gleichzeitig: 16 x 3 = 48 Mützen. Ohne Sperre gingen Abzüge verloren.
         await Promise.all(Array.from({ length: 16 }, (_, i) => approve(i + 1)));
@@ -114,6 +118,12 @@ async function main(): Promise<void> {
         // Vorab-Prüfung lehnt ab, solange noch nichts gebucht ist: 3 gewünscht, 2 da.
         await assert.rejects(approve(17), OutOfStock);
         assert.equal((await pool.query(`SELECT status FROM orders WHERE id = 17`)).rows[0].status, 'held');
+
+        // Zweiter Aufruf für dieselbe Bestellung zieht nichts mehr ab (Gegenprobe: ohne AND status = 'held' fiel der Bestand auf 0).
+        await approve(23);
+        assert.equal(await stock(1), 1, '2 - 1 = 1');
+        await assert.rejects(approve(23), AlreadyApproved);
+        assert.equal(await stock(1), 1, 'doppelter Aufruf zieht nicht noch einmal ab');
 
         // Zwei Käufer, letztes Stück, beide kommen durch die Vorab-Prüfung (sie sperrt nichts):
         // der Bestand endet bei 0 und genau eine Bestellung trägt den Engpass im Protokoll.

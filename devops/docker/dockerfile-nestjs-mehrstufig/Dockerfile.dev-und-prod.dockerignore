@@ -6,7 +6,7 @@
 #            `.dockerignore` im Wurzelordner des Kontexts. Im Projekt meist einfach als `.dockerignore` ablegen.
 # Herkunft:  eigene Ergänzung zum Eintrag (YourBrand: backend/.dockerignore als Vorbild)
 # Braucht:   Docker mit BuildKit (Standard seit Docker 23) für den Dateinamen mit Dockerfile-Präfix
-# Geprüft:   nein, kein Docker-Daemon in der Prüfumgebung
+# Geprüft:   ja, am 2026-11-25 mit `docker build` im Stub-Projekt (.env und dist/ nicht im Kontext, .env nicht im Image)
 #
 # Fallstricke:
 #   - Reihenfolge zählt: `!` hebt eine frühere Regel wieder auf, darum `!.env.example` NACH `.env*`.

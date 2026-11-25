@@ -9,7 +9,8 @@
 -- Herkunft:  monorepo/backend/xxx: migrations/027_coin_idempotency_key.sql, src/modules/(intern)/coin.service.ts
 --            YourBrand: backend/migrations/001_baseline.sql; YourBrand.0.1: backend/coins/models.py, services.py
 -- Braucht:   PostgreSQL (geprüft mit 16)
--- Starten:   createdb ref_ledger && psql -v ON_ERROR_STOP=1 -d ref_ledger -f guthaben-ledger-idempotent.sql
+-- Starten:   createdb ref_ledger && psql -v ON_ERROR_STOP=1 -d ref_ledger -f guthaben-ledger-idempotent.sql   (nur Schema, ohne Daten zu löschen)
+--            Demo mit Prüfungen: guthaben-ledger-idempotent.demo.sql (löscht Daten, nur Wegwerf-DB, siehe dort)
 -- Geprüft:   ja, am 2026-11-15 mit psql -v ON_ERROR_STOP=1 -d ref_12_db_guthaben_ledger -f guthaben-ledger-idempotent.sql
 
 CREATE TABLE IF NOT EXISTS wallets (
@@ -77,26 +78,3 @@ SELECT w.user_id, w.balance, COALESCE(sum(t.amount), 0) AS journal_sum
 FROM wallets w LEFT JOIN coin_transactions t USING (user_id)
 GROUP BY w.user_id, w.balance
 HAVING w.balance <> COALESCE(sum(t.amount), 0);
-
--- ---- Demo mit Prüfungen -------------------------------------------------------------------
-TRUNCATE wallets, coin_transactions;
-DO $$
-DECLARE
-    failed boolean := false;
-BEGIN
-    ASSERT book(1, 100, 'purchase', 'session_abc') = 100;
-    ASSERT book(1, 100, 'purchase', 'session_abc') IS NULL, 'gleicher Schlüssel bucht nicht noch einmal';
-    ASSERT book(1, -30, 'spend', NULL) = 70;
-    ASSERT book(1, -30, 'spend', NULL) = 40, 'ohne Schlüssel sind gleiche Buchungen erlaubt';
-    BEGIN
-        PERFORM book(1, -500, 'spend', 'order_9');
-    EXCEPTION WHEN SQLSTATE 'P0001' THEN
-        failed := true;
-    END;
-    ASSERT failed, 'Überziehen muss scheitern';
-    ASSERT (SELECT count(*) FROM coin_transactions WHERE idempotency_key = 'order_9') = 0,
-           'gescheiterte Abbuchung hinterlässt keine Journalzeile';
-    ASSERT (SELECT balance FROM wallets WHERE user_id = 1) = 40;
-    ASSERT NOT EXISTS (SELECT 1 FROM wallet_mismatches);
-    RAISE NOTICE 'ok';
-END $$;

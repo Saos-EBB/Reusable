@@ -4,7 +4,7 @@
  * Wozu:      Aus gescraptem HTML wird schlichter Text mit etwas Struktur (Überschriften als "## ",
  *            Listenpunkte als "- "), z. B. als Eingabe für Regex-Filter oder ein LLM.
  *            Nur Regex, kein Parser: reicht für Fließtext, ist aber KEIN Sicherheits-Sanitizer.
- * Ablauf:    1. <script>/<style> samt Inhalt entfernen.
+ * Ablauf:    1. HTML-Kommentare, dann <script>/<style> samt Inhalt entfernen (auch </script > und ein offenes <script>).
  *            2. Öffnende Struktur-Tags in Textmarker übersetzen (h1-h6, li, br/p/div/ul/ol).
  *            3. Alle übrigen Tags entfernen, auch am Stringende abgeschnittene ("</ul").
  *            4. Entities GENAU EINMAL dekodieren, und erst jetzt.
@@ -27,7 +27,9 @@ public class HtmlToText {
     private static final int CI = Pattern.CASE_INSENSITIVE;
     // \1 = derselbe Tagname wie beim Öffnen; [\s\S]*? nicht gierig, sonst verschwindet alles
     // zwischen dem ersten <script> und dem letzten </script>.
-    private static final Pattern SCRIPT_STYLE = Pattern.compile("<(script|style)[^>]*>[\\s\\S]*?</\\1>", CI);
+    private static final Pattern SCRIPT_STYLE = Pattern.compile("<(script|style)\\b[^>]*>[\\s\\S]*?(?:</\\1\\s*>|\\z)", CI);
+    // Kommentare zuerst (samt Inhalt, auch ein offener bis zum Ende): ANY_TAG verlangt nach "<" einen Buchstaben.
+    private static final Pattern COMMENT = Pattern.compile("<!--[\\s\\S]*?(?:-->|\\z)");
     // (?:\s[^<>]*)? erlaubt Attribute, ohne dass <li> auch <link> trifft.
     private static final Pattern HEADING = Pattern.compile("<h[1-6](?:\\s[^<>]*)?\\s*/?>", CI);
     private static final Pattern LIST_ITEM = Pattern.compile("<li(?:\\s[^<>]*)?\\s*/?>", CI);
@@ -63,7 +65,7 @@ public class HtmlToText {
     }
 
     static String htmlToText(String html) {
-        String text = SCRIPT_STYLE.matcher(html).replaceAll("");
+        String text = SCRIPT_STYLE.matcher(COMMENT.matcher(html).replaceAll("")).replaceAll("");
 
         // Nur öffnende Tags übersetzen; die schließenden fallen im nächsten Schritt weg.
         text = HEADING.matcher(text).replaceAll("\n\n## ");
@@ -86,6 +88,9 @@ public class HtmlToText {
         expect("<h2>Titel</h2><ul><li>Erstens</li><li class=\"x\">Zweitens</li></ul>", "## Titel\n\n- Erstens\n- Zweitens");
         expect("<div>Text<script>alert(1)</script><style>.x{color:red}</style><p>Mehr Text</p></div>", "Text\nMehr Text");
         expect("<ul><li>Punkt</li></ul", "- Punkt");
+        expect("<p>a</p><!-- versteckt: geheim -->b", "ab");
+        expect("a<!-- nie geschlossen <b>x</b>", "a");
+        expect("<script>x()</script >Text<script>unclosed()", "Text");
         expect("Spring &amp; Kotlin", "Spring & Kotlin");
         expect("Spring &amp;amp; Kotlin", "Spring &amp; Kotlin");
         expect("Tippe &lt;b&gt; f&uuml;r fett", "Tippe <b> f&uuml;r fett");

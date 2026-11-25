@@ -5,7 +5,7 @@
  *            Im httpOnly-Cookie kommt kein Script heran; der Browser schickt es von selbst mit. Das Frontend
  *            bekommt nur Anzeige-Daten ({ id, role, name }) und fragt beim Laden `/auth/me`, ob das Cookie noch gilt.
  * Ablauf:    1. POST /auth/login prüft die Zugangsdaten, setzt das Token als Cookie
- *               (HttpOnly, SameSite=Lax, Secure wenn https) und antwortet nur mit { user }.
+ *               (HttpOnly, SameSite=Lax, Secure standardmäßig; nur COOKIE_INSECURE_DEV=1 lässt es für lokales http weg) und antwortet nur mit { user }.
  *            2. Jeder geschützte Request: Token aus `Authorization: Bearer …` (Skripte, Tests) ODER aus dem Cookie.
  *            3. GET /auth/me → { user } oder 401; das Frontend räumt bei 401 seinen gemerkten User weg.
  *            4. POST /auth/logout löscht das Cookie mit DENSELBEN Optionen wie beim Setzen.
@@ -42,10 +42,12 @@ export const SESSION_MAX_AGE_S = 7 * 24 * 3600; // gleich lang wie die Laufzeit 
 
 // ---- Cookie setzen und löschen --------------------------------------------------------------------------
 
-/** Secure aus der öffentlichen URL ableiten: lokal (http://localhost) ohne, in Produktion (https) mit.
- *  Fest auf `true` gesetzt nimmt der Browser das Cookie über http nicht an und lokal geht kein Login. */
+/** Secure ist STANDARD. Nur wer ausdrücklich COOKIE_INSECURE_DEV=1 setzt (lokale Entwicklung über http), bekommt
+ *  das Cookie ohne Secure. Früher hing es an APP_URL: fehlte die Variable oder war sie vertippt, ging das
+ *  Session-Cookie in Produktion ohne Secure raus, ohne Warnung. (Chrome und Firefox nehmen Secure-Cookies
+ *  auch auf http://localhost an; für andere Browser oder eine Dev-Domain über http den Schalter setzen.) */
 function secure(): boolean {
-    return (process.env.APP_URL ?? '').startsWith('https://');
+    return process.env.COOKIE_INSECURE_DEV !== '1';
 }
 
 function serializeCookie(value: string, maxAgeS: number): string {
@@ -145,9 +147,19 @@ function optionalUser(req: IncomingMessage): Payload | null {
 // ---- Routen ---------------------------------------------------------------------------------------------
 const USERS = [{ id: 'u1', role: 'admin', name: 'Anna', email: 'anna@example.com', password: 'demo-password' }];
 
+const MAX_JSON_BYTES = 1024 * 1024; // 1 MB wie readJsonBody im Schwestersnippet node-http-server-ohne-framework
+class BodyTooLarge extends Error {}
+
 async function readJson(req: IncomingMessage): Promise<Record<string, unknown>> {
-    let raw = '';
-    for await (const chunk of req) raw += chunk;
+    // Als Bytes sammeln und erst am Ende dekodieren: `raw += chunk` zerreißt Umlaute an Chunk-Grenzen.
+    const chunks: Buffer[] = [];
+    let size = 0;
+    for await (const chunk of req) {
+        size += (chunk as Buffer).length;
+        if (size > MAX_JSON_BYTES) throw new BodyTooLarge('Body zu groß');
+        chunks.push(chunk as Buffer);
+    }
+    const raw = Buffer.concat(chunks).toString('utf8');
     return raw ? JSON.parse(raw) : {};
 }
 
@@ -185,11 +197,12 @@ const app = createServer(async (req, res) => {
         }
         send(404);
     } catch (err) {
-        send(err instanceof Unauthorized ? 401 : 500, { message: (err as Error).message });
+        send(err instanceof Unauthorized ? 401 : err instanceof BodyTooLarge ? 413 : 500, { message: (err as Error).message });
     }
 });
 
 // ---- Demo -----------------------------------------------------------------------------------------------
+process.env.COOKIE_INSECURE_DEV = '1'; // nur für diese Demo über http; ohne den Schalter ist Secure immer an
 // readCookie: exakter Name, erstes '=', kaputte Kodierung
 assert.equal(readCookie('theme=dark; app_session=abc.def=; x=1'), 'abc.def=');
 assert.equal(readCookie('xapp_session=evil; app_session_old=evil'), null);
@@ -213,7 +226,7 @@ assert.equal(bad.headers.get('set-cookie'), null);
 
 const login = await fetch(`${base}/auth/login`, { method: 'POST', headers: json, body: JSON.stringify({ email: 'anna@example.com', password: 'demo-password' }) });
 const setCookie = login.headers.get('set-cookie')!;
-assert.match(setCookie, /^app_session=[^;]+; Path=\/; HttpOnly; SameSite=Lax; Max-Age=604800$/); // ohne Secure: APP_URL ist nicht https
+assert.match(setCookie, /^app_session=[^;]+; Path=\/; HttpOnly; SameSite=Lax; Max-Age=604800$/); // ohne Secure: nur wegen COOKIE_INSECURE_DEV=1
 assert.deepEqual(await login.json(), { user: { id: 'u1', role: 'admin', name: 'Anna' } }); // kein Token im Body
 const cookie = setCookie.split(';')[0]; // das schickt der Browser zurück
 
@@ -232,10 +245,15 @@ assert.equal((await fetch(`${base}/auth/me`, { headers: { cookie: 'app_session=g
 const logout = await fetch(`${base}/auth/logout`, { method: 'POST', headers: { cookie } });
 assert.equal(logout.headers.get('set-cookie'), 'app_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
 
-// Hinter https kommt Secure dazu.
-process.env.APP_URL = 'https://shop.example.com';
+// Ohne den Dev-Schalter ist Secure an, auch wenn APP_URL fehlt oder http ist (früher: kein Secure).
+delete process.env.COOKIE_INSECURE_DEV;
+delete process.env.APP_URL;
 const https = await fetch(`${base}/auth/login`, { method: 'POST', headers: json, body: JSON.stringify({ email: 'anna@example.com', password: 'demo-password' }) });
 assert.ok(https.headers.get('set-cookie')!.endsWith('; Secure'));
+
+// Zu großer Body: 413 statt unbegrenztem Einlesen.
+const huge = await fetch(`${base}/auth/login`, { method: 'POST', headers: json, body: '{"email":"' + 'x'.repeat(1024 * 1024 + 1) + '"}' });
+assert.equal(huge.status, 413);
 
 app.close();
 console.log('ok: Login setzt httpOnly-Cookie, /auth/me, Bearer, optionaler Guard, Logout');

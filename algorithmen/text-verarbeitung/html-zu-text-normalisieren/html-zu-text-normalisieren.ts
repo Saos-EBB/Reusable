@@ -4,8 +4,10 @@
  * Wozu:      Aus gescraptem HTML (Stellenanzeige, Produkttext) wird schlichter Text mit etwas Struktur
  *            (Überschriften als "## ", Listenpunkte als "- "), z. B. als Eingabe für Regex-Filter oder ein LLM.
  *            Kein HTML-Parser, nur Regex: reicht für Fließtext, ist aber KEIN Sicherheits-Sanitizer.
- *            Das Ergebnis ist Text und muss beim Einsetzen in HTML wieder escapt werden.
- * Ablauf:    1. <script>/<style> samt Inhalt entfernen (sonst bleibt der Code als Text stehen).
+ *            Das Ergebnis ist Text und muss beim Einsetzen in HTML wieder escapt werden: nach dem Dekodieren
+ *            kann literal "<script>" darin stehen (nie als HTML/innerHTML ausgeben).
+ * Ablauf:    1. HTML-Kommentare, dann <script>/<style> samt Inhalt entfernen (sonst bleibt der Code als Text stehen;
+ *               </script > mit Leerraum und ein nie geschlossenes <script> werden mit erfasst).
  *            2. Öffnende Struktur-Tags in Textmarker übersetzen (h1-h6, li, br/p/div/ul/ol).
  *            3. Alle übrigen Tags entfernen, auch am Stringende abgeschnittene ("</ul").
  *            4. Entities GENAU EINMAL dekodieren, und erst jetzt.
@@ -19,7 +21,11 @@
 // \1 verweist auf den geöffneten Tagnamen: <script> endet nur bei </script>, nicht bei </style>.
 // [\s\S]*? statt .*? weil "." keine Zeilenumbrüche trifft; "?" (nicht gierig), sonst würde alles
 // vom ersten <script> bis zum LETZTEN </script> der Seite verschwinden.
-const SCRIPT_STYLE_RE = /<(script|style)[^>]*>[\s\S]*?<\/\1>/gi;
+// Endet bei </script> UND </script > (Leerraum im End-Tag); ein nie geschlossenes <script> geht bis zum Textende
+// (wie im Browser), statt als Code im Text zu bleiben. \b: <scripting> ist kein Skript.
+const SCRIPT_STYLE_RE = /<(script|style)\b[^>]*>[\s\S]*?(?:<\/\1\s*>|$)/gi;
+// Kommentare zuerst (samt Inhalt, auch ein nie geschlossener bis zum Ende): sie blieben sonst als Text stehen, weil ANY_TAG_RE nach "<" einen Buchstaben verlangt.
+const COMMENT_RE = /<!--[\s\S]*?(?:-->|$)/g;
 // (?:\s[^<>]*)? erlaubt Attribute, verhindert aber, dass <li> auch <link> oder <h1> auch <h1x> trifft.
 const HEADING_RE = /<h[1-6](?:\s[^<>]*)?\s*\/?>/gi;
 const LIST_ITEM_RE = /<li(?:\s[^<>]*)?\s*\/?>/gi;
@@ -51,7 +57,7 @@ function decodeEntitiesOnce(text: string): string {
 }
 
 function htmlToText(html: string): string {
-  let text = html.replace(SCRIPT_STYLE_RE, '');
+  let text = html.replace(COMMENT_RE, '').replace(SCRIPT_STYLE_RE, '');
 
   // Nur die ÖFFNENDEN Tags werden übersetzt; die schließenden fallen im nächsten Schritt weg.
   text = text.replace(HEADING_RE, '\n\n## ');
@@ -78,6 +84,9 @@ function expectEqual(actual: string, expected: string): void {
 expectEqual(htmlToText('<h2>Titel</h2><ul><li>Erstens</li><li class="x">Zweitens</li></ul>'), '## Titel\n\n- Erstens\n- Zweitens');
 expectEqual(htmlToText('<div>Text<script>alert(1)</script><style>.x{color:red}</style><p>Mehr Text</p></div>'), 'Text\nMehr Text');
 expectEqual(htmlToText('<ul><li>Punkt</li></ul'), '- Punkt'); // abgeschnittenes Tag am Ende
+expectEqual(htmlToText('<p>a</p><!-- versteckt: geheim -->b'), 'ab'); // Kommentar samt Inhalt weg
+expectEqual(htmlToText('a<!-- nie geschlossen <b>x</b>'), 'a'); // offener Kommentar bis zum Ende
+expectEqual(htmlToText('<script>x()</script >Text<script>unclosed()'), 'Text'); // End-Tag mit Leerraum, offenes script
 expectEqual(htmlToText('Spring &amp; Kotlin'), 'Spring & Kotlin');
 expectEqual(htmlToText('Spring &amp;amp; Kotlin'), 'Spring &amp; Kotlin'); // nur eine Stufe
 expectEqual(htmlToText('Tippe &lt;b&gt; f&uuml;r fett'), 'Tippe <b> f&uuml;r fett'); // Text bleibt Text, Unbekanntes bleibt stehen

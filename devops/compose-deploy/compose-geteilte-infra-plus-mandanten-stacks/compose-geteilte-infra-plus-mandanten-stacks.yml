@@ -56,7 +56,11 @@
 #     MinIO-Benutzer `tenant-<slug>` mit einer Policy nur für den eigenen Bucket. Sonst liest ein Fehler in
 #     einem Mandanten alle Datenbanken und Buckets.
 #   - Veröffentlichte Ports an 127.0.0.1 binden; nach außen geht es nur über den Reverse-Proxy.
-#   - MinIO-Images mit festem RELEASE-Tag; vor Einsatz prüfen, ob es einen neueren gibt.
+#   - Mandanten-Rollen dürfen sich NUR mit der eigenen Datenbank verbinden: `db-init` entzieht PUBLIC das
+#     CONNECT auf der Standard-Datenbank und auf `postgres` (sonst kommt `tenant_<slug>` per Vorgabe hinein,
+#     CONNECT hat PUBLIC bei jeder neuen Datenbank). Die Mandanten-DB entzieht `init` selbst.
+#   - MinIO-Images gepinnt und mit `docker pull` prüfen: die offiziellen Tags (minio/minio, quay.io) sind weg,
+#     hier steht ein eingefrorenes Archiv (siehe Dienst minio). Vor Einsatz durch ein eigenes Image ersetzen.
 
 # ===== Dokument 1: compose.yml (geteilte Infrastruktur + Standard-Stack) ================================
 name: platform
@@ -90,14 +94,21 @@ services:
       retries: 30
 
   minio:
-    image: minio/minio:RELEASE.2025-04-22T22-12-26Z # fest; vor Einsatz aktuellen Tag prüfen
+    # Gepinnt und am 2026-11-25 mit `docker pull` geprüft. Die offiziellen Images (minio/minio auf Docker Hub,
+    # quay.io/minio/minio) sind nicht mehr ziehbar. bitnamilegacy ist ein eingefrorenes Archiv ohne weitere
+    # Updates: für Produktion MinIO selbst bauen (go install github.com/minio/minio@<RELEASE-Tag>) und hier
+    # das eigene Image eintragen, oder ein anderes S3-kompatibles Image nehmen (rustfs, garage).
+    image: bitnamilegacy/minio:2025.4.22-debian-12-r1
     restart: unless-stopped
-    command: server /data
+    # Das Bitnami-Image läuft als uid 1001 und darf nur in /bitnami/minio/data schreiben; sein eigener
+    # Entrypoint wird übergangen, damit `minio server` direkt startet.
+    entrypoint: ["minio"]
+    command: server /bitnami/minio/data
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER:?MINIO_ROOT_USER fehlt (.env)}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?MINIO_ROOT_PASSWORD fehlt (.env)}
     volumes:
-      - miniodata:/data
+      - miniodata:/bitnami/minio/data
     healthcheck:
       test: ["CMD", "mc", "ready", "local"]
       interval: 2s
@@ -107,7 +118,7 @@ services:
   # Einmal-Container: legt den Bucket des Standard-Stacks an und endet. MC_HOST_<alias> richtet den
   # Alias per Variable ein, ein eigenes `mc alias set` entfällt.
   minio-init:
-    image: minio/mc:RELEASE.2025-04-16T18-13-26Z
+    image: bitnamilegacy/minio:2025.4.22-debian-12-r1 # enthält den Client `mc`
     restart: "no"
     depends_on:
       minio:
@@ -144,6 +155,8 @@ services:
         SELECT format('ALTER ROLE %I PASSWORD %L', :'app_user', :'app_pw') \gexec
         SELECT format('ALTER DATABASE %I OWNER TO %I', current_database(), :'app_user') \gexec
         SELECT format('REVOKE CONNECT ON DATABASE %I FROM PUBLIC', current_database()) \gexec
+        -- Auch die Wartungs-Datenbank: sonst verbindet sich jede Mandanten-Rolle mit `postgres`.
+        SELECT format('REVOKE CONNECT ON DATABASE %I FROM PUBLIC', datname) FROM pg_database WHERE datname = 'postgres' \gexec
         SQL
 
   # Standard-Stack, hier nur das Backend. Er nutzt dieselbe Infra wie die Mandanten, aber mit eigener

@@ -15,20 +15,32 @@ Starten:   python3 binaeres-modellformat-delta-gzip.py
 Geprüft:   ja, am 2026-11-15 mit python3 binaeres-modellformat-delta-gzip.py
 
 Grenzen: Koordinaten nur von -32.768 bis 32.767 (int16 in Tausendsteln), höchstens 65.536 Eckpunkte (uint16).
+Beim Lesen wird der Kopf nicht geglaubt: Anzahlen begrenzt, Länge muss genau zum Kopf passen, entpackte Größe begrenzt
+(Zip-Bombe), jeder Dreiecksindex muss auf einen Eckpunkt zeigen. Beim Schreiben: NaN/Unendlich und Indizes außerhalb abgelehnt.
 """
 import gzip
 import json
 import math
 import struct
+import zlib
 
 SCALE = 1000
+MAX_VERTICES = 65536
+MAX_TRIANGLES = 1 << 20
+MAX_DECODED_BYTES = 8 + MAX_VERTICES * 6 + MAX_TRIANGLES * 6
 Vertex = tuple[float, float, float]
 Triangle = tuple[int, int, int]
 
 
 def encode_model(vertices: list[Vertex], triangles: list[Triangle]) -> bytes:
-    if len(vertices) > 65536:
+    if len(vertices) > MAX_VERTICES:
         raise ValueError("uint16-Indizes reichen nur für 65536 Eckpunkte")
+    if len(triangles) > MAX_TRIANGLES:
+        raise ValueError("zu viele Dreiecke")
+    if any(not math.isfinite(value) for vertex in vertices for value in vertex):
+        raise ValueError("NaN oder Unendlich als Koordinate")
+    if any(not 0 <= index < len(vertices) for triangle in triangles for index in triangle):
+        raise ValueError("Dreiecksindex außerhalb der Eckpunkte")  # sonst würde er still modulo 65536 gespeichert
     positions = [round(value * SCALE) for vertex in vertices for value in vertex]
     if any(not -32768 <= p <= 32767 for p in positions):
         raise ValueError("Koordinate passt nicht in int16")
@@ -48,8 +60,18 @@ def encode_model(vertices: list[Vertex], triangles: list[Triangle]) -> bytes:
 
 
 def decode_model(data: bytes) -> tuple[list[Vertex], list[Triangle]]:
-    raw = gzip.decompress(data)
+    # Begrenzt entpacken: eine kleine gzip-Datei kann sich zu Gigabytes entpacken (Zip-Bombe).
+    unpacker = zlib.decompressobj(wbits=31)
+    raw = unpacker.decompress(data, MAX_DECODED_BYTES + 1)
+    if len(raw) > MAX_DECODED_BYTES:
+        raise ValueError("Modell entpackt größer als das Format erlaubt")
+    if len(raw) < 8:
+        raise ValueError("Modelldatei zu kurz")
     vertex_count, triangle_count = struct.unpack_from("<II", raw, 0)
+    if vertex_count > MAX_VERTICES or triangle_count > MAX_TRIANGLES:
+        raise ValueError("Modelldatei: unplausible Anzahl")
+    if len(raw) != 8 + vertex_count * 6 + triangle_count * 6:
+        raise ValueError("Modelldatei: Länge passt nicht zum Kopf")
     deltas = struct.unpack_from(f"<{vertex_count * 3}H", raw, 8)
     index_deltas = struct.unpack_from(f"<{triangle_count * 3}H", raw, 8 + vertex_count * 6)
 
@@ -61,6 +83,8 @@ def decode_model(data: bytes) -> tuple[list[Vertex], list[Triangle]]:
     for i, delta in enumerate(index_deltas):
         indices.append((delta + (indices[i - 1] if i >= 1 else 0)) & 0xFFFF)
 
+    if any(index >= vertex_count for index in indices):
+        raise ValueError("Modelldatei: Dreiecksindex außerhalb der Eckpunkte")
     vertices = [(positions[i] / SCALE, positions[i + 1] / SCALE, positions[i + 2] / SCALE) for i in range(0, len(positions), 3)]
     triangles = [(indices[i], indices[i + 1], indices[i + 2]) for i in range(0, len(indices), 3)]
     return vertices, triangles
@@ -90,4 +114,20 @@ if __name__ == "__main__":
         raise AssertionError("hätte scheitern müssen")
     except ValueError:
         pass
+    # NaN, Indizes außerhalb und kaputte/gefälschte Dateien werden laut abgelehnt.
+    for bad_vertices, bad_faces in (([(math.nan, 0.0, 0.0)] * 3, [(0, 1, 2)]), ([(0.0, 0.0, 0.0)] * 3, [(9, 70000, -1)])):
+        try:
+            encode_model(bad_vertices, bad_faces)
+            raise AssertionError("hätte scheitern müssen")
+        except ValueError:
+            pass
+    for blob, message in ((gzip.compress(struct.pack("<II", 5, 0)), "Länge passt nicht"),
+                          (gzip.compress(b"abc"), "zu kurz"),
+                          (gzip.compress(bytes(MAX_DECODED_BYTES + 1)), "entpackt größer"),
+                          (gzip.compress(struct.pack("<II3H3H", 1, 1, 0, 0, 0, 7, 0, 0)), "außerhalb der Eckpunkte")):
+        try:
+            decode_model(blob)
+            raise AssertionError("hätte scheitern müssen")
+        except ValueError as error:
+            assert message in str(error), str(error)
     print("ok")

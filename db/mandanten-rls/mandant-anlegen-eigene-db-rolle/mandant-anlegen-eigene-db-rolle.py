@@ -10,7 +10,9 @@ Ablauf:    1. Slug prüfen (nur a-z, 0-9, Bindestrich) und daraus den DB-/Rollen
               REVOKE ALL ON DATABASE ... FROM PUBLIC.
            4. Als Admin IN der neuen DB: Extensions anlegen, die die Mandanten-Rolle nicht anlegen darf.
            5. Als Mandanten-Rolle migrieren, damit die Tabellen ihr gehören.
-           6. Geht irgendetwas schief: Datenbank und Rolle wieder entfernen (kein halber Mandant).
+           6. Geht irgendetwas schief: nur Datenbank und Rolle wieder entfernen, die DIESER Aufruf selbst
+              angelegt hat (kein halber Mandant, aber nie ein bestehender, auch nicht bei zwei
+              gleichzeitigen Aufrufen mit demselben Slug).
            7. Den .env-Block mit Passwort und frisch erzeugten Schlüsseln genau einmal ausgeben.
            8. Später: alle Mandanten nacheinander migrieren, jeden unter seiner Rolle; ein Fehler
               bei einem stoppt die anderen nicht.
@@ -121,17 +123,21 @@ def create_tenant(slug: str, migrate: Migration) -> str:
     name = db_name(slug)
     ident = sql.Identifier(name)
 
-    # Vorab prüfen, BEVOR etwas angelegt wird. Sonst würde das Aufräumen im Fehlerfall
-    # einen schon bestehenden Mandanten gleichen Namens löschen.
+    # Vorab prüfen für die freundliche Fehlermeldung. Die Prüfung ist nicht atomar mit CREATE ROLE:
+    # zwei gleichzeitige Aufrufe können beide durchkommen. Darum räumt der Fehlerfall unten nur
+    # auf, was dieser Aufruf selbst angelegt hat (created_role / created_db).
     with admin_connect() as conn:
         if database_exists(conn, name) or role_exists(conn, name):
             raise TenantError(f"database or role '{name}' already exists")
 
     password = secrets.token_urlsafe(32)
+    created_role = created_db = False
     try:
         with admin_connect() as conn:
             conn.execute(sql.SQL("CREATE ROLE {} LOGIN PASSWORD {}").format(ident, sql.Literal(password)))
+            created_role = True
             conn.execute(sql.SQL("CREATE DATABASE {} OWNER {}").format(ident, ident))
+            created_db = True
             conn.execute(sql.SQL("REVOKE ALL ON DATABASE {} FROM PUBLIC").format(ident))
         # Extensions gelten pro Datenbank: dafür in die NEUE Datenbank verbinden.
         with admin_connect(name) as conn:
@@ -143,7 +149,12 @@ def create_tenant(slug: str, migrate: Migration) -> str:
             migrate(conn)
     except BaseException:
         # BaseException, damit auch Strg+C keinen halben Mandanten hinterlässt.
-        drop_tenant(slug)
+        # Nur Eigenes entfernen: scheiterte schon CREATE ROLE, gehört der Name einem anderen Mandanten.
+        with admin_connect() as conn:
+            if created_db:
+                conn.execute(sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(ident))
+            if created_role:
+                conn.execute(sql.SQL("DROP ROLE IF EXISTS {}").format(ident))
         raise
 
     # Die Geheimnisse werden nirgends gespeichert. Wer den Block nicht sichert, muss neu anlegen.
@@ -248,6 +259,21 @@ def demo() -> None:
             raise AssertionError("duplicate accepted")
         except TenantError:
             pass
+
+        # Rennen: der zweite Aufruf besteht die Vorabprüfung (hier simuliert) und scheitert erst an
+        # CREATE ROLE. Das Aufräumen darf den bestehenden Mandanten a nicht anrühren.
+        real_db_exists, real_role_exists = database_exists, role_exists
+        globals()["database_exists"] = lambda conn, name: False
+        globals()["role_exists"] = lambda conn, name: False
+        try:
+            create_tenant(a, migration_v1)
+            raise AssertionError("second create accepted")
+        except psycopg.errors.DuplicateObject:
+            pass
+        finally:
+            globals()["database_exists"], globals()["role_exists"] = real_db_exists, real_role_exists
+        with admin_connect() as conn:
+            assert database_exists(conn, db_name(a)) and role_exists(conn, db_name(a)), "race cleanup dropped tenant a"
 
         with admin_connect() as conn:
             # Trennung: Rolle b darf sich mit der DB von a nicht einmal verbinden.

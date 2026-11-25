@@ -4,7 +4,7 @@
  * Wozu:      Ein JWT ist bis zu seinem Ablauf gültig, auch wenn der User inzwischen gelöscht oder gesperrt wurde.
  *            Bei jedem Request in der DB nachzusehen macht den Vorteil des JWT zunichte. Kompromiss: die Frage
  *            "gibt es den User noch?" wird 15 Minuten in Redis gecacht, und eine Sperre schreibt einen eigenen
- *            Redis-Eintrag, den der Guard im selben Roundtrip mitliest. So wirkt ein Bann sofort, ohne
+ *            Redis-Eintrag, den der Guard im selben Roundtrip mitliest. So wirkt ein Bann sofort (solange Redis läuft, s. Grenze unten), ohne
  *            `token_version`-Spalte und ohne DB-Abfrage pro Request.
  * Ablauf:    1. Token aus dem Header lesen und prüfen (Signatur, Ablauf).
  *            2. MGET user:exists:<id> user:banned:<id>  (ein Roundtrip).
@@ -26,8 +26,12 @@
  * Bewusste Kompromisse:
  * - Ein GELÖSCHTER User gilt bis zu 15 Minuten weiter (Cache). Wer das nicht will, löscht beim Löschen
  *   des Kontos den Cache-Eintrag (DEL user:exists:<id>) oder setzt ebenfalls einen Sperr-Eintrag.
- * - Fällt Redis aus, entscheidet die DB (fail-open): die Anwendung läuft weiter, aber ein Bann wirkt
- *   dann erst mit dem Ablauf des Tokens.
+ * - GRENZE, fail-open: Fällt Redis aus (oder scheitert das Schreiben des Sperr-Eintrags in ban(), das nur warnt),
+ *   liest der Guard keinen Bann. Die DB-Ersatzabfrage prüft nur "User existiert", nicht "gesperrt": ein
+ *   Gesperrter kommt mit seinem noch gültigen Token durch, bis es abläuft (höchstens 15 Minuten), danach
+ *   greifen Refresh und Login (prüfen den Bann in der DB). "Bann wirkt sofort" gilt also nur bei laufendem
+ *   Redis. Wer für Rollen mit hohem Risiko (Admin) keine Lücke will, lässt den Guard bei Redis-Fehler mit
+ *   503 ablehnen (fail-closed) oder die DB-Abfrage auch auf die Sperre prüfen.
  */
 import { Redis } from 'ioredis';
 import assert from 'node:assert/strict';

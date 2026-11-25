@@ -14,7 +14,8 @@
  * Braucht:   nichts (Browser). Geprüft mit TypeScript 6 und Chromium (Playwright).
  * Starten:   tsc --target es2022 --module es2022 --lib es2022,dom --strict tastenbelegung-umstellbar.ts
  *            und die erzeugte .js mit <script type="module" src="tastenbelegung-umstellbar.js"> einbinden.
- * Geprüft:   ja, am 2026-11-16 mit tsc (Befehl oben) und Playwright/Chromium headless (Demo löst Tastatur-Ereignisse selbst aus)
+ * Geprüft:   ja, am 2026-11-16 mit tsc (Befehl oben) und Playwright/Chromium headless (Demo löst Tastatur-Ereignisse selbst aus);
+ *            die Prüfung gespeicherter Einträge am 2026-11-25 in Node 22 mit nachgebauten Browser-Objekten (Storage, Events)
  */
 
 // `code` ist die POSITION der Taste (KeyW liegt auf jeder Tastatur oben links), `key` nur der Text für die Anzeige.
@@ -35,10 +36,20 @@ const ACTIONS: Action[] = [
 const STORAGE_KEY = 'demo.binds', STORAGE_KEY_ALT = 'demo.binds.alt';
 const UNBOUND: Bind = { code: '', key: '–' };
 
+// Jeden Eintrag einzeln prüfen: gültiges JSON mit falscher Form ({"forward":null}, {"forward":"x"}) käme sonst per
+// Spread in `binds`, und `binds[id].code` würfe danach bei jeder Taste. Unbrauchbare Einträge fallen weg,
+// für diese Aktion gilt dann der Standard; unbekannte Aktions-IDs (umbenannt, gelöscht) werden ignoriert.
+const ACTION_IDS = new Set(ACTIONS.map(a => a.id));
 function readStored(key: string): Record<string, Bind> {
   try {
     const v: unknown = JSON.parse(localStorage.getItem(key) ?? '{}');
-    return v && typeof v === 'object' ? (v as Record<string, Bind>) : {};
+    if (!v || typeof v !== 'object') return {};
+    const valid: Record<string, Bind> = {};
+    for (const [id, entry] of Object.entries(v)) {
+      const b = entry as Partial<Bind> | null;
+      if (ACTION_IDS.has(id) && b && typeof b.code === 'string' && typeof b.key === 'string') valid[id] = { code: b.code, key: b.key };
+    }
+    return valid;
   } catch { return {}; }   // kaputtes JSON oder gesperrter Storage: Standard gilt
 }
 
@@ -187,6 +198,13 @@ function demo(): void {
   binds = loadBinds();
   assert(binds.jump.code === 'KeyW', 'gespeicherte Belegung geladen');
   assert(binds.use.code === 'KeyG', 'neue Aktion bekommt den Standard');
+  // Gültiges JSON mit falscher Form: nur der kaputte Eintrag fällt auf den Standard, der gute bleibt, nichts wirft.
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ forward: null, back: 'x', jump: { code: 5, key: 'x' }, dodge: {}, use: { code: 'KeyT', key: 'T' }, ghost: { code: 'KeyZ', key: 'Z' } }));
+  binds = loadBinds();
+  assert(binds.forward.code === 'KeyW' && binds.back.code === 'KeyS' && binds.jump.code === 'Space' && binds.dodge.code === 'ShiftLeft', 'falsche Form: Standard');
+  assert(binds.use.code === 'KeyT' && !('ghost' in binds), 'guter Eintrag bleibt, unbekannte Aktion wird ignoriert');
+  assert(key('keydown', 'KeyW', 'w') === false && act('forward'), 'Tasten funktionieren trotz kaputtem Speicher');
+  key('keyup', 'KeyW', 'w');
   localStorage.setItem(STORAGE_KEY, '{kaputt');
   assert(loadBinds().jump.code === 'Space', 'kaputter Speicher: Standard');
 

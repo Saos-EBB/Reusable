@@ -77,6 +77,8 @@ public class EloBatchWithWatermark {
          */
         synchronized int run(Instant now) {
             Instant since = watermark != null ? watermark : now.minus(cfg.firstWindow());
+            // Zeitpunkt nicht nach dem Wasserzeichen (Uhr-Sprung, Handaufruf mit älterer Zeit): nichts rechnen. Das Wasserzeichen darf nie zurückwandern, sonst würden schon gewertete Ereignisse im nächsten Lauf noch einmal zählen.
+            if (!now.isAfter(since)) return 0;
             // Links offen, rechts geschlossen: ein Ereignis genau auf der Grenze gehört zu genau einem Lauf.
             List<RatingEvent> window = events.stream()
                     .filter(ev -> ev.at().isAfter(since) && !ev.at().isAfter(now))
@@ -118,6 +120,7 @@ public class EloBatchWithWatermark {
                         job.ratings.get(4L), job.ratings.get(5L), job.ratings.get(6L))));
         check(job.run(t0) == 0);                    // leeres Fenster: nichts doppelt
         check(job.run(t0.plusSeconds(900)) == 1);   // nur das neue Ereignis
+        check(job.run(t0.plusSeconds(300)) == 0);   // älterer Zeitpunkt: Wasserzeichen wandert nicht zurück
         check(job.ratings.get(3L) == 1016);
 
         // Zehn Körbe gegen eine Wertung von 3: rechnerisch -80, die Wertung bleibt bei 0 stehen.

@@ -4,7 +4,8 @@
 #            Produktions-Image (kompiliert, ohne Seeds). So gibt es einen Deploy-Pfad, der keinen
 #            Dev-Server startet, ohne dass ein zweites Dockerfile auseinanderläuft.
 # Ablauf:    1. Ziel "build": alles installieren, kompilieren.
-#            2. Ziel "dev": Quelltext, alle Abhängigkeiten, Entrypoint-Skript (Seeds, dann Watch-Modus).
+#            2. Ziel "dev": Quelltext, alle Abhängigkeiten, dist/ aus dem Build-Ziel (die Seeds liegen darin),
+#               Entrypoint-Skript (Seeds, dann Watch-Modus).
 #            3. Ziel "prod" steht ZULETZT und ist damit der Default: nur Laufzeit-Abhängigkeiten + dist/,
 #               USER node, `node dist/main`.
 #            4. Auswahl beim Bauen mit --target; Dev-Compose-Dateien schreiben `build: { target: dev }`,
@@ -17,8 +18,9 @@
 #            dockerfile-nestjs-mehrstufig.sh (liegt im selben Ordner; im Projekt als docker-entrypoint.sh).
 # Starten:   docker build -f Dockerfile.dev-und-prod -t app:prod .                 (Default = prod)
 #            docker build -f Dockerfile.dev-und-prod --target dev -t app:dev .
-# Geprüft:   nein, kein Docker-Daemon in der Prüfumgebung (Inhalt folgt dem laufenden Original; die
-#            Reihenfolge prod zuletzt ist gegenüber dem Original umgestellt)
+# Geprüft:   ja, am 2026-11-25 mit einem Stub-Projekt (npm run build erzeugt dist/seeds): `docker build`
+#            für dev und prod, dev führt die Seeds aus und startet; prod läuft als node ohne Seeds. Das
+#            Original ist größer (NestJS, echte Seeds); die Reihenfolge prod zuletzt ist umgestellt
 #
 # Grund für das prod-Ziel (so in der Quelle dokumentiert): Der einzige Deploy-Pfad startete vorher den
 # Dev-Server, dessen Entrypoint bei jedem Start Demo-Daten zurücksetzt. Das darf in Produktion nie laufen.
@@ -38,6 +40,10 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm install
 COPY . .
+# dist/ aus dem Build-Ziel: die .dockerignore hält dist/ aus dem Kontext, `COPY . .` bringt es also nicht
+# mit, und der Entrypoint ruft `node dist/seeds/<name>.js`. Ohne diese Zeile bricht der Start mit
+# MODULE_NOT_FOUND ab. (start:dev baut danach im Watch-Modus neu.)
+COPY --from=build /app/dist ./dist
 EXPOSE 3000
 # Über `sh` starten, nicht als ["./docker-entrypoint.sh"]: Das node-Basis-Image bringt selbst ein
 # ENTRYPOINT namens docker-entrypoint.sh mit, das per `command -v` prüft, ob CMD ein Befehl ist. Einen

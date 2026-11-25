@@ -4,7 +4,7 @@
  * Wozu:      Aus gescraptem HTML wird schlichter Text mit etwas Struktur (Überschriften als "## ",
  *            Listenpunkte als "- "). Nur Regex, kein Parser: reicht für Fließtext, ist aber KEIN
  *            Sicherheits-Sanitizer.
- * Ablauf:    1. <script>/<style> samt Inhalt entfernen.
+ * Ablauf:    1. HTML-Kommentare, dann <script>/<style> samt Inhalt entfernen (auch </script > und ein offenes <script>).
  *            2. Öffnende Struktur-Tags in Textmarker übersetzen (h1-h6, li, br/p/div/ul/ol).
  *            3. Alle übrigen Tags entfernen, auch am Stringende abgeschnittene ("</ul").
  *            4. Entities GENAU EINMAL dekodieren, und erst jetzt.
@@ -28,7 +28,9 @@ namespace {
 // Strecken (zigtausend Zeichen <script>-Inhalt) kann den Stack sprengen. Für große Seiten script/style
 // besser von Hand mit find() ausschneiden oder eine andere Regex-Bibliothek (RE2, PCRE2) nehmen.
 const auto kFlags = std::regex::ECMAScript | std::regex::icase | std::regex::optimize;
-const std::regex kScriptStyle(R"(<(script|style)[^>]*>[\s\S]*?</\1>)", kFlags);
+const std::regex kScriptStyle(R"(<(script|style)\b[^>]*>[\s\S]*?(?:</\1\s*>|$))", kFlags);
+// Kommentare zuerst (samt Inhalt, auch ein offener bis zum Ende): kAnyTag verlangt nach "<" einen Buchstaben.
+const std::regex kComment(R"(<!--[\s\S]*?(?:-->|$))", kFlags);
 // (?:\s[^<>]*)? erlaubt Attribute, ohne dass <li> auch <link> trifft.
 const std::regex kHeading(R"(<h[1-6](?:\s[^<>]*)?\s*/?>)", kFlags);
 const std::regex kListItem(R"(<li(?:\s[^<>]*)?\s*/?>)", kFlags);
@@ -122,7 +124,7 @@ std::string trim_lines(std::string_view text) {
 }  // namespace
 
 std::string html_to_text(const std::string& html) {
-    std::string text = std::regex_replace(html, kScriptStyle, "");
+    std::string text = std::regex_replace(std::regex_replace(html, kComment, ""), kScriptStyle, "");
 
     // Nur öffnende Tags übersetzen; die schließenden fallen im nächsten Schritt weg.
     text = std::regex_replace(text, kHeading, "\n\n## ");
@@ -152,6 +154,9 @@ int main() {
     expect(R"(<h2>Titel</h2><ul><li>Erstens</li><li class="x">Zweitens</li></ul>)", "## Titel\n\n- Erstens\n- Zweitens");
     expect("<div>Text<script>alert(1)</script><style>.x{color:red}</style><p>Mehr Text</p></div>", "Text\nMehr Text");
     expect("<ul><li>Punkt</li></ul", "- Punkt");
+    expect("<p>a</p><!-- versteckt: geheim -->b", "ab");
+    expect("a<!-- nie geschlossen <b>x</b>", "a");
+    expect("<script>x()</script >Text<script>unclosed()", "Text");
     expect("Spring &amp; Kotlin", "Spring & Kotlin");
     expect("Spring &amp;amp; Kotlin", "Spring &amp; Kotlin");
     expect("Tippe &lt;b&gt; f&uuml;r fett", "Tippe <b> f&uuml;r fett");

@@ -20,6 +20,7 @@ CREATE TABLE products (
     title text NOT NULL,
     stock int CHECK (stock IS NULL OR stock >= 0)   -- NULL = unbegrenzt (auf Bestellung gefertigt)
 );
+CREATE TABLE orders (id int PRIMARY KEY, status text NOT NULL DEFAULT 'held');
 CREATE TABLE order_items (
     order_id   int NOT NULL,
     product_id int NOT NULL REFERENCES products(id),
@@ -75,6 +76,7 @@ PREPARE take_stock(int) AS
 -- ───────────────────────────── Demo mit Prüfungen ─────────────────────────────
 INSERT INTO products VALUES (1, 'Mütze', 5), (2, 'Schal', 1), (3, 'Decke auf Bestellung', NULL);
 -- Bestellung 100: Mütze steht zweimal im Warenkorb (2 + 1), dazu Schal und Decke.
+INSERT INTO orders VALUES (100), (101);
 INSERT INTO order_items VALUES (100, 1, 2), (100, 1, 1), (100, 2, 1), (100, 3, 4);
 -- Bestellung 101 will den Schal ebenfalls, kommt aber zu spät.
 INSERT INTO order_items VALUES (101, 2, 1), (101, 1, 1);
@@ -87,6 +89,12 @@ CREATE FUNCTION approve(p_order int) RETURNS void LANGUAGE plpgsql AS $$
 DECLARE
     shortages jsonb;
 BEGIN
+    -- Statusübergang nur aus 'held': ein zweiter Aufruf (Doppelklick, erneuter Webhook) darf nicht
+    -- noch einmal abziehen. 0 Zeilen -> abbrechen, bevor der Bestand angefasst wird.
+    UPDATE orders SET status = 'approved' WHERE id = p_order AND status = 'held';
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Bestellung % ist nicht (mehr) in Wartestellung', p_order;
+    END IF;
     WITH wanted AS (
         SELECT i.product_id, sum(i.quantity)::int AS qty FROM order_items i WHERE i.order_id = p_order GROUP BY i.product_id),
     before AS (
@@ -108,6 +116,15 @@ $$;
 
 SELECT approve(100);
 SELECT approve(101);
+-- Gegenprobe: derselbe Aufruf ein zweites Mal wird abgelehnt und zieht nichts ab.
+DO $$
+BEGIN
+    PERFORM approve(100);
+    RAISE EXCEPTION 'zweites approve haette abgelehnt werden muessen';
+EXCEPTION WHEN raise_exception THEN
+    IF SQLERRM LIKE 'zweites%' THEN RAISE; END IF;
+END;
+$$;
 
 DO $$
 BEGIN

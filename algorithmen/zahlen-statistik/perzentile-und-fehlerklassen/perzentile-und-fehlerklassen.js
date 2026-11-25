@@ -23,7 +23,8 @@
 // oder "zu viele Anfragen" (429) sind richtige Antworten eines gesunden Servers. Echte Fehler sind nur
 // 5xx und Requests ohne Antwort. Würde man 4xx mitzählen, wäre die Fehlerquote wertlos.
 function classifyStatus(status) {
-  const n = Number(status); // "000" -> 0, "FAIL" -> NaN, beides landet unten bei 'error'
+  // Nur genau drei Ziffern gelten als Status: Number() liest auch "2e2" (200), "0x10" oder " 7 ". "000" -> 0 und "FAIL" -> NaN landen unten bei 'error'.
+  const n = /^[0-9]{3}$/.test(String(status)) ? Number(status) : NaN;
   if (n >= 200 && n < 300) return 'success';
   if (n >= 400 && n < 500) return 'rejected';
   return 'error';
@@ -66,10 +67,18 @@ function summarize(rows) {
   };
 }
 
+// Fehlerquote ganzzahlig in Promille, halb aufrunden (6,25 % -> 6.3), dann als Prozent mit einer Stelle.
+// toFixed/%.1f/F1/String.format runden je Sprache verschieden (6.25 -> 6.3 oder 6.2)
+// und machen die Summary-Zeilen unvergleichbar.
+function percentText(errors, n) {
+  const tenths = n === 0 ? 0 : Math.floor((2 * errors * 1000 + n) / (2 * n));
+  return `${Math.floor(tenths / 10)}.${tenths % 10}`;
+}
+
 // Eine Zeile in festem Format: so lassen sich die Ausgaben aller Sprachfassungen per diff vergleichen.
 function formatSummary(s) {
   return `n=${s.n} ok=${s.success} rejected=${s.rejected} errors=${s.error} ` +
-    `error_rate=${(s.errorRate * 100).toFixed(1)} avg=${s.avg} p50=${s.p50} p95=${s.p95} max=${s.max}`;
+    `error_rate=${percentText(s.error, s.n)} avg=${s.avg} p50=${s.p50} p95=${s.p95} max=${s.max}`;
 }
 
 // --- Demo: dieselben 20 Messwerte wie in allen anderen Sprachfassungen ---
@@ -91,6 +100,8 @@ const line = formatSummary(summarize(sampleRows()));
 console.log(line);
 assert(line === 'n=20 ok=12 rejected=5 errors=3 error_rate=15.0 avg=11 p50=11 p95=20 max=20', 'Summary-Zeile');
 assert(formatSummary(summarize([])) === 'n=0 ok=0 rejected=0 errors=0 error_rate=0.0 avg=0 p50=0 p95=0 max=0', 'leere Liste');
+assert(formatSummary(summarize([...Array(15)].map(() => ({ status: '200', durationMs: 10 })).concat({ status: '500', durationMs: 10 }))).includes('error_rate=6.3 '), '6,25 Prozent -> 6.3 wie in allen Fassungen');
+assert(classifyStatus('2e2') === 'error' && classifyStatus('0x10') === 'error' && classifyStatus('200') === 'success', 'nur drei Ziffern');
 assert(classifyStatus('FAIL') === 'error' && classifyStatus(302) === 'error' && classifyStatus('429') === 'rejected', 'Klassen');
 
 const oneToTwenty = Array.from({ length: 20 }, (_, i) => i + 1);

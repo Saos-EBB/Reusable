@@ -8,6 +8,9 @@
  *            3. Danach Idempotenz-Schlüssel prüfen (schon gebucht? dann nichts tun).
  *            4. Neuen Zeitraum hinter dem letzten einfügen.
  *            5. COMMIT gibt die Sperre frei.
+ *            Voraussetzung: READ COMMITTED (Standard). Unter REPEATABLE READ/SERIALIZABLE entsteht der Snapshot
+ *            schon beim ersten Statement; die Sperre müsste das allererste Statement sein, sonst sieht der
+ *            Wartende den Stand des Vorgängers nicht.
  * Herkunft:  YourBrand: backend/src/modules/core/payment/premium-unlock.provider.ts
  *            (dort mit TypeORM: dataSource.transaction(async (tx) => { await tx.query(...) }), gleiche SQL)
  * Braucht:   PostgreSQL (geprüft mit 16), Node 22, npm-Paket pg 8 (+ @types/pg für tsc).
