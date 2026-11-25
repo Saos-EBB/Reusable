@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(backend): routenklassen-schotten: Regex mit ~* und optionalem Schrägstrich
+**Was:** Audit 🟠 S-be-5: Die Regex-Locations waren exakt auf den Pfad geschnitten; `/api/v1/auth/login/` und `/API/V1/SEARCH` fielen in `location /` (schnelle Instanzen), obwohl Express/NestJS dieselbe Route bedienen. Jetzt `location ~*` und `/?$` für heavy und auth; Hinweis im Kopf (Alternative: strict/case sensitive routing im Backend), 'Geprüft'-Zeile angepasst. Beleg erneut mit nginx 1.29 und drei Attrappen-Backends: `/api/v1/auth/login`, `…/login/`, `/API/V1/AUTH/LOGIN` → auth; `/api/v1/search`, `…/search/`, `/API/V1/SEARCH` → heavy; `/api/v1/other` → fast.
+**Nicht gebaut:** Der compose-Stack (.yml) und das Verhalten unter Last nicht geprüft; upload-Location (`^/api/v1/media/upload/`) bleibt case-sensitiv, sie ist ohnehin auf den schnellen Instanzen.
+
 ## 2026-11-25 — fix(backend): stripe-webhook: Body-Obergrenze 1 MB vor der Signaturprüfung
 **Was:** Audit 🟠 S-be-4: `webhookServer` sammelte den ganzen Body vor der Signaturprüfung ohne Größenlimit (beliebig viel Speicher für Unbekannte) und prüfte die Methode nicht. Jetzt `MAX_BODY_BYTES = 1 MB`: Content-Length-Vorabprüfung und Zählung beim Einlesen (auch chunked), bei Überschreitung 413 mit `connection: close` und Abbruch des Einlesens; andere Methoden als POST → 405. Tests in der Demo: 1 MB + 1 Byte → 413, gestreamter Body → 413 oder getrennte Verbindung, GET → 405. Beleg erneut: Demo grün (Node 22), vorherige Fälle 400/500/200 unverändert.
 **Nicht gebaut:** Pfadprüfung nicht eingebaut (der Server hängt im echten Einsatz unter der Route des Frameworks).
