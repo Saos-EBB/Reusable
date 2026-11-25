@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(devops): prozessgruppe-starten-und-stoppen: Demo unabhängig von der Shell
+**Was:** Audit 🟡 S-dv-10: Die eigene Demo scheiterte (`1 !== 2`), wenn `/bin/sh` das letzte Kommando von `sh -c 'trap "" TERM; sleep 300'` per exec ersetzt (Fedora, wo sh = bash, und Alpine/busybox); das Snippet selbst (Gruppen-Kill) war nicht betroffen, nur die Zählannahme. Jetzt `…; sleep 300; :` für den sturen Enkel. Beleg erneut: vorher rot auf dem Fedora-Host, jetzt 'ok: Gruppe gestartet…' auf dem Host und in node:22-alpine.
+**Nicht gebaut:** —
+
 ## 2026-11-25 — fix(devops): backup-mit-save-off-und-rotation: umask 077 für die Archive
 **Was:** Audit 🟡 S-dv-9: Die Archive entstanden mit Standard-umask und enthalten `server.properties` (kann `rcon.password` enthalten); das Schwestersnippet setzt `umask 077`. Jetzt `umask 077` am Anfang, die Demo prüft Modus 600 am neuesten Archiv. Beleg erneut: `bash …sh --demo` gibt 'Demo ok' (tmux vorhanden).
 **Nicht gebaut:** Bereits vorhandene Archive im Zielordner werden nicht nachträglich auf 600 gesetzt.
