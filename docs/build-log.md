@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — docs(db): rls-set-local-pinned-connection: Grenze Injection im Kopf
+**Was:** Audit 🟠 S-db-7: Die Doku suggerierte Schutz vor SQL-Injection. Wer SQL einschleusen kann, setzt `app.current_user_id` selbst auf eine Admin-id und liest alles. Kopf und Fallstrick sagen jetzt ausdrücklich: Schutz gegen vergessene WHERE-Klauseln, nicht gegen Injection; Härtung (SECURITY-DEFINER-Funktion mit signiertem Wert, SET ROLE) als Hinweis. Beleg erneut: Skript läuft grün, als `ref_rls_app` mit gesetzter Admin-id sind weiter 2 Zeilen sichtbar, die Grenze stimmt also mit der Beschreibung überein.
+**Nicht gebaut:** Kein technischer Schutz gegen Injection eingebaut (Doku-Fix).
+
 ## 2026-11-25 — fix(algorithmen): duplikate-finden-und-mergen: erst speichern, dann löschen
 **Was:** Audit 🔴 S-al-1: `mergeGroups` löschte erst alle Zwillinge und den zu behaltenden Datensatz und speicherte danach; warf `save` (Platte voll), war die ganze Gruppe weg. Jetzt in allen fünf Fassungen (ts, py, java, cs, cpp): zusammengeführten Datensatz speichern, danach die alten Stände löschen, außer ein alter Stand hat denselben Dateinamen (gleiche id und firstSeen) wie der neue. Je Fassung Fehlerfall-Test (save wirft, alle Dateien bleiben) und Gleicher-Name-Test. Beleg erneut: ts `Dateien danach` = alle vier statt `[]`; py, java 21, dotnet 8 (die C#-Fassung lief damit erstmals, Kopfzeile aktualisiert) und g++ -Wall -Wextra grün.
 **Nicht gebaut:** —

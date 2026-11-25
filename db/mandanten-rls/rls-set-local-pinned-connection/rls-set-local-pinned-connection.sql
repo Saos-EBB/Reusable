@@ -10,6 +10,9 @@
 --            2. Policy "eigene Zeilen": user_id = Einstellung app.current_user_id,
 --               USING (lesen/ändern/löschen) und WITH CHECK (einfügen/neuer Stand) getrennt.
 --            3. Zweite Policy nur für SELECT: Admins dürfen alles lesen (Funktion prüft die Rolle).
+--            Grenze: Das ist Schutz gegen VERGESSENE WHERE-Klauseln, NICHT gegen SQL-Injection.
+--            Wer beliebiges SQL einschleusen kann, setzt app.current_user_id selbst (auch auf eine
+--            Admin-id) und liest alles. Gegen Injection helfen nur Platzhalter im Anwendungscode.
 --            4. Pro Anfrage: BEGIN; set_config('app.current_user_id', <id>, true); Abfragen; COMMIT.
 --               Das "true" heißt LOCAL: der Wert verschwindet am Transaktionsende von selbst.
 -- Herkunft:  YourBrand: backend/migrations/001_baseline.sql (is_admin_context, FORCE ROW LEVEL
@@ -28,8 +31,12 @@
 --     und er kann RLS jederzeit mit ALTER TABLE ... DISABLE abschalten. Darum ist die Anwendung NIE
 --     Besitzer: Migrationen laufen als eigene Rolle (ref_rls_owner), die Anwendung bekommt nur
 --     SELECT/INSERT/UPDATE/DELETE. FORCE trotzdem setzen (Wartungsskripte als Besitzer).
---   * is_admin_context() liest users.role. Darf die Anwendung diese Spalte schreiben, macht eine
---     SQL-Injection jeden zum Admin. Darum Spaltenrechte: UPDATE/INSERT nur auf die übrigen Spalten.
+--   * RLS schützt hier nicht vor SQL-Injection: Die Einstellung app.current_user_id kann jede
+--     Abfrage der Anwendungs-Rolle selbst setzen (set_config(..., <Admin-id>, true)). Der Schutz gilt
+--     vergessenen WHERE-Klauseln und Codefehlern. Wer das härten will: Kontext über eine
+--     SECURITY-DEFINER-Funktion mit signiertem Wert setzen oder pro User SET ROLE.
+--   * is_admin_context() liest users.role. Darf die Anwendung diese Spalte schreiben, kann sich
+--     jeder per Anwendungs-SQL zum Admin machen. Darum Spaltenrechte: UPDATE/INSERT nur auf die übrigen Spalten.
 --     Rollen ändert nur der Besitzer (Admin-Werkzeug) oder eine SECURITY-DEFINER-Funktion mit eigener Prüfung.
 --   * current_setting('x', true): das "true" liefert NULL statt eines Fehlers, wenn die
 --     Einstellung fehlt. Wurde sie in der Sitzung schon einmal lokal gesetzt, kommt danach ''
