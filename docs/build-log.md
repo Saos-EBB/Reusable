@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(llm): json-aus-llm-antwort (ollama-format): Antwortform nach JSON.parse prüfen
+**Was:** Audit 🟡 S-ll-4: `JSON.parse(content) as ParsedNotes` ohne Prüfung: fehlte `changes` oder hatte ein Eintrag einen anderen `type` (Server ignoriert `format`, ältere Version), warf `bucket` einen TypeError bzw. verwarf Einträge still. Neue `validateNotes` prüft Objekt, `summary`, `changes` als Array, `subject`/`detail` und `type` in CHANGE_TYPES und wirft 'Modell lieferte unerwartete Form (…)' mit Anfang der Antwort; unbekannte Typen sind ein Fehler, keine stille Umdeutung. Zwei neue Demo-Fälle. Beleg erneut: `node …ollama-format.ts` gibt 'ok: Ollama-format-Variante geprüft', `tsc --noEmit --strict` ohne Fehler.
+**Nicht gebaut:** Die fences-Variante hat ihre eigene Prüfung und ist nicht Teil des Befunds; unbekannte Typen werden nicht auf 'neutral' abgebildet.
+
 ## 2026-11-25 — fix(testing): fake-payment-gateway-lokal: Fake nur bei NODE_ENV development/test, Body-Limit
 **Was:** Audit 🟡 S-te-11: Der Fake wurde nur bei `NODE_ENV=production` verweigert; mit leerer oder anderer Variable (Staging, Container) und `PAYMENTS=fake` war die Route 'Bezahlen ohne Geld' offen, und die Test-Route las den Body ohne Größenlimit. Jetzt Allowlist: `selectPayments` erlaubt das Fake nur bei `development` oder `test`, sonst Fehler mit dem tatsächlichen Wert; Body auf 10 KB begrenzt (413). Kopf angepasst, Tests: production, staging, leer und nicht gesetzt werden verweigert, development geht; zu großer Body gibt 413. Beleg erneut: `node --test …ts` 4 von 4 grün (vorher 3), `tsc --noEmit --strict` ohne Fehler.
 **Nicht gebaut:** Der Aufrufer muss NODE_ENV=development oder test setzen (bewusst, sonst startet das Fake nicht).
