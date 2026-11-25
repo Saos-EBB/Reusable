@@ -86,7 +86,8 @@ export function parsePriceCents(raw: string): number | null {
   const match = /^(\d+)(?:\.(\d{1,2}))?$/.exec(s); // "1.234" fällt hier durch: drei Nachkommastellen, mehrdeutig
   if (!match) return null;
   // Aus Ziffern rechnen, nicht mit Gleitkomma multiplizieren: 4.35 * 100 ergibt 434.99999999999994.
-  return Number(match[1]) * 100 + Number((match[2] ?? "").padEnd(2, "0"));
+  const cents = Number(match[1]) * 100 + Number((match[2] ?? "").padEnd(2, "0"));
+  return Number.isSafeInteger(cents) ? cents : null; // über 2^53 wäre die Zahl ungenau: lieber ablehnen
 }
 
 function parseBool(raw: string): boolean | undefined {
@@ -105,13 +106,18 @@ export interface Product {
   active: boolean;
 }
 
+// Obergrenze passend zur SQL-Spalte `integer` (2 147 483 647): ein größerer Wert endete sonst erst in der Datenbank
+// mit einem Fehler statt als Zeilenfehler im Import.
+export const MAX_INT = 2_147_483_647;
+
 /** Die Regeln für EINEN Artikel. Formular und Import rufen dieselbe Funktion; gäbe es zwei, liefen sie auseinander. */
 export function validateProduct(p: Product): string[] {
   const problems: string[] = [];
   if (!/^[A-Za-z0-9_-]{1,40}$/.test(p.sku)) problems.push("sku: 1-40 Zeichen aus A-Z, 0-9, - und _");
   if (p.title === "" || p.title.length > 200) problems.push("title: 1-200 Zeichen");
-  if (p.priceCents <= 0) problems.push("price: muss größer als 0 sein");
-  if (p.stock !== null && (!Number.isInteger(p.stock) || p.stock < 0)) problems.push("stock: ganze Zahl ab 0 oder leer");
+  if (!Number.isSafeInteger(p.priceCents) || p.priceCents <= 0) problems.push("price: muss größer als 0 sein");
+  else if (p.priceCents > MAX_INT) problems.push(`price: zu groß (höchstens ${MAX_INT} Cent)`);
+  if (p.stock !== null && (!Number.isSafeInteger(p.stock) || p.stock < 0 || p.stock > MAX_INT)) problems.push(`stock: ganze Zahl von 0 bis ${MAX_INT} oder leer`);
   return problems;
 }
 
@@ -171,8 +177,10 @@ export function csvToProducts(text: string): CsvImport {
       errors.push({ line, message: `active „${get("active")}“: ja/nein erwartet` });
       continue;
     }
-    // Number("") ist 0 und Number("abc") ist NaN: leer ausdrücklich behandeln, NaN fängt validateProduct.
-    const product: Product = { sku: get("sku"), title: get("title"), priceCents, stock: get("stock") === "" ? null : Number(get("stock")), active };
+    // Number("") ist 0, Number("1e3") 1000 und Number("0x10") 16: Bestand nur als reine Ziffernfolge zulassen,
+    // alles andere wird NaN und von validateProduct gemeldet.
+    const stockRaw = get("stock").trim();
+    const product: Product = { sku: get("sku"), title: get("title"), priceCents, stock: stockRaw === "" ? null : /^\d+$/.test(stockRaw) ? Number(stockRaw) : NaN, active };
     const problems = validateProduct(product);
     if (problems.length) {
       errors.push({ line, message: problems.join("; ") });
@@ -229,7 +237,7 @@ assert.throws(() => parseCsv('a;b\n"offen;1\n2;3'), /Zeile 2 nicht geschlossen/)
 
 for (const [raw, cents] of [
   ["39,90", 3990], ["39.90", 3990], ["1.234,50 €", 123450], ["1,234.50", 123450], ["4,35", 435], ["12", 1200], ["7,5", 750],
-  ["12,345", null], ["1.234", null], ["abc", null], ["", null], ["-5", null],
+  ["12,345", null], ["1.234", null], ["abc", null], ["", null], ["-5", null], ["99999999999999999999", null],
 ] as const) {
   assert.equal(parsePriceCents(raw), cents, raw);
 }
@@ -252,6 +260,14 @@ assert.equal(importProducts(store, good, false).written, true);
 // Vorhandener Artikel: Titel und Preis aus der Datei, Bestand und active unangetastet (standen nicht in der Datei).
 assert.deepEqual(store.get("A-1"), { sku: "A-1", title: "Mütze; rot", priceCents: 1250, stock: 7, active: false });
 assert.deepEqual(store.get("B-2"), { sku: "B-2", title: "Schal", priceCents: 123450, stock: null, active: true });
+
+// Obergrenzen: Preis und Bestand passen in `integer`; Bestand nur als reine Ziffernfolge (kein 1e3, kein 0x10).
+const limits = csvToProducts(["sku;title;price;stock", "A;x;99999999999999999999;1", "B;x;99999999999,99;1", "C;x;5;1e3", "D;x;5;0x10", "E;x;5;99999999999", "F;x;21474836,47;2147483647"].join("\n"));
+assert.deepEqual(limits.errors.map((e) => e.line), [2, 3, 4, 5, 6]);
+assert.match(limits.errors[0]!.message, /keine eindeutige Zahl/);
+assert.match(limits.errors[1]!.message, /price: zu groß/);
+assert.match(limits.errors[2]!.message, /stock: ganze Zahl/);
+assert.equal(limits.products.length, 1, "Grenzwert selbst ist erlaubt (21474836,47 € und Bestand 2147483647)");
 
 assert.match(csvToProducts("sku;titel;price\nA;b;1").errors[0]!.message, /Spalten fehlen: title/);
 assert.match(csvToProducts("sku;title;price;farbe\nA;b;1;rot").errors[0]!.message, /Unbekannte Spalten: farbe/);

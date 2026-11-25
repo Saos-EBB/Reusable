@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(algorithmen): csv-import-eigener-parser: Obergrenze und Ganzzahlprüfung für Preis und Bestand
+**Was:** Audit 🟡 S-al-7: '99999999999999999999' ergab `priceCents = 1e22` (über 2^53, ohne Fehler), '99999999999,99' 9999999999 Cent (in einer `integer`-Spalte erst ein Datenbankfehler), und `Number('1e3')`/`'0x10'` galten als Bestand. Jetzt: `parsePriceCents` lehnt Werte über 2^53 ab (`Number.isSafeInteger`), `validateProduct` prüft Preis und Bestand mit `isSafeInteger` und der Obergrenze `MAX_INT` (2 147 483 647) und meldet Zeilenfehler; der Bestand wird nur als reine Ziffernfolge (`/^\\d+$/`) gelesen. Neue Prüfungen für alle genannten Fälle und die Grenzwerte selbst. Beleg erneut: `node …ts` gibt 'ok', `tsc --noEmit --strict` ohne Fehler.
+**Nicht gebaut:** Die Obergrenze ist auf `integer` festgelegt; wer bigint-Spalten hat, passt MAX_INT an.
+
 ## 2026-11-25 — fix(llm): bench-skripte-fuer-modelle: HTTP-Fehler melden, Messung je Modus sofort speichern
 **Was:** Audit 🟡 S-ll-10: `llmStrategy` prüfte `res.ok` nicht (bei HTTP-Fehler TypeError und Abbruch des Laufs), und die Vorhersagen wurden erst nach allen Modi gespeichert, ein Absturz im letzten Modus verlor alle vorigen Messungen. Jetzt wirft `llmStrategy` 'Modellserver antwortete HTTP <n> (Modell …)', und `runBench` schreibt die Läufe nach jedem Modus in `<stamp>.json` (nutzbar mit `--rescore`). Dateiname heißt `outBase`, weil `base` in der Schleife schon der Modusname ist. Neuer Demo-Fall: zweiter Modus liefert 500, die Meldung stimmt, die Messung des ersten Modus liegt in der JSON-Datei. Beleg erneut: `node …ts` gibt 'ok: Bench-Skript geprüft', `tsc --noEmit --strict` ohne Fehler.
 **Nicht gebaut:** Der Detailbericht (.md) und results.md entstehen weiter erst nach allen Modi; bei Abbruch gibt es nur die JSON-Datei.
