@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(testing): raten-rampe-in-bash: p95 als Rangmethode
+**Was:** Audit 🟡 S-te-5: `idx = int(ok*0.95)` war 0-basiert um einen Rang zu hoch (bei 20 Erfolgen das Maximum) und wich vom Verfahren in lasttest-als-bestanden-check.js ab. Jetzt `idx = int((ok*95+99)/100) - 1` (ceil in Ganzzahlrechnung, kein Fließkommafehler), mit Kommentar. Beleg erneut: `aggregate_step` mit 20 Werten 1..20 gibt p95 19 (vorher 20), mit 22 Werten 20; `bash …sh` läuft bis 'Stopp: Erfolgsquote …' und 'ok'.
+**Nicht gebaut:** Die Demo selbst prüft den p95-Rang nicht (nur der Einzelaufruf von aggregate_step).
+
 ## 2026-11-25 — fix(testing): lasttest-engine-und-zielprofile: ACTIONS-Pflicht, Zielname, p95 als Rangmethode, Host-Check im Dashboard
 **Was:** Audit 🟡 S-te-2, S-te-3, S-te-4: (.sh) `load_target` verlangt jetzt eine nicht leere `ACTIONS` (vorher 'Division durch 0' im Worker), beschränkt den Zielnamen auf `[a-z0-9_-]+` (kein `../..` per `source`) und warnt bei nicht lokaler BASE_URL (nur Warnung, keine Sperre). Das Demo-Profil 'minimal' bekommt eine Aktion, ein neues Profil 'empty' belegt den Fehlerfall. (.js) p95 jetzt `ceil(n*0.95)-1` wie in der awk-Auswertung (n=20: 19. Wert statt Maximum); das Dashboard lehnt Anfragen mit fremdem Host-Header mit 403 ab (DNS-Rebinding). Neue Demo-Fälle: fremder Host 403 / lokaler 200, p95 für n=20 und n=1. Beleg erneut: `bash …sh` und `node …js` je 'ok'; `node --check`, `bash -n` ohne Fehler.
 **Nicht gebaut:** Kein Origin-Check in `serve` (Host-Header genügt gegen Rebinding; CSRF deckt der Content-Type); keine harte Sperre für nicht lokale BASE_URL.
