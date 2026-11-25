@@ -13,6 +13,7 @@
 -- Starten:   createdb ref_gdpr && psql -v ON_ERROR_STOP=1 -d ref_gdpr -f soft-delete-und-pseudonymisierung.sql   (nur Schema, ohne Daten zu löschen)
 --            Demo mit Prüfungen: soft-delete-und-pseudonymisierung.demo.sql (löscht Daten, nur Wegwerf-DB, siehe dort)
 -- Geprüft:   ja, am 2026-11-15 mit psql -v ON_ERROR_STOP=1 -d ref_12_db_soft_delete -f soft-delete-und-pseudonymisierung.sql;
+--            erneut am 2026-11-25 (PostgreSQL 16): Schema plus .demo.sql (Starten dort) grün;
 --            die Spalte token_hash (2026-11-22) ohne erneuten Lauf, kein PostgreSQL in der Prüfumgebung
 
 CREATE TABLE IF NOT EXISTS users (

@@ -20,7 +20,8 @@
  * Starten:   npm i pg && SNIPPET_DEMO=1 PGHOST=/var/run/postgresql PGDATABASE=ref_ledger node guthaben-ledger-idempotent.nestjs.ts
  *            Die Demo läuft nur bei direktem Aufruf mit SNIPPET_DEMO=1 und im Schema demo_ledger; ein Import
  *            der Klasse CoinService löscht nichts.
- * Geprüft:   ja, am 2026-11-15 mit node guthaben-ledger-idempotent.nestjs.ts (PostgreSQL 16, pg 8) und tsc --noEmit --strict.
+ * Geprüft:   ja, am 2026-11-15 mit node guthaben-ledger-idempotent.nestjs.ts (PostgreSQL 16, pg 8) und tsc --noEmit --strict;
+ *            erneut am 2026-11-25 mit SNIPPET_DEMO=1 (PostgreSQL 16, pg 8): Demo grün.
  *            Betragsprüfung, CHECK und Schlüssel bei der Abbuchung (2026-11-22) nur mit tsc, kein PostgreSQL
  *            in der Prüfumgebung.
  */

@@ -22,7 +22,8 @@ Braucht:   Node 22, pg 8.23 (npm i pg @types/pg), PostgreSQL 16. Admin-Zugang ü
 Starten:   createdb ref_rls_demo && SNIPPET_DEMO=1 PGDATABASE=ref_rls_demo node rls-set-local-pinned-connection.ts
            && dropdb ref_rls_demo. Die Demo läuft NUR bei direktem Aufruf mit SNIPPET_DEMO=1 (beim Import
            passiert nichts) und nutzt ausschließlich die Tabelle demo_sensitive_data und die Rollen ref_rls_*_ts.
-Geprüft:   ja, am 2026-11-15 mit node rls-set-local-pinned-connection.ts (pg 8.23, PostgreSQL 16.15)
+Geprüft:   ja, am 2026-11-15 mit node rls-set-local-pinned-connection.ts (pg 8.23, PostgreSQL 16.15);
+           erneut am 2026-11-25 mit SNIPPET_DEMO=1 (PostgreSQL 16, inkl. Rollentrennung): Demo grün
            und tsc --noEmit --strict. Die Rollentrennung (2026-11-22) nur mit tsc, kein PostgreSQL
            in der Prüfumgebung.
 

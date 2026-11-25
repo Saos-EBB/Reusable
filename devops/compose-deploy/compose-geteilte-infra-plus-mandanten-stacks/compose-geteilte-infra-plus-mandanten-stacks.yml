@@ -12,7 +12,7 @@
 #            4. Ein Skript (gleichnamige .sh) vergibt Ports, erzeugt Secrets und ruft compose mit zwei
 #               `--env-file` auf: geteilte Zugangsdaten + Mandanten-Datei.
 # Herkunft:  YourBrand: docker-compose.yml, docker-compose.tenant.yml, scripts/tenant.sh, tenants/README.md
-# Braucht:   Docker Compose v2 (geprüft mit `docker compose` 2.x: nur `config`), Images postgres:16, redis:7,
+# Braucht:   Docker Compose v2 (geprüft mit `docker compose` 2.x, auch echt gestartet), Images postgres:16, redis:7,
 #            minio; eigenes Backend- und Frontend-Image
 # Starten:   Diese Datei enthält ZWEI YAML-Dokumente (getrennt durch `---`), weil das Nachschlagewerk eine
 #            Datei pro Sprache hat. Compose will zwei Dateien: Dokument 1 als `compose.yml`, Dokument 2 als
@@ -21,11 +21,15 @@
 #              NICHT DB_USER/DB_PASSWORD, das ist der Postgres-Admin).
 #              docker compose up -d --wait db redis minio
 #              ./compose-geteilte-infra-plus-mandanten-stacks.sh up acme
-# Geprüft:   syntax, am 2026-11-22: beide Dokumente getrennt mit `docker compose -f <teil> config -q`
-#            (mit gesetzten Variablen), dazu der Fall "TENANT_SLUG fehlt" → Abbruch mit der Meldung.
-#            Kein Docker-Daemon in der Prüfumgebung, die Stacks sind hier nicht gelaufen.
+# Geprüft:   ja, am 2026-11-25 mit echtem `docker compose` im Prüfdurchlauf: Postgres, Redis und MinIO, dazu zwei
+#            Mandanten-Stacks mit Stub-Backend (eigenes Projekt, keine veröffentlichten Ports außer 127.0.0.1 der
+#            Mandanten, danach `down -v`). Dieser Lauf war VOR der Umstellung auf ein eigenes Netz und einen
+#            Image-Tag je Mandant; die neue Fassung ist nur per `config` geprüft (2026-11-25, beide Dokumente
+#            ohne Fehler; zuvor am 2026-11-22 `config -q` mit gesetzten Variablen und der Fall "TENANT_SLUG
+#            fehlt" → Abbruch mit der Meldung).
 #            db-init und die Rolle der Standard-api am 2026-11-25 mit echtem Postgres 16 geprüft (Rolle
 #            ohne Superuser, Besitzer der Datenbank, zweiter Lauf idempotent).
+#            Nicht gelaufen: mit dem echten Anwendungs-Backend und -Frontend (Stub statt eigener Images).
 #
 # Fallstricke:
 #   - `name:` fest setzen. Ohne ihn ist der Projektname der Ordnername. Wird der Ordner umbenannt, hält

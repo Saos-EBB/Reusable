@@ -14,7 +14,8 @@
 -- Braucht:   PostgreSQL (geprüft mit 16)
 -- Starten:   createdb ref_ledger && psql -v ON_ERROR_STOP=1 -d ref_ledger -f guthaben-ledger-idempotent.sql   (nur Schema, ohne Daten zu löschen)
 --            Demo mit Prüfungen: guthaben-ledger-idempotent.demo.sql (löscht Daten, nur Wegwerf-DB, siehe dort)
--- Geprüft:   ja, am 2026-11-15 mit psql -v ON_ERROR_STOP=1 -d ref_12_db_guthaben_ledger -f guthaben-ledger-idempotent.sql
+-- Geprüft:   ja, am 2026-11-15 mit psql -v ON_ERROR_STOP=1 -d ref_12_db_guthaben_ledger -f guthaben-ledger-idempotent.sql;
+--            erneut am 2026-11-25 (PostgreSQL 16, Wegwerf-Container): Schema plus .demo.sql (Starten dort) grün
 
 CREATE TABLE IF NOT EXISTS wallets (
     user_id bigint PRIMARY KEY,

@@ -16,7 +16,7 @@
  * Starten:   REDIS_URL=redis://127.0.0.1:6379 node socketio-redis-adapter-sticky.ts
  * Geprüft:   ja, am 2026-11-15 mit dem Befehl oben (zwei Instanzen in einem Prozess gegen redis-server 7).
  *            Der NestJS-Ausschnitt im Kommentar wurde nicht ausgeführt. Die JWT-Prüfung (2026-11-22) ist ohne
- *            Redis in der Prüfumgebung nicht gelaufen.
+ *            Am 2026-11-25 mit echtem Redis 7 (Wegwerf-Container) erneut gelaufen, auch die JWT-Prüfung: grün.
  */
 import { createServer, type Server as HttpServer } from "node:http";
 import type { AddressInfo } from "node:net";

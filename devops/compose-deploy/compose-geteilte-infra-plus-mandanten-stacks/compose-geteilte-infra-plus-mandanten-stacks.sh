@@ -14,8 +14,8 @@
 # Braucht:   bash, openssl, Docker Compose v2; die beiden Compose-Dateien aus der gleichnamigen .yml
 # Starten:   ./compose-geteilte-infra-plus-mandanten-stacks.sh up acme      (down acme | ls | selftest)
 # Geprüft:   ja, am 2026-11-15 mit `bash compose-geteilte-infra-plus-mandanten-stacks.sh selftest`
-#            (Portvergabe, Secrets, kein Überschreiben, Slug-Prüfung). `up`/`down` sind ohne Docker-Daemon
-#            nicht gelaufen; `bash -n` ist sauber.
+#            (Portvergabe, Secrets, kein Überschreiben, Slug-Prüfung); `bash -n` ist sauber. Die Compose-Dateien,
+#            die `up`/`down` aufrufen, liefen am 2026-11-25 echt (siehe .yml).
 #
 # Fallstricke:
 #   - Einmal erzeugte Schlüssel nie überschreiben. Hängen Daten daran (verschlüsselte Felder, gehashte

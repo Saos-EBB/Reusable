@@ -10,7 +10,7 @@
  *            (dort TypeScript, hier nach C# übertragen)
  * Braucht:   .NET 6 oder neuer (Top-Level-Statements)
  * Starten:   dotnet new console -o demo && cp atomares-schreiben-temp-rename.cs demo/Program.cs && dotnet run --project demo
- * Geprüft:   nein, kein dotnet in der Prüfumgebung
+ * Geprüft:   ja, am 2026-11-25 mit dotnet 8 (Image mcr.microsoft.com/dotnet/sdk:8.0): Aufruf oben gibt "ok"
  */
 using System;
 using System.IO;

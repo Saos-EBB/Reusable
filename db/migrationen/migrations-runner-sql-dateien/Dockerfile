@@ -14,7 +14,8 @@
 # Braucht:   Docker. Im Build-Kontext: package.json, package-lock.json, tsconfig.json, src/ (mit src/cli/migrate.ts,
 #            siehe migrations-runner-sql-dateien.cli-lock.ts) und migrations/NNN_*.sql.
 # Starten:   docker build --target app -t demo-app .   &&   docker build --target db -t demo-db .
-# Geprüft:   nein, kein Docker-Daemon in der Prüfumgebung. Aufbau sorgfältig von den Originalen abgeleitet.
+# Geprüft:   ja, am 2026-11-25 mit Docker: beide Ziele (`app`, `db`) bauen; zwei `app`-Container gleichzeitig gegen
+#            ein `db`-Image: der eine meldet "applied: 001_a.sql, 002_b.sql", der andere "up to date", beide danach "main".
 
 # ---------------------------------------------------------------- Bauen
 FROM node:22-alpine AS build
