@@ -17,7 +17,7 @@
 ### buchungen-nummern
 
 - [Guthaben-Ledger mit Buchungsjournal und Idempotency-Key](db/buchungen-nummern/guthaben-ledger-idempotent/) `py sql ts` – Saldo-Tabelle plus Journal; Idempotency-Key mit Unique-Index (auch beim Abbuchen) verhindert Doppelbuchungen, Zeilensperre bzw. bedingtes UPDATE verhindert Überziehen, Beträge nur als positive ganze Zahlen. Die TS-Demo läuft nur bei direktem Aufruf mit `SNIPPET_DEMO=1` und in einem eigenen Schema `demo_ledger`.
-- [Fortlaufende Nummern ohne Lücken (Zählertabelle statt Sequenz)](db/buchungen-nummern/lueckenlose-nummern-zaehlertabelle/) `sql ts` – Zähler pro Jahr per Upsert in derselben Transaktion wie die Rechnung hochzählen; Rollback gibt die Nummer zurück.
+- [Fortlaufende Nummern ohne Lücken (Zählertabelle statt Sequenz)](db/buchungen-nummern/lueckenlose-nummern-zaehlertabelle/) `sql ts` – Zähler pro Jahr per Upsert in derselben Transaktion wie die Rechnung hochzählen; Rollback gibt die Nummer zurück. Demo (ts) nur mit `SNIPPET_DEMO=1` bei direktem Aufruf, im eigenen Schema.
 
 ### dateispeicher
 
@@ -28,14 +28,14 @@
 ### datenschutz-loeschung
 
 - [DSGVO über Hooks pro App: Export und Löschung mit Abdeckungstest](db/datenschutz-loeschung/dsgvo-hooks-pro-app/) `py` – Jede App liefert Export- und Lösch-Hooks samt Tabellenlisten; der Privacy-Dienst ruft alle in fester Reihenfolge, ein Test prüft die Abdeckung aller Tabellen mit User-Bezug.
-- [DSGVO-Löschung in zwei Stufen: Soft-Delete, dann Pseudonymisierung per DB-Funktion und Cron](db/datenschutz-loeschung/soft-delete-und-pseudonymisierung/) `sql ts` – Löschen setzt nur deleted_at; nach 30 Tagen listet eine View die fälligen Konten und ein nächtlicher Job ruft pseudonymize_user() auf.
+- [DSGVO-Löschung in zwei Stufen: Soft-Delete, dann Pseudonymisierung per DB-Funktion und Cron](db/datenschutz-loeschung/soft-delete-und-pseudonymisierung/) `sql ts` – Löschen setzt nur deleted_at; nach 30 Tagen listet eine View die fälligen Konten und ein nächtlicher Job ruft pseudonymize_user() auf. Demo (ts) nur mit `SNIPPET_DEMO=1` bei direktem Aufruf, im eigenen Schema.
 
 ### indizes-abfragen
 
 - [Listen-Filter als reine Funktion bauen (WHERE, Parameter, ORDER BY)](db/indizes-abfragen/dynamischer-sql-filter-als-reine-funktion/) `sql ts` – buildProductFilter(query) liefert Bedingungen, Positionsparameter und eine Sortierung aus fester Tabelle; ohne Datenbank testbar. Demo nur mit `SNIPPET_DEMO=1` bei direktem Aufruf, Datenbankteil im Schema `demo_filter`.
-- [Seitenweise Listen mit Keyset-Cursor (opak, base64url) statt OFFSET](db/indizes-abfragen/keyset-pagination-opaker-cursor/) `sql ts` – Listen liefern { data, nextCursor }; der Cursor ist ein base64url-Paar aus Sortierwert und ID, die nächste Seite fragt per Zeilenvergleich danach.
+- [Seitenweise Listen mit Keyset-Cursor (opak, base64url) statt OFFSET](db/indizes-abfragen/keyset-pagination-opaker-cursor/) `sql ts` – Listen liefern { data, nextCursor }; der Cursor ist ein base64url-Paar aus Sortierwert und ID, die nächste Seite fragt per Zeilenvergleich danach. Demo (ts) nur mit `SNIPPET_DEMO=1` bei direktem Aufruf, im eigenen Schema.
 - [Partielle Indizes, partielle Unique-Indizes und Trigram-Suche](db/indizes-abfragen/partielle-indizes-und-trigram-suche/) `sql` – Indizes auf die Zeilen begrenzen, die Abfragen wirklich treffen; partielles UNIQUE für Teil-Eindeutigkeit; GIN-Trigram-Index für ILIKE-Suche.
-- [Fallstrick: dataSource.query liefert bei UPDATE/DELETE … RETURNING [rows, rowCount]](db/indizes-abfragen/typeorm-raw-query-returning-form/) `ts` – TypeORMs Raw-Query gibt bei UPDATE/DELETE … RETURNING ein Tupel aus Zeilen und Anzahl zurück; der Helfer rowsOf normalisiert das.
+- [Fallstrick: dataSource.query liefert bei UPDATE/DELETE … RETURNING [rows, rowCount]](db/indizes-abfragen/typeorm-raw-query-returning-form/) `ts` – TypeORMs Raw-Query gibt bei UPDATE/DELETE … RETURNING ein Tupel aus Zeilen und Anzahl zurück; der Helfer rowsOf normalisiert das. Demo (ts) nur mit `SNIPPET_DEMO=1` bei direktem Aufruf, im eigenen Schema.
 
 ### mandanten-rls
 

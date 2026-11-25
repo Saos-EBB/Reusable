@@ -13,10 +13,12 @@
  *            backend/src/modules/core/auth/auth.service.ts (deleteAccount, Login)
  * Braucht:   PostgreSQL 16, npm-Paket pg 8. Im Original NestJS: die Job-Methode trägt @Cron('0 2 * * *')
  *            aus @nestjs/schedule; hier ist sie eine normale Funktion.
- * Starten:   npm i pg && PGHOST=/var/run/postgresql PGDATABASE=ref_gdpr node soft-delete-und-pseudonymisierung.ts
+ * Starten:   npm i pg && SNIPPET_DEMO=1 PGHOST=/var/run/postgresql PGDATABASE=ref_gdpr node soft-delete-und-pseudonymisierung.ts
+ *            Die Demo läuft nur bei direktem Aufruf mit SNIPPET_DEMO=1 und im Schema demo_gdpr; ein Import löscht nichts.
  * Geprüft:   ja, am 2026-11-15 mit node soft-delete-und-pseudonymisierung.ts (PostgreSQL 16, pg 8) und tsc --noEmit --strict
  */
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 
 const GRACE_DAYS = 30;
@@ -100,47 +102,59 @@ export async function runPseudonymization(pool: pg.Pool, log: (msg: string) => v
   return count;
 }
 
-// ---- Demo ------------------------------------------------------------------------------------
-const pool = new pg.Pool(); // PGHOST/PGDATABASE/PGUSER aus der Umgebung
-try {
-  await pool.query(SCHEMA);
-  await pool.query('TRUNCATE users, refresh_tokens');
-  const insert = async (email: string) =>
-    (await pool.query<{ id: string }>(`INSERT INTO users (email, password_hash) VALUES ($1, 'hash') RETURNING id`, [email]))
-      .rows[0].id;
-  const [anna, ben, cem] = [await insert('anna@example.com'), await insert('ben@example.com'), await insert('cem@example.com')];
-  await pool.query(`INSERT INTO refresh_tokens (user_id) VALUES ($1)`, [anna]);
+// Läuft nur bei direktem Aufruf UND SNIPPET_DEMO=1; ein Import der Funktionen passiert nichts.
+// Die Demo arbeitet in einem eigenen Schema demo_gdpr (search_path), ihre TRUNCATE-Befehle treffen
+// also nie die Tabellen der echten Anwendung; am Ende wird das Schema wieder gelöscht.
+async function demo(): Promise<void> {
+  const admin = new pg.Pool();
+  await admin.query('CREATE SCHEMA IF NOT EXISTS demo_gdpr');
+  const pool = new pg.Pool({ options: '-c search_path=demo_gdpr' }); // PGHOST/PGDATABASE/PGUSER aus der Umgebung
+  try {
+    await pool.query(SCHEMA);
+    await pool.query('TRUNCATE users, refresh_tokens');
+    const insert = async (email: string) =>
+      (await pool.query<{ id: string }>(`INSERT INTO users (email, password_hash) VALUES ($1, 'hash') RETURNING id`, [email]))
+        .rows[0].id;
+    const [anna, ben, cem] = [await insert('anna@example.com'), await insert('ben@example.com'), await insert('cem@example.com')];
+    await pool.query(`INSERT INTO refresh_tokens (user_id) VALUES ($1)`, [anna]);
 
-  assert.equal(await deleteAccount(pool, anna), true);
-  assert.equal(await deleteAccount(pool, anna), false); // schon gelöscht
-  assert.equal((await pool.query(`SELECT is_revoked FROM refresh_tokens`)).rows[0].is_revoked, true);
+    assert.equal(await deleteAccount(pool, anna), true);
+    assert.equal(await deleteAccount(pool, anna), false); // schon gelöscht
+    assert.equal((await pool.query(`SELECT is_revoked FROM refresh_tokens`)).rows[0].is_revoked, true);
 
-  // Login in der Frist holt das Konto zurück.
-  assert.equal(await restoreOnLogin(pool, anna), 'ok');
-  assert.equal(await restoreOnLogin(pool, ben), 'ok'); // nie gelöscht: unverändert
+    // Login in der Frist holt das Konto zurück.
+    assert.equal(await restoreOnLogin(pool, anna), 'ok');
+    assert.equal(await restoreOnLogin(pool, ben), 'ok'); // nie gelöscht: unverändert
 
-  // Zwei Konten, deren Löschung 40 Tage her ist.
-  await pool.query(`UPDATE users SET deleted_at = now() - interval '40 days' WHERE id = ANY($1)`, [[anna, cem]]);
-  assert.equal(await restoreOnLogin(pool, anna), 'gone'); // Frist vorbei, Job noch nicht gelaufen
+    // Zwei Konten, deren Löschung 40 Tage her ist.
+    await pool.query(`UPDATE users SET deleted_at = now() - interval '40 days' WHERE id = ANY($1)`, [[anna, cem]]);
+    assert.equal(await restoreOnLogin(pool, anna), 'gone'); // Frist vorbei, Job noch nicht gelaufen
 
-  // Für cem lassen wir die Funktion scheitern (Trigger als Störquelle): anna wird trotzdem erledigt.
-  await pool.query(`
-    CREATE OR REPLACE FUNCTION demo_fail() RETURNS trigger LANGUAGE plpgsql AS $$
-    BEGIN IF OLD.email = 'cem@example.com' THEN RAISE EXCEPTION 'demo'; END IF; RETURN NEW; END $$;
-    DROP TRIGGER IF EXISTS demo_fail ON users;
-    CREATE TRIGGER demo_fail BEFORE UPDATE OF pseudonymized_at ON users FOR EACH ROW EXECUTE FUNCTION demo_fail();
-  `);
-  const errors: string[] = [];
-  assert.equal(await runPseudonymization(pool, (m) => errors.push(m)), 1);
-  assert.equal(errors.length, 1);
-  await pool.query(`DROP TRIGGER demo_fail ON users; DROP FUNCTION demo_fail()`);
+    // Für cem lassen wir die Funktion scheitern (Trigger als Störquelle): anna wird trotzdem erledigt.
+    await pool.query(`
+      CREATE OR REPLACE FUNCTION demo_fail() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN IF OLD.email = 'cem@example.com' THEN RAISE EXCEPTION 'demo'; END IF; RETURN NEW; END $$;
+      DROP TRIGGER IF EXISTS demo_fail ON users;
+      CREATE TRIGGER demo_fail BEFORE UPDATE OF pseudonymized_at ON users FOR EACH ROW EXECUTE FUNCTION demo_fail();
+    `);
+    const errors: string[] = [];
+    assert.equal(await runPseudonymization(pool, (m) => errors.push(m)), 1);
+    assert.equal(errors.length, 1);
+    await pool.query(`DROP TRIGGER demo_fail ON users; DROP FUNCTION demo_fail()`);
 
-  const { rows } = await pool.query(`SELECT email, pseudonymized_at FROM users WHERE id = $1`, [anna]);
-  assert.equal(rows[0].email, null);
-  assert.ok(rows[0].pseudonymized_at);
-  assert.equal(await runPseudonymization(pool), 1); // nächster Lauf holt cem nach
-  assert.equal(await runPseudonymization(pool), 0);
-  console.log('ok');
-} finally {
-  await pool.end();
+    const { rows } = await pool.query(`SELECT email, pseudonymized_at FROM users WHERE id = $1`, [anna]);
+    assert.equal(rows[0].email, null);
+    assert.ok(rows[0].pseudonymized_at);
+    assert.equal(await runPseudonymization(pool), 1); // nächster Lauf holt cem nach
+    assert.equal(await runPseudonymization(pool), 0);
+    console.log('ok');
+  } finally {
+    await pool.query('DROP SCHEMA demo_gdpr CASCADE');
+    await pool.end();
+    await admin.end();
+  }
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url) && process.env.SNIPPET_DEMO === '1') {
+  await demo();
 }

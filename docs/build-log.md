@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(db): vier TS-Snippets: Demo nur mit SNIPPET_DEMO=1, eigenes Schema
+**Was:** Audit 🟠 S-db-11: `lueckenlose-nummern-zaehlertabelle.ts`, `soft-delete-und-pseudonymisierung.ts`, `keyset-pagination-opaker-cursor.ts` und `typeorm-raw-query-returning-form.ts` führten beim Import eine Demo mit `TRUNCATE` auf generischen Tabellennamen (invoices, users, messages, orders) aus. Jetzt wie in S-db-3/4: `demo()` nur bei Direktaufruf mit `SNIPPET_DEMO=1`, in eigenem Schema (`demo_numbers`, `demo_gdpr`, `demo_keyset`, `demo_typeorm`, am Ende `DROP SCHEMA`); Starten-Zeilen und README angepasst. Beleg erneut: Import aller vier lässt echte Tabellen mit Daten stehen, Demo mit SNIPPET_DEMO=1 grün (typeorm 0.3 in Wegwerfordner), danach kein Demo-Schema übrig.
+**Nicht gebaut:** Die zugehörigen .sql-Dateien (S-db-12) folgen im nächsten Schritt.
+
 ## 2026-11-25 — fix(db): mandant-anlegen-eigene-db-rolle: Aufräumen nur für selbst angelegte Objekte
 **Was:** Audit 🟠 S-db-10: Die Vorabprüfung war nicht atomar mit `CREATE ROLE`; scheiterte ein paralleler zweiter Aufruf mit demselben Slug, rief der `except` `drop_tenant` auf und löschte Datenbank und Rolle des ersten Mandanten. Jetzt Flags `created_role`/`created_db`: der Fehlerfall entfernt nur, was dieser Aufruf selbst angelegt hat; Kommentar und Kopf angepasst. Neuer Demo-Test simuliert das Rennen (Vorabprüfung übergangen): `DuplicateObject`, Mandant a bleibt mit DB und Rolle bestehen. Beleg erneut: Demo grün (PostgreSQL 16.16, psycopg 3.3).
 **Nicht gebaut:** Slug mit abschließendem Zeilenumbruch (`$` in SLUG_RE) bleibt Kleinbefund; `drop_tenant` selbst unverändert.
