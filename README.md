@@ -458,7 +458,7 @@
 
 ### strukturtests
 
-- [Test-Suite, die das Repo selbst prüft (gitignore, verfolgte Dateien, Historie)](testing/strukturtests/sicherheits-regressionstest-im-repo/) `ts yml` – Tests fragen git direkt (check-ignore, ls-files, show :datei, log), ob heikle Pfade ignoriert, der Index sauber und die Historie frei von Abbindern und privaten Adressen ist.
+- [Test-Suite, die das Repo selbst prüft (gitignore, verfolgte Dateien, Historie)](testing/strukturtests/sicherheits-regressionstest-im-repo/) `ts yml` – Tests fragen git direkt (check-ignore, ls-files, show :datei, log), ob heikle Pfade ignoriert, der Index sauber und die Historie frei von Abbindern und privaten Adressen ist; Umlaut-Dateinamen (`-z`, `core.quotePath=false`) und Dateien über 1 MB werden mitgeprüft, git-Fehler lassen den Test scheitern.
 - [Strukturtest: jeder Fremdschlüssel mit löschbarem Elternteil hat einen Index](testing/strukturtests/test-fk-braucht-index/) `py sql` – Eine Abfrage auf pg_constraint und pg_index findet Fremdschlüssel ohne Index auf den FK-Spalten; Ausnahmen stehen mit Begründung in einer Tabelle, die SQL-Datei legt fehlende Indizes an.
 - [Strukturtest: jede API-Route braucht Login, außer sie steht mit Grund auf einer Liste](testing/strukturtests/test-jede-route-braucht-login/) `py` – Der Test läuft über alle registrierten Operationen der API, prüft ihre Auth-Callbacks und verlangt für offene Routen einen begründeten Listeneintrag.
 

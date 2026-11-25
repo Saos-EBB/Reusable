@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(testing): sicherheits-regressionstest: Umlaut-Dateinamen, große Dateien, laute Fehler
+**Was:** Audit 🔴 S-te-1: Der Test wurde still blind: `ls-files` quotete Umlaut-Namen (oktal), `git show` scheiterte und `catch { continue }` verwarf es; `isIgnored` prüfte den gequoteten Namen; Dateien über 1 MB (maxBuffer) wurden ebenfalls verschluckt. Jetzt `-c core.quotePath=false`, `ls-files -z` (an NUL trennen), `maxBuffer` 1 GiB, `isIgnored` wertet nur Exit 1 als "nicht ignoriert", `foreignAddresses` überspringt nur "not at stage 0", alles andere wirft. Neuer Test mit größe.md, 2-MB-Datei und per `add -f` verfolgter data/ü.json. Beim Test aufgefallen: die Adress-Regex brauchte bei langen Zeilen ohne @ quadratische Zeit, Längen jetzt begrenzt ({1,64}/{1,255}).
+**Nicht gebaut:** —
+
 ## 2026-11-25 — fix(architektur): backend-proxy-rewrites: Pfad vor dem Regelabgleich prüfen
 **Was:** Audit 🔴 S-ar-1: `new URL(req.url, target)` löste `..` auf; `/uploads/../api/v1/orders` passte auf die Regel `/uploads/` und erreichte `/api/v1/orders` am Backend. Jetzt `checkPath`: `..`, `.`, `%2e%2e`, kodierter Schrägstrich, Backslash, `//`-Anfang und doppelte Kodierung → 400, Regeln gegen den geprüften Pfad, Weitergabe unverändert. Hop-by-hop- und Forwarded-Header (`x-forwarded-for` …) werden nicht durchgereicht. Beleg erneut mit rohen Requests: alle Varianten 400, das Backend sieht nur `/uploads/…`.
 **Nicht gebaut:** Next-/Vite-Varianten im .md unverändert (nicht betroffen).
