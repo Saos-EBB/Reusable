@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(backend): stripe-webhook: Body-Obergrenze 1 MB vor der Signaturprüfung
+**Was:** Audit 🟠 S-be-4: `webhookServer` sammelte den ganzen Body vor der Signaturprüfung ohne Größenlimit (beliebig viel Speicher für Unbekannte) und prüfte die Methode nicht. Jetzt `MAX_BODY_BYTES = 1 MB`: Content-Length-Vorabprüfung und Zählung beim Einlesen (auch chunked), bei Überschreitung 413 mit `connection: close` und Abbruch des Einlesens; andere Methoden als POST → 405. Tests in der Demo: 1 MB + 1 Byte → 413, gestreamter Body → 413 oder getrennte Verbindung, GET → 405. Beleg erneut: Demo grün (Node 22), vorherige Fälle 400/500/200 unverändert.
+**Nicht gebaut:** Pfadprüfung nicht eingebaut (der Server hängt im echten Einsatz unter der Route des Frameworks).
+
 ## 2026-11-25 — docs(backend): jwt-guard-redis: Grenze fail-open bei Redis-Ausfall im Kopf
 **Was:** Audit 🟠 S-be-3: Kopf und README versprachen 'Bann wirkt sofort', nannten aber nicht, dass die Sperrliste nur in Redis lebt: bei Redis-Ausfall (oder wenn `ban()` nur warnt) kommt ein Gesperrter mit gültigem Token durch, weil die DB-Ersatzabfrage nur 'existiert' prüft. Jetzt als 'GRENZE, fail-open' im Kopf (bis zu 15 Minuten, danach Refresh/Login; Hinweis auf fail-closed bzw. DB-Prüfung der Sperre für Hochrisiko-Rollen), 'sofort' im Wozu qualifiziert, README ergänzt. Beleg erneut: Demo mit Redis 7 / ioredis 6 grün; Verhalten unverändert.
 **Nicht gebaut:** Kein fail-closed-Schalter gebaut (nur Dokumentation).
