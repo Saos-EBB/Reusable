@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(tools): mandanten-console-lokal: HTML vor writeHead lesen, headersSent im Fehlerhandler
+**Was:** Audit 🟡 S-to-1: Fehlte die HTML-Datei, lief `writeHead(200)`, dann warf `readFileSync`, der Fehlerhandler rief `writeHead` erneut und ERR_HTTP_HEADERS_SENT beendete den Prozess. Jetzt wird die Datei vor `writeHead` gelesen, und der catch beendet bei `res.headersSent` nur die Antwort. Beleg erneut: Demo mit .html daneben gibt 'Demo ok'; nur die .ts kopiert, liefert `/` jetzt 500 (Demo scheitert an der Zusicherung) statt den Prozess mit ERR_HTTP_HEADERS_SENT zu beenden.
+**Nicht gebaut:** Kein eigener Demo-Fall für die fehlende HTML-Datei (die Demo liegt neben der Datei); nur per Kopie ohne .html belegt.
+
 ## 2026-11-25 — fix(architektur): geraetemodus-einmal-entscheiden: assert mit Typannotation, tsc --strict grün
 **Was:** Audit 🟡 S-ar-2: `const assert = (await import('node:assert/strict')).default` ohne Typannotation ließ `tsc --strict` bei jedem `assert.*` mit TS2775 scheitern (Laufzeit ok). Jetzt `const assert: typeof import('node:assert/strict') = …`; ein statischer Import wäre im Browser-Bundle falsch, daher der dynamische Import innerhalb des Node-Zweigs. Kopfzeile 'Geprüft' nennt tsc. Beleg erneut: `tsc --noEmit --strict --target es2022 --module es2022` ohne Fehler; `node …ts` gibt 'ok: Modus einmal entschieden …'.
 **Nicht gebaut:** Browser nicht geprüft (nur nachgebautes matchMedia).

@@ -129,8 +129,10 @@ export function createConsole(deps: ConsoleDeps): http.Server {
             if (!isLocalRequest(req)) return json(403, { error: 'nur lokal' });
 
             if (req.method === 'GET' && url.pathname === '/') {
+                // Datei ZUERST lesen: wirft readFileSync nach writeHead, sind die Header schon gesendet.
+                const html = fs.readFileSync(path.join(import.meta.dirname, 'mandanten-console-lokal.html'));
                 res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-                return res.end(fs.readFileSync(path.join(import.meta.dirname, 'mandanten-console-lokal.html')));
+                return res.end(html);
             }
             if (req.method === 'GET' && url.pathname === '/api/tenants') return json(200, await listTenants());
 
@@ -158,7 +160,11 @@ export function createConsole(deps: ConsoleDeps): http.Server {
             }
             return json(404, { error: 'not found' });
         };
-        handle().catch((err: Error) => json(500, { error: err.message }));
+        handle().catch((err: Error) => {
+            // Waren die Header schon raus, nur die Antwort beenden (ein zweites writeHead würde den Prozess beenden).
+            if (res.headersSent) return void res.end();
+            json(500, { error: err.message });
+        });
     });
 }
 
