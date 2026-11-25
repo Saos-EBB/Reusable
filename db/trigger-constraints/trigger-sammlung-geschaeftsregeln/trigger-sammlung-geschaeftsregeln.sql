@@ -10,7 +10,8 @@
 --            backend/migrations/004_drop_redundant_ban_expiry_trigger.sql (Grund für Punkt 3)
 -- Braucht:   PostgreSQL (geprüft mit 16), sonst nichts.
 -- Starten:   createdb ref_demo && psql -v ON_ERROR_STOP=1 -d ref_demo -f trigger-sammlung-geschaeftsregeln.sql
--- Geprüft:   ja, am 2026-11-15 mit psql -v ON_ERROR_STOP=1 -f (PostgreSQL 16, eigene Datenbank)
+-- Geprüft:   ja, am 2026-11-15 mit psql -v ON_ERROR_STOP=1 -f (PostgreSQL 16, eigene Datenbank);
+--            Race-Test (2 Sitzungen, Dateiende) am 2026-11-25 mit PostgreSQL 16 gelaufen.
 
 -- Faustregel BEFORE/AFTER:
 --   BEFORE ... FOR EACH ROW  -> darf NEW verändern; RETURN NEW übernimmt die Zeile, RETURN NULL verwirft sie still.
@@ -104,7 +105,11 @@ BEGIN
     SELECT c.accepted AND c.withdrawn_at IS NULL AND t.type = 'sensitive_data'
       INTO consent_valid
       FROM consents c JOIN terms_versions t ON t.id = c.terms_id
-     WHERE c.id = NEW.consent_id AND c.user_id = NEW.user_id;
+     WHERE c.id = NEW.consent_id AND c.user_id = NEW.user_id
+       FOR SHARE OF c;
+    -- FOR SHARE (nicht FOR KEY SHARE: das stört ein UPDATE von withdrawn_at nicht): ein gleichzeitiger
+    -- Widerruf wartet, bis dieser INSERT committet ist, und sein DELETE sieht die neue Zeile dann.
+    -- Ohne die Sperre bleibt die Zeile trotz Widerruf stehen (Race, siehe Test am Dateiende).
     -- Kein Treffer lässt die Variable NULL: "IS NOT TRUE" fängt NULL und false zusammen.
     IF consent_valid IS NOT TRUE THEN
         RAISE EXCEPTION 'keine gueltige Einwilligung (consent_id %)', NEW.consent_id
@@ -212,3 +217,15 @@ BEGIN
     RAISE NOTICE 'trigger-sammlung: alle Pruefungen bestanden';
 END;
 $$;
+
+-- ───────────────────────────── Race-Test (von Hand, zwei Sitzungen) ─────────────────────────────
+-- Nach der Demo oben, in einer Datenbank mit diesem Schema. Vorbereitung (eine Sitzung):
+--   INSERT INTO users (id, updated_at) VALUES (3, now());
+--   INSERT INTO consents VALUES (3, 3, 1, true, NULL);
+-- Sitzung A (wartet vor dem COMMIT):
+--   BEGIN; INSERT INTO sensitive_data VALUES (3, 3, 'geheim'); SELECT pg_sleep(3); COMMIT;
+-- Sitzung B, eine Sekunde nach dem Start von A (Autocommit):
+--   UPDATE consents SET withdrawn_at = now() WHERE id = 3;
+-- Danach: SELECT count(*) FROM sensitive_data WHERE user_id = 3;
+--   mit FOR SHARE:  0  (B wartete auf A, der Widerruf löschte die Zeile)
+--   ohne FOR SHARE: 1  (Daten stehen trotz Widerruf; der Befund S-db-6)

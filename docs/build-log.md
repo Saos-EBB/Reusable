@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(db): trigger-sammlung: Consent-Prüfung mit FOR SHARE gegen Widerruf-Race
+**Was:** Audit 🔴 S-db-6: `trigger_check_consent` las die Einwilligung ohne Sperre; ein Widerruf zwischen Prüfung und COMMIT löschte die neue `sensitive_data`-Zeile nicht (DSGVO). Jetzt `FOR SHARE OF c` (nicht `FOR KEY SHARE`, das stört das UPDATE von `withdrawn_at` nicht), der Widerruf wartet. Race-Test mit zwei Sitzungen am Dateiende als Kommentar. Beleg erneut: mit Sperre 0 Zeilen nach Commit, ohne Sperre (Gegenprobe) 1.
+**Nicht gebaut:** Race-Test nur von Hand, nicht Teil der automatischen Demo.
+
 ## 2026-11-25 — fix(db): append-only: actor_id-Ausnahme nur im FK-Trigger-Kontext
 **Was:** Audit 🔴 S-db-5: Die Ausnahme für `ON DELETE SET NULL` ließ jedes `UPDATE ... SET actor_id = NULL` durch, der Akteur ließ sich nachträglich löschen. Jetzt nur bei `pg_trigger_depth() > 1` und wenn der User in `users` nicht mehr existiert. Gegenprobe im SQL (Demo erwartet 6 statt 5 Ablehnungen). Beleg erneut: direktes UPDATE → Exception, User löschen setzt weiter NULL.
 **Nicht gebaut:** —
