@@ -9,6 +9,9 @@ Ablauf:    1. Die beiden IDs sortieren, damit A->B und B->A denselben Sperrschl�
            3. Eigenen Swipe speichern (Upsert) und das Gegen-Like prüfen.
            4. Bei Treffer Match per get_or_create anlegen; die Sperre macht das rennfrei.
            5. Nur wenn das Match neu ist, benachrichtigen. Commit gibt die Sperre frei.
+Voraussetzung: READ COMMITTED (Django/PostgreSQL-Standard). Unter REPEATABLE READ/SERIALIZABLE (in Django per
+           OPTIONS isolation_level oft global gesetzt) entsteht der Snapshot schon vor der Sperre: das Gegen-Like
+           bleibt unsichtbar und es gibt gar kein Match. Dann die Sperre als allererstes Statement holen oder wiederholen.
 Herkunft:  YourBrand.0.1: backend/discover/services.py (swipe), backend/chat/models.py (CHECK user_a < user_b)
 Braucht:   PostgreSQL (geprüft mit 16), Python 3.13, Django 6.1, psycopg 3.3.
 Starten:   pip install django "psycopg[binary]" && createdb ref_demo && PGDATABASE=ref_demo python advisory-lock-pro-schluessel.django.py

@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(db): advisory-lock und bestand-abziehen: READ-COMMITTED nennen, Statusübergang nur aus held
+**Was:** Audit 🟠 S-db-8, S-db-9. Lock (sql, ts, django.py): Voraussetzung READ COMMITTED im Kopf, mit Begründung (Snapshot vor der Sperre) und Hinweis auf Sperre als erstes Statement. Bestand (sql, ts): `approve` setzt `status='approved'` nur `WHERE status='held'` (in der SQL-Fassung neue Tabelle `orders`); bei 0 Zeilen Abbruch vor dem Abzug (ts: `AlreadyApproved`, Rollback). Neue Gegenproben: zweites `approve` wird abgelehnt und lässt den Bestand stehen. Beleg erneut: Paar-Test 3 Läufe READ COMMITTED `[false,true]` und 1 Match, REPEATABLE READ `[false,false]` und 0 Matches (jetzt dokumentiert); Bestand ts und sql grün, Variante ohne den Guard fällt an der Gegenprobe durch.
+**Nicht gebaut:** Kein Retry-Code für höhere Isolationsstufen, nur der Hinweis.
+
 ## 2026-11-25 — docs(db): rls-set-local-pinned-connection: Grenze Injection im Kopf
 **Was:** Audit 🟠 S-db-7: Die Doku suggerierte Schutz vor SQL-Injection. Wer SQL einschleusen kann, setzt `app.current_user_id` selbst auf eine Admin-id und liest alles. Kopf und Fallstrick sagen jetzt ausdrücklich: Schutz gegen vergessene WHERE-Klauseln, nicht gegen Injection; Härtung (SECURITY-DEFINER-Funktion mit signiertem Wert, SET ROLE) als Hinweis. Beleg erneut: Skript läuft grün, als `ref_rls_app` mit gesetzter Admin-id sind weiter 2 Zeilen sichtbar, die Grenze stimmt also mit der Beschreibung überein.
 **Nicht gebaut:** Kein technischer Schutz gegen Injection eingebaut (Doku-Fix).

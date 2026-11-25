@@ -6,6 +6,10 @@
 --            2. pg_advisory_xact_lock(<Zahl aus dem Schlüssel>) holen; der zweite Aufrufer wartet hier.
 --            3. ERST DANACH prüfen (Idempotenz, vorhandener Stand) und schreiben.
 --            4. COMMIT/ROLLBACK gibt die Sperre von selbst frei.
+--            Voraussetzung (Paar-Sperre): Isolationsstufe READ COMMITTED (PostgreSQL-Standard). Unter
+--            REPEATABLE READ/SERIALIZABLE entsteht der Snapshot schon beim ersten Statement der Transaktion,
+--            also vor dem Sperren: das Gegen-Like bleibt unsichtbar und es gibt gar kein Match. Dann die
+--            Sperre als allererstes Statement holen (vor jeder Abfrage) oder Transaktion bei Konflikt wiederholen.
 -- Herkunft:  YourBrand: backend/src/modules/core/payment/premium-unlock.provider.ts (Lock pro User),
 --            YourBrand.0.1: backend/discover/services.py (Lock pro sortiertem Nutzerpaar)
 -- Braucht:   PostgreSQL (geprüft mit 16), sonst nichts.
@@ -21,6 +25,8 @@
 --   warten dann unnötig aufeinander, falsch wird nichts. Beide Funktionen sind interne Hashes und
 --   nicht für gespeicherte Werte gedacht; für eine Sperre, die nur im Arbeitsspeicher lebt, reicht das.
 -- - Präfix im Schlüsseltext ('premium-', 'swipe:'), damit sich verschiedene Verwendungen nicht treffen.
+-- - Setzt READ COMMITTED voraus (siehe Kopf): Test mit zwei Sitzungen, die swipe(1,2) und swipe(2,1) gleichzeitig
+--   aufrufen, ergibt dort genau ein Match, unter REPEATABLE READ keines.
 -- - Alle Code-Pfade, die sich ausschließen sollen, müssen dieselbe Sperre holen. Sie schützt nur,
 --   wer mitmacht.
 
