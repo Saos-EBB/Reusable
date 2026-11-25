@@ -17,11 +17,15 @@
 # Starten:   Diese Datei enthält ZWEI YAML-Dokumente (getrennt durch `---`), weil das Nachschlagewerk eine
 #            Datei pro Sprache hat. Compose will zwei Dateien: Dokument 1 als `compose.yml`, Dokument 2 als
 #            `compose.tenant.yml` speichern. Dann:
+#              In der geteilten .env zusätzlich APP_DB_USER und APP_DB_PASSWORD (Rolle des Standard-Stacks,
+#              NICHT DB_USER/DB_PASSWORD, das ist der Postgres-Admin).
 #              docker compose up -d --wait db redis minio
 #              ./compose-geteilte-infra-plus-mandanten-stacks.sh up acme
 # Geprüft:   syntax, am 2026-11-22: beide Dokumente getrennt mit `docker compose -f <teil> config -q`
 #            (mit gesetzten Variablen), dazu der Fall "TENANT_SLUG fehlt" → Abbruch mit der Meldung.
 #            Kein Docker-Daemon in der Prüfumgebung, die Stacks sind hier nicht gelaufen.
+#            db-init und die Rolle der Standard-api am 2026-11-25 mit echtem Postgres 16 geprüft (Rolle
+#            ohne Superuser, Besitzer der Datenbank, zweiter Lauf idempotent).
 #
 # Fallstricke:
 #   - `name:` fest setzen. Ohne ihn ist der Projektname der Ordnername. Wird der Ordner umbenannt, hält
@@ -44,8 +48,10 @@
 #   - Dienstnamen mit Unterstrich taugen nicht als S3-Endpunkt: das AWS-SDK lehnt solche Hostnamen ab.
 #     Postgres und Redis prüfen das nicht. Einfach überall Namen ohne Unterstrich nehmen.
 #   - Feste `container_name` gehen im Mandanten-Stack nur mit dem Slug im Namen, sonst kollidieren sie.
-#   - Admin-Zugänge (Postgres-Superuser, MinIO-Root) bekommt NUR der Einmal-Container `init`. api und
-#     worker laufen mit eigener DB-Rolle `tenant_<slug>` (Besitzer nur der eigenen DB, kein SUPERUSER,
+#   - Admin-Zugänge (Postgres-Superuser, MinIO-Root) bekommen NUR die Einmal-Container: `db-init` (Rolle
+#     des Standard-Stacks, Dokument 1) und `init` (Mandanten, Dokument 2). Die Standard-api läuft mit
+#     der eigenen Rolle APP_DB_USER (kein Superuser, Besitzer nur der Standard-Datenbank); api und
+#     worker der Mandanten laufen mit eigener DB-Rolle `tenant_<slug>` (Besitzer nur der eigenen DB, kein SUPERUSER,
 #     REVOKE CONNECT FROM PUBLIC; Schritte: db/mandanten-rls/mandant-anlegen-eigene-db-rolle) und eigenem
 #     MinIO-Benutzer `tenant-<slug>` mit einer Policy nur für den eigenen Bucket. Sonst liest ein Fehler in
 #     einem Mandanten alle Datenbanken und Buckets.
@@ -110,7 +116,38 @@ services:
       MC_HOST_local: http://${MINIO_ROOT_USER}:${MINIO_ROOT_PASSWORD}@minio:9000
     entrypoint: ["/bin/sh", "-c", "mc mb -p local/app-media"]
 
-  # Standard-Stack, hier nur das Backend. Er nutzt dieselbe Infra wie die Mandanten.
+  # Einmal-Container: legt die Rolle des Standard-Stacks an (kein Superuser, Besitzer nur der Standard-
+  # Datenbank, Verbindung für PUBLIC gesperrt). Nur er (und `init` der Mandanten) sieht den Postgres-
+  # Admin; die Standard-api läuft mit dieser Rolle. Idempotent: läuft bei jedem `up`, setzt das
+  # Passwort neu. Bestand aus einer älteren Datenbank (Objekte gehören dem Admin): einmal
+  # `REASSIGN OWNED BY <admin> TO <rolle>` in der Datenbank ausführen.
+  db-init:
+    image: postgres:16-alpine
+    restart: "no"
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: ${DB_USER}
+      PGPASSWORD: ${DB_PASSWORD}
+      PGDATABASE: ${DB_NAME:-app}
+      APP_DB_USER: ${APP_DB_USER:?APP_DB_USER fehlt (.env)}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?APP_DB_PASSWORD fehlt (.env)}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        psql -v ON_ERROR_STOP=1 -v app_user="$$APP_DB_USER" -v app_pw="$$APP_DB_PASSWORD" <<'SQL'
+        SELECT format('CREATE ROLE %I LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS', :'app_user')
+         WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = :'app_user') \gexec
+        SELECT format('ALTER ROLE %I PASSWORD %L', :'app_user', :'app_pw') \gexec
+        SELECT format('ALTER DATABASE %I OWNER TO %I', current_database(), :'app_user') \gexec
+        SELECT format('REVOKE CONNECT ON DATABASE %I FROM PUBLIC', current_database()) \gexec
+        SQL
+
+  # Standard-Stack, hier nur das Backend. Er nutzt dieselbe Infra wie die Mandanten, aber mit eigener
+  # Rolle (APP_DB_USER), nie mit dem Postgres-Admin.
   api:
     build:
       context: ./backend
@@ -119,8 +156,8 @@ services:
       TENANT: ${TENANT:-default}
       DB_HOST: db
       DB_NAME: ${DB_NAME:-app}
-      DB_USER: ${DB_USER}
-      DB_PASSWORD: ${DB_PASSWORD}
+      DB_USER: ${APP_DB_USER:?APP_DB_USER fehlt (.env)}
+      DB_PASSWORD: ${APP_DB_PASSWORD:?APP_DB_PASSWORD fehlt (.env)}
       REDIS_HOST: redis
       S3_ENDPOINT: http://minio:9000
     ports:
@@ -128,6 +165,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
       redis:
         condition: service_healthy
       minio-init:

@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(devops): compose-geteilte-infra: Standard-api mit eigener Nicht-Superuser-Rolle
+**Was:** Audit 🔴 S-dv-1: Die Standard-`api` lief mit `DB_USER`/`DB_PASSWORD` des Postgres-Admins (Superuser), entgegen dem eigenen Fallstrick. Neuer Einmal-Container `db-init` legt die Rolle `APP_DB_USER` an (NOSUPERUSER, Besitzer der Standard-Datenbank, CONNECT für PUBLIC entzogen, idempotent); die `api` nutzt `APP_DB_USER`/`APP_DB_PASSWORD` (Pflicht in der geteilten .env), der Admin bleibt bei `db-init` und den Mandanten-`init`. Kopf und Fallstrick angeglichen. Beleg erneut mit echtem Postgres: api-Rolle `rolsuper=f`, Besitzer der DB, `CREATE ROLE` abgelehnt, zweiter Lauf grün, fehlende Variable bricht ab.
+**Nicht gebaut:** Standard-api-Image selbst nicht gestartet (kein Backend im Repo); Bestandsdatenbanken brauchen einmal REASSIGN OWNED (Hinweis im Kommentar).
+
 ## 2026-11-25 — fix(db): trigger-sammlung: Consent-Prüfung mit FOR SHARE gegen Widerruf-Race
 **Was:** Audit 🔴 S-db-6: `trigger_check_consent` las die Einwilligung ohne Sperre; ein Widerruf zwischen Prüfung und COMMIT löschte die neue `sensitive_data`-Zeile nicht (DSGVO). Jetzt `FOR SHARE OF c` (nicht `FOR KEY SHARE`, das stört das UPDATE von `withdrawn_at` nicht), der Widerruf wartet. Race-Test mit zwei Sitzungen am Dateiende als Kommentar. Beleg erneut: mit Sperre 0 Zeilen nach Commit, ohne Sperre (Gegenprobe) 1.
 **Nicht gebaut:** Race-Test nur von Hand, nicht Teil der automatischen Demo.
