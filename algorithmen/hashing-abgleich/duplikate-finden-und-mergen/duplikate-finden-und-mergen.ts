@@ -7,12 +7,14 @@
  *               danach gruppieren. Datensätze mit zu wenig Angaben überspringen.
  *            2. planMerge (reine Funktion): der neueste bleibt, übernimmt aber das älteste Erstdatum; alle anderen gehen.
  *            3. mergeGroups: Plan ausführen. Abhängige Dateien (hier: ein Anhang je Datensatz) über injizierte
- *               Operationen retten, dann löschen, dann den behaltenen Datensatz unter dem alten Datum neu speichern.
+ *               Operationen retten, dann den zusammengeführten Datensatz unter dem alten Datum SPEICHERN, erst danach
+ *               die alten Stände löschen. Schlägt das Speichern fehl, ist noch nichts gelöscht.
  * Herkunft:  instantJobbot: lib/duplicates.ts, scripts/find-duplicates.ts, scripts/routes/duplicates.ts,
  *            test/duplicates.test.ts
  * Braucht:   nichts (geprüft mit node v22, tsc 6)
  * Starten:   node duplikate-finden-und-mergen.ts
- * Geprüft:   ja, am 2026-11-15 mit node duplikate-finden-und-mergen.ts und tsc --noEmit --strict
+ * Geprüft:   ja, am 2026-11-15 mit node duplikate-finden-und-mergen.ts und tsc --noEmit --strict;
+ *            Reihenfolge speichern-dann-löschen und Fehlerfall (save wirft) am 2026-11-25
  */
 import assert from "node:assert/strict";
 
@@ -76,7 +78,8 @@ export function planMerge(group: DuplicateGroup): MergePlan {
 
 export interface Storage {
   save(item: Item): Promise<void>;
-  /** Löscht genau diesen gespeicherten Stand (hier: die Datei, deren Name aus firstSeen + id entsteht). */
+  /** Löscht genau diesen gespeicherten Stand (hier: die Datei, deren Name aus firstSeen + id entsteht).
+   *  mergeGroups verlässt sich darauf: gleiche id + gleiches firstSeen = dieselbe Datei. */
   delete(item: Item): Promise<void>;
 }
 
@@ -105,11 +108,18 @@ export async function mergeGroups(
         break;
       }
     }
-    for (const item of plan.remove) await storage.delete(item);
-    // Den behaltenen Datensatz exakt löschen und neu speichern, NICHT "update": der Dateiname hängt vom Datum ab.
-    // Ein Update mit geändertem firstSeen schriebe eine neue Datei und ließe die alte als Leiche liegen.
-    await storage.delete(plan.keep);
-    await storage.save({ ...plan.keep, firstSeen: plan.firstSeen, updatedAt: now().toISOString() });
+    // ERST speichern, DANN löschen: wirft save (Platte voll, Absturz), sind alle alten Stände noch da. In der
+    // umgekehrten Reihenfolge wäre bei einem Fehler der ganze Gruppenbestand weg.
+    const merged: Item = { ...plan.keep, firstSeen: plan.firstSeen, updatedAt: now().toISOString() };
+    await storage.save(merged);
+    // Alte Stände exakt löschen, NICHT "update": der Dateiname hängt vom Datum ab, ein geändertes firstSeen
+    // schriebe eine neue Datei und ließe die alte als Leiche liegen. Ausnahme: hat ein alter Stand denselben
+    // Namen (gleiche id UND gleiches firstSeen) wie der neue, hat save ihn schon überschrieben; löschen würde
+    // dann den neuen Datensatz entfernen.
+    for (const old of [...plan.remove, plan.keep]) {
+      if (old.id === merged.id && old.firstSeen === merged.firstSeen) continue;
+      await storage.delete(old);
+    }
   }
   return groups.length;
 }
@@ -167,6 +177,23 @@ async function demo(): Promise<void> {
   assert.equal(kept.title, b.title); // Inhalt vom neuesten
   assert.equal(kept.firstSeen, a.firstSeen); // Erstdatum vom ältesten
   assert.equal(kept.updatedAt, "2026-08-01T00:00:00.000Z");
+
+  // Fehlerfall: save wirft (Platte voll). Nichts darf gelöscht sein, die Datensätze bleiben alle da.
+  const broken = new MemoryStorage();
+  for (const it of [a, b, c, other]) await broken.save(it);
+  const before = [...broken.files.keys()].sort();
+  const failing: Storage = { save: async () => { throw new Error("Platte voll"); }, delete: (it) => broken.delete(it) };
+  await assert.rejects(mergeGroups(groups, failing, ops), /Platte voll/);
+  assert.deepEqual([...broken.files.keys()].sort(), before);
+
+  // Gleicher Dateiname: der behaltene Stand hat schon das älteste Datum. Nichts darf versehentlich gelöscht werden.
+  const d = item("same", "Dev", "Co", "01");
+  const e = item("same", "DEV", "Co", "01");
+  const sameName = new MemoryStorage();
+  await sameName.save(d);
+  await mergeGroups(findDuplicates([d, e]), sameName, { find: async () => null, carry: async () => {} }, () => new Date("2026-08-01T00:00:00Z"));
+  assert.deepEqual([...sameName.files.keys()], ["2026-07-01_same.json"]);
+
   console.log("ok");
 }
 

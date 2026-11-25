@@ -7,11 +7,13 @@ Ablauf:    1. find_duplicates: Schlüssel für jeden Datensatz NEU berechnen (ni
               danach gruppieren. Datensätze mit zu wenig Angaben überspringen.
            2. plan_merge (reine Funktion): der neueste bleibt, übernimmt aber das älteste Erstdatum; alle anderen gehen.
            3. merge_groups: Plan ausführen. Abhängige Dateien (hier: ein Anhang je Datensatz) über übergebene
-              Funktionen retten, dann löschen, dann den behaltenen Datensatz unter dem alten Datum neu speichern.
+              Funktionen retten, dann den zusammengeführten Datensatz unter dem alten Datum SPEICHERN, erst danach
+              die alten Stände löschen. Schlägt das Speichern fehl, ist noch nichts gelöscht.
 Herkunft:  instantJobbot: lib/duplicates.ts, test/duplicates.test.ts (TypeScript, hier nach Python übertragen)
 Braucht:   nichts (geprüft mit Python 3.13)
 Starten:   python3 duplikate-finden-und-mergen.py
-Geprüft:   ja, am 2026-11-15 mit python3 duplikate-finden-und-mergen.py
+Geprüft:   ja, am 2026-11-15 mit python3 duplikate-finden-und-mergen.py; Reihenfolge speichern-dann-löschen und
+           Fehlerfall (save wirft) am 2026-11-25
 """
 import re
 from collections.abc import Callable
@@ -76,7 +78,8 @@ def plan_merge(group: DuplicateGroup) -> MergePlan:
 class Storage(Protocol):
     def save(self, item: Item) -> None: ...
     def delete(self, item: Item) -> None:
-        """Löscht genau diesen gespeicherten Stand (die Datei, deren Name aus first_seen + id entsteht)."""
+        """Löscht genau diesen gespeicherten Stand (die Datei, deren Name aus first_seen + id entsteht).
+        merge_groups verlässt sich darauf: gleiche id + gleiches first_seen = dieselbe Datei."""
 
 
 def merge_groups(
@@ -97,12 +100,17 @@ def merge_groups(
                 if found := find_attachment(twin):
                     carry_attachment(found, plan.keep)
                     break
-        for item in plan.remove:
-            storage.delete(item)
-        # Den behaltenen Datensatz exakt löschen und neu speichern, NICHT "update": der Dateiname hängt vom Datum
-        # ab. Ein Update mit geändertem first_seen schriebe eine neue Datei und ließe die alte liegen.
-        storage.delete(plan.keep)
-        storage.save(replace(plan.keep, first_seen=plan.first_seen, updated_at=now().isoformat()))
+        # ERST speichern, DANN löschen: wirft save (Platte voll, Absturz), sind alle alten Stände noch da. In der
+        # umgekehrten Reihenfolge wäre bei einem Fehler der ganze Gruppenbestand weg.
+        merged = replace(plan.keep, first_seen=plan.first_seen, updated_at=now().isoformat())
+        storage.save(merged)
+        # Alte Stände exakt löschen, NICHT "update": der Dateiname hängt vom Datum ab, ein geändertes first_seen
+        # schriebe eine neue Datei und ließe die alte liegen. Ausnahme: gleiche id UND gleiches first_seen wie der
+        # neue Stand = dieselbe Datei, die save schon überschrieben hat; löschen würde den neuen Datensatz entfernen.
+        for old in [*plan.remove, plan.keep]:
+            if old.id == merged.id and old.first_seen == merged.first_seen:
+                continue
+            storage.delete(old)
     return len(groups)
 
 
@@ -160,4 +168,28 @@ if __name__ == "__main__":
     kept = storage.files["2026-07-01_new-rule-9.json"]
     assert kept.title == b.title and kept.first_seen == a.first_seen  # Inhalt neu, Erstdatum alt
     assert kept.updated_at == "2026-08-01T00:00:00+00:00"
+
+    # Fehlerfall: save wirft (Platte voll). Nichts darf gelöscht sein, alle Datensätze bleiben da.
+    class FailingStorage(MemoryStorage):
+        def save(self, item: Item) -> None:
+            raise OSError("Platte voll")
+
+    broken = FailingStorage()
+    for it in (a, b, c, other):
+        broken.files[MemoryStorage.file_name(it)] = it
+    before = sorted(broken.files)
+    try:
+        merge_groups(groups, broken, lambda it: None, lambda src, to: None)
+        raise AssertionError("save hätte werfen müssen")
+    except OSError:
+        pass
+    assert sorted(broken.files) == before
+
+    # Gleicher Dateiname: der behaltene Stand hat schon das älteste Datum. Nichts darf versehentlich gelöscht werden.
+    d, e = make("same", "Dev", "Co", "01"), make("same", "DEV", "Co", "01")
+    same = MemoryStorage()
+    same.save(d)
+    merge_groups(find_duplicates([d, e]), same, lambda it: None, lambda src, to: None,
+                 now=lambda: datetime(2026, 8, 1, tzinfo=timezone.utc))
+    assert sorted(same.files) == ["2026-07-01_same.json"]
     print("ok")

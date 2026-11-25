@@ -7,11 +7,13 @@
  *               danach gruppieren. Datensätze mit zu wenig Angaben überspringen.
  *            2. plan_merge (reine Funktion): der neueste bleibt, übernimmt aber das älteste Erstdatum; alle anderen gehen.
  *            3. merge_groups: Plan ausführen. Abhängige Dateien (hier: ein Anhang je Datensatz) über übergebene
- *               Funktionen retten, dann löschen, dann den behaltenen Datensatz unter dem alten Datum neu speichern.
+ *               Funktionen retten, dann den zusammengeführten Datensatz unter dem alten Datum SPEICHERN, erst danach
+ *               die alten Stände löschen. Schlägt das Speichern fehl (Exception), ist noch nichts gelöscht.
  * Herkunft:  instantJobbot: lib/duplicates.ts, test/duplicates.test.ts (TypeScript, hier nach C++ übertragen)
  * Braucht:   C++20 (geprüft mit g++ 13)
  * Starten:   g++ -std=c++20 -Wall -Wextra duplikate-finden-und-mergen.cpp -o demo && ./demo
- * Geprüft:   ja, am 2026-11-15 mit g++ -std=c++20 -Wall -Wextra ... && ./demo
+ * Geprüft:   ja, am 2026-11-15 mit g++ -std=c++20 -Wall -Wextra ... && ./demo; Reihenfolge speichern-dann-löschen
+ *            und Fehlerfall (save wirft) am 2026-11-25
  *
  * Einschränkung: key_of() normalisiert nur ASCII (std::tolower kennt keine Umlaute in UTF-8). Für echte Daten
  * die Schlüsselregel mit einer Unicode-Bibliothek (ICU) bauen; das Muster darum herum bleibt gleich.
@@ -23,6 +25,7 @@
 #include <iostream>
 #include <map>
 #include <optional>
+#include <stdexcept>
 #include <string>
 #include <utility>
 #include <vector>
@@ -122,14 +125,21 @@ std::size_t merge_groups(const std::vector<DuplicateGroup>& groups, const MergeO
                 }
             }
         }
-        for (const Item* item : plan.remove) ops.remove(*item);
-        // Den behaltenen Datensatz exakt löschen und neu speichern, NICHT "update": der Dateiname hängt vom Datum
-        // ab. Ein Update mit geändertem first_seen schriebe eine neue Datei und ließe die alte liegen.
-        ops.remove(*plan.keep);
+        // ERST speichern, DANN löschen: wirft save (Platte voll, Absturz), sind alle alten Stände noch da. In der
+        // umgekehrten Reihenfolge wäre bei einem Fehler der ganze Gruppenbestand weg.
         Item merged = *plan.keep;
         merged.first_seen = plan.first_seen;
         merged.updated_at = ops.now();
         ops.save(merged);
+        // Alte Stände exakt löschen, NICHT "update": der Dateiname hängt vom Datum ab, ein geändertes first_seen
+        // schriebe eine neue Datei und ließe die alte liegen. Ausnahme: gleiche id UND gleiches first_seen wie der
+        // neue Stand = dieselbe Datei, die save schon überschrieben hat; löschen würde den neuen Datensatz entfernen.
+        std::vector<const Item*> old(plan.remove);
+        old.push_back(plan.keep);
+        for (const Item* item : old) {
+            if (item->id == merged.id && item->first_seen == merged.first_seen) continue;
+            ops.remove(*item);
+        }
     }
     return groups.size();
 }
@@ -183,5 +193,26 @@ int main() {
     const Item& kept = files.at("2026-07-01_new-rule-9.json");
     assert(kept.title == b->title && kept.first_seen == a->first_seen);        // Inhalt neu, Erstdatum alt
     assert(kept.updated_at == "2026-08-01T00:00:00Z");
+
+    // Fehlerfall: save wirft (Platte voll). Nichts darf gelöscht sein, alle Datensätze bleiben da.
+    std::map<std::string, Item> broken;
+    for (const Item& i : {items[0], items[1], items[2], items[4]}) broken[file_name(i)] = i;
+    const std::size_t before = broken.size();
+    MergeOps failing = ops;
+    failing.save = [](const Item&) { throw std::runtime_error("Platte voll"); };
+    failing.remove = [&](const Item& i) { broken.erase(file_name(i)); };
+    bool threw = false;
+    try { merge_groups(groups, failing); } catch (const std::runtime_error&) { threw = true; }
+    assert(threw && broken.size() == before);  // alle vier Dateien noch da
+
+    // Gleicher Dateiname: der behaltene Stand hat schon das älteste Datum. Nichts darf versehentlich gelöscht werden.
+    const std::vector<Item> twins{make("same", "Dev", "Co", "01"), make("same", "DEV", "Co", "01")};
+    std::map<std::string, Item> same{{file_name(twins[0]), twins[0]}};
+    MergeOps keep_ops = ops;
+    keep_ops.save = [&](const Item& i) { same[file_name(i)] = i; };
+    keep_ops.remove = [&](const Item& i) { same.erase(file_name(i)); };
+    keep_ops.find_attachment = [](const Item&) { return std::optional<std::string>{}; };
+    merge_groups(find_duplicates(twins), keep_ops);
+    assert(same.size() == 1 && same.contains("2026-07-01_same.json"));
     std::cout << "ok\n";
 }

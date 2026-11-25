@@ -16,7 +16,7 @@
 
 ### buchungen-nummern
 
-- [Guthaben-Ledger mit Buchungsjournal und Idempotency-Key](db/buchungen-nummern/guthaben-ledger-idempotent/) `py sql ts` – Saldo-Tabelle plus Journal; Idempotency-Key mit Unique-Index (auch beim Abbuchen) verhindert Doppelbuchungen, Zeilensperre bzw. bedingtes UPDATE verhindert Überziehen, Beträge nur als positive ganze Zahlen.
+- [Guthaben-Ledger mit Buchungsjournal und Idempotency-Key](db/buchungen-nummern/guthaben-ledger-idempotent/) `py sql ts` – Saldo-Tabelle plus Journal; Idempotency-Key mit Unique-Index (auch beim Abbuchen) verhindert Doppelbuchungen, Zeilensperre bzw. bedingtes UPDATE verhindert Überziehen, Beträge nur als positive ganze Zahlen. Die TS-Demo läuft nur bei direktem Aufruf mit `SNIPPET_DEMO=1` und in einem eigenen Schema `demo_ledger`.
 - [Fortlaufende Nummern ohne Lücken (Zählertabelle statt Sequenz)](db/buchungen-nummern/lueckenlose-nummern-zaehlertabelle/) `sql ts` – Zähler pro Jahr per Upsert in derselben Transaktion wie die Rechnung hochzählen; Rollback gibt die Nummer zurück.
 
 ### dateispeicher
@@ -32,7 +32,7 @@
 
 ### indizes-abfragen
 
-- [Listen-Filter als reine Funktion bauen (WHERE, Parameter, ORDER BY)](db/indizes-abfragen/dynamischer-sql-filter-als-reine-funktion/) `sql ts` – buildProductFilter(query) liefert Bedingungen, Positionsparameter und eine Sortierung aus fester Tabelle; ohne Datenbank testbar.
+- [Listen-Filter als reine Funktion bauen (WHERE, Parameter, ORDER BY)](db/indizes-abfragen/dynamischer-sql-filter-als-reine-funktion/) `sql ts` – buildProductFilter(query) liefert Bedingungen, Positionsparameter und eine Sortierung aus fester Tabelle; ohne Datenbank testbar. Demo nur mit `SNIPPET_DEMO=1` bei direktem Aufruf, Datenbankteil im Schema `demo_filter`.
 - [Seitenweise Listen mit Keyset-Cursor (opak, base64url) statt OFFSET](db/indizes-abfragen/keyset-pagination-opaker-cursor/) `sql ts` – Listen liefern { data, nextCursor }; der Cursor ist ein base64url-Paar aus Sortierwert und ID, die nächste Seite fragt per Zeilenvergleich danach.
 - [Partielle Indizes, partielle Unique-Indizes und Trigram-Suche](db/indizes-abfragen/partielle-indizes-und-trigram-suche/) `sql` – Indizes auf die Zeilen begrenzen, die Abfragen wirklich treffen; partielles UNIQUE für Teil-Eindeutigkeit; GIN-Trigram-Index für ILIKE-Suche.
 - [Fallstrick: dataSource.query liefert bei UPDATE/DELETE … RETURNING [rows, rowCount]](db/indizes-abfragen/typeorm-raw-query-returning-form/) `ts` – TypeORMs Raw-Query gibt bei UPDATE/DELETE … RETURNING ein Tupel aus Zeilen und Anzahl zurück; der Helfer rowsOf normalisiert das.
@@ -40,7 +40,7 @@
 ### mandanten-rls
 
 - [Mandant anlegen per Kommando: eigene DB, eigene Rolle, erzeugte Schlüssel](db/mandanten-rls/mandant-anlegen-eigene-db-rolle/) `py sql` – Ein Kommando legt Rolle und Datenbank an, entzieht PUBLIC die Rechte, installiert Admin-Extensions, migriert als Mandanten-Rolle und gibt den .env-Block mit erzeugten Schlüsseln aus.
-- [Row-Level-Security mit SET LOCAL auf einer festgehaltenen Verbindung](db/mandanten-rls/rls-set-local-pinned-connection/) `sql ts` – RLS-Policy liest den User aus app.current_user_id; withRls() setzt ihn transaktionslokal und führt die Abfragen auf genau dieser Verbindung aus; Anwendungs-Rolle ohne Besitz, nur DML, users.role für sie nicht schreibbar.
+- [Row-Level-Security mit SET LOCAL auf einer festgehaltenen Verbindung](db/mandanten-rls/rls-set-local-pinned-connection/) `sql ts` – RLS-Policy liest den User aus app.current_user_id; withRls() setzt ihn transaktionslokal und führt die Abfragen auf genau dieser Verbindung aus; Anwendungs-Rolle ohne Besitz, nur DML, users.role für sie nicht schreibbar. Demo nur mit `SNIPPET_DEMO=1` bei direktem Aufruf (Import löscht nichts).
 
 ### migrationen
 
@@ -53,7 +53,7 @@
 
 ### seeds
 
-- [Demo-Daten per YAML, idempotente Seeds und "Alter" der Daten nachstellen](db/seeds/idempotente-demo-seeds/) `sh ts yml` – Demo-User und Beziehungen stehen in YAML, die Seeds überspringen Vorhandenes, und ein letzter Schritt staucht Zeitstempel auf das gewünschte Alter der Installation.
+- [Demo-Daten per YAML, idempotente Seeds und "Alter" der Daten nachstellen](db/seeds/idempotente-demo-seeds/) `sh ts yml` – Demo-User und Beziehungen stehen in YAML, die Seeds überspringen Vorhandenes, und ein letzter Schritt staucht Zeitstempel auf das gewünschte Alter der Installation. Ohne Argument nur Aufrufhilfe; `demo` (löscht Tabellen) läuft nur in Datenbanken, die auf `_demo` enden.
 - [Seed-Skript: CSV in 500er-Batches mit generierten Platzhaltern einfügen](db/seeds/seed-batch-insert-mit-platzhaltern/) `sql ts` – CSV lesen, in Blöcke zu 500 teilen und pro Block ein INSERT … VALUES ($1,…),($7,…) ON CONFLICT DO NOTHING schicken; dazu unnest- und COPY-Variante.
 
 ### sperren-nebenlaeufigkeit
@@ -67,10 +67,10 @@
 
 ### trigger-constraints
 
-- [Append-only-Protokolltabelle per Trigger erzwingen](db/trigger-constraints/append-only-tabelle-per-trigger/) `sql` – Ein BEFORE UPDATE OR DELETE-Trigger macht eine Protokolltabelle unveränderbar; einzige Ausnahme ist das SET NULL beim Löschen des Akteurs.
+- [Append-only-Protokolltabelle per Trigger erzwingen](db/trigger-constraints/append-only-tabelle-per-trigger/) `sql` – Ein BEFORE UPDATE OR DELETE-Trigger macht eine Protokolltabelle unveränderbar; einzige Ausnahme ist das SET NULL beim Löschen des Akteurs (nur im FK-Trigger-Kontext, ein direktes `UPDATE ... SET actor_id = NULL` wird abgelehnt).
 - [Geschäftsregeln als CHECK-, partielle Unique- und EXCLUDE-Constraints](db/trigger-constraints/check-constraints-als-geschaeftsregeln/) `sql` – Wertelisten, Summen, Wenn-dann und Genau-dann-wenn als CHECK, höchstens-eine-Zeile als partieller Unique-Index, eine offene Anfrage pro Paar als EXCLUDE.
 - [Durchschnitt und Anzahl per Trigger mitführen](db/trigger-constraints/denormalisierter-aggregatwert-per-trigger/) `sql` – rating_avg und rating_count stehen am Produkt und werden von einem AFTER-Trigger auf der Bewertungstabelle neu berechnet.
-- [Trigger für Regeln, die nie umgangen werden dürfen](db/trigger-constraints/trigger-sammlung-geschaeftsregeln/) `sql` – Sammlung: updated_at, Audit bei Flag-Änderung, nur eine aktuelle Version pro Typ, Daten nur mit Einwilligung, Widerruf löscht, Paar sortieren; dazu der Preis doppelt geführter Regeln.
+- [Trigger für Regeln, die nie umgangen werden dürfen](db/trigger-constraints/trigger-sammlung-geschaeftsregeln/) `sql` – Sammlung: updated_at, Audit bei Flag-Änderung, nur eine aktuelle Version pro Typ, Daten nur mit Einwilligung, Widerruf löscht (Prüfung mit `FOR SHARE`, Race-Test am Dateiende), Paar sortieren; dazu der Preis doppelt geführter Regeln.
 
 <a id="backend"></a>
 ## Backend (`backend/`)
@@ -343,7 +343,7 @@
 ### entscheidungen
 
 - [Entscheidung: Freitext als eigene Datei neben dem Datensatz, Zugriff nur über das Storage-Interface](architektur/entscheidungen/adr-brief-als-eigene-datei/) `md ts` – Langer, von Hand editierbarer Text bleibt eine eigene .md neben dem JSON-Datensatz; gefunden wird er nur über das id-Präfix hinter getBrief/saveBrief.
-- [Ein Origin für Browser und Backend: Rewrites (Next) bzw. Dev-Proxy (Vite)](architektur/entscheidungen/backend-proxy-rewrites/) `md ts` – Der Browser spricht nur relative Pfade am Frontend an, der Frontend-Server leitet sie per Regelliste an das Backend weiter.
+- [Ein Origin für Browser und Backend: Rewrites (Next) bzw. Dev-Proxy (Vite)](architektur/entscheidungen/backend-proxy-rewrites/) `md ts` – Der Browser spricht nur relative Pfade am Frontend an, der Frontend-Server leitet sie per Regelliste an das Backend weiter (TS-Beispiel prüft den Pfad vorher: `..`, `%2e%2e`, `//` werden abgelehnt).
 - [Agent-Tools rufen die eigene HTTP-API auf statt die Bibliotheken direkt](architektur/entscheidungen/chat-tools-ueber-eigene-http-api/) `md ts` – Chat-Werkzeuge bekommen eine injizierte api(path, init) und nutzen mit der Anmeldung des Nutzers dieselben Routen wie die Oberfläche, damit dieselben Rechte, Sperren und Prüfungen gelten; ändernde Tools nur nach Bestätigung.
 - [Reihenfolge: prüfen, extern abbuchen, dann transaktional festschreiben, dann Job](architektur/entscheidungen/externer-aufruf-und-transaktion-reihenfolge/) `md ts` – Aktion mit Geldfluss: erst billige Prüfungen, dann der externe Aufruf mit Idempotency-Key, dann eine Transaktion mit guarded UPDATE, Event und Bestandsabzug, zuletzt der Job außerhalb der Transaktion.
 - [Module pro Mandant abschalten: bedingter Import plus globaler Guard als zweite Linie](architektur/entscheidungen/feature-gating-module-pro-mandant/) `md ts` – Abgeschaltete Module werden gar nicht importiert; für Module, die geladen bleiben müssen, antwortet ein globaler FeatureGuard über @RequiresModule mit 404.
@@ -392,7 +392,7 @@
 
 ### compose-deploy
 
-- [Docker Compose: geteilte Infrastruktur plus ein Compose-Projekt pro Mandant](devops/compose-deploy/compose-geteilte-infra-plus-mandanten-stacks/) `sh yml` – Eine Compose-Datei startet Postgres, Redis, MinIO und den Standard-Stack in einem Netz mit festem Namen; eine zweite beschreibt einen Mandanten-Stack, der sich als externes Netz anhängt (eigene DB-Rolle und eigener MinIO-Benutzer pro Mandant, Ports nur auf 127.0.0.1), und ein Skript vergibt Ports und Secrets.
+- [Docker Compose: geteilte Infrastruktur plus ein Compose-Projekt pro Mandant](devops/compose-deploy/compose-geteilte-infra-plus-mandanten-stacks/) `sh yml` – Eine Compose-Datei startet Postgres, Redis, MinIO und den Standard-Stack (mit eigener Nicht-Superuser-Rolle, Admin nur im Einmal-Container `db-init`) in einem Netz mit festem Namen; eine zweite beschreibt einen Mandanten-Stack, der sich als externes Netz anhängt (eigene DB-Rolle und eigener MinIO-Benutzer pro Mandant, Ports nur auf 127.0.0.1), und ein Skript vergibt Ports und Secrets.
 - [Produktions-Compose für einen Server: Caddy, API, Worker, Frontend, DB, Redis](devops/compose-deploy/compose-produktion-ein-server/) `conf yml` – Eine Compose-Datei startet alles auf einem kleinen Server; Caddy holt das Zertifikat selbst und verteilt nach Pfad an API und Next.js, API und Worker teilen Image (Ziel prod) und Env-Block und laufen als eigene DB-Rolle ohne Besitzrechte, migriert wird vorher als Besitzer.
 - [Compose mit getrennten Diensten für HTTP, WebSocket, Jobs und Admin-Werkzeuge](devops/compose-deploy/compose-web-ws-jobs-tools/) `sh yml` – Dasselbe Image läuft als gunicorn (HTTP), uvicorn (WebSocket) und Job-Runner; ein tools-Dienst mit eigenem Profil startet nie mit up und hat als einziger die Admin-Zugangsdaten.
 - [Render-Blueprint (render.yaml) für einen Node-Webservice](devops/compose-deploy/render-blueprint-yaml/) `yml` – Eine render.yaml beschreibt den Webservice (Region, Plan, Build- und Startbefehl) und alle Umgebungsvariablen; Secrets sind mit sync: false markiert, die Datenbank wird per fromDatabase verwiesen.
@@ -458,7 +458,7 @@
 
 ### strukturtests
 
-- [Test-Suite, die das Repo selbst prüft (gitignore, verfolgte Dateien, Historie)](testing/strukturtests/sicherheits-regressionstest-im-repo/) `ts yml` – Tests fragen git direkt (check-ignore, ls-files, show :datei, log), ob heikle Pfade ignoriert, der Index sauber und die Historie frei von Abbindern und privaten Adressen ist.
+- [Test-Suite, die das Repo selbst prüft (gitignore, verfolgte Dateien, Historie)](testing/strukturtests/sicherheits-regressionstest-im-repo/) `ts yml` – Tests fragen git direkt (check-ignore, ls-files, show :datei, log), ob heikle Pfade ignoriert, der Index sauber und die Historie frei von Abbindern und privaten Adressen ist; Umlaut-Dateinamen (`-z`, `core.quotePath=false`) und Dateien über 1 MB werden mitgeprüft, git-Fehler lassen den Test scheitern.
 - [Strukturtest: jeder Fremdschlüssel mit löschbarem Elternteil hat einen Index](testing/strukturtests/test-fk-braucht-index/) `py sql` – Eine Abfrage auf pg_constraint und pg_index findet Fremdschlüssel ohne Index auf den FK-Spalten; Ausnahmen stehen mit Begründung in einer Tabelle, die SQL-Datei legt fehlende Indizes an.
 - [Strukturtest: jede API-Route braucht Login, außer sie steht mit Grund auf einer Liste](testing/strukturtests/test-jede-route-braucht-login/) `py` – Der Test läuft über alle registrierten Operationen der API, prüft ihre Auth-Callbacks und verlangt für offene Routen einen begründeten Listeneintrag.
 
@@ -493,7 +493,7 @@
 
 ### hashing-abgleich
 
-- [Duplikate nach neu berechnetem Schlüssel gruppieren, Merge erst planen, dann ausführen](algorithmen/hashing-abgleich/duplikate-finden-und-mergen/) `cpp cs java py ts` – Gruppiert nach frisch berechnetem Schlüssel, plant den Merge rein funktional (neuester bleibt, ältestes Erstdatum) und führt ihn über injizierte Speicher- und Anhang-Operationen aus.
+- [Duplikate nach neu berechnetem Schlüssel gruppieren, Merge erst planen, dann ausführen](algorithmen/hashing-abgleich/duplikate-finden-und-mergen/) `cpp cs java py ts` – Gruppiert nach frisch berechnetem Schlüssel, plant den Merge rein funktional (neuester bleibt, ältestes Erstdatum) und führt ihn über injizierte Speicher- und Anhang-Operationen aus (erst speichern, dann die alten Stände löschen; bei Fehler bleibt alles erhalten).
 - [Mails Datensätzen zuordnen: Adresse, rekonstruierter Betreff, mehrdeutig heißt nichts setzen](algorithmen/hashing-abgleich/mail-zuordnung-heuristik/) `cpp cs java py ts` – Gesendete Mails und Antworten per Adresse, rekonstruiertem Betreff und Domain zuordnen; Mehrdeutiges wird nicht geraten, sondern als Kandidatenliste angeboten.
 - [Stabile ID aus normalisierten Feldern per SHA-256](algorithmen/hashing-abgleich/stabile-id-per-hash/) `cs java py ts` – ID aus normalisiertem Titel und Firma (Gender-Marker, Rechtsform, Diakritika, Interpunktion), als JSON-Array gehasht und auf 16 Hex-Zeichen gekürzt.
 - [Zwei Datenstände zusammenführen: nur ergänzen, Konflikte melden statt entscheiden](algorithmen/hashing-abgleich/verlustfreier-merge-mit-konflikten/) `cpp cs java py ts` – Ein zweiter Import füllt nur Lücken; zwei verschiedene gefüllte Werte werden als Konflikt gemeldet, der bestehende Wert bleibt.

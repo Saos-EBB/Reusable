@@ -12,7 +12,9 @@
  *            seed-shared.ts (RNG), seed-backdate.ts, backend/docker-entrypoint.sh
  * Braucht:   PostgreSQL (geprüft mit 16), Node 22, npm-Pakete pg 8 und js-yaml 5 (+ @types/pg, @types/js-yaml,
  *            @types/node für tsc). Datendatei idempotente-demo-seeds.yml im selben Ordner.
- * Starten:   npm i pg js-yaml && createdb ref_demo && PGDATABASE=ref_demo node idempotente-demo-seeds.ts
+ * Starten:   npm i pg js-yaml && createdb ref_demo && PGDATABASE=ref_demo node idempotente-demo-seeds.ts demo
+ *            (ohne Argument nur Aufrufhilfe; demo löscht Tabellen und läuft nur in einer Datenbank, die auf _demo endet.
+ *            Die Datenbank heißt daher z. B. ref_demo, nicht ref.)
  *            Einzelschritt (so ruft ihn das .sh daneben auf): node idempotente-demo-seeds.ts users|relations|extra|backdate
  * Geprüft:   ja, am 2026-11-15 mit node idempotente-demo-seeds.ts (PostgreSQL 16, pg 8.23, js-yaml 5.5) und tsc --noEmit --strict
  */
@@ -182,6 +184,11 @@ const SCHEMA = `
 
 // ---------------------------------------------------------------- Demo
 async function demo() {
+    // Die Demo löscht users, conversations und messages. Nur in einer Datenbank, deren Name auf _demo endet.
+    const { rows: [{ db }] } = await pool.query('SELECT current_database() AS db');
+    if (!String(db).endsWith('_demo')) {
+        throw new Error(`demo löscht Tabellen und läuft nur in einer Datenbank, die auf _demo endet (aktuell: ${db})`);
+    }
     await pool.query('DROP TABLE IF EXISTS messages, conversations, users');
     await pool.query(SCHEMA);
     const seed = loadSeedFile();
@@ -232,7 +239,14 @@ async function demo() {
 }
 
 async function main() {
-    const step = process.argv[2] ?? 'demo';
+    const step = process.argv[2];
+    if (!step) {
+        // Kein Standardschritt: ein verlorenes Argument darf nie die Demo (mit DROP TABLE) auslösen.
+        console.error('Aufruf: node idempotente-demo-seeds.ts schema|users|relations|extra|backdate|demo');
+        console.error('  demo löscht users, conversations, messages und läuft nur in einer Datenbank, die auf _demo endet.');
+        process.exitCode = 2;
+        return;
+    }
     const now = new Date();
     // Mengen und Alter per Umgebung; fehlt die Variable, gilt 0 = Schritt tut nichts.
     const env = (name: string) => Number.parseInt(process.env[name] ?? '0', 10) || 0;

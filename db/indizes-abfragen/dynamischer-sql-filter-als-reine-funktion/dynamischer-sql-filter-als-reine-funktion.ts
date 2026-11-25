@@ -12,12 +12,14 @@
  * Herkunft:  shop00: backend/src/modules/core/shop/shop.service.ts (buildProductFilter, listProducts),
  *            shop-orders-admin.service.ts (listOrders, Zählung pro Status)
  * Braucht:   für die reine Funktion nichts; für die Liste PostgreSQL 16 und npm-Paket pg 8
- * Starten:   node dynamischer-sql-filter-als-reine-funktion.ts                      (nur die reine Funktion)
- *            npm i pg && PGHOST=/var/run/postgresql PGDATABASE=ref_filter node dynamischer-sql-filter-als-reine-funktion.ts
+ * Starten:   SNIPPET_DEMO=1 node dynamischer-sql-filter-als-reine-funktion.ts       (nur die reine Funktion)
+ *            npm i pg && SNIPPET_DEMO=1 PGHOST=/var/run/postgresql PGDATABASE=ref_filter node dynamischer-sql-filter-als-reine-funktion.ts
+ *            Ohne SNIPPET_DEMO=1 (oder beim Import) läuft nichts; die Datenbank-Demo arbeitet im Schema demo_filter.
  * Geprüft:   ja, am 2026-11-15 mit node dynamischer-sql-filter-als-reine-funktion.ts, ohne und mit PGDATABASE
  *            (PostgreSQL 16, pg 8), und tsc --noEmit --strict; am 2026-11-22 ohne PGDATABASE und mit tsc.
  */
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
 
 type Sort = 'price_asc' | 'price_desc' | 'newest';
 
@@ -107,53 +109,67 @@ export async function countByCategory(db: Db): Promise<Record<string, number>> {
   return Object.fromEntries(rows.map((r: { category: string; n: number }) => [r.category, r.n]));
 }
 
-// ---- Demo 1: die reine Funktion, ohne Datenbank ----------------------------------------------
-assert.deepEqual(buildProductFilter({}), { where: 'p.active', params: [], orderBy: 'p.created_at DESC, p.id' });
+// ---- Demo ------------------------------------------------------------------------------------
+// Läuft nur bei direktem Aufruf UND SNIPPET_DEMO=1; ein Import (listProducts, buildProductFilter)
+// führt nichts aus, auch wenn PGDATABASE gesetzt ist. Die Datenbank-Demo nutzt ein eigenes Schema.
+async function demo(): Promise<void> {
+  // ---- Demo 1: die reine Funktion, ohne Datenbank ----------------------------------------------
+  assert.deepEqual(buildProductFilter({}), { where: 'p.active', params: [], orderBy: 'p.created_at DESC, p.id' });
 
-const f = buildProductFilter({ q: ' 50%_off ', category: 'hats', minPrice: 0, sort: 'price_asc' });
-assert.equal(f.where, 'p.active AND p.title ILIKE $1 AND p.category = $2 AND p.price_cents >= $3');
-assert.deepEqual(f.params, ['%50\\%\\_off%', 'hats', 0]);
-assert.equal(f.orderBy, 'p.price_cents ASC, p.id');
+  const f = buildProductFilter({ q: ' 50%_off ', category: 'hats', minPrice: 0, sort: 'price_asc' });
+  assert.equal(f.where, 'p.active AND p.title ILIKE $1 AND p.category = $2 AND p.price_cents >= $3');
+  assert.deepEqual(f.params, ['%50\\%\\_off%', 'hats', 0]);
+  assert.equal(f.orderBy, 'p.price_cents ASC, p.id');
 
-// Böse Eingaben landen nur in params, nie im SQL-Text.
-const evil = buildProductFilter({ q: "'; DROP TABLE products; --", sort: 'id; DROP TABLE x' as Sort });
-assert.ok(!evil.where.includes('DROP') && !evil.orderBy.includes('DROP'));
-for (const inherited of ['constructor', 'toString', '__proto__']) {
-  assert.equal(buildProductFilter({ sort: inherited as Sort }).orderBy, 'p.created_at DESC, p.id');
-}
-assert.deepEqual([clampInt(0, 24, 1, 100), clampInt(-5, 24, 1, 100), clampInt(NaN, 24, 1, 100), clampInt(2.7, 24, 1, 100), clampInt(999, 24, 1, 100)], [1, 1, 24, 2, 100]);
-
-// ---- Demo 2: gegen PostgreSQL, wenn eine Datenbank angegeben ist -----------------------------
-if (process.env.PGDATABASE) {
-  const { default: pg } = await import('pg');
-  const pool = new pg.Pool();
-  try {
-    await pool.query(`
-      CREATE TABLE IF NOT EXISTS products (
-        id serial PRIMARY KEY, title text NOT NULL, category text NOT NULL,
-        price_cents integer NOT NULL, active boolean NOT NULL DEFAULT true,
-        created_at timestamptz NOT NULL DEFAULT now()
-      );
-      TRUNCATE products RESTART IDENTITY;
-      INSERT INTO products (title, category, price_cents, active) VALUES
-        ('Wollmütze rot', 'hats', 2500, true), ('Wollmütze blau', 'hats', 2500, true),
-        ('Schal 100% Wolle', 'scarves', 4000, true), ('Schal 100 Prozent', 'scarves', 3000, true),
-        ('Altes Modell', 'hats', 1000, false);
-    `);
-    const hats = await listProducts(pool, { category: 'hats', sort: 'price_asc', limit: 1, page: 2 });
-    assert.equal(hats.total, 2); // Zahl, nicht "2"
-    assert.equal(hats.items[0].title, 'Wollmütze blau'); // gleicher Preis: id entscheidet, Seite 2 ist stabil
-    assert.deepEqual(hats.facets.categories, [
-      { category: 'hats', count: 2 },
-      { category: 'scarves', count: 2 }, // bleibt sichtbar, obwohl nach hats gefiltert ist
-    ]);
-    // "%" in der Suche ist Text: findet nur den Titel mit Prozentzeichen.
-    assert.deepEqual((await listProducts(pool, { q: '100%' })).items.map((i) => i.title), ['Schal 100% Wolle']);
-    assert.deepEqual(await countByCategory(pool), { hats: 3, scarves: 2 });
-    console.log('ok (mit Datenbank)');
-  } finally {
-    await pool.end();
+  // Böse Eingaben landen nur in params, nie im SQL-Text.
+  const evil = buildProductFilter({ q: "'; DROP TABLE products; --", sort: 'id; DROP TABLE x' as Sort });
+  assert.ok(!evil.where.includes('DROP') && !evil.orderBy.includes('DROP'));
+  for (const inherited of ['constructor', 'toString', '__proto__']) {
+    assert.equal(buildProductFilter({ sort: inherited as Sort }).orderBy, 'p.created_at DESC, p.id');
   }
-} else {
-  console.log('ok (nur reine Funktion; PGDATABASE setzen für den Datenbankteil)');
+  assert.deepEqual([clampInt(0, 24, 1, 100), clampInt(-5, 24, 1, 100), clampInt(NaN, 24, 1, 100), clampInt(2.7, 24, 1, 100), clampInt(999, 24, 1, 100)], [1, 1, 24, 2, 100]);
+
+  // ---- Demo 2: gegen PostgreSQL, wenn eine Datenbank angegeben ist -----------------------------
+  if (process.env.PGDATABASE) {
+    const { default: pg } = await import('pg');
+    // Eigenes Schema: TRUNCATE und CREATE treffen nie die echte Tabelle products der Anwendung.
+    const admin = new pg.Pool();
+    await admin.query('CREATE SCHEMA IF NOT EXISTS demo_filter');
+    const pool = new pg.Pool({ options: '-c search_path=demo_filter' });
+    try {
+      await pool.query(`
+        CREATE TABLE IF NOT EXISTS products (
+          id serial PRIMARY KEY, title text NOT NULL, category text NOT NULL,
+          price_cents integer NOT NULL, active boolean NOT NULL DEFAULT true,
+          created_at timestamptz NOT NULL DEFAULT now()
+        );
+        TRUNCATE products RESTART IDENTITY;
+        INSERT INTO products (title, category, price_cents, active) VALUES
+          ('Wollmütze rot', 'hats', 2500, true), ('Wollmütze blau', 'hats', 2500, true),
+          ('Schal 100% Wolle', 'scarves', 4000, true), ('Schal 100 Prozent', 'scarves', 3000, true),
+          ('Altes Modell', 'hats', 1000, false);
+      `);
+      const hats = await listProducts(pool, { category: 'hats', sort: 'price_asc', limit: 1, page: 2 });
+      assert.equal(hats.total, 2); // Zahl, nicht "2"
+      assert.equal(hats.items[0].title, 'Wollmütze blau'); // gleicher Preis: id entscheidet, Seite 2 ist stabil
+      assert.deepEqual(hats.facets.categories, [
+        { category: 'hats', count: 2 },
+        { category: 'scarves', count: 2 }, // bleibt sichtbar, obwohl nach hats gefiltert ist
+      ]);
+      // "%" in der Suche ist Text: findet nur den Titel mit Prozentzeichen.
+      assert.deepEqual((await listProducts(pool, { q: '100%' })).items.map((i) => i.title), ['Schal 100% Wolle']);
+      assert.deepEqual(await countByCategory(pool), { hats: 3, scarves: 2 });
+      console.log('ok (mit Datenbank)');
+    } finally {
+      await pool.query('DROP SCHEMA demo_filter CASCADE');
+      await pool.end();
+      await admin.end();
+    }
+  } else {
+    console.log('ok (nur reine Funktion; PGDATABASE setzen für den Datenbankteil)');
+  }
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url) && process.env.SNIPPET_DEMO === '1') {
+  await demo();
 }

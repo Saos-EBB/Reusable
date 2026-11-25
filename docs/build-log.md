@@ -2,6 +2,46 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(algorithmen): duplikate-finden-und-mergen: erst speichern, dann löschen
+**Was:** Audit 🔴 S-al-1: `mergeGroups` löschte erst alle Zwillinge und den zu behaltenden Datensatz und speicherte danach; warf `save` (Platte voll), war die ganze Gruppe weg. Jetzt in allen fünf Fassungen (ts, py, java, cs, cpp): zusammengeführten Datensatz speichern, danach die alten Stände löschen, außer ein alter Stand hat denselben Dateinamen (gleiche id und firstSeen) wie der neue. Je Fassung Fehlerfall-Test (save wirft, alle Dateien bleiben) und Gleicher-Name-Test. Beleg erneut: ts `Dateien danach` = alle vier statt `[]`; py, java 21, dotnet 8 (die C#-Fassung lief damit erstmals, Kopfzeile aktualisiert) und g++ -Wall -Wextra grün.
+**Nicht gebaut:** —
+
+## 2026-11-25 — fix(testing): sicherheits-regressionstest: Umlaut-Dateinamen, große Dateien, laute Fehler
+**Was:** Audit 🔴 S-te-1: Der Test wurde still blind: `ls-files` quotete Umlaut-Namen (oktal), `git show` scheiterte und `catch { continue }` verwarf es; `isIgnored` prüfte den gequoteten Namen; Dateien über 1 MB (maxBuffer) wurden ebenfalls verschluckt. Jetzt `-c core.quotePath=false`, `ls-files -z` (an NUL trennen), `maxBuffer` 1 GiB, `isIgnored` wertet nur Exit 1 als "nicht ignoriert", `foreignAddresses` überspringt nur "not at stage 0", alles andere wirft. Neuer Test mit größe.md, 2-MB-Datei und per `add -f` verfolgter data/ü.json. Beim Test aufgefallen: die Adress-Regex brauchte bei langen Zeilen ohne @ quadratische Zeit, Längen jetzt begrenzt ({1,64}/{1,255}).
+**Nicht gebaut:** —
+
+## 2026-11-25 — fix(architektur): backend-proxy-rewrites: Pfad vor dem Regelabgleich prüfen
+**Was:** Audit 🔴 S-ar-1: `new URL(req.url, target)` löste `..` auf; `/uploads/../api/v1/orders` passte auf die Regel `/uploads/` und erreichte `/api/v1/orders` am Backend. Jetzt `checkPath`: `..`, `.`, `%2e%2e`, kodierter Schrägstrich, Backslash, `//`-Anfang und doppelte Kodierung → 400, Regeln gegen den geprüften Pfad, Weitergabe unverändert. Hop-by-hop- und Forwarded-Header (`x-forwarded-for` …) werden nicht durchgereicht. Beleg erneut mit rohen Requests: alle Varianten 400, das Backend sieht nur `/uploads/…`.
+**Nicht gebaut:** Next-/Vite-Varianten im .md unverändert (nicht betroffen).
+
+## 2026-11-25 — fix(devops): compose-geteilte-infra: Standard-api mit eigener Nicht-Superuser-Rolle
+**Was:** Audit 🔴 S-dv-1: Die Standard-`api` lief mit `DB_USER`/`DB_PASSWORD` des Postgres-Admins (Superuser), entgegen dem eigenen Fallstrick. Neuer Einmal-Container `db-init` legt die Rolle `APP_DB_USER` an (NOSUPERUSER, Besitzer der Standard-Datenbank, CONNECT für PUBLIC entzogen, idempotent); die `api` nutzt `APP_DB_USER`/`APP_DB_PASSWORD` (Pflicht in der geteilten .env), der Admin bleibt bei `db-init` und den Mandanten-`init`. Kopf und Fallstrick angeglichen. Beleg erneut mit echtem Postgres: api-Rolle `rolsuper=f`, Besitzer der DB, `CREATE ROLE` abgelehnt, zweiter Lauf grün, fehlende Variable bricht ab.
+**Nicht gebaut:** Standard-api-Image selbst nicht gestartet (kein Backend im Repo); Bestandsdatenbanken brauchen einmal REASSIGN OWNED (Hinweis im Kommentar).
+
+## 2026-11-25 — fix(db): trigger-sammlung: Consent-Prüfung mit FOR SHARE gegen Widerruf-Race
+**Was:** Audit 🔴 S-db-6: `trigger_check_consent` las die Einwilligung ohne Sperre; ein Widerruf zwischen Prüfung und COMMIT löschte die neue `sensitive_data`-Zeile nicht (DSGVO). Jetzt `FOR SHARE OF c` (nicht `FOR KEY SHARE`, das stört das UPDATE von `withdrawn_at` nicht), der Widerruf wartet. Race-Test mit zwei Sitzungen am Dateiende als Kommentar. Beleg erneut: mit Sperre 0 Zeilen nach Commit, ohne Sperre (Gegenprobe) 1.
+**Nicht gebaut:** Race-Test nur von Hand, nicht Teil der automatischen Demo.
+
+## 2026-11-25 — fix(db): append-only: actor_id-Ausnahme nur im FK-Trigger-Kontext
+**Was:** Audit 🔴 S-db-5: Die Ausnahme für `ON DELETE SET NULL` ließ jedes `UPDATE ... SET actor_id = NULL` durch, der Akteur ließ sich nachträglich löschen. Jetzt nur bei `pg_trigger_depth() > 1` und wenn der User in `users` nicht mehr existiert. Gegenprobe im SQL (Demo erwartet 6 statt 5 Ablehnungen). Beleg erneut: direktes UPDATE → Exception, User löschen setzt weiter NULL.
+**Nicht gebaut:** —
+
+## 2026-11-25 — fix(db): dynamischer-sql-filter: Datenbank-Demo nur mit SNIPPET_DEMO=1, eigenes Schema
+**Was:** Audit 🔴 S-db-4: Der Datenbankteil der Demo lief schon, sobald `PGDATABASE` gesetzt war (normale App-Umgebung), und machte `TRUNCATE products`; ein Import von `listProducts` leerte die echte Tabelle. Jetzt beide Demos in `demo()`, nur bei Direktaufruf mit `SNIPPET_DEMO=1`; die DB-Demo arbeitet im Schema `demo_filter` (am Ende `DROP SCHEMA`). Die reine Funktion bleibt ohne Nebenwirkung. Beleg erneut: Import mit `PGDATABASE` lässt `real` stehen, Demo mit und ohne DB grün.
+**Nicht gebaut:** —
+
+## 2026-11-25 — fix(db): guthaben-ledger: Demo hinter Direktaufruf und SNIPPET_DEMO=1, eigenes Schema
+**Was:** Audit 🔴 S-db-3: Die Demo am Dateiende (`TRUNCATE user_coin_balance, coin_transactions`) lief beim Import von `CoinService`. Jetzt `demo()` nur bei Direktaufruf mit `SNIPPET_DEMO=1`, in einem eigenen Schema `demo_ledger` (search_path, am Ende `DROP SCHEMA`); die Klasse bleibt importierbar. Beleg erneut: Import lässt Konto `real` (500) stehen, Demo grün und echte Tabellen unberührt.
+**Nicht gebaut:** Python/SQL-Fassungen unverändert (keine Demo mit TRUNCATE beim Import).
+
+## 2026-11-25 — fix(db): idempotente-demo-seeds: ohne Argument Aufrufhilfe, demo nur in *_demo
+**Was:** Audit 🔴 S-db-2: Standardschritt war `demo` mit `DROP TABLE IF EXISTS messages, conversations, users`; ein verlorenes Argument zerstörte die echten Tabellen. Jetzt gibt es keinen Standardschritt (Aufrufhilfe, Exit 2), und `demo` bricht ab, wenn `current_database()` nicht auf `_demo` endet. Beleg erneut: ohne Argument bleiben die User, demo auf nicht-_demo-DB wird abgelehnt, auf `*_demo` grün.
+**Nicht gebaut:** —
+
+## 2026-11-25 — fix(db): rls-set-local: Demo läuft nur bei Direktaufruf mit SNIPPET_DEMO=1
+**Was:** Audit 🔴 S-db-1: `await demo();` lief beim Import und machte `DROP TABLE IF EXISTS sensitive_data` samt Rollen-Löschung. Jetzt nur wenn `process.argv[1]` die Datei selbst ist UND `SNIPPET_DEMO=1`; Demo-Tabelle heißt `demo_sensitive_data`, die echte Tabelle wird nie angefasst. Beleg erneut: Import mit echter `sensitive_data` lässt sie unberührt, Demo mit Schalter grün.
+**Nicht gebaut:** —
+
 ## 2026-11-22 — docs(readme): Beschreibungen der gehärteten Snippets
 **Was:** Audit: Die Inhaltsverzeichnis-Zeilen der geänderten Snippets nennen jetzt die Sicherheitsprüfungen, die sie mitbringen.
 **Nicht gebaut:** —
