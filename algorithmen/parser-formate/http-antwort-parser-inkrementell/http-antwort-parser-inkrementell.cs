@@ -9,7 +9,8 @@
  *            2. Statuszeile prüfen: "HTTP/x.y <dreistelliger Code>".
  *            3. Header zeilenweise lesen, Namen kleinschreiben, Content-Length,
  *               Transfer-Encoding und Connection merken.
- *            4. Body-Ende bestimmen: kein Body (1xx/204/304) -> fertig; chunked -> Chunks ablaufen;
+ *            4. Body-Ende bestimmen: 1xx außer 101 sind Zwischenantworten (100 Continue) -> überspringen und
+ *               die echte Antwort dahinter prüfen; 101/204/304 haben keinen Body -> fertig; chunked -> Chunks ablaufen;
  *               Content-Length -> Bytes zählen; sonst endet der Body erst mit dem Verbindungsende.
  * Herkunft:  loadtest: engine/cpp/src/worker.cpp (parse_response), dort C++
  * Braucht:   .NET 8 (Konsolenprojekt, Datei als Program.cs)
@@ -31,6 +32,8 @@ public static class HttpResponseParser
 {
     // Ohne Limit würde ein Server, der nie eine Leerzeile schickt, den Puffer endlos wachsen lassen.
     public const int MaxHeaderBytes = 16 * 1024;
+    // Auch der Body braucht eine Obergrenze: Content-Length und Chunk-Größen kommen vom Server.
+    public const long MaxBodyBytes = 64L * 1024 * 1024;
 
     private static readonly Regex StatusLine = new(@"^HTTP/(\d\.\d) (\d{3})( |$)");
 
@@ -70,6 +73,9 @@ public static class HttpResponseParser
                     // NumberStyles.None: nur Ziffern, kein Vorzeichen, keine Leerzeichen.
                     if (!long.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out long length))
                         return new(ParseState.Broken);
+                    // Zwei verschiedene Werte sind ein Angriff (Smuggling) oder ein Fehler: ablehnen.
+                    if ((contentLength is long previous && previous != length) || length > MaxBodyBytes)
+                        return new(ParseState.Broken);
                     contentLength = length;
                     break;
                 case "transfer-encoding":
@@ -85,12 +91,15 @@ public static class HttpResponseParser
         int body = headEnd + 4;
         // Diese Statuscodes haben nie einen Body, egal was Content-Length behauptet.
         // (Gilt auch für Antworten auf HEAD; das weiß aber nur der Aufrufer.)
-        if (status < 200 || status is 204 or 304) return new(ParseState.Complete, status, keepAlive);
+        if (status is 101 or 204 or 304) return new(ParseState.Complete, status, keepAlive);
+        // Andere 1xx (100 Continue, 103 Early Hints) sind nur Zwischenantworten: die echte Antwort folgt dahinter.
+        if (status < 200) return Parse(data[body..], eof);
 
         if (chunked) // hat Vorrang vor Content-Length
         {
             // <Größe hex>[;Erweiterung]\r\n<Daten>\r\n ... 0\r\n[Trailer-Zeilen]\r\n
             long pos = body;
+            long total = 0;
             while (true)
             {
                 int eol = input.IndexOf("\r\n", (int)pos, StringComparison.Ordinal);
@@ -99,6 +108,8 @@ public static class HttpResponseParser
                 // NumberStyles.HexNumber allein ließe auch Leerzeichen zu, AllowHexSpecifier nicht.
                 if (!int.TryParse(sizeText, NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out int size) || size < 0)
                     return new(ParseState.Broken);
+                total += size;
+                if (size > MaxBodyBytes || total > MaxBodyBytes) return new(ParseState.Broken);
                 if (size == 0)
                 {
                     // Ab dem \r\n der 0-Zeile suchen, damit "0\r\n\r\n" (ohne Trailer) ebenfalls passt.
@@ -161,6 +172,18 @@ public static class Program
 
         Check(!Parse("HTTP/1.1 200 OK\r\nCONNECTION:  Close \r\nContent-Length: 0\r\n\r\n").KeepAlive, "close");
         Check(Parse("HTTP/1.0 200 OK\r\nConnection: keep-alive\r\nContent-Length: 0\r\n\r\n").KeepAlive, "1.0 keep-alive");
+
+        // 1xx ist nur eine Zwischenantwort: erst die Antwort dahinter entscheidet.
+        Check(Parse("HTTP/1.1 100 Continue\r\n\r\n").State == ParseState.Incomplete, "100 allein ist nicht fertig");
+        Check(Parse("HTTP/1.1 100 Continue\r\n\r\nHTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nhi") == new ParseResult(ParseState.Complete, 200, true), "100, dann 200");
+        Check(Parse("HTTP/1.1 100 Continue\r\n\r\nHTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nh").State == ParseState.Incomplete, "100, dann 200 unvollständig");
+        Check(Parse("HTTP/1.1 101 Switching Protocols\r\n\r\n").State == ParseState.Complete, "101 endet HTTP");
+        // Body-Grenzen und widersprüchliche Content-Length.
+        Check(Parse("HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\nffffffff\r\n").State == ParseState.Broken, "Chunk über dem Limit");
+        Check(Parse("HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n4000001\r\n").State == ParseState.Broken, "Chunk über 64 MiB");
+        Check(Parse("HTTP/1.1 200 OK\r\nContent-Length: 99999999999\r\n\r\n").State == ParseState.Broken, "Content-Length über dem Limit");
+        Check(Parse("HTTP/1.1 200 OK\r\nContent-Length: 0\r\nContent-Length: 50\r\n\r\n").State == ParseState.Broken, "widersprüchliche Content-Length");
+        Check(Parse("HTTP/1.1 200 OK\r\nContent-Length: 2\r\nContent-Length: 2\r\n\r\nhi").State == ParseState.Complete, "gleiche Content-Length doppelt");
 
         Check(Parse("SMTP ready\r\n\r\n").State == ParseState.Broken, "kein HTTP");
         Check(Parse("HTTP/1.1 200 OK\r\nContent-Length: 5x\r\n\r\n").State == ParseState.Broken, "Länge keine Zahl");

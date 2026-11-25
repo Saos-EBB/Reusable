@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(algorithmen): http-antwort-parser: 1xx überspringen, Body-Grenze, Content-Length prüfen
+**Was:** Audit 🟠 S-al-5: Jede 1xx-Antwort galt als 'complete', obwohl die echte Antwort erst danach folgt (der Aufrufer läse sie bei keep-alive als neue Antwort); Content-Length und Chunk-Größe waren unbegrenzt (Chunk `ffffffff` blieb ewig 'incomplete', in C++ läuft `size + 2` bei riesigen Größen über); zwei widersprüchliche Content-Length-Header galten still als 'letzter gewinnt'. Jetzt in allen fünf Fassungen (ts, py, java, cs, cpp): 1xx außer 101 werden übersprungen und die Antwort dahinter geprüft (101, 204, 304 bleiben 'complete'), `MAX_BODY_BYTES` = 64 MiB für Content-Length, Chunk und Summe der Chunks (Chunk-Größe höchstens 8 Hex-Stellen), abweichende doppelte Content-Length → 'broken' (gleiche Werte sind ok). Tests in jeder Demo (100 allein = incomplete, 100 dann 200, 101, Chunk `ffffffff`, Länge 99999999999, 0 plus 50). Beleg erneut: node 22, py, java 21, dotnet 8 und g++ -Wall -Wextra grün; `HTTP/1.1 100 Continue\r\n\r\n` ist jetzt 'incomplete' statt 'complete'.
+**Nicht gebaut:** —
+
 ## 2026-11-25 — fix(algorithmen): html-zu-text-normalisieren: Kommentare, </script > und offenes script
 **Was:** Audit 🟠 S-al-4: 'Script/Style samt Inhalt entfernen' galt nicht für `</script >` (Leerraum im End-Tag) und nicht für ein nie geschlossenes `<script>`; HTML-Kommentare blieben samt Inhalt im Text stehen (`<p>a</p><!-- versteckt: geheim -->b` ergab `a<!-- versteckt: geheim -->b`). Jetzt in allen fünf Fassungen (ts, py, java, cs, cpp): Kommentare vorab entfernen (auch offene bis zum Ende), Script/Style mit `\b`, End-Tag `</\1\s*>` und Textende als Ausweg; Kopf: Ausgabe ist Text, literales `<script>` kann nach dem Dekodieren darin stehen, nie als HTML ausgeben. Neue Fälle in jeder Demo (versteckter Kommentar, offener Kommentar, `<script>x()</script >Text<script>unclosed()` → `Text`). Beleg erneut: die beiden Beispiele aus dem Bericht liefern jetzt `ab` und `Text`; ts (node 22), py, g++ -Wall -Wextra, java 21 und dotnet 8 grün.
 **Nicht gebaut:** —

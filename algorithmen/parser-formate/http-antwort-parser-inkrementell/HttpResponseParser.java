@@ -9,7 +9,8 @@
  *            2. Statuszeile prüfen: "HTTP/x.y <dreistelliger Code>".
  *            3. Header zeilenweise lesen, Namen kleinschreiben, Content-Length,
  *               Transfer-Encoding und Connection merken.
- *            4. Body-Ende bestimmen: kein Body (1xx/204/304) -> fertig; chunked -> Chunks ablaufen;
+ *            4. Body-Ende bestimmen: 1xx außer 101 sind Zwischenantworten (100 Continue) -> überspringen und
+ *               die echte Antwort dahinter prüfen; 101/204/304 haben keinen Body -> fertig; chunked -> Chunks ablaufen;
  *               Content-Length -> Bytes zählen; sonst endet der Body erst mit dem Verbindungsende.
  * Herkunft:  loadtest: engine/cpp/src/worker.cpp (parse_response), dort C++
  * Braucht:   nichts (Java 21, nur Standardbibliothek)
@@ -32,6 +33,8 @@ public class HttpResponseParser {
 
     // Ohne Limit würde ein Server, der nie eine Leerzeile schickt, den Puffer endlos wachsen lassen.
     static final int MAX_HEADER_BYTES = 16 * 1024;
+    // Auch der Body braucht eine Obergrenze: Content-Length und Chunk-Größen kommen vom Server.
+    static final long MAX_BODY_BYTES = 64L * 1024 * 1024;
 
     private static final Pattern STATUS_LINE = Pattern.compile("^HTTP/(\\d\\.\\d) (\\d{3})( |$)");
 
@@ -66,7 +69,10 @@ public class HttpResponseParser {
             switch (name) {
                 case "content-length" -> {
                     if (!value.matches("\\d{1,18}")) return Result.of(State.BROKEN);
-                    contentLength = Long.parseLong(value);
+                    long length = Long.parseLong(value);
+                    // Zwei verschiedene Werte sind ein Angriff (Smuggling) oder ein Fehler: ablehnen.
+                    if ((contentLength >= 0 && contentLength != length) || length > MAX_BODY_BYTES) return Result.of(State.BROKEN);
+                    contentLength = length;
                 }
                 case "transfer-encoding" -> chunked = value.contains("chunked");
                 case "connection" -> {
@@ -80,17 +86,22 @@ public class HttpResponseParser {
         int body = headEnd + 4;
         // Diese Statuscodes haben nie einen Body, egal was Content-Length behauptet.
         // (Gilt auch für Antworten auf HEAD; das weiß aber nur der Aufrufer.)
-        if (status < 200 || status == 204 || status == 304) return new Result(State.COMPLETE, status, keepAlive);
+        if (status == 101 || status == 204 || status == 304) return new Result(State.COMPLETE, status, keepAlive);
+        // Andere 1xx (100 Continue, 103 Early Hints) sind nur Zwischenantworten: die echte Antwort folgt dahinter.
+        if (status < 200) return parse(java.util.Arrays.copyOfRange(data, body, data.length), eof);
 
         if (chunked) { // hat Vorrang vor Content-Length
             // <Größe hex>[;Erweiterung]\r\n<Daten>\r\n ... 0\r\n[Trailer-Zeilen]\r\n
             long pos = body;
+            long total = 0;
             while (true) {
                 int eol = in.indexOf("\r\n", (int) pos);
                 if (eol == -1) return new Result(State.INCOMPLETE, status, keepAlive);
                 String sizeText = in.substring((int) pos, eol).split(";")[0].trim();
                 if (!sizeText.matches("[0-9a-fA-F]{1,7}")) return Result.of(State.BROKEN);
                 int size = Integer.parseInt(sizeText, 16);
+                total += size;
+                if (size > MAX_BODY_BYTES || total > MAX_BODY_BYTES) return Result.of(State.BROKEN);
                 if (size == 0) {
                     // Ab dem \r\n der 0-Zeile suchen, damit "0\r\n\r\n" (ohne Trailer) ebenfalls passt.
                     boolean done = in.indexOf("\r\n\r\n", eol) != -1;
@@ -150,6 +161,19 @@ public class HttpResponseParser {
 
         check(!parse("HTTP/1.1 200 OK\r\nCONNECTION:  Close \r\nContent-Length: 0\r\n\r\n", false).keepAlive(), "close");
         check(parse("HTTP/1.0 200 OK\r\nConnection: keep-alive\r\nContent-Length: 0\r\n\r\n", false).keepAlive(), "1.0 keep-alive");
+
+        // 1xx ist nur eine Zwischenantwort: erst die Antwort dahinter entscheidet.
+        check(parse("HTTP/1.1 100 Continue\r\n\r\n", false).state() == State.INCOMPLETE, "100 allein ist nicht fertig");
+        check(parse("HTTP/1.1 100 Continue\r\n\r\nHTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nhi", false)
+                .equals(new Result(State.COMPLETE, 200, true)), "100, dann 200");
+        check(parse("HTTP/1.1 100 Continue\r\n\r\nHTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nh", false).state() == State.INCOMPLETE, "100, dann 200 unvollständig");
+        check(parse("HTTP/1.1 101 Switching Protocols\r\n\r\n", false).state() == State.COMPLETE, "101 endet HTTP");
+        // Body-Grenzen und widersprüchliche Content-Length.
+        check(parse("HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\nffffffff\r\n", false).state() == State.BROKEN, "Chunk über dem Limit");
+        check(parse("HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n4000001\r\n", false).state() == State.BROKEN, "Chunk über 64 MiB");
+        check(parse("HTTP/1.1 200 OK\r\nContent-Length: 99999999999\r\n\r\n", false).state() == State.BROKEN, "Content-Length über dem Limit");
+        check(parse("HTTP/1.1 200 OK\r\nContent-Length: 0\r\nContent-Length: 50\r\n\r\n", false).state() == State.BROKEN, "widersprüchliche Content-Length");
+        check(parse("HTTP/1.1 200 OK\r\nContent-Length: 2\r\nContent-Length: 2\r\n\r\nhi", false).state() == State.COMPLETE, "gleiche Content-Length doppelt");
 
         check(parse("SMTP ready\r\n\r\n", false).state() == State.BROKEN, "kein HTTP");
         check(parse("HTTP/1.1 200 OK\r\nContent-Length: 5x\r\n\r\n", false).state() == State.BROKEN, "Länge keine Zahl");
