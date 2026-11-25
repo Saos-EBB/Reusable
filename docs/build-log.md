@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(algorithmen): rpn-rechner-mit-stack: nur endliche Ergebnisse auf den Stack
+**Was:** Audit 🟡 S-al-9: Der Kopf verspricht, dass Fehler den Stack unverändert lassen, aber NaN/Infinity-Ergebnisse (`-8 0.5 yx`, `1e999 1e999 -`) landeten still auf dem Stack. Jetzt prüft `enter` das Ergebnis vor dem `splice` mit `Number.isFinite` und wirft sonst einen RpnError; Literale wie `1e999` (passen aufs Muster, ergeben Infinity) werden ebenfalls abgelehnt. Neue Prüfungen: `yx` mit negativer Basis, Überlauf bei `*`, `1e999`, jeweils Stack unverändert. Beleg erneut: `node …ts` gibt 'ok', `tsc --noEmit --strict` ohne Fehler.
+**Nicht gebaut:** —
+
 ## 2026-11-25 — fix(algorithmen): smooth-weighted-round-robin: Object.hasOwn statt in, Gewichte vorab validieren
 **Was:** Audit 🟡 S-al-8: `resolveWeights` nutzte `ep.key in rules.byKey` und Indexzugriffe: Schlüssel wie `toString`/`constructor` trafen die Prototypkette, der Endpunkt fiel still weg; `buildSchedule` prüfte negative/NaN-Gewichte nicht. Jetzt `Object.hasOwn` (Hilfsfunktion `has`), `resolveWeights` prüft byKey, byGroup und rest auf Zahl ab 0, `buildSchedule` verlangt ganze Zahlen ab 0 und wirft sonst. Neue Prüfungen (Prototyp-Schlüssel, -1, NaN, 1.5, negatives Regelgewicht). Beleg erneut: der Aufruf aus dem Befund liefert jetzt `toString` mit Gewicht 50 statt nur `ok`; `node …ts` gibt 'ok', `tsc --noEmit --strict` ohne Fehler.
 **Nicht gebaut:** Keine Map statt Record (Signatur bleibt); Summe 0 aller Gewichte wird weiter nur durch die Gleichgewicht-Abkürzung abgefangen.
