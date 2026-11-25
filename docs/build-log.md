@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — docs(backend): cron-lock-redis-mehrere-instanzen: Lua-Text muss in .ts und .lua identisch bleiben
+**Was:** Audit 🟡 S-be-11: Das Lua-Skript steht zweimal (String `RELEASE` in der .ts, daneben die .lua-Datei); eine Änderung an nur einer Stelle würde sie auseinanderlaufen lassen. Beide Stellen tragen jetzt den Hinweis 'muss identisch bleiben'; die .ts liest die Datei bewusst nicht, damit sie allein läuft. Beleg erneut: beide Texte (ohne Kommentare und Leerraum) verglichen: gleich; `node --check` ok.
+**Nicht gebaut:** Redis hier nicht installiert, Demo nicht gelaufen (nur Kommentare geändert); kein Laden der .lua zur Laufzeit.
+
 ## 2026-11-25 — docs(backend): refresh-token-rotation-cookie: Grenze ohne Gnadenfenster nennen
 **Was:** Audit 🟡 S-be-10: Wiederverwendungserkennung ohne Gnadenfenster; zwei fast gleichzeitige Refresh-Aufrufe (zwei Tabs, Strict-Mode-Doppelaufruf) sperren alle Sitzungen des Users. Der Kopf nennt die Grenze und zwei Abhilfen (Client bündelt Refresh, serverseitig 10 s Toleranz für das eben verbrauchte Token). Beleg erneut: Demo `node refresh-token-rotation-cookie.ts` grün.
 **Nicht gebaut:** Toleranz nicht eingebaut (Entscheidung des Projekts; Verhalten der Demo unverändert).

@@ -37,6 +37,8 @@ import { randomUUID } from 'node:crypto';
 import { Redis } from 'ioredis';
 
 // Freigabe nur durch den Besitzer. Ausführlich kommentiert in cron-lock-redis-mehrere-instanzen.lua.
+// ACHTUNG: Dieser Text steht zweimal (hier als String, daneben als .lua-Datei, damit die .ts allein läuft)
+// und MUSS identisch bleiben: jede Änderung an beiden Stellen machen.
 // Ohne den Token-Vergleich löscht ein Lauf, der die Obergrenze überschritten hat, die Sperre der Instanz,
 // die inzwischen übernommen hat, und eine dritte startet parallel.
 const RELEASE = `if redis.call('get', KEYS[1]) == ARGV[1] then

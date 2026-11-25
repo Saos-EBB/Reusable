@@ -14,6 +14,7 @@ Ablauf:    1. GET KEYS[1] mit dem eigenen Token ARGV[1] vergleichen.
            4. Ungleich oder nicht vorhanden: nichts tun, 0 zurückgeben.
 Herkunft:  YourBrand: backend/src/common/redis/cron-lock.service.ts (Konstante RELEASE)
 Braucht:   Redis ab 2.6 (EVAL). Aufrufer und Sperren-Logik: cron-lock-redis-mehrere-instanzen.ts
+           ACHTUNG: Das Skript steht auch als String RELEASE in der .ts und MUSS dort identisch bleiben.
 Starten:   redis-cli SET cron:demo my-token PX 600000 NX
            redis-cli --eval cron-lock-redis-mehrere-instanzen.lua cron:demo , my-token 5000
            (Komma mit Leerzeichen davor und danach trennt Schlüssel von Argumenten)
