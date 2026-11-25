@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(backend): httponly-session-cookie: Secure standardmäßig an, Body-Limit
+**Was:** Audit 🟠 S-be-6: Das Secure-Flag hing an `APP_URL`; fehlte die Variable oder war sie vertippt/http, ging das Session-Cookie in Produktion ohne Secure und ohne Warnung raus. Jetzt ist Secure Standard, nur `COOKIE_INSECURE_DEV=1` schaltet es ab (Kopf und Kommentar erklärt, auch Safari/localhost-Hinweis). `readJson` sammelt Bytes, dekodiert erst am Ende (kein `raw += chunk` mehr, Umlaute bleiben heil) und bricht bei über 1 MB mit 413 ab. Tests in der Demo: ohne Schalter und ohne `APP_URL` steht `Secure` im Header, Body mit 1 MB + 1 Byte → 413. Beleg erneut: Demo grün (Node 22, echter HTTP-Server).
+**Nicht gebaut:** Kein Warnhinweis beim Start, wenn der Dev-Schalter gesetzt ist.
+
 ## 2026-11-25 — fix(backend): routenklassen-schotten: Regex mit ~* und optionalem Schrägstrich
 **Was:** Audit 🟠 S-be-5: Die Regex-Locations waren exakt auf den Pfad geschnitten; `/api/v1/auth/login/` und `/API/V1/SEARCH` fielen in `location /` (schnelle Instanzen), obwohl Express/NestJS dieselbe Route bedienen. Jetzt `location ~*` und `/?$` für heavy und auth; Hinweis im Kopf (Alternative: strict/case sensitive routing im Backend), 'Geprüft'-Zeile angepasst. Beleg erneut mit nginx 1.29 und drei Attrappen-Backends: `/api/v1/auth/login`, `…/login/`, `/API/V1/AUTH/LOGIN` → auth; `/api/v1/search`, `…/search/`, `/API/V1/SEARCH` → heavy; `/api/v1/other` → fast.
 **Nicht gebaut:** Der compose-Stack (.yml) und das Verhalten unter Last nicht geprüft; upload-Location (`^/api/v1/media/upload/`) bleibt case-sensitiv, sie ist ohnehin auf den schnellen Instanzen.
