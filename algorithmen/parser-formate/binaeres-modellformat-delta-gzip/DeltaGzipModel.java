@@ -15,6 +15,8 @@
  * Geprüft:   ja, am 2026-11-15 mit java DeltaGzipModel.java
  *
  * Grenzen: Koordinaten nur von -32.768 bis 32.767 (int16 in Tausendsteln), höchstens 65.536 Eckpunkte (uint16).
+ * Beim Lesen wird der Kopf nicht geglaubt: Anzahlen begrenzt, Länge muss genau zum Kopf passen, entpackte Größe begrenzt
+ * (Zip-Bombe), jeder Dreiecksindex muss auf einen Eckpunkt zeigen. Beim Schreiben: NaN/Unendlich und Indizes außerhalb abgelehnt.
  */
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -27,13 +29,21 @@ import java.util.zip.GZIPOutputStream;
 
 public class DeltaGzipModel {
     static final int SCALE = 1000;
+    static final int MAX_VERTICES = 65536;
+    static final int MAX_TRIANGLES = 1 << 20;
+    static final int MAX_DECODED_BYTES = 8 + MAX_VERTICES * 6 + MAX_TRIANGLES * 6;
 
     /** positions: x,y,z hintereinander; indices: je drei pro Dreieck. */
     record Model(float[] positions, int[] indices) {}
 
     static byte[] encode(Model model) throws IOException {
         int vertexCount = model.positions().length / 3;
-        if (vertexCount > 65536) throw new IllegalArgumentException("uint16-Indizes reichen nur für 65536 Eckpunkte");
+        if (vertexCount > MAX_VERTICES) throw new IllegalArgumentException("uint16-Indizes reichen nur für 65536 Eckpunkte");
+        if (model.indices().length % 3 != 0 || model.indices().length / 3 > MAX_TRIANGLES) throw new IllegalArgumentException("Indizes: je drei pro Dreieck, höchstens 1 Mio. Dreiecke");
+        // (short) schneidet 70000 oder -1 still ab; ein Index muss auf einen Eckpunkt zeigen.
+        for (int index : model.indices()) {
+            if (index < 0 || index >= vertexCount) throw new IllegalArgumentException("Dreiecksindex außerhalb der Eckpunkte");
+        }
 
         // ByteBuffer schreibt ohne Angabe Big Endian. Browser und fast alle Maschinen lesen Little Endian.
         ByteBuffer buffer = ByteBuffer.allocate(8 + model.positions().length * 2 + model.indices().length * 2)
@@ -42,6 +52,8 @@ public class DeltaGzipModel {
 
         int[] previous = new int[3];  // letzter Wert je Achse: x wird mit x verglichen, nicht mit dem z davor
         for (int i = 0; i < model.positions().length; i++) {
+            // Math.round(NaN) ergibt 0: NaN würde still zu einer Koordinate 0. Darum vorher prüfen.
+            if (!Float.isFinite(model.positions()[i])) throw new IllegalArgumentException("NaN oder Unendlich als Koordinate");
             int scaled = Math.round(model.positions()[i] * SCALE);
             // Der Cast auf short unten schneidet still ab. Deshalb hier selbst prüfen.
             if (scaled < Short.MIN_VALUE || scaled > Short.MAX_VALUE) throw new IllegalArgumentException("Koordinate passt nicht in int16");
@@ -66,10 +78,19 @@ public class DeltaGzipModel {
     static Model decode(byte[] data) throws IOException {
         ByteBuffer buffer;
         try (GZIPInputStream gzip = new GZIPInputStream(new ByteArrayInputStream(data))) {
-            buffer = ByteBuffer.wrap(gzip.readAllBytes()).order(ByteOrder.LITTLE_ENDIAN);
+            // Begrenzt lesen: eine kleine gzip-Datei kann sich zu Gigabytes entpacken (Zip-Bombe).
+            byte[] raw = gzip.readNBytes(MAX_DECODED_BYTES + 1);
+            if (raw.length > MAX_DECODED_BYTES) throw new IllegalArgumentException("Modell entpackt größer als das Format erlaubt");
+            buffer = ByteBuffer.wrap(raw).order(ByteOrder.LITTLE_ENDIAN);
         }
+        if (buffer.remaining() < 8) throw new IllegalArgumentException("Modelldatei zu kurz");
         int vertexCount = buffer.getInt();
         int triangleCount = buffer.getInt();
+        // Der Kopf kommt aus der Datei: Anzahlen begrenzen (auch negative Werte aus uint32) und gegen die Länge prüfen.
+        if (vertexCount < 0 || vertexCount > MAX_VERTICES || triangleCount < 0 || triangleCount > MAX_TRIANGLES) {
+            throw new IllegalArgumentException("Modelldatei: unplausible Anzahl");
+        }
+        if (buffer.remaining() != vertexCount * 6 + triangleCount * 6) throw new IllegalArgumentException("Modelldatei: Länge passt nicht zum Kopf");
 
         float[] positions = new float[vertexCount * 3];
         short[] sum = new short[3];
@@ -83,6 +104,7 @@ public class DeltaGzipModel {
             running += buffer.getShort();
             // Java kennt kein vorzeichenloses short: ohne die Maske würde Index 40000 zu -25536.
             indices[i] = running & 0xFFFF;
+            if (indices[i] >= vertexCount) throw new IllegalArgumentException("Modelldatei: Dreiecksindex außerhalb der Eckpunkte");
         }
         return new Model(positions, indices);
     }
@@ -123,7 +145,32 @@ public class DeltaGzipModel {
         } catch (IllegalArgumentException expected) {
             // gewollt: 40.0 passt nicht in int16-Tausendstel
         }
+        // NaN, Indizes außerhalb und kaputte/gefälschte Dateien werden laut abgelehnt.
+        expectRejected(() -> encode(new Model(new float[] {Float.NaN, 0f, 0f, 0f, 0f, 0f, 0f, 0f, 0f}, new int[] {0, 1, 2})));
+        expectRejected(() -> encode(new Model(new float[9], new int[] {9, 70000, -1})));
+        expectRejected(() -> decode(gzip(ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN).putInt(5).putInt(0).array())));
+        expectRejected(() -> decode(gzip(new byte[3])));
+        expectRejected(() -> decode(gzip(new byte[MAX_DECODED_BYTES + 1])));
+        expectRejected(() -> decode(gzip(ByteBuffer.allocate(8 + 6 + 6).order(ByteOrder.LITTLE_ENDIAN)
+                .putInt(1).putInt(1).put(new byte[6]).putShort((short) 7).putShort((short) 0).putShort((short) 0).array())));
         System.out.println("ok");
+    }
+
+    interface Action { void run() throws IOException; }
+
+    static void expectRejected(Action action) throws IOException {
+        try {
+            action.run();
+        } catch (IllegalArgumentException expected) {
+            return;
+        }
+        throw new AssertionError("hätte abgelehnt werden müssen");
+    }
+
+    static byte[] gzip(byte[] raw) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        try (GZIPOutputStream gzip = new GZIPOutputStream(out)) { gzip.write(raw); }
+        return out.toByteArray();
     }
 
     static void check(boolean condition) {

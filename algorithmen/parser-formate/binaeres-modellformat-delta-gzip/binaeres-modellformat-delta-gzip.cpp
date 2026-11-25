@@ -15,6 +15,8 @@
  * Geprüft:   ja, am 2026-11-15 mit g++ -std=c++20 -Wall -Wextra ... -lz && ./demo
  *
  * Grenzen: Koordinaten nur von -32.768 bis 32.767 (int16 in Tausendsteln), höchstens 65.536 Eckpunkte (uint16).
+ * Beim Lesen wird der Kopf nicht geglaubt: Anzahlen begrenzt, Länge muss genau zum Kopf passen, jeder Dreiecksindex muss
+ * auf einen Eckpunkt zeigen. Beim Schreiben: NaN/Unendlich und Indizes außerhalb abgelehnt.
  * Die Werte werden in der Byte-Reihenfolge der Maschine geschrieben. Das ist praktisch überall Little Endian;
  * static_assert unten hält den Fall fest, in dem es nicht stimmt.
  */
@@ -33,6 +35,8 @@
 static_assert(std::endian::native == std::endian::little, "Format ist Little Endian; hier müsste man Bytes tauschen");
 
 constexpr int kScale = 1000;
+constexpr std::size_t kMaxVertices = 65536;
+constexpr std::size_t kMaxTriangles = 1u << 20;
 
 struct Model {
     std::vector<float> positions;         // x,y,z hintereinander
@@ -52,11 +56,18 @@ struct GzFile {
 
 void write_model(const Model& model, const std::string& path) {
     const std::size_t vertex_count = model.positions.size() / 3;
-    if (vertex_count > 65536) throw std::range_error("uint16-Indizes reichen nur für 65536 Eckpunkte");
+    if (vertex_count > kMaxVertices) throw std::range_error("uint16-Indizes reichen nur für 65536 Eckpunkte");
+    if (model.indices.size() % 3 != 0 || model.indices.size() / 3 > kMaxTriangles) throw std::range_error("Indizes: je drei pro Dreieck, höchstens 1 Mio. Dreiecke");
+    // Die Umwandlung nach uint16 schneidet 70000 still ab; ein Index muss auf einen Eckpunkt zeigen.
+    for (std::uint32_t index : model.indices) {
+        if (index >= vertex_count) throw std::range_error("Dreiecksindex außerhalb der Eckpunkte");
+    }
 
     std::vector<std::int16_t> positions(model.positions.size());
     std::int32_t previous[3] = {0, 0, 0};  // letzter Wert je Achse: x wird mit x verglichen, nicht mit dem z davor
     for (std::size_t i = 0; i < positions.size(); i++) {
+        // lround(NaN) ist nicht definiert (meist LONG_MIN): vorher prüfen.
+        if (!std::isfinite(model.positions[i])) throw std::range_error("NaN oder Unendlich als Koordinate");
         const long scaled = std::lround(model.positions[i] * kScale);
         // Die Umwandlung nach int16 schneidet still ab. Deshalb hier selbst prüfen.
         if (scaled < INT16_MIN || scaled > INT16_MAX) throw std::range_error("Koordinate passt nicht in int16");
@@ -91,18 +102,26 @@ Model read_model(const std::string& path) {
     };
     std::uint32_t header[2];
     read_exact(header, sizeof(header));
-    if (header[0] > 65536) throw std::runtime_error(path + ": zu viele Eckpunkte");
+    // Der Kopf kommt aus der Datei: Anzahlen begrenzen, bevor Speicher angelegt wird.
+    if (header[0] > kMaxVertices) throw std::runtime_error(path + ": zu viele Eckpunkte");
+    if (header[1] > kMaxTriangles) throw std::runtime_error(path + ": zu viele Dreiecke");
 
     std::vector<std::int16_t> positions(header[0] * 3u);
     std::vector<std::uint16_t> indices(static_cast<std::size_t>(header[1]) * 3u);
     read_exact(positions.data(), positions.size() * sizeof(std::int16_t));
     read_exact(indices.data(), indices.size() * sizeof(std::uint16_t));
+    // Danach darf nichts mehr kommen: die Länge muss genau zum Kopf passen.
+    char extra;
+    if (gzread(file.handle, &extra, 1) != 0) throw std::runtime_error(path + " ist länger als ihr Kopf angibt");
 
     // Präfixsumme in place. Über uint16 rechnen: Überlauf bei vorzeichenbehafteten Typen wäre undefiniert.
     for (std::size_t i = 3; i < positions.size(); i++) {
         positions[i] = static_cast<std::int16_t>(static_cast<std::uint16_t>(positions[i]) + static_cast<std::uint16_t>(positions[i - 3]));
     }
     for (std::size_t i = 1; i < indices.size(); i++) indices[i] = static_cast<std::uint16_t>(indices[i] + indices[i - 1]);
+    for (std::uint16_t index : indices) {
+        if (index >= header[0]) throw std::runtime_error(path + ": Dreiecksindex außerhalb der Eckpunkte");
+    }
 
     Model model;
     for (std::int16_t p : positions) model.positions.push_back(static_cast<float>(p) / kScale);
@@ -149,6 +168,24 @@ int main() {
         rejected = true;
     }
     assert(rejected);
+
+    // NaN, Indizes außerhalb und kaputte/gefälschte Dateien werden laut abgelehnt.
+    auto rejects = [&](auto&& action) {
+        try { action(); } catch (const std::exception&) { return true; }
+        return false;
+    };
+    assert(rejects([&] { write_model(Model{std::vector<float>(9, std::nanf("")), {0, 1, 2}}, path.string()); }));
+    assert(rejects([&] { write_model(Model{std::vector<float>(9, 0.0f), {9, 70000, 0}}, path.string()); }));
+    auto write_raw = [&](const std::vector<unsigned char>& bytes) {
+        GzFile out(path.string(), "wb9");
+        gzwrite(out.handle, bytes.data(), static_cast<unsigned>(bytes.size()));
+    };
+    write_raw({5, 0, 0, 0, 0, 0, 0, 0});                                              // Kopf behauptet 5 Eckpunkte
+    assert(rejects([&] { read_model(path.string()); }));
+    write_raw({1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0});          // Dreiecksindex 7 bei 1 Eckpunkt
+    assert(rejects([&] { read_model(path.string()); }));
+    write_raw({0, 0, 0, 0, 0, 0, 0, 0, 9});                                           // Rest hinter dem Modell
+    assert(rejects([&] { read_model(path.string()); }));
 
     fs::remove(path);
     std::cout << "ok\n";

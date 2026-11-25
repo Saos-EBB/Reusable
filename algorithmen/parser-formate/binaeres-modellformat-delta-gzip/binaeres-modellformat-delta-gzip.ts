@@ -26,6 +26,9 @@
  * - Uint16-Indizes: höchstens 65.536 Eckpunkte.
  * - Typed Arrays lesen in der Byte-Reihenfolge der Maschine. Praktisch ist das überall Little Endian; wer
  *   sichergehen muss, liest mit DataView und gibt die Reihenfolge an.
+ * - Beim Lesen kommt der Kopf aus dem Netz und wird nicht geglaubt: Anzahl Eckpunkte/Dreiecke begrenzt, die Dateilänge
+ *   muss genau zum Kopf passen, die entpackte Größe ist begrenzt (Zip-Bombe), jeder Dreiecksindex muss auf einen Eckpunkt zeigen.
+ *   Beim Schreiben werden NaN/Unendlich und Indizes außerhalb abgelehnt.
  * - Warum Differenzen: Nachbarn in der Liste liegen meist nah beieinander. Die Differenzen sind kleine Zahlen
  *   mit vielen gleichen Bytes, und genau das komprimiert gzip gut.
  */
@@ -39,12 +42,24 @@ export interface Model {
 
 const HEADER_BYTES = 8;
 const SCALE = 1000;
+// Grenzen, die das Format selbst hat; beim Schreiben UND beim Lesen geprüft. Die Datei kommt aus dem Netz:
+// ihr Kopf darf nicht bestimmen, wie viel Speicher der Leser anlegt oder wie weit er über den Puffer hinaus liest.
+const MAX_VERTICES = 65536;
+const MAX_TRIANGLES = 1 << 20;
+const MAX_DECODED_BYTES = HEADER_BYTES + MAX_VERTICES * 6 + MAX_TRIANGLES * 6;
 
 // ---- Schreiben (Build-Skript) ----
 export function encodeModel(model: Model): Uint8Array {
   const vertexCount = model.vertices.length;
   const triangleCount = model.triangles.length;
-  if (vertexCount > 65536) throw new RangeError("Uint16-Indizes reichen nur für 65536 Eckpunkte");
+  if (vertexCount > MAX_VERTICES) throw new RangeError("Uint16-Indizes reichen nur für 65536 Eckpunkte");
+  if (triangleCount > MAX_TRIANGLES) throw new RangeError("zu viele Dreiecke");
+  // Indizes prüfen: ein Uint16Array schneidet 70000 oder -1 still zu 4464 bzw. 65535 ab.
+  for (const t of model.triangles) {
+    if (t.length !== 3 || !t.every((i) => Number.isInteger(i) && i >= 0 && i < vertexCount)) {
+      throw new RangeError("Dreiecksindex außerhalb der Eckpunkte");
+    }
+  }
 
   const buffer = new ArrayBuffer(HEADER_BYTES + vertexCount * 6 + triangleCount * 6);
   new Uint32Array(buffer, 0, 2).set([vertexCount, triangleCount]);
@@ -54,8 +69,9 @@ export function encodeModel(model: Model): Uint8Array {
   model.vertices.forEach((v, i) => {
     [v.x, v.y, v.z].forEach((value, axis) => {
       const scaled = Math.round(value * SCALE);
-      // Ein Typed Array wirft bei Überlauf nicht, es schneidet still ab. Deshalb hier selbst prüfen.
-      if (scaled < -32768 || scaled > 32767) throw new RangeError(`Koordinate ${value} passt nicht in Int16`);
+      // Ein Typed Array wirft bei Überlauf nicht, es schneidet still ab, und NaN wird zu 0. Alle Vergleiche mit
+      // NaN sind false, ein reiner Bereichstest ließe es durch: darum zuerst isFinite.
+      if (!Number.isFinite(scaled) || scaled < -32768 || scaled > 32767) throw new RangeError(`Koordinate ${value} passt nicht in Int16`);
       positions[i * 3 + axis] = scaled;
     });
   });
@@ -76,9 +92,30 @@ export async function decodeModel(compressed: ReadableStream<Uint8Array>): Promi
   // Response ist hier nur das bequemste Mittel, einen Stream zu einem ArrayBuffer einzusammeln.
   // Der Cast ist nötig, weil die Typen von DecompressionStream in manchen lib-Versionen enger sind.
   const gunzip = new DecompressionStream("gzip") as unknown as ReadableWritablePair<Uint8Array, Uint8Array>;
-  const buffer = await new Response(compressed.pipeThrough(gunzip)).arrayBuffer();
+  // Selbst einsammeln und mitzählen: eine kleine gzip-Datei kann sich zu Gigabytes entpacken (Zip-Bombe).
+  const parts: Uint8Array[] = [];
+  let total = 0;
+  const reader = compressed.pipeThrough(gunzip).getReader();
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.length;
+    if (total > MAX_DECODED_BYTES) {
+      await reader.cancel();
+      throw new RangeError("Modell entpackt größer als das Format erlaubt");
+    }
+    parts.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let at = 0;
+  for (const part of parts) { bytes.set(part, at); at += part.length; }
+  const buffer = bytes.buffer;
 
+  // Kopf und Längen gegen die tatsächliche Puffergröße prüfen, bevor Typed Arrays darauf gelegt werden.
+  if (buffer.byteLength < HEADER_BYTES) throw new RangeError("Modelldatei zu kurz");
   const [vertexCount, triangleCount] = new Uint32Array(buffer, 0, 2) as unknown as [number, number];
+  if (vertexCount > MAX_VERTICES || triangleCount > MAX_TRIANGLES) throw new RangeError("Modelldatei: unplausible Anzahl");
+  if (buffer.byteLength !== HEADER_BYTES + vertexCount * 6 + triangleCount * 6) throw new RangeError("Modelldatei: Länge passt nicht zum Kopf");
   // Ein Typed Array auf einem Puffer ist eine Sicht, keine Kopie. Der Offset muss ein Vielfaches der
   // Elementgröße sein: 8 und 8 + n*6 sind gerade, das passt für 16-Bit-Werte.
   const positions = new Int16Array(buffer, HEADER_BYTES, vertexCount * 3);
@@ -87,6 +124,7 @@ export async function decodeModel(compressed: ReadableStream<Uint8Array>): Promi
   // Präfixsumme in place, diesmal von vorn: links steht schon der fertige Wert.
   for (let i = 3; i < positions.length; i++) positions[i]! += positions[i - 3]!;
   for (let i = 1; i < indices.length; i++) indices[i]! += indices[i - 1]!;
+  if (indices.some((index) => index >= vertexCount)) throw new RangeError("Modelldatei: Dreiecksindex außerhalb der Eckpunkte");
 
   const vertices = Array.from({ length: vertexCount }, (_, i) => ({
     x: positions[i * 3]! / SCALE,
@@ -146,6 +184,19 @@ async function demo(): Promise<void> {
   const asJson = JSON.stringify(model).length;
   assert.ok(file.length < asJson / 10, `${file.length} Bytes gegen ${asJson} als JSON`);
   assert.throws(() => encodeModel({ vertices: [{ x: 40, y: 0, z: 0 }], triangles: [] }), RangeError);
+  // NaN, Dreiecksindizes außerhalb und kaputte/gefälschte Dateien werden laut abgelehnt.
+  const v = (x: number) => ({ x, y: 0, z: 0 });
+  assert.throws(() => encodeModel({ vertices: [v(NaN), v(0), v(0)], triangles: [[0, 1, 2]] }), RangeError);
+  assert.throws(() => encodeModel({ vertices: [v(0), v(0), v(0)], triangles: [[9, 70000, -1]] }), RangeError);
+  const stream = (bytes: Uint8Array) => new Blob([bytes as BlobPart]).stream() as ReadableStream<Uint8Array>;
+  const lie = new Uint32Array([5, 0]); // Kopf behauptet 5 Eckpunkte, Datei hat keine
+  await assert.rejects(decodeModel(stream(gzipSync(new Uint8Array(lie.buffer)))), /Länge passt nicht/);
+  await assert.rejects(decodeModel(stream(gzipSync(new Uint8Array(3)))), /zu kurz/);
+  await assert.rejects(decodeModel(stream(gzipSync(new Uint8Array(MAX_DECODED_BYTES + 1)))), /entpackt größer/);
+  const badIndex = new Uint8Array(HEADER_BYTES + 6 + 6); // 1 Eckpunkt, 1 Dreieck mit Index 7
+  new Uint32Array(badIndex.buffer, 0, 2).set([1, 1]);
+  new Uint16Array(badIndex.buffer, HEADER_BYTES + 6, 3).set([7, 0, 0]);
+  await assert.rejects(decodeModel(stream(gzipSync(badIndex))), /außerhalb der Eckpunkte/);
 
   // Lader: erster Abruf scheitert, zweiter gelingt. Gleichzeitige Aufrufe teilen sich einen Abruf.
   let calls = 0;
