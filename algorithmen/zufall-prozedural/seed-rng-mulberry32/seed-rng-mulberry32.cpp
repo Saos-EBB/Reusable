@@ -79,7 +79,7 @@ private:
 template <typename... Parts>
 std::uint32_t mix_seed(const Parts&... parts) {
     std::ostringstream joined;
-    bool first = true;
+    [[maybe_unused]] bool first = true; // ohne Teile (mix_seed()) bleibt sie ungenutzt: kein Warning
     // Faltausdruck: für jeden Teil einmal ausgeführt, von links nach rechts.
     ((joined << (first ? "" : "|") << parts, first = false), ...);
     std::uint32_t h = 2166136261u;

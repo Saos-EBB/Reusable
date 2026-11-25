@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(algorithmen): seed-rng-mulberry32 (.cpp): -Wall -Wextra ohne Warnung
+**Was:** Audit 🟡 S-al-11: Die C++-Fassung compilierte mit `-Wall -Wextra` mit der Warnung 'Variable first gesetzt, aber nicht verwendet' (Fall `mix_seed()` ohne Argumente: der Faltausdruck ist leer). Die Variable wird sonst für das Trennzeichen gebraucht, deshalb nicht entfernt, sondern `[[maybe_unused]]` mit Kommentar. Beleg erneut: `g++ -std=c++20 -Wall -Wextra` vorher 1 Warnung, jetzt keine; das Programm gibt weiter 'ok'.
+**Nicht gebaut:** Die Variable first wurde nicht entfernt (sie trägt das Trennzeichen), der Plan nannte beide Wege.
+
 ## 2026-11-25 — fix(algorithmen): kollision-raster-kreise-boxen: Demo-Hilfsfunktion close umbenannt
 **Was:** Audit 🟡 S-al-10: Die Datei hat weder import noch export und gilt für tsc als Skript; die Demo-Konstante `const close` kollidierte mit dem globalen DOM-`close()` (TS2451 und Folgefehler, wenn die lib DOM aktiv ist). Umbenannt in `nearly`; der Kopf nennt den Grund. Beleg erneut: `tsc --noEmit --strict` mit lib es2022,dom vorher TS2451 (Stand vor dem Commit per stash gegengeprüft), jetzt ohne Fehler; `node …ts` gibt 'ok'.
 **Nicht gebaut:** Weitere Top-Level-Namen der Demo (check, world …) kollidieren mit keinem DOM-Global; ein `export {}` wurde nicht ergänzt.
