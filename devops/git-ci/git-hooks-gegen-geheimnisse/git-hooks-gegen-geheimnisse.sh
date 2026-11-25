@@ -8,7 +8,7 @@
 #            1. Gestagte Dateien auflisten (nur hinzugefügt/geändert/umbenannt).
 #            2. Jede Datei: Ist sie laut .gitignore ignoriert, kam sie per `git add -f` herein -> melden.
 #            3. Die teuersten Fälle (.env, data/, echte Konfig) zusätzlich beim Namen prüfen.
-#            4. Nur die hinzugefügten Zeilen (`git diff --cached --unified=0`, Zeilen mit +) auf
+#            4. Nur die hinzugefügten Zeilen (`git diff --cached --unified=0`, Zeilen mit +, Dateiköpfe per awk abgetrennt) auf
 #               Schlüsselmuster und Zuweisungen an Schlüssel-Variablen prüfen.
 #            5. Alle Fehler sammeln, am Ende einmal mit Status 1 abbrechen.
 #            commit-msg:
@@ -62,12 +62,14 @@ pre_commit() {
 $staged
 LIST
 
-  # Nur der Zuwachs: --unified=0 lässt Kontextzeilen weg, `^+` nimmt die neuen Zeilen, `+++` ist der
-  # Dateikopf. Alte Funde in der Historie blockieren so nicht jeden späteren Commit.
-  # Der Hook selbst ist ausgenommen, sonst würden seine eigenen Muster ihn blockieren.
-  # `|| true`: grep ohne Treffer endet mit 1, was unter `set -e` das Skript beenden würde.
-  added=$(git diff --cached --unified=0 --diff-filter=ACMR -- . ':(exclude).githooks/*' \
-    | grep '^+' | grep -v '^+++' || true)
+  # Nur der Zuwachs: --unified=0 lässt Kontextzeilen weg, `^+` nimmt die neuen Zeilen. Die Dateiköpfe
+  # (`--- a/..`, `+++ b/..`) trennt awk über den Aufbau ab: von `diff --git` bis zum ersten `@@` ist
+  # Kopf, danach Inhalt. Ein `grep -v '^+++'` verwürfe auch echte Inhaltszeilen, die selbst mit `++`
+  # beginnen (im Diff `+++ …`), und ein Schlüssel dahinter würde nicht gefunden.
+  # Alte Funde in der Historie blockieren so nicht jeden späteren Commit.
+  # Nur das Hook-Skript selbst ist ausgenommen (seine Muster würden es blockieren), nicht ganz .githooks/.
+  added=$(git diff --cached --unified=0 --diff-filter=ACMR -- . ':(exclude).githooks/hooks.sh' \
+    | awk '/^diff --git /{h=1; next} h && /^@@/{h=0; next} h{next} /^\+/{print}')
 
   if [ -n "$added" ]; then
     # Bekannte Präfixe gängiger Anbieter plus PEM-Kopf. Liste bei Bedarf erweitern.
@@ -186,6 +188,17 @@ demo() {
   git add settings.txt
   blocked git commit -m "assignment"
 
+  # Zeile, die selbst mit ++ beginnt (im Diff +++): früher als Dateikopf verworfen und nicht geprüft.
+  fake="++ghp_$(printf '%030d' 0)"
+  echo "$fake" > plus.txt
+  git add plus.txt
+  blocked git commit -m "plus plus key"
+  # Auch unter .githooks/ wird gescannt (nur hooks.sh ist ausgenommen).
+  fake="ghp_$(printf '%030d' 0)"
+  echo "$fake" > .githooks/x.txt
+  git add .githooks/x.txt
+  blocked git commit -m "key in githooks"
+
   echo 'PASSWORD=changeme' > settings.txt # kurzer Platzhalter ist erlaubt
   git add settings.txt
   ok git commit -m "placeholder"
@@ -199,7 +212,7 @@ demo() {
   ok git commit -m "clean message"
 
   [ "$(git rev-list --count HEAD)" = 4 ] || { echo "FEHLER: erwartet 4 Commits" >&2; exit 1; }
-  echo "demo ok: 4 Commits angenommen, 8 blockiert"
+  echo "demo ok: 4 Commits angenommen, 10 blockiert"
 }
 
 # Verzweigung nach Aufrufname: als Hook heißt die Datei (über den Symlink) pre-commit bzw. commit-msg.

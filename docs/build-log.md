@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(devops): git-hooks-gegen-geheimnisse: Dateiköpfe per awk, nur hooks.sh ausgenommen
+**Was:** Audit 🟠 S-dv-7: `grep '^+' | grep -v '^+++'` verwarf auch echte Inhaltszeilen, die selbst mit `++` beginnen (im Diff `+++ …`): ein Token hinter `++` kam durch. Außerdem war ganz `.githooks/` vom Scan ausgenommen. Jetzt trennt `awk` die Dateiköpfe über den Aufbau ab (ab `diff --git` bis zum ersten `@@` ist Kopf), und nur `.githooks/hooks.sh` ist ausgenommen. Zwei neue Fälle im Selbsttest (Token hinter `++`, Token in `.githooks/x.txt`); Demo-Meldung '10 blockiert'. Beleg erneut: `sh git-hooks-gegen-geheimnisse.sh demo` → 'demo ok: 4 Commits angenommen, 10 blockiert'; die beiden Fälle aus dem Bericht sind jetzt blockiert.
+**Nicht gebaut:** —
+
 ## 2026-11-25 — fix(devops): dockerfile-nestjs-mehrstufig: dev-Ziel kopiert dist/ aus der Build-Stufe
 **Was:** Audit 🟠 S-dv-6: Das Ziel `dev` startete nicht: die mitgelieferte `.dockerignore` schließt `dist` aus, die Stufe baute nichts und kopierte nichts aus `build`, der Entrypoint ruft aber `node dist/seeds/<name>.js` (MODULE_NOT_FOUND beim ersten Seed). Jetzt `COPY --from=build /app/dist ./dist` im Ziel `dev` (Kommentar und Ablauf angepasst). Beleg erneut mit Stub-Projekt (`npm run build` erzeugt dist/seeds): `docker build --target dev` und `docker run` führen alle vier Seeds aus und starten `start:dev`; `prod` baut, läuft als uid 1000 und enthält nur dist und package-Dateien, keine .env. 'Geprüft'-Zeilen von Dockerfile und .dockerignore aktualisiert.
 **Nicht gebaut:** Echtes NestJS-Projekt nicht gebaut; Stub statt Original.
