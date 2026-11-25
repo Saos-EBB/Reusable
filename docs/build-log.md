@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(llm): markdown-abschnitt-als-gedaechtnis: atomar schreiben, Überschrift als ganze Zeile
+**Was:** Audit 🟡 S-ll-6: Die vom Nutzer gepflegte Datei wurde mit `writeFileSync` direkt überschrieben (Absturz mitten im Schreiben beschädigt sie), und `indexOf('## Gelernt')` traf auch '## Gelernte Regeln' oder die Überschrift im Fließtext. Jetzt schreibt `writeSheet` in `<pfad>.tmp` und benennt um; die Überschrift wird per `/^## Gelernt[ \\t]*$/m` als ganze Zeile gesucht. Neuer Demo-Fall mit '## Gelernte Regeln' und Fließtext davor (bleibt unverändert, Notiz landet im echten Abschnitt, keine .tmp-Reste). Beleg erneut: `node …ts` gibt 'ok: Markdown-Gedächtnis geprüft', `tsc --noEmit --strict` ohne Fehler.
+**Nicht gebaut:** Kein Absturztest mitten im Schreiben (rename ist atomar, nicht simuliert); Dateimodus der Originaldatei wird beim Umbenennen nicht übernommen.
+
 ## 2026-11-25 — fix(llm): klassifizierer-urteile-cachen: nur ENOENT als leerer Cache, kaputte Datei als .corrupt sichern
 **Was:** Audit 🟡 S-ll-5: `readCache` schluckte jeden Fehler (kaputtes JSON, EACCES) und lieferte `{}`; das nächste Urteil schrieb die Datei mit nur einem Eintrag neu und vernichtete alle bisherigen. Jetzt gilt nur ENOENT als leerer Cache, andere Lesefehler werfen, eine nicht parsbare Datei wird nach `<pfad>.corrupt` umbenannt (mit Warnung) und der Lauf startet leer. Zwei neue Demo-Fälle (halbe JSON-Datei, Ordner statt Datei). Beleg erneut: `node …ts` gibt 'ok: Urteils-Cache geprüft', `tsc --noEmit --strict` ohne Fehler.
 **Nicht gebaut:** Zwei gleichzeitige Prozesse (letzter Schreiber gewinnt) sind weiter nicht abgesichert; ein früheres .corrupt wird beim nächsten Fall überschrieben.
