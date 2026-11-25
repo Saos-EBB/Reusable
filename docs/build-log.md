@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(db): sqlite-schema-und-query-helfer: NULL-sicherer Unique-Index und INSERT OR IGNORE
+**Was:** Audit 🟡 S-db-16: Dem TS-Schema fehlte der Index `uq_release_null_safe` der .sql-Fassung (zwei NULL-Staffeln gelten im UNIQUE als verschieden), und `saveReleaseIfNew` war Lesen-dann-Einfügen, bei zwei Prozessen auf einer Datei ein Rennen. Jetzt legt `runMigrations` den Index an, `saveReleaseIfNew` ist ein `INSERT OR IGNORE` und liefert `changes > 0`; Kopf und README-Zeile angepasst. Beleg erneut: `bun run` gibt 'ok' (die NULL-Staffel-Probe beweist den Index, ohne ihn wäre sie true).
+**Nicht gebaut:** Kein Mehrprozess-Test; tsc mit bun-types nicht erneut gelaufen.
+
 ## 2026-11-25 — docs(db): sechs SQL-Snippets: Kopf verlangt frische Wegwerf-DB
 **Was:** Audit 🟡 S-db-15: Ein zweiter Lauf auf derselben DB scheitert in sechs Snippets (rls-set-local-pinned-connection, migrations-runner-sql-dateien, append-only-tabelle-per-trigger, check-constraints-als-geschaeftsregeln, trigger-sammlung-geschaeftsregeln, denormalisierter-aggregatwert-per-trigger), ohne dass der Kopf es sagt. Jeder Kopf hat jetzt die Zeile 'Frische DB' mit der konkreten Fehlermeldung des zweiten Laufs. Beleg erneut (Postgres 16): erster Lauf je Datei fehlerfrei, zweiter Lauf liefert genau die genannten Fehler.
 **Nicht gebaut:** Aufräumen im rls-Snippet nicht vor die Funktionsdefinitionen gezogen (Snippet ist als Einmal-Demo gekennzeichnet; DROP FUNCTION IF EXISTS würde fremde gleichnamige Funktionen löschen).

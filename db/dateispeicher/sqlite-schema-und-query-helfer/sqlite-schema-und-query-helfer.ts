@@ -5,8 +5,8 @@
  * Ablauf:    1. openDb() öffnet die Datei und ruft runMigrations() auf (CREATE TABLE IF NOT EXISTS,
  *               darf bei jedem Start laufen).
  *            2. one/many/run kapseln db.query(sql).get/all/run mit benannten Parametern ($name).
- *            3. Schreiben per Upsert (ON CONFLICT DO UPDATE) bzw. INSERT OR IGNORE.
- *            4. Vergleich mit möglichem NULL per `IS $param`.
+ *            3. Schreiben per Upsert (ON CONFLICT DO UPDATE) bzw. INSERT OR IGNORE (saveReleaseIfNew: Unique-Index, kein Lesen-dann-Einfügen).
+ *            4. NULL-sicher: Unique-Index mit COALESCE(season, -1) statt Vergleich per `IS $param`.
  * Herkunft:  ReleaseWatcher: src/core/db.ts, src/core/migrations.ts, src/core/queries.ts, src/core/ops.ts
  * Braucht:   Bun (bun:sqlite ist eingebaut), geprüft mit Bun 1.4.4. Läuft nicht unter Node.
  * Starten:   bun run sqlite-schema-und-query-helfer.ts
@@ -44,6 +44,12 @@ export function runMigrations(db: Database): void {
       number INTEGER NOT NULL,
       UNIQUE (title_id, season, number)
     )
+  `);
+  // Zwei NULLs gelten im UNIQUE oben als verschieden; dieser Index zählt NULL wie -1 und schützt
+  // so auch Filme/Manga ohne Staffel (gleicher Index wie in der .sql-Fassung).
+  db.run(`
+    CREATE UNIQUE INDEX IF NOT EXISTS uq_release_null_safe
+      ON "release" (title_id, COALESCE(season, -1), number)
   `);
   db.run(`
     CREATE TABLE IF NOT EXISTS progress (
@@ -102,20 +108,13 @@ export function addSourceRef(db: Database, titleId: number, source: string, exte
 
 /** Gibt true zurück, wenn die Folge neu war. */
 export function saveReleaseIfNew(db: Database, titleId: number, season: number | null, number: number): boolean {
-  // `season IS $season`, nicht `=`: bei season NULL wäre `season = NULL` nie wahr und jede Folge
-  // gälte als neu. Das UNIQUE der Tabelle hilft hier nicht, weil NULLs dort als verschieden zählen.
-  const existing = one(
-    db,
-    `SELECT id FROM "release" WHERE title_id = $title_id AND season IS $season AND number = $number`,
-    { $title_id: titleId, $season: season, $number: number },
-  );
-  if (existing) return false;
-  run(db, `INSERT INTO "release" (title_id, season, number) VALUES ($title_id, $season, $number)`, {
-    $title_id: titleId,
-    $season: season,
-    $number: number,
-  });
-  return true;
+  // Ein Statement statt Lesen-dann-Einfügen: der Unique-Index (NULL-sicher, siehe runMigrations)
+  // entscheidet, auch wenn zwei Prozesse dieselbe Datei beschreiben. `changes` ist 0, wenn die
+  // Folge schon da war.
+  const res = db
+    .query(`INSERT OR IGNORE INTO "release" (title_id, season, number) VALUES ($title_id, $season, $number)`)
+    .run({ $title_id: titleId, $season: season, $number: number });
+  return res.changes > 0;
 }
 
 // ---- Demo ------------------------------------------------------------------------------------
@@ -140,7 +139,7 @@ addSourceRef(db, title.id, 'tmdb', '42');
 assert.equal(many(db, `SELECT id FROM source_ref`).length, 1);
 
 assert.equal(saveReleaseIfNew(db, title.id, null, 5), true);
-assert.equal(saveReleaseIfNew(db, title.id, null, 5), false); // mit `=` statt IS wäre das true
+assert.equal(saveReleaseIfNew(db, title.id, null, 5), false); // NULL-Staffel: ohne den COALESCE-Index wäre das true
 assert.equal(saveReleaseIfNew(db, title.id, 2, 5), true);
 
 // CHECK und Fremdschlüssel greifen.
