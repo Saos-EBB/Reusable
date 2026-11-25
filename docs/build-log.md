@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(algorithmen): smooth-weighted-round-robin: Object.hasOwn statt in, Gewichte vorab validieren
+**Was:** Audit 🟡 S-al-8: `resolveWeights` nutzte `ep.key in rules.byKey` und Indexzugriffe: Schlüssel wie `toString`/`constructor` trafen die Prototypkette, der Endpunkt fiel still weg; `buildSchedule` prüfte negative/NaN-Gewichte nicht. Jetzt `Object.hasOwn` (Hilfsfunktion `has`), `resolveWeights` prüft byKey, byGroup und rest auf Zahl ab 0, `buildSchedule` verlangt ganze Zahlen ab 0 und wirft sonst. Neue Prüfungen (Prototyp-Schlüssel, -1, NaN, 1.5, negatives Regelgewicht). Beleg erneut: der Aufruf aus dem Befund liefert jetzt `toString` mit Gewicht 50 statt nur `ok`; `node …ts` gibt 'ok', `tsc --noEmit --strict` ohne Fehler.
+**Nicht gebaut:** Keine Map statt Record (Signatur bleibt); Summe 0 aller Gewichte wird weiter nur durch die Gleichgewicht-Abkürzung abgefangen.
+
 ## 2026-11-25 — fix(algorithmen): csv-import-eigener-parser: Obergrenze und Ganzzahlprüfung für Preis und Bestand
 **Was:** Audit 🟡 S-al-7: '99999999999999999999' ergab `priceCents = 1e22` (über 2^53, ohne Fehler), '99999999999,99' 9999999999 Cent (in einer `integer`-Spalte erst ein Datenbankfehler), und `Number('1e3')`/`'0x10'` galten als Bestand. Jetzt: `parsePriceCents` lehnt Werte über 2^53 ab (`Number.isSafeInteger`), `validateProduct` prüft Preis und Bestand mit `isSafeInteger` und der Obergrenze `MAX_INT` (2 147 483 647) und meldet Zeilenfehler; der Bestand wird nur als reine Ziffernfolge (`/^\\d+$/`) gelesen. Neue Prüfungen für alle genannten Fälle und die Grenzwerte selbst. Beleg erneut: `node …ts` gibt 'ok', `tsc --noEmit --strict` ohne Fehler.
 **Nicht gebaut:** Die Obergrenze ist auf `integer` festgelegt; wer bigint-Spalten hat, passt MAX_INT an.
