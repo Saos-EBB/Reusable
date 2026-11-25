@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(llm): llama-server-router-startskript: Platzhalter ohne sed-Sonderzeichen, falsche INI-Behauptung entfernt
+**Was:** Audit 🟡 S-ll-7: (a) `sed "s#{{MODELS_DIR}}#${MODELS_DIR}#g"` zerstörte bei `&` im Pfad die model-Zeilen; jetzt ersetzt ein awk-Aufruf den Platzhalter wörtlich (index/substr, Wert aus der Umgebung). (b) Der Kopf der .conf behauptete, Pythons configparser lese die Datei als INI; das ist falsch (`version = 1` steht vor dem ersten Abschnitt) und ist entfernt, die Datei heißt jetzt 'INI-ähnlich'. (c) Ohne XDG_RUNTIME_DIR blieb das `mktemp -d`-Verzeichnis nach dem `exec` liegen; jetzt fester Ordner `~/.cache/llama-router` (Rechte 700). Beleg erneut (Attrappe statt llama-server): Modellpfade `/m/a&b` und `/m/c\\d#e` landen unverändert in der Preset-Datei, kein `{{` bleibt übrig, Ordner 700, keine neuen tmp-Ordner; `configparser` gibt wirklich MissingSectionHeaderError; `bash -n` ok.
+**Nicht gebaut:** Die llama-server-Flags bleiben ungeprüft (kein llama.cpp vorhanden); Zeilenumbruch im Modellpfad wird nicht abgefangen.
+
 ## 2026-11-25 — fix(llm): markdown-abschnitt-als-gedaechtnis: atomar schreiben, Überschrift als ganze Zeile
 **Was:** Audit 🟡 S-ll-6: Die vom Nutzer gepflegte Datei wurde mit `writeFileSync` direkt überschrieben (Absturz mitten im Schreiben beschädigt sie), und `indexOf('## Gelernt')` traf auch '## Gelernte Regeln' oder die Überschrift im Fließtext. Jetzt schreibt `writeSheet` in `<pfad>.tmp` und benennt um; die Überschrift wird per `/^## Gelernt[ \\t]*$/m` als ganze Zeile gesucht. Neuer Demo-Fall mit '## Gelernte Regeln' und Fließtext davor (bleibt unverändert, Notiz landet im echten Abschnitt, keine .tmp-Reste). Beleg erneut: `node …ts` gibt 'ok: Markdown-Gedächtnis geprüft', `tsc --noEmit --strict` ohne Fehler.
 **Nicht gebaut:** Kein Absturztest mitten im Schreiben (rename ist atomar, nicht simuliert); Dateimodus der Originaldatei wird beim Umbenennen nicht übernommen.
