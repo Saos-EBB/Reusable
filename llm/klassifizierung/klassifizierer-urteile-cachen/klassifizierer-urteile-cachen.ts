@@ -19,7 +19,7 @@
  *            kein echtes Sprachmodell
  */
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -45,8 +45,24 @@ export function stripQuoted(text: string): string {
   return (cut >= 0 ? text.slice(0, cut) : text).replace(/\s+/g, ' ').trim();
 }
 
+// Nur "Datei fehlt" ist ein leerer Cache. Sonst (kaputtes JSON, EACCES) würde das nächste Urteil die Datei mit
+// genau einem Eintrag neu schreiben und alle bisherigen Urteile still vernichten.
 async function readCache(path: string): Promise<Record<string, ReplyKind>> {
-  try { return JSON.parse(await readFile(path, 'utf8')) as Record<string, ReplyKind>; } catch { return {}; }
+  let text: string;
+  try {
+    text = await readFile(path, 'utf8');
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code === 'ENOENT') return {};
+    throw err; // Rechte o. Ä.: laut scheitern, nicht mit leerem Cache weiterarbeiten
+  }
+  try {
+    return JSON.parse(text) as Record<string, ReplyKind>;
+  } catch {
+    // Kaputte Datei sichern statt überschreiben (Handarbeit lässt sich vielleicht retten), dann neu anfangen.
+    await rename(path, `${path}.corrupt`);
+    console.warn(`Cache ${path} war kaputt, gesichert als ${path}.corrupt; starte mit leerem Cache`);
+    return {};
+  }
 }
 
 // Erst in eine Nachbardatei, dann umbenennen: Ein Absturz mitten im Schreiben hinterlässt nie
@@ -168,6 +184,17 @@ async function demo(): Promise<void> {
     assert.equal(Object.keys(JSON.parse(await readFile(cachePath, 'utf8'))).length, 3);
 
     assert.equal(await regexClassifier(a, 'Leider nein'), 'rejection');
+
+    // Kaputte Cache-Datei: wird als .corrupt gesichert, die alten Urteile gehen nicht still verloren.
+    await writeFile(cachePath, '{"halb":');
+    classify = createCachedClassifier({ ask: createAsk(mock.host), cachePath, ensureReady: up });
+    assert.equal(await classify(c, 'Wir möchten Sie einladen.'), 'invitation');
+    assert.equal(await readFile(`${cachePath}.corrupt`, 'utf8'), '{"halb":');
+    assert.equal(Object.keys(JSON.parse(await readFile(cachePath, 'utf8'))).length, 1);
+    // Datei nicht lesbar (hier: ein Ordner statt Datei): kein stilles Überschreiben, der Fehler kommt an.
+    const dirPath = join(dir, 'ist-ein-ordner.json');
+    await mkdir(dirPath);
+    await assert.rejects(createCachedClassifier({ ask: createAsk(mock.host), cachePath: dirPath, ensureReady: up })(a, 'x'), /EISDIR/);
     console.log('ok: Urteils-Cache geprüft');
   } finally {
     await mock.close();

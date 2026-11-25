@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(llm): klassifizierer-urteile-cachen: nur ENOENT als leerer Cache, kaputte Datei als .corrupt sichern
+**Was:** Audit 🟡 S-ll-5: `readCache` schluckte jeden Fehler (kaputtes JSON, EACCES) und lieferte `{}`; das nächste Urteil schrieb die Datei mit nur einem Eintrag neu und vernichtete alle bisherigen. Jetzt gilt nur ENOENT als leerer Cache, andere Lesefehler werfen, eine nicht parsbare Datei wird nach `<pfad>.corrupt` umbenannt (mit Warnung) und der Lauf startet leer. Zwei neue Demo-Fälle (halbe JSON-Datei, Ordner statt Datei). Beleg erneut: `node …ts` gibt 'ok: Urteils-Cache geprüft', `tsc --noEmit --strict` ohne Fehler.
+**Nicht gebaut:** Zwei gleichzeitige Prozesse (letzter Schreiber gewinnt) sind weiter nicht abgesichert; ein früheres .corrupt wird beim nächsten Fall überschrieben.
+
 ## 2026-11-25 — fix(llm): json-aus-llm-antwort (ollama-format): Antwortform nach JSON.parse prüfen
 **Was:** Audit 🟡 S-ll-4: `JSON.parse(content) as ParsedNotes` ohne Prüfung: fehlte `changes` oder hatte ein Eintrag einen anderen `type` (Server ignoriert `format`, ältere Version), warf `bucket` einen TypeError bzw. verwarf Einträge still. Neue `validateNotes` prüft Objekt, `summary`, `changes` als Array, `subject`/`detail` und `type` in CHANGE_TYPES und wirft 'Modell lieferte unerwartete Form (…)' mit Anfang der Antwort; unbekannte Typen sind ein Fehler, keine stille Umdeutung. Zwei neue Demo-Fälle. Beleg erneut: `node …ollama-format.ts` gibt 'ok: Ollama-format-Variante geprüft', `tsc --noEmit --strict` ohne Fehler.
 **Nicht gebaut:** Die fences-Variante hat ihre eigene Prüfung und ist nicht Teil des Befunds; unbekannte Typen werden nicht auf 'neutral' abgebildet.
