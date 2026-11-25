@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(db): atomares-schreiben-temp-rename: Python übernimmt den Modus des Ziels
+**Was:** Audit 🟡 S-db-17: `tempfile.mkstemp` legt mit 0600 an, `os.replace` übertrug das aufs Ziel (eine 0644-Datei wurde still 0600, anders als in ts/java/cpp/cs). Jetzt `shutil.copymode(target, tmp)` bei bestehendem Ziel, sonst Standardrechte (0666 ohne umask); Kopf angepasst, Demo prüft 0644 nach dem Überschreiben. Beleg erneut: python3 -I gibt 'ok'; die neue Modus-Prüfung wäre vorher mit 0o600 gescheitert.
+**Nicht gebaut:** Die .bak-Kopie ist weiterhin nicht atomar (shutil.copy2); nur die anderen vier Fassungen nicht erneut gelaufen, da unverändert.
+
 ## 2026-11-25 — fix(db): sqlite-schema-und-query-helfer: NULL-sicherer Unique-Index und INSERT OR IGNORE
 **Was:** Audit 🟡 S-db-16: Dem TS-Schema fehlte der Index `uq_release_null_safe` der .sql-Fassung (zwei NULL-Staffeln gelten im UNIQUE als verschieden), und `saveReleaseIfNew` war Lesen-dann-Einfügen, bei zwei Prozessen auf einer Datei ein Rennen. Jetzt legt `runMigrations` den Index an, `saveReleaseIfNew` ist ein `INSERT OR IGNORE` und liefert `changes > 0`; Kopf und README-Zeile angepasst. Beleg erneut: `bun run` gibt 'ok' (die NULL-Staffel-Probe beweist den Index, ohne ihn wäre sie true).
 **Nicht gebaut:** Kein Mehrprozess-Test; tsc mit bun-types nicht erneut gelaufen.
