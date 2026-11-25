@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(llm): bench-skripte-fuer-modelle: HTTP-Fehler melden, Messung je Modus sofort speichern
+**Was:** Audit 🟡 S-ll-10: `llmStrategy` prüfte `res.ok` nicht (bei HTTP-Fehler TypeError und Abbruch des Laufs), und die Vorhersagen wurden erst nach allen Modi gespeichert, ein Absturz im letzten Modus verlor alle vorigen Messungen. Jetzt wirft `llmStrategy` 'Modellserver antwortete HTTP <n> (Modell …)', und `runBench` schreibt die Läufe nach jedem Modus in `<stamp>.json` (nutzbar mit `--rescore`). Dateiname heißt `outBase`, weil `base` in der Schleife schon der Modusname ist. Neuer Demo-Fall: zweiter Modus liefert 500, die Meldung stimmt, die Messung des ersten Modus liegt in der JSON-Datei. Beleg erneut: `node …ts` gibt 'ok: Bench-Skript geprüft', `tsc --noEmit --strict` ohne Fehler.
+**Nicht gebaut:** Der Detailbericht (.md) und results.md entstehen weiter erst nach allen Modi; bei Abbruch gibt es nur die JSON-Datei.
+
 ## 2026-11-25 — fix(llm): lokalen-server-bei-bedarf-starten: README zu ohne TTY, parallele Aufrufe teilen einen Start
 **Was:** Audit 🟡 S-ll-9: Ohne TTY (Cron, Pipe, CI) wird ohne Rückfrage gestartet, die README sagte aber 'fragt nach'; der Satz nennt das jetzt, ebenso der Kommentar im Code. Zwei parallele `ensureLocalServer`-Aufrufe starteten den Server beide: jetzt hängt eine `Map<host, Promise>` weitere Aufrufe an den laufenden Start (eine Frage, ein `start()`). Neuer Demo-Fall mit zwei parallelen Aufrufen (1 Start, 1 Frage). Beleg erneut: `node …ts` gibt 'ok: Server bei Bedarf gestartet', `tsc --noEmit --strict` ohne Fehler.
 **Nicht gebaut:** Keine Zusammenfassung über verschiedene Hostnamen desselben Servers (localhost und 127.0.0.1 sind zwei Schlüssel).
