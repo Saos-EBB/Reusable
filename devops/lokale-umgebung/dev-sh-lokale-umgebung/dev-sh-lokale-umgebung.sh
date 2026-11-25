@@ -56,9 +56,11 @@ ensure_env() {
     # Die Beispiel-Datei hat leere Zeilen `JWT_SECRET=`. Das `$` im Muster trifft nur leere Werte:
     # ein schon ausgefüllter Wert wird nie überschrieben. So hat jeder Klon eigene Secrets und im
     # Repo steht keins.
-    sed -e "s/^JWT_SECRET=$/JWT_SECRET=$(openssl rand -hex 32)/" \
-        -e "s/^ENCRYPTION_KEY=$/ENCRYPTION_KEY=$(openssl rand -hex 32)/" \
-        backend/.env.example > backend/.env
+    # Subshell mit umask 077: die Datei enthält Secrets und soll nur für den Besitzer lesbar sein (600).
+    ( umask 077
+      sed -e "s/^JWT_SECRET=$/JWT_SECRET=$(openssl rand -hex 32)/" \
+          -e "s/^ENCRYPTION_KEY=$/ENCRYPTION_KEY=$(openssl rand -hex 32)/" \
+          backend/.env.example > backend/.env )
   fi
 }
 
@@ -113,6 +115,9 @@ migrate() {
   local f file
   # Das Muster NNN_*.sql sortiert die Dateien und hält alles andere im Ordner heraus. Der Dateiname
   # landet unten direkt im SQL; das ist hier vertretbar, weil er aus dem eigenen Repo stammt.
+  # nullglob: ohne passende Datei bleibt das Muster sonst wörtlich stehen und psql scheitert an einer
+  # Datei, die es nicht gibt. So läuft die Schleife dann gar nicht.
+  shopt -s nullglob
   for f in backend/migrations/[0-9][0-9][0-9]_*.sql; do
     file=$(basename "$f")
     [[ -n $(psql_ -d "$DB_NAME" -tAc "SELECT 1 FROM schema_migrations WHERE file = '$file'") ]] && continue
@@ -122,6 +127,7 @@ migrate() {
     psql_ -1 -d "$DB_NAME" < "$f" > /dev/null
     psql_ -d "$DB_NAME" -c "INSERT INTO schema_migrations (file) VALUES ('$file')"
   done
+  shopt -u nullglob
 }
 
 # start_bg <name> <verzeichnis> <befehl...>
@@ -219,6 +225,7 @@ cmd_selftest() {
   ensure_env > /dev/null
   grep -qE '^JWT_SECRET=[0-9a-f]{64}$' backend/.env || die "selftest: JWT_SECRET nicht gesetzt"
   grep -qx 'OTHER_SECRET=keep' backend/.env || die "selftest: fremde Zeile verändert"
+  [[ $(stat -c %a backend/.env) == 600 ]] || die "selftest: backend/.env nicht 600"
   [[ $(grep '^JWT_SECRET' backend/.env) != $(grep '^ENCRYPTION_KEY' backend/.env | sed 's/ENCRYPTION_KEY/JWT_SECRET/') ]] \
     || die "selftest: beide Secrets gleich"
   local before; before=$(cat backend/.env)

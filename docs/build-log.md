@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(devops): dev-sh-lokale-umgebung: nullglob bei Migrationen, backend/.env mit 600
+**Was:** Audit 🟡 S-dv-8: `migrate()` brach mit leerem `backend/migrations/` ab (das Muster blieb wörtlich stehen, `psql < "$f"` scheiterte unter `set -e`), und `backend/.env` entstand trotz Secrets mit Standard-umask (644). Jetzt `shopt -s nullglob` um die Schleife (danach `-u`) und `umask 077` in einer Subshell um das Erzeugen der .env. Selbsttest prüft zusätzlich Modus 600. Beleg erneut: `selftest ok`; `migrate` mit leerem Ordner (psql-Attrappe) endet mit rc=0 statt Abbruch; `bash -n` ok.
+**Nicht gebaut:** shellcheck meldet weiter die bereits vorhandenen SC2064/SC2155 im Selbsttest (nicht Teil des Befunds).
+
 ## 2026-11-25 — fix(devops): compose-geteilte-infra-plus-mandanten-stacks: eigenes Netz je Mandant, Image-Tag je Mandant
 **Was:** Audit 🟡 S-dv-4, S-dv-5: Der Hostname `api` im gemeinsamen Netz platform_net war mehrdeutig (das Web eines Mandanten erreichte per `http://api:3000` die API eines anderen), und beide Mandanten teilten `platform-backend:local`/`platform-frontend:local` (`up --build` für einen ersetzte das Image für alle). Jetzt: neues Projektnetz `private` (tenant-<slug>_private) für api und web; `web` hängt nur dort und nutzt `INTERNAL_API_URL: http://api:3000`; api, worker und init bleiben für db/redis/minio in platform_net. Image-Tags `platform-backend:${TENANT_SLUG}` und `platform-frontend:${TENANT_SLUG}`. Fallstricke im Kopf ergänzt. Beleg erneut: `docker compose config` für beide Dokumente ohne Fehler (Tags acme, Netze platform_net und tenant-acme_private, web nur in private).
 **Nicht gebaut:** Kein echter Lauf mit zwei Mandanten (Backend-/Frontend-Images fehlen im Wegwerf-Ordner, nur `config`); der Kopf-Hinweis 'Geprüft: nur config' bleibt (Aktualisierung gehört zu SK50).
