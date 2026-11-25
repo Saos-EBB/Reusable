@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(db): guthaben-ledger: Demo hinter Direktaufruf und SNIPPET_DEMO=1, eigenes Schema
+**Was:** Audit 🔴 S-db-3: Die Demo am Dateiende (`TRUNCATE user_coin_balance, coin_transactions`) lief beim Import von `CoinService`. Jetzt `demo()` nur bei Direktaufruf mit `SNIPPET_DEMO=1`, in einem eigenen Schema `demo_ledger` (search_path, am Ende `DROP SCHEMA`); die Klasse bleibt importierbar. Beleg erneut: Import lässt Konto `real` (500) stehen, Demo grün und echte Tabellen unberührt.
+**Nicht gebaut:** Python/SQL-Fassungen unverändert (keine Demo mit TRUNCATE beim Import).
+
 ## 2026-11-25 — fix(db): idempotente-demo-seeds: ohne Argument Aufrufhilfe, demo nur in *_demo
 **Was:** Audit 🔴 S-db-2: Standardschritt war `demo` mit `DROP TABLE IF EXISTS messages, conversations, users`; ein verlorenes Argument zerstörte die echten Tabellen. Jetzt gibt es keinen Standardschritt (Aufrufhilfe, Exit 2), und `demo` bricht ab, wenn `current_database()` nicht auf `_demo` endet. Beleg erneut: ohne Argument bleiben die User, demo auf nicht-_demo-DB wird abgelehnt, auf `*_demo` grün.
 **Nicht gebaut:** —

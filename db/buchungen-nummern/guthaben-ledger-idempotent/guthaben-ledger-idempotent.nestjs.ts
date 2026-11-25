@@ -14,12 +14,15 @@
  *            YourBrand: backend/src/modules/(intern)/coin.service.ts
  * Braucht:   PostgreSQL 16, npm-Paket pg 8 (im Original TypeORM: dataSource.transaction + manager.query,
  *            das SQL ist dasselbe). Hier ohne NestJS-Dekoratoren, damit die Datei allein läuft.
- * Starten:   npm i pg && PGHOST=/var/run/postgresql PGDATABASE=ref_ledger node guthaben-ledger-idempotent.nestjs.ts
+ * Starten:   npm i pg && SNIPPET_DEMO=1 PGHOST=/var/run/postgresql PGDATABASE=ref_ledger node guthaben-ledger-idempotent.nestjs.ts
+ *            Die Demo läuft nur bei direktem Aufruf mit SNIPPET_DEMO=1 und im Schema demo_ledger; ein Import
+ *            der Klasse CoinService löscht nichts.
  * Geprüft:   ja, am 2026-11-15 mit node guthaben-ledger-idempotent.nestjs.ts (PostgreSQL 16, pg 8) und tsc --noEmit --strict.
  *            Betragsprüfung, CHECK und Schlüssel bei der Abbuchung (2026-11-22) nur mit tsc, kein PostgreSQL
  *            in der Prüfumgebung.
  */
 import assert from 'node:assert/strict';
+import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 
 const SCHEMA = `
@@ -157,42 +160,55 @@ export class CoinService {
 }
 
 // ---- Demo ------------------------------------------------------------------------------------
-const pool = new pg.Pool(); // liest PGHOST, PGDATABASE, PGUSER aus der Umgebung
-try {
-  await pool.query(SCHEMA);
-  await pool.query('TRUNCATE user_coin_balance, coin_transactions');
-  const coins = new CoinService(pool);
-  const fakeProvider = async () => ({ paid: true, userId: 'u1', coins: 100 });
+// Läuft nur bei direktem Aufruf UND SNIPPET_DEMO=1; beim Import der Klasse passiert nichts.
+// Die Demo arbeitet in einem eigenen Schema demo_ledger (search_path), ihre TRUNCATE-Befehle
+// treffen also nie die Tabellen der echten Anwendung.
+async function demo(): Promise<void> {
+  const admin = new pg.Pool();
+  await admin.query('CREATE SCHEMA IF NOT EXISTS demo_ledger');
+  const pool = new pg.Pool({ options: '-c search_path=demo_ledger' }); // liest PGHOST, PGDATABASE, PGUSER aus der Umgebung
+  try {
+    await pool.query(SCHEMA);
+    await pool.query('TRUNCATE user_coin_balance, coin_transactions');
+    const coins = new CoinService(pool);
+    const fakeProvider = async () => ({ paid: true, userId: 'u1', coins: 100 });
 
-  // Dieselbe Bestätigung fünfmal gleichzeitig: genau eine Gutschrift.
-  const results = await Promise.all(
-    Array.from({ length: 5 }, () => coins.confirmPurchase('sess_1', 'u1', fakeProvider)),
-  );
-  assert.equal(results.filter((r) => r.coins === 100).length, 1);
-  assert.equal(await coins.getBalance('u1'), 100);
+    // Dieselbe Bestätigung fünfmal gleichzeitig: genau eine Gutschrift.
+    const results = await Promise.all(
+      Array.from({ length: 5 }, () => coins.confirmPurchase('sess_1', 'u1', fakeProvider)),
+    );
+    assert.equal(results.filter((r) => r.coins === 100).length, 1);
+    assert.equal(await coins.getBalance('u1'), 100);
 
-  // Zwei parallele Abbuchungen von je 60 bei Saldo 100: genau eine gelingt.
-  const spends = await Promise.allSettled([coins.spendCoins('u1', 60, 'spend'), coins.spendCoins('u1', 60, 'spend')]);
-  assert.equal(spends.filter((s) => s.status === 'fulfilled').length, 1);
-  const rejected = spends.find((s) => s.status === 'rejected') as PromiseRejectedResult;
-  assert.ok(rejected.reason instanceof InsufficientCoinsError);
-  assert.equal(await coins.getBalance('u1'), 40);
+    // Zwei parallele Abbuchungen von je 60 bei Saldo 100: genau eine gelingt.
+    const spends = await Promise.allSettled([coins.spendCoins('u1', 60, 'spend'), coins.spendCoins('u1', 60, 'spend')]);
+    assert.equal(spends.filter((s) => s.status === 'fulfilled').length, 1);
+    const rejected = spends.find((s) => s.status === 'rejected') as PromiseRejectedResult;
+    assert.ok(rejected.reason instanceof InsufficientCoinsError);
+    assert.equal(await coins.getBalance('u1'), 40);
 
-  // Abbuchung mit Schlüssel zweimal: nur einmal abgezogen.
-  assert.equal(await coins.spendCoins('u1', 10, 'spend', 'spend:req-1'), true);
-  assert.equal(await coins.spendCoins('u1', 10, 'spend', 'spend:req-1'), false);
-  assert.equal(await coins.getBalance('u1'), 30);
+    // Abbuchung mit Schlüssel zweimal: nur einmal abgezogen.
+    assert.equal(await coins.spendCoins('u1', 10, 'spend', 'spend:req-1'), true);
+    assert.equal(await coins.spendCoins('u1', 10, 'spend', 'spend:req-1'), false);
+    assert.equal(await coins.getBalance('u1'), 30);
 
-  // Negative, gebrochene und Null-Beträge: abgelehnt, bevor die DB sie sieht.
-  for (const bad of [-100, 0, 0.5, Number.NaN]) {
-    await assert.rejects(coins.spendCoins('u1', bad, 'spend'), RangeError);
-    await assert.rejects(coins.addCoins('u1', bad, 'gift'), RangeError);
+    // Negative, gebrochene und Null-Beträge: abgelehnt, bevor die DB sie sieht.
+    for (const bad of [-100, 0, 0.5, Number.NaN]) {
+      await assert.rejects(coins.spendCoins('u1', bad, 'spend'), RangeError);
+      await assert.rejects(coins.addCoins('u1', bad, 'gift'), RangeError);
+    }
+
+    // Invariante: Saldo = Summe des Journals.
+    const { rows } = await pool.query(`SELECT sum(amount)::int AS s FROM coin_transactions WHERE user_id = 'u1'`);
+    assert.equal(rows[0].s, 30);
+    console.log('ok');
+  } finally {
+    await pool.query('DROP SCHEMA demo_ledger CASCADE');
+    await pool.end();
+    await admin.end();
   }
+}
 
-  // Invariante: Saldo = Summe des Journals.
-  const { rows } = await pool.query(`SELECT sum(amount)::int AS s FROM coin_transactions WHERE user_id = 'u1'`);
-  assert.equal(rows[0].s, 30);
-  console.log('ok');
-} finally {
-  await pool.end();
+if (process.argv[1] === fileURLToPath(import.meta.url) && process.env.SNIPPET_DEMO === '1') {
+  await demo();
 }

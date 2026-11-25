@@ -16,7 +16,7 @@
 
 ### buchungen-nummern
 
-- [Guthaben-Ledger mit Buchungsjournal und Idempotency-Key](db/buchungen-nummern/guthaben-ledger-idempotent/) `py sql ts` – Saldo-Tabelle plus Journal; Idempotency-Key mit Unique-Index (auch beim Abbuchen) verhindert Doppelbuchungen, Zeilensperre bzw. bedingtes UPDATE verhindert Überziehen, Beträge nur als positive ganze Zahlen.
+- [Guthaben-Ledger mit Buchungsjournal und Idempotency-Key](db/buchungen-nummern/guthaben-ledger-idempotent/) `py sql ts` – Saldo-Tabelle plus Journal; Idempotency-Key mit Unique-Index (auch beim Abbuchen) verhindert Doppelbuchungen, Zeilensperre bzw. bedingtes UPDATE verhindert Überziehen, Beträge nur als positive ganze Zahlen. Die TS-Demo läuft nur bei direktem Aufruf mit `SNIPPET_DEMO=1` und in einem eigenen Schema `demo_ledger`.
 - [Fortlaufende Nummern ohne Lücken (Zählertabelle statt Sequenz)](db/buchungen-nummern/lueckenlose-nummern-zaehlertabelle/) `sql ts` – Zähler pro Jahr per Upsert in derselben Transaktion wie die Rechnung hochzählen; Rollback gibt die Nummer zurück.
 
 ### dateispeicher
