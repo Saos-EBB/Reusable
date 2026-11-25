@@ -87,6 +87,8 @@ public:
     // Ein Lauf; gibt zurück, wie viele Wertungen sich geändert haben.
     int run(Seconds now) {
         const Seconds since = watermark_.value_or(now - cfg_.first_window);
+        // Zeitpunkt nicht nach dem Wasserzeichen (Uhr-Sprung, Handaufruf mit älterer Zeit): nichts rechnen. Das Wasserzeichen darf nie zurückwandern, sonst würden schon gewertete Ereignisse im nächsten Lauf noch einmal zählen.
+        if (now <= since) return 0;
         std::vector<RatingEvent> window;
         // Links offen (>), rechts geschlossen (<=): ein Ereignis genau auf der Grenze gehört zu genau einem Lauf.
         std::ranges::copy_if(events, std::back_inserter(window),
@@ -140,6 +142,7 @@ int main() {
           "Wertungen nach Lauf 1");
     check(job.run(t0) == 0, "leeres Fenster: nichts doppelt");
     check(job.run(t0 + 900) == 1, "nur das neue Ereignis");
+    check(job.run(t0 + 300) == 0, "älterer Zeitpunkt: Wasserzeichen wandert nicht zurück");
     check(job.ratings[3] == 1016, "Grenz-Ereignis nicht doppelt");
 
     // Zehn Körbe gegen eine Wertung von 3: rechnerisch -80, die Wertung bleibt bei 0 stehen.
