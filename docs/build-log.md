@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(frontend): fetch-wrapper-cookie-csrf-fehlercodes: Cookie-Leser mit try/catch
+**Was:** Audit 🟡 S-fe-3: Ein `csrftoken`-Cookie mit ungültiger %-Kodierung ließ `request()` mit `URIError` statt `ApiError` scheitern. Jetzt gibt `cookie()` bei kaputter Kodierung `null` zurück; `csrfToken()` holt dann ein frisches Cookie. Neuer Demo-Fall 7 (Cookie `csrftoken=%`: POST holt neues Cookie, Token 'tok=1'). Beleg erneut: Demo `node …ts` ok, `tsc --strict` ohne Fehler.
+**Nicht gebaut:** —
+
 ## 2026-11-25 — fix(frontend): scrollspy-aktiver-nav-link: kaputte %-Folge im href überspringen
 **Was:** Audit 🟡 S-fe-2: `decodeURIComponent(href.slice(1))` warf bei `href="#100%"` einen `URIError`, der ganze Aufbau brach ab und kein Link wurde aktiv. Jetzt try/catch, der Link wird übersprungen. Beleg erneut: `node --check` ok; die Schleife mit den Links `#100%` und `#a` (Attrappen) ergibt eine Zuordnung statt Abbruch.
 **Nicht gebaut:** Nicht im Browser gelaufen (nur Schleife mit Attrappen).
