@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(backend): hmac-cookie-session: Komma im Passwort laut ablehnen statt still kürzen
+**Was:** Audit 🟠 S-be-1: `SITE_PASSWORDS='Opa:geheim,mit,komma'` wurde still auf `geheim` gekürzt (Liste wird an jedem Komma getrennt), der Nutzer meldete sich mit dem schwächeren Rest an. Jetzt wirft `people()` bei jedem Eintrag ohne `Name:Passwort` einen Fehler mit Hinweis; Kopf ('Grenzen') nennt: Doppelpunkte ja, Kommas nein; leere Stücke (Komma am Ende) bleiben erlaubt. Test im Selbsttest. Beleg erneut: derselbe Befehl liefert jetzt den Fehler statt `[['Opa','geheim']]`, Demo grün (Node 22).
+**Nicht gebaut:** Kein anderes Trennzeichen/JSON-Format eingeführt.
+
 ## 2026-11-25 — fix(db): json-datei-store: volle id im Dateinamen, exakter Vergleich
 **Was:** Audit 🟠 S-db-13: Dateien wurden nur über die ersten 8 Hex-Zeichen der id gefunden; bei gleichem 8er-Präfix löschte `save()` des zweiten die Datei des ersten, `exists/get/delete` trafen den falschen Datensatz. Jetzt steht die volle id (16 Hex) im Dateinamen und wird exakt verglichen; `idTag()` lässt nur 16 Hex zu (ungültige id wirft, auch kein Pfadzeichen im Dateinamen). Kollisionstest im Selbsttest (`aaaaaaaa11111111`/`aaaaaaaa22222222`: zwei Datensätze, `delete` trifft nur den eigenen). Beleg erneut: beide Datensätze bleiben, Selbsttest grün (Node 22).
 **Nicht gebaut:** Dateien im alten 8er-Namensschema werden nicht mehr gefunden (Hinweis im Kommentar: einmal umbenennen); keine Migration gebaut.

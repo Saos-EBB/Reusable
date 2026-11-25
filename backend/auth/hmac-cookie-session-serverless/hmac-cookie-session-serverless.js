@@ -23,7 +23,9 @@
  *   api/whoami.js    → export default whoami
  * Hier steht alles in einer Datei, damit das Beispiel allein läuft.
  *
- * Grenzen: Ein Passwort identifiziert zugleich die Person, also müssen alle Passwörter verschieden sein.
+ * Grenzen: Im Passwort sind Doppelpunkte erlaubt, KEINE Kommas (das Komma trennt die Einträge); ein Eintrag ohne
+ * "Name:Passwort" lässt people() mit Fehler scheitern, statt still zu kürzen.
+ * Ein Passwort identifiziert zugleich die Person, also müssen alle Passwörter verschieden sein.
  * Passwörter stehen im Klartext in der env-Variablen. Für wenige vertraute Leute in Ordnung, für mehr nicht.
  */
 import crypto from 'node:crypto';
@@ -37,10 +39,16 @@ const FAIL_DELAY_MS = Number(process.env.FAIL_DELAY_MS ?? 3000);
 export function people() {
   const list = new Map();
   for (const pair of (process.env.SITE_PASSWORDS || '').split(',')) {
+    if (!pair.trim()) continue; // leere Liste oder Komma am Ende
     const i = pair.indexOf(':'); // nur am ersten Doppelpunkt trennen, das Passwort darf welche enthalten
     const name = pair.slice(0, i).trim();
     const password = pair.slice(i + 1).trim();
-    if (i > 0 && name && password) list.set(name, password);
+    // Laut scheitern statt still zu kürzen: ein Passwort mit Komma ("geheim,mit,komma") würde sonst am
+    // Komma abgeschnitten und der schwächere Rest gälte als Passwort; die Reststücke haben keinen Doppelpunkt.
+    if (i <= 0 || !name || !password) {
+      throw new Error('SITE_PASSWORDS: Eintrag ohne "Name:Passwort" (steht ein Komma im Passwort? Kommas sind nicht erlaubt)');
+    }
+    list.set(name, password);
   }
   return list;
 }
@@ -132,6 +140,13 @@ if (import.meta.main ?? process.argv[1] === import.meta.filename) {
   const cookieOf = (res) => res.headers['Set-Cookie'].split(';')[0];
 
   assert.deepEqual([...people()], [['Opa', 'geheim:mit:doppelpunkt'], ['Oma', 'auchgeheim']]);
+  // Komma im Passwort: Fehler statt stillem Kürzen auf "geheim".
+  const saved = process.env.SITE_PASSWORDS;
+  process.env.SITE_PASSWORDS = 'Opa:geheim,mit,komma';
+  assert.throws(() => people(), /Kommas sind nicht erlaubt/);
+  process.env.SITE_PASSWORDS = 'Opa:geheim, ';
+  assert.deepEqual([...people()], [['Opa', 'geheim']]); // Leerstück am Ende stört nicht
+  process.env.SITE_PASSWORDS = saved;
 
   // Falsches Passwort: 401 ohne Body und ohne Cookie, mit Wartezeit.
   const t0 = Date.now();
