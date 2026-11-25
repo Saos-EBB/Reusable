@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(db): idempotente-demo-seeds: ohne Argument Aufrufhilfe, demo nur in *_demo
+**Was:** Audit 🔴 S-db-2: Standardschritt war `demo` mit `DROP TABLE IF EXISTS messages, conversations, users`; ein verlorenes Argument zerstörte die echten Tabellen. Jetzt gibt es keinen Standardschritt (Aufrufhilfe, Exit 2), und `demo` bricht ab, wenn `current_database()` nicht auf `_demo` endet. Beleg erneut: ohne Argument bleiben die User, demo auf nicht-_demo-DB wird abgelehnt, auf `*_demo` grün.
+**Nicht gebaut:** —
+
 ## 2026-11-25 — fix(db): rls-set-local: Demo läuft nur bei Direktaufruf mit SNIPPET_DEMO=1
 **Was:** Audit 🔴 S-db-1: `await demo();` lief beim Import und machte `DROP TABLE IF EXISTS sensitive_data` samt Rollen-Löschung. Jetzt nur wenn `process.argv[1]` die Datei selbst ist UND `SNIPPET_DEMO=1`; Demo-Tabelle heißt `demo_sensitive_data`, die echte Tabelle wird nie angefasst. Beleg erneut: Import mit echter `sensitive_data` lässt sie unberührt, Demo mit Schalter grün.
 **Nicht gebaut:** —

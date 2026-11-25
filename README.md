@@ -53,7 +53,7 @@
 
 ### seeds
 
-- [Demo-Daten per YAML, idempotente Seeds und "Alter" der Daten nachstellen](db/seeds/idempotente-demo-seeds/) `sh ts yml` – Demo-User und Beziehungen stehen in YAML, die Seeds überspringen Vorhandenes, und ein letzter Schritt staucht Zeitstempel auf das gewünschte Alter der Installation.
+- [Demo-Daten per YAML, idempotente Seeds und "Alter" der Daten nachstellen](db/seeds/idempotente-demo-seeds/) `sh ts yml` – Demo-User und Beziehungen stehen in YAML, die Seeds überspringen Vorhandenes, und ein letzter Schritt staucht Zeitstempel auf das gewünschte Alter der Installation. Ohne Argument nur Aufrufhilfe; `demo` (löscht Tabellen) läuft nur in Datenbanken, die auf `_demo` enden.
 - [Seed-Skript: CSV in 500er-Batches mit generierten Platzhaltern einfügen](db/seeds/seed-batch-insert-mit-platzhaltern/) `sql ts` – CSV lesen, in Blöcke zu 500 teilen und pro Block ein INSERT … VALUES ($1,…),($7,…) ON CONFLICT DO NOTHING schicken; dazu unnest- und COPY-Variante.
 
 ### sperren-nebenlaeufigkeit
