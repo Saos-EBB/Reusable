@@ -177,15 +177,21 @@ class NoteStore {
     this.dir = dir;
   }
 
+  // id wird Teil eines Pfads: nur einfache Namen, sonst schriebe `../../x` außerhalb des Verzeichnisses.
+  private file(id: string): string {
+    if (!/^[\w-]+$/.test(id)) throw new Error(`ungültige id: ${id}`);
+    return join(this.dir, `${id}.json`);
+  }
+
   async save(id: string, note: { text: string }): Promise<void> {
-    const target = join(this.dir, `${id}.json`);
+    const target = this.file(id);
     await writeFile(`${target}.tmp`, JSON.stringify(note));
     await rename(`${target}.tmp`, target);
   }
 
   async get(id: string): Promise<{ text: string } | null> {
     try {
-      return JSON.parse(await readFile(join(this.dir, `${id}.json`), 'utf8')) as { text: string };
+      return JSON.parse(await readFile(this.file(id), 'utf8')) as { text: string };
     } catch {
       return null;
     }
@@ -203,6 +209,17 @@ test('save legt genau eine Datei an und get liest sie zurück', async (t) => {
   assert.deepEqual(await store.get('a1'), { text: 'hello' });
   assert.equal(await store.get('missing'), null);
   assert.deepEqual(await readdir(dir), ['a1.json'], 'keine liegengebliebene .tmp-Datei');
+});
+
+test('ids mit Pfadteilen werden abgelehnt (kein Schreiben außerhalb des Verzeichnisses)', async (t) => {
+  const dir = await tmpDir(t);
+  const store = new NoteStore(join(dir, 'notes'));
+
+  for (const bad of ['../x', 'a/b', '..', '']) {
+    await assert.rejects(store.save(bad, { text: 'x' }), /ungültige id/);
+    assert.equal(await store.get(bad), null); // get meldet ungültige ids wie "nicht gefunden"
+  }
+  assert.deepEqual(await readdir(dir), [], 'nichts angelegt');
 });
 
 test('jeder Test bekommt ein eigenes, leeres Verzeichnis', async (t) => {

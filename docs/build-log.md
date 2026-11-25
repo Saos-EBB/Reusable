@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(testing): node-test-mit-mock-http-server-und-tmpdir: NoteStore prüft die id
+**Was:** Audit 🟡 S-te-10: `NoteStore.save/get` setzten `id` ungeprüft in einen Pfad; mit Nutzereingabe 1:1 übernommen hätte `../../x` .json-Dateien außerhalb des Verzeichnisses geschrieben oder gelesen. Jetzt prüft `file(id)` per `/^[\\w-]+$/` (save wirft 'ungültige id', get liefert null); neuer Test mit `../x`, `a/b`, `..` und leerer id, der auch prüft, dass nichts außerhalb entsteht. Beleg erneut: `node --test …ts` 9 von 9 grün (vorher 8), `tsc --noEmit --strict` ohne Fehler.
+**Nicht gebaut:** —
+
 ## 2026-11-25 — fix(testing): loadtest-modus-per-schluessel: Schlüssel per Header-Datei statt in den curl-Argumenten
 **Was:** Audit 🟡 S-te-9: Der Schlüssel stand als `-H "X-Loadtest-Key: …"` in der curl-Argumentliste und war damit in `ps` und `/proc/<pid>/cmdline` für andere lokale Benutzer lesbar (widersprach den Dateirechten 600). Jetzt schreibt `load_key_header` den Header in eine Datei (mktemp, umask 077, Modus 600) und übergibt `-H @datei` (curl ≥ 7.55, im Kopf genannt). `KEY_FILE` ohne Wert: `ensure_key` scheitert mit klarer Meldung statt nach "" zu schreiben. Demo prüft: Schlüssel nicht im Array, Header-Datei 600, `ensure_key` ohne KEY_FILE scheitert. Beleg erneut: `bash …sh` gibt 'ok'; gegen einen langsamen lokalen Server steht der Schlüssel während des laufenden curl in keiner `/proc/*/cmdline`, nur `-H @/tmp/tmp.…`.
 **Nicht gebaut:** Aufräumen der Header-Datei bleibt beim Aufrufer (die Demo tut es per trap); der Schlüssel liegt weiter im Klartext in der Datei (Modus 600) und in der Umgebung des Skripts.
