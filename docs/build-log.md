@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(llm): lokalen-server-bei-bedarf-starten: README zu ohne TTY, parallele Aufrufe teilen einen Start
+**Was:** Audit 🟡 S-ll-9: Ohne TTY (Cron, Pipe, CI) wird ohne Rückfrage gestartet, die README sagte aber 'fragt nach'; der Satz nennt das jetzt, ebenso der Kommentar im Code. Zwei parallele `ensureLocalServer`-Aufrufe starteten den Server beide: jetzt hängt eine `Map<host, Promise>` weitere Aufrufe an den laufenden Start (eine Frage, ein `start()`). Neuer Demo-Fall mit zwei parallelen Aufrufen (1 Start, 1 Frage). Beleg erneut: `node …ts` gibt 'ok: Server bei Bedarf gestartet', `tsc --noEmit --strict` ohne Fehler.
+**Nicht gebaut:** Keine Zusammenfassung über verschiedene Hostnamen desselben Servers (localhost und 127.0.0.1 sind zwei Schlüssel).
+
 ## 2026-11-25 — fix(llm): llm-registry-als-config: redirect: error im fetch, null-Eintrag als Konfigurationsfehler
 **Was:** Audit 🟡 S-ll-8: `x-api-key` blieb bei einem Cross-Origin-Redirect erhalten (fetch entfernt nur `Authorization`). `postJson` ruft jetzt `fetch` mit `redirect: 'error'` auf; ein `null`-Eintrag in `providers` ergibt 'providers.<name>: muss ein Objekt sein' statt TypeError. Neue Demo-Fälle: Server A antwortet 307 auf Server B, der Aufruf scheitert und B wird nie angefragt; `{ x: null }`. Beleg erneut: vorher (ohne `redirect: 'error'`) scheitert der neue Fall mit 'Missing expected rejection', jetzt `node …ts` gibt 'ok: Registry als Konfiguration geprüft', `tsc --noEmit --strict` ohne Fehler.
 **Nicht gebaut:** Die Zuordnung envVar zu Host (ein `OPENAI_API_KEY` an eine fremde https-baseURL) wird nicht geprüft: bleibt Sache dessen, der die Registry pflegt (optional laut Befund).
