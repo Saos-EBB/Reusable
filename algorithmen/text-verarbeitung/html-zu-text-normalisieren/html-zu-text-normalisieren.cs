@@ -4,7 +4,7 @@
  * Wozu:      Aus gescraptem HTML wird schlichter Text mit etwas Struktur (Überschriften als "## ",
  *            Listenpunkte als "- "). Nur Regex, kein Parser: reicht für Fließtext, ist aber KEIN
  *            Sicherheits-Sanitizer.
- * Ablauf:    1. <script>/<style> samt Inhalt entfernen.
+ * Ablauf:    1. HTML-Kommentare, dann <script>/<style> samt Inhalt entfernen (auch </script > und ein offenes <script>).
  *            2. Öffnende Struktur-Tags in Textmarker übersetzen (h1-h6, li, br/p/div/ul/ol).
  *            3. Alle übrigen Tags entfernen, auch am Stringende abgeschnittene ("</ul").
  *            4. Entities GENAU EINMAL dekodieren, und erst jetzt.
@@ -29,7 +29,9 @@ public static class HtmlToText
 
     // \1 = derselbe Tagname wie beim Öffnen; [\s\S]*? nicht gierig, sonst verschwindet alles
     // zwischen dem ersten <script> und dem letzten </script>.
-    private static readonly Regex ScriptStyle = new(@"<(script|style)[^>]*>[\s\S]*?</\1>", Opt, Timeout);
+    private static readonly Regex ScriptStyle = new(@"<(script|style)\b[^>]*>[\s\S]*?(?:</\1\s*>|\z)", Opt, Timeout);
+    // Kommentare zuerst (samt Inhalt, auch ein offener bis zum Ende): ANY_TAG verlangt nach "<" einen Buchstaben.
+    private static readonly Regex Comment = new(@"<!--[\s\S]*?(?:-->|\z)", Opt, Timeout);
     // (?:\s[^<>]*)? erlaubt Attribute, ohne dass <li> auch <link> trifft.
     private static readonly Regex Heading = new(@"<h[1-6](?:\s[^<>]*)?\s*/?>", Opt, Timeout);
     private static readonly Regex ListItem = new(@"<li(?:\s[^<>]*)?\s*/?>", Opt, Timeout);
@@ -66,7 +68,7 @@ public static class HtmlToText
 
     public static string Convert(string html)
     {
-        var text = ScriptStyle.Replace(html, "");
+        var text = ScriptStyle.Replace(Comment.Replace(html, ""), "");
 
         // Nur öffnende Tags übersetzen; die schließenden fallen im nächsten Schritt weg.
         // Im Ersatztext hat "$" Sonderbedeutung (hier kommt keins vor).
@@ -93,6 +95,9 @@ public static class Program
         Expect("<h2>Titel</h2><ul><li>Erstens</li><li class=\"x\">Zweitens</li></ul>", "## Titel\n\n- Erstens\n- Zweitens");
         Expect("<div>Text<script>alert(1)</script><style>.x{color:red}</style><p>Mehr Text</p></div>", "Text\nMehr Text");
         Expect("<ul><li>Punkt</li></ul", "- Punkt");
+        Expect("<p>a</p><!-- versteckt: geheim -->b", "ab");
+        Expect("a<!-- nie geschlossen <b>x</b>", "a");
+        Expect("<script>x()</script >Text<script>unclosed()", "Text");
         Expect("Spring &amp; Kotlin", "Spring & Kotlin");
         Expect("Spring &amp;amp; Kotlin", "Spring &amp; Kotlin");
         Expect("Tippe &lt;b&gt; f&uuml;r fett", "Tippe <b> f&uuml;r fett");

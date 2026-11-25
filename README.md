@@ -539,7 +539,7 @@
 
 ### text-verarbeitung
 
-- [HTML in lesbaren Text wandeln (Reihenfolge der Schritte zählt)](algorithmen/text-verarbeitung/html-zu-text-normalisieren/) `cpp cs java py ts` – Script/Style samt Inhalt entfernen, Struktur-Tags in Textmarker übersetzen, restliche Tags strippen, Entities genau einmal dekodieren, Zeilen trimmen und Leerzeilen kollabieren.
+- [HTML in lesbaren Text wandeln (Reihenfolge der Schritte zählt)](algorithmen/text-verarbeitung/html-zu-text-normalisieren/) `cpp cs java py ts` – Script/Style samt Inhalt entfernen, Struktur-Tags in Textmarker übersetzen, restliche Tags strippen, Entities genau einmal dekodieren, Zeilen trimmen und Leerzeilen kollabieren. Kommentare, `</script >` und offenes `<script>` werden mit entfernt.
 - [Regex-Filter auf Satzebene mit konfigurierbaren Wortlisten und Entschärfern](algorithmen/text-verarbeitung/regex-filter-satzbasiert/) `cpp cs java py ts` – Der Text wird in Sätze zerlegt; eine Jahreszahl zählt nur mit Kontextwort im selben Satz und wird durch Optional-/Negationsmarker im selben Satz entschärft.
 - [Slugs für Dateinamen und URLs (Umlaute, Kürzung, zwei Varianten)](algorithmen/text-verarbeitung/slug-und-dateinamen/) `cpp cs java js py ts` – Gemeinsame Normalisierung (Umlaute ausschreiben, alles Nicht-Alphanumerische zu Bindestrich), darüber ein gekürzter Slug für Dateinamen und ein ungekürzter für URL-Pfade.
 - [Wortfilter mit Leetspeak- und Sperrschrift-Normalisierung](algorithmen/text-verarbeitung/wortfilter-mit-leetspeak-normalisierung/) `cpp cs java py ts` – Vor der Wortlisten-Prüfung werden Ziffern/Sonderzeichen auf Buchstaben abgebildet und gesperrt geschriebene Einzelzeichen zusammengezogen; geprüft wird Original und Normalform.

@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(algorithmen): html-zu-text-normalisieren: Kommentare, </script > und offenes script
+**Was:** Audit 🟠 S-al-4: 'Script/Style samt Inhalt entfernen' galt nicht für `</script >` (Leerraum im End-Tag) und nicht für ein nie geschlossenes `<script>`; HTML-Kommentare blieben samt Inhalt im Text stehen (`<p>a</p><!-- versteckt: geheim -->b` ergab `a<!-- versteckt: geheim -->b`). Jetzt in allen fünf Fassungen (ts, py, java, cs, cpp): Kommentare vorab entfernen (auch offene bis zum Ende), Script/Style mit `\b`, End-Tag `</\1\s*>` und Textende als Ausweg; Kopf: Ausgabe ist Text, literales `<script>` kann nach dem Dekodieren darin stehen, nie als HTML ausgeben. Neue Fälle in jeder Demo (versteckter Kommentar, offener Kommentar, `<script>x()</script >Text<script>unclosed()` → `Text`). Beleg erneut: die beiden Beispiele aus dem Bericht liefern jetzt `ab` und `Text`; ts (node 22), py, g++ -Wall -Wextra, java 21 und dotnet 8 grün.
+**Nicht gebaut:** —
+
 ## 2026-11-25 — fix(algorithmen): perzentile-und-fehlerklassen: gleiche Rundung und Status-Prüfung in allen Fassungen
 **Was:** Audit 🟠 S-al-3: Die Summary-Zeile war nicht in allen Sprachen gleich: `error_rate` (JS/TS `toFixed(1)` rundet 6.25 auf 6.3, Python/awk/C++ `%.1f` auf 6.2) und das Status-Parsing (JS `Number('2e2')` = 200 gilt als Erfolg, Python `int('2_00')` = 200). Jetzt rechnen alle sieben Fassungen (js, ts, py, sh, java, cs, cpp) die Fehlerquote ganzzahlig in Promille mit 'halb aufrunden' (`(2*errors*1000 + n) / (2*n)`, dann Zehntel-Format) und lassen als Status nur genau drei Ziffern gelten (js/ts/py per Regex, awk per Länge plus Ziffernprüfung; die typisierten Fassungen erhalten schon ein int). Neue Prüfungen: 15 x 200 + 1 x 500 → `error_rate=6.3`; `2e2`, `0x10`, `2_00` → error. Beleg erneut: alle sieben laufen grün (node 22, py, bash/awk, g++ -Wall -Wextra, java 21, dotnet 8); 6.25 ergibt überall 6.3.
 **Nicht gebaut:** —
