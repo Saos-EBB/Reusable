@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — fix(frontend): scrollspy-aktiver-nav-link: kaputte %-Folge im href überspringen
+**Was:** Audit 🟡 S-fe-2: `decodeURIComponent(href.slice(1))` warf bei `href="#100%"` einen `URIError`, der ganze Aufbau brach ab und kein Link wurde aktiv. Jetzt try/catch, der Link wird übersprungen. Beleg erneut: `node --check` ok; die Schleife mit den Links `#100%` und `#a` (Attrappen) ergibt eine Zuordnung statt Abbruch.
+**Nicht gebaut:** Nicht im Browser gelaufen (nur Schleife mit Attrappen).
+
 ## 2026-11-25 — fix(frontend): gemeinsamer-raf-loop-nur-sichtbar: Demo nur mit ?demo
 **Was:** Audit 🟡 S-fe-1: Die Demo (drei Canvas an `document.body`, `window.rafDemo`) lief bei jedem Import in einem Browser; wer nur `watch` importierte, bekam fremde Canvas in die Seite. Jetzt steht sie hinter `new URL(import.meta.url).searchParams.has("demo")`; 'Starten' nennt `src="….js?demo"`. Beleg erneut: `tsc --strict --target es2022 --module es2022` ohne Fehler (typescript 5 im Wegwerf-Ordner).
 **Nicht gebaut:** Browserlauf (Playwright/Chromium) nicht wiederholt, nicht installiert; nur die Guard-Bedingung und der Compile geprüft.
