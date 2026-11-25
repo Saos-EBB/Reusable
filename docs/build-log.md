@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-11-25 — docs(backend): jwt-guard-redis: Grenze fail-open bei Redis-Ausfall im Kopf
+**Was:** Audit 🟠 S-be-3: Kopf und README versprachen 'Bann wirkt sofort', nannten aber nicht, dass die Sperrliste nur in Redis lebt: bei Redis-Ausfall (oder wenn `ban()` nur warnt) kommt ein Gesperrter mit gültigem Token durch, weil die DB-Ersatzabfrage nur 'existiert' prüft. Jetzt als 'GRENZE, fail-open' im Kopf (bis zu 15 Minuten, danach Refresh/Login; Hinweis auf fail-closed bzw. DB-Prüfung der Sperre für Hochrisiko-Rollen), 'sofort' im Wozu qualifiziert, README ergänzt. Beleg erneut: Demo mit Redis 7 / ioredis 6 grün; Verhalten unverändert.
+**Nicht gebaut:** Kein fail-closed-Schalter gebaut (nur Dokumentation).
+
 ## 2026-11-25 — fix(backend): scrypt-passwort-hash: N-Obergrenze 2^16, Passwortlänge begrenzt
 **Was:** Audit 🟠 S-be-2: Der Kommentar versprach, die N-Obergrenze verhindere gigabyteweisen Speicher, erlaubt war aber N bis 2^20 (rund 1 GB, 12 s CPU pro Prüfung) aus einem änderbaren Hash-String. Jetzt `MAX_N = 2^16` (64 MB, gut 0,2 s), Hash-Länge höchstens 64 Byte, Passwort höchstens 1024 Zeichen (`verifyPassword` false, `hashPassword` wirft RangeError); Kommentar korrigiert. Tests: 2^16 geht, 2^17 und 2^20 werden abgelehnt. Beleg erneut: `verifyPassword` mit N=2^20 liefert jetzt `false` in 0 ms statt nach 5 bis 12 s; Demo grün (Node 22).
 **Nicht gebaut:** Hashes mit N über 2^16 (selbst erzeugt) werden nicht mehr akzeptiert; eigenes N bleibt 2^15.
