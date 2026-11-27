@@ -121,6 +121,7 @@
 
 - [Globaler Exception-Filter mit Postgres-Fehlercodes, Request-ID und abgestuften Log-Leveln](backend/http-server/exception-filter-pg-codes/) `ts` – Ein Filter fängt alles, ordnet bekannte Postgres-Fehler HTTP-Status zu (23505/23503/23P01 → 409, 57014 → 503) und loggt eine Zeile mit Request-ID, Route, Status und User.
 - [Sauberes Herunterfahren und Keep-Alive-Zeiten hinter einem Proxy](backend/http-server/graceful-shutdown-keepalive/) `ts` – Bei SIGTERM schließt der Server sauber; ab dem Signal bekommt jede Antwort Connection: close, und keepAliveTimeout liegt über dem des Proxys.
+- [Lokale Web-UI absichern: nur 127.0.0.1, Host-Header, eigener Header + JSON, Body vor dem Ablehnen lesen](backend/http-server/lokale-web-ui-loopback-absichern/) `py` – Standardbibliothek-Server für ein lokales Tool: Host-Prüfung gegen DNS-Rebinding, POST nur mit X-LocalAI-Header und JSON (fremde Seiten bräuchten einen Preflight, der nie erlaubt wird), Body erst lesen, dann ablehnen (sonst Verbindungsabbruch unter Windows).
 - [Reiner node:http-Server: Routenmodule als Handler-Kette, JSON-Helfer, Whitelist für statische Dateien](backend/http-server/node-http-server-ohne-framework/) `ts` – Jedes Routenmodul ist eine Funktion (req, res, url, ctx) => Promise<boolean> und meldet, ob es die Anfrage bedient hat; der Dispatcher probiert sie der Reihe nach.
 - [Zentrale Liste von Fehlercodes; jede Antwort hat dieselbe Form](backend/http-server/zentrale-fehlercodes/) `py` – Alle Fehler stehen in einer Tabelle code → (HTTP-Status, Bedeutung); jede Fehlerantwort ist {error, detail}, die Doku wird aus der Tabelle erzeugt.
 
@@ -584,6 +585,7 @@
 - [CLI ohne Framework: switch über argv, Hilfe-Text, Setup-Kommando mit Checkliste](tools/cli-terminal/cli-dispatcher-ohne-library/) `sh ts` – argv zerlegen, per switch/case auf Kommando-Funktionen verteilen, unbekanntes Kommando mit Hilfe und Exit-Code 2, setup prüft Schritt für Schritt mit Häkchen und legt .env nur an, wenn sie fehlt.
 - [Konsoleneingabe so lange wiederholen, bis sie gültig ist](tools/cli-terminal/eingabe-pruefen-in-schleife/) `cpp cs java py ts` – Eine allgemeine Frage-Schleife plus kleine Prüfer je Eingabeart (Menüziffer, Name, Ziffern, Datum, ja/nein); der restliche Code bekommt nur gültige, umgewandelte Werte, Eingabeende beendet die Schleife.
 - [Textmenü mit Schleife und switch als Verteiler](tools/cli-terminal/konsolenmenue-befehlsverteiler/) `cpp cs java py ts` – Endlosschleife zeigt das Menü, liest die Wahl und verteilt per switch auf je eine Methode pro Befehl, die Text zurückgibt; ein try/catch um den ganzen Befehl, eine Wahl beendet die Schleife.
+- [Python-CLI unter Windows von überall aufrufen: .cmd-Wrapper, Benutzer-PATH, UTF-8, Kurznamen](tools/cli-terminal/python-cli-ueberall-aufrufbar-windows/) `py` – .cmd mit %~dp0 ruft das venv-Python, Ordner in den Benutzer-PATH ohne Admin, stdout/stderr auf UTF-8 (sonst UnicodeEncodeError bei umgeleiteter Ausgabe), Kurznamen einmal nach parse_args auflösen und beim Laden auf Kollisionen prüfen.
 - [Spinner und Sammel-Fortschritt im Terminal (TTY vs. Pipe)](tools/cli-terminal/terminal-spinner-tty-bewusst/) `ts` – Im TTY zeichnet ein Timer eine auf Terminalbreite gekürzte Zeile per \r neu, ohne TTY gibt es nur Abschlusszeilen bzw. gedrosselte Zeilen; mehrere Quellen teilen sich eine Statuszeile.
 
 ### desktop-linux
@@ -700,6 +702,7 @@
 ### benchmarks
 
 - [Bench-Skripte: feste Stichprobe, echter Codepfad, Ergebnisse fortlaufend in Markdown](llm/benchmarks/bench-skripte-fuer-modelle/) `ts` – Eine deterministische, geschichtete Stichprobe läuft nur lesend durch denselben Entscheidungs-Pfad wie der echte Lauf; pro Modus eine Zeile in results.md, Detaildatei, Vorhersagen als JSON und --rescore ohne Modell.
+- [RAG-Suche messen statt raten: Fragenset, Kontext-Treffer, Sweep, verblindetes Urteil, Dev/Test](llm/benchmarks/suche-messen-statt-raten/) `md` – Kennzahl "richtige Datei im Modell-Kontext" statt Top-30, Parameter-Sweep ohne Modell, Antworten verblindet bewerten, Test-Set erst am Ende; Ergebnis 54 % → 87 %, Embeddings ohne Gewinn.
 
 ### chat-sitzung
 
@@ -714,6 +717,7 @@
 ### lokaler-betrieb
 
 - [Exklusiver Modell-Schalter: höchstens N Modelle im RAM, andere warten oder werden entladen](llm/lokaler-betrieb/exklusiver-modell-schalter/) `ts` – Jeder Chat-Aufruf läuft durch exclusive(model, fn): Belegungen über eine Promise-Kette, gleiches Modell parallel, andere warten; vor dem Laden wird entladen, nach Timeout hart beendet, sonst abgelehnt.
+- [llama-server auf einem 16-GB-Laptop ohne GPU: Flags, die RAM sparen](llm/lokaler-betrieb/llama-server-auf-16gb-laptop/) `md` – --parallel 1, --no-repack, --reasoning off, --cache-ram 0 (der Prompt-Cache ließ den Server von 3 auf 7.3 GB wachsen), --ctx-checkpoints 2; Messwerte für ein 4B-Modell auf der CPU und der Energiesparmodus als Bremse.
 - [llama.cpp im Router-Modus starten (Presets, Modell-Limit, Leerlauf-Schlaf)](llm/lokaler-betrieb/llama-server-router-startskript/) `conf sh` – Ein Bash-Skript ersetzt Platzhalter in der Preset-INI, schreibt sie in ein Laufzeitverzeichnis und startet llama-server mit --models-preset, --models-max und --sleep-idle-seconds.
 - [Lokalen Server bei Bedarf starten: probe, Rückfrage, detached spawn, auf Bereitschaft warten](llm/lokaler-betrieb/lokalen-server-bei-bedarf-starten/) `ts` – ensureLocalServer prüft per Health-Request, ob der Server läuft; wenn nicht und der Host lokal ist, fragt es nach (nur mit Terminal; ohne TTY wie Cron, Pipe oder CI startet es ohne Rückfrage), startet losgelöst mit Logdatei und pollt bis zum Timeout; parallele Aufrufe für denselben Host teilen sich einen Start.
 - [Vor dem Wecken eines Modells RAM-Bedarf und freien Speicher anzeigen](llm/lokaler-betrieb/ram-rueckfrage-vor-modellstart/) `ts` – Der Server meldet pro Rolle Ladezustand, GGUF-Dateigröße und MemAvailable; die Oberfläche fragt per confirm, bevor ein Lauf ein schlafendes Modell weckt, und fragt nicht, wenn alles geladen ist.
@@ -723,3 +727,8 @@
 - [Neutrales LLM-Provider-Interface mit Registry und env-Auswahl](llm/provider/llm-provider-interface-registry/) `ts` – Aufrufer kennen nur LlmProvider und ein neutrales ChatRequest; getProvider() wählt per Umgebungsvariable aus einer Map, ein unbekannter Name wirft, optionale Fähigkeiten sind optionale Methoden.
 - [Provider-Registry als Konfigdatei: Adapter, baseURL, Name der env-Variable, Fähigkeiten](llm/provider/llm-registry-als-config/) `ts` – Eine JSON-Registry beschreibt jeden Anbieter (Adapter, baseURL, Name der env-Variable, Fähigkeiten); eine Factory löst pro Aufgabe Anbieter + Modell auf, prüft Fähigkeiten und baut den passenden Adapter. Nur *_API_KEY-Variablen, nur https (außer localhost).
 - [Client für OpenAI-kompatible Chat-APIs mit SSE-Streaming und Tool-Calls](llm/provider/openai-kompatibler-sse-client/) `ts` – openAiChat baut den Body aus dem neutralen Request und liefert Text, bei stream: true aus den data:-Zeilen zusammengesetzt; openAiChatTools übersetzt Tool-Runden ins Wire-Format und zurück.
+
+### suche-rag
+
+- [BM25-Suche für gemischt deutsch/englische Repos: Umlaute, leichtes Stemming, Komposita, gewichtete Zusatzbegriffe](llm/suche-rag/bm25-suche-deutsch-englisch/) `py` – Invertierter Index ohne Embeddings: camelCase trennen, ä→ae, Stoppwörter de+en, Endungen kappen, Dateiname/Überschrift höher gewichten, Präfix- und Kompositum-Varianten aus dem Vokabular; Modell-Suchbegriffe zählen 0.3 und nicht zur Abdeckung.
+- [RAG-Kontext packen und Zitate prüfen](llm/suche-rag/kontext-packen-und-zitate-pruefen/) `py` – Token-Budget aus dem Kontextfenster, erst 4 verschiedene Dateien, dann weitere gute Abschnitte, Rest überspringen statt abschneiden; Quellen als [n] nummeriert, Zitate außerhalb 1..n werden als ungültig gemeldet.
