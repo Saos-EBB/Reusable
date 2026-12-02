@@ -483,7 +483,7 @@
 
 ### test-doubles
 
-- [Fake-Zahlungsanbieter für lokale Entwicklung](testing/test-doubles/fake-payment-gateway-lokal/) `ts` – Ein Umgebungsschalter lädt statt des echten Gateways ein Fake samt Test-Route, das beim Bezahlen dasselbe neutrale authorized-Ereignis verschickt wie der Webhook.
+- [Fake-Zahlungsanbieter für lokale Entwicklung](testing/test-doubles/fake-payment-gateway-lokal/) `ts` – Ein Umgebungsschalter lädt statt des echten Gateways ein Fake samt Test-Route, das beim Bezahlen dasselbe neutrale authorized-Ereignis (mit Betrag und Währung) verschickt wie der Webhook. Testkassen laufen ab, der Empfänger gleicht Betrag und Währung mit der Bestellung ab.
 - [Fake-LLM: vorgegebene Antworten in Reihenfolge, Errors werden geworfen, Aufrufe aufgezeichnet](testing/test-doubles/fake-provider-als-test-double/) `ts` – fakeProvider([...]) erfüllt das Provider-Interface ohne Netz, spielt Antworten und Fehler der Reihe nach ab und zeichnet alle Requests auf.
 - [Test-Nähte per Parameter: Default = echt, Test reicht Fake herein](testing/test-doubles/injizierbare-abhaengigkeiten-als-test-naht/) `ts` – Funktionen nehmen ihre Seiteneffekte (Fetcher, DNS, Browser-Fabrik, Uhr, Umgebung) als optionale Parameter oder deps-Objekt mit echtem Default; Tests laufen ohne Netz, Browser und Uhr.
 - [ESM-only-Paket in Jest (CommonJS) per moduleNameMapper stubben](testing/test-doubles/jest-esm-paket-per-stub-umgehen/) `ts` – Ein ESM-only-Paket wird für Unit-Tests per moduleNameMapper auf einen Stub mit No-op-Dekoratoren umgelenkt; der Processor wird im Test direkt instanziiert.
