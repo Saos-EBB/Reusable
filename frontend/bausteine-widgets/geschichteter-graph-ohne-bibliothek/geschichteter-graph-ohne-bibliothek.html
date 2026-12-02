@@ -1,0 +1,71 @@
+<!--
+  Geschichteter Graph ohne Bibliothek: Demo-Seite
+
+  Wozu:      Oben ein kleiner Modul-Graph (Fensterbreite ändern: unter 700 px wird er zum Baum),
+             unten derselbe Graph breiter in einem Zoom/Pan-Rahmen mit Minimap und "Einpassen".
+  Ablauf:    1. mountGraph() schreibt das Markup.
+             2. createPanZoom() bekommt Rahmen, Inhalt, Inhaltsgröße und das Minimap-Rechteck.
+  Herkunft:  siehe geschichteter-graph-ohne-bibliothek.ts
+  Braucht:   geschichteter-graph-ohne-bibliothek.js (aus der .ts übersetzt) und die .css daneben.
+  Starten:   python3 -m http.server, dann http://localhost:8000/geschichteter-graph-ohne-bibliothek.html
+  Geprüft:   ja, am 2026-12-02 mit Playwright, siehe .ts.
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schichten-Graph</title>
+  <link rel="stylesheet" href="geschichteter-graph-ohne-bibliothek.css">
+  <style>body { font: 16px/1.5 system-ui, sans-serif; margin: 1rem; max-width: 960px; }</style>
+</head>
+<body>
+  <h1>Module</h1>
+  <div id="graph"></div>
+
+  <h2>Mit Zoom und Minimap</h2>
+  <button type="button" id="fit">Einpassen</button>
+  <div class="pz-canvas" id="canvas">
+    <div class="pz-stage" id="stage"></div>
+    <svg class="pz-mini" id="mini" aria-hidden="true"><rect data-mini-view></rect></svg>
+  </div>
+
+  <script type="module">
+    import { mountGraph, createPanZoom, layout } from "./geschichteter-graph-ohne-bibliothek.js";
+
+    const spec = {
+      id: "demo",
+      label: "Abhängigkeiten der Module",
+      nodes: [
+        { id: "app", label: "App", items: ["main.ts", "router.ts"] },
+        { id: "auth", label: "Auth", items: ["login()", "refresh()"] },
+        { id: "shop", label: "Shop", items: ["cart.ts", "checkout.ts"] },
+        { id: "chat", label: "Chat" },
+        { id: "api", label: "API-Client", items: ["request()"] },
+        { id: "store", label: "Store" },
+        { id: "util", label: "Hilfen" },
+        { id: "legacy", label: "Altlast (unverbunden)" },
+      ],
+      edges: [
+        { from: "app", to: "auth" }, { from: "app", to: "shop" }, { from: "app", to: "chat" },
+        { from: "auth", to: "api", weight: 3 }, { from: "shop", to: "api", weight: 5 }, { from: "chat", to: "api" },
+        { from: "shop", to: "store" }, { from: "api", to: "util" }, { from: "store", to: "util" },
+      ],
+    };
+    mountGraph(document.getElementById("graph"), spec);
+
+    // Zoom-Variante: der Graph in fester Pixelbreite, damit der Rahmen etwas zu verschieben hat.
+    const width = 1400;
+    const height = layout(spec).rows * 70;
+    const stage = document.getElementById("stage");
+    stage.style.width = `${width}px`;
+    mountGraph(stage, { ...spec, id: "zoom" });
+    const mini = document.getElementById("mini");
+    mini.setAttribute("viewBox", `0 0 ${width} ${height}`);
+    const pz = createPanZoom(document.getElementById("canvas"), stage, { width, height }, mini.querySelector("rect"));
+    pz.fit();
+    document.getElementById("fit").addEventListener("click", () => pz.fit());
+    window.pz = pz; // für den Test
+  </script>
+</body>
+</html>

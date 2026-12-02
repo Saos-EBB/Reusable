@@ -1,0 +1,119 @@
+/*
+ * Geschichteter Graph ohne Bibliothek: Styles (ein DOM, zwei Darstellungen)
+ *
+ * Wozu:      Ab 700 px ein Schichten-Graph, darunter ein eingerückter Baum, aus demselben Markup.
+ * Ablauf:    1. Desktop: .graph-stage reserviert --rows × --row-h, die SVG füllt sie, jeder Knopf wird
+ *               absolut darüber gesetzt (left = --x %, top = Mitte der Zeile --row). Gemessen wird nichts.
+ *            2. Kantenziele (.graph-to) am Desktop nur für Screenreader.
+ *            3. Unter 700 px: keine SVG, die Knöpfe fallen in die Liste zurück, eingerückt nach --depth,
+ *               mit sichtbaren Kantenzielen und den Details direkt darunter.
+ *            4. Teil 2: .pz-canvas schneidet ab, .pz-stage wird per transform verschoben/skaliert.
+ * Herkunft:  kev-me: pages/me/graph.css; kev-less: src/engineering/ (Zoom-Rahmen)
+ * Braucht:   nichts. Gehört zu geschichteter-graph-ohne-bibliothek.ts.
+ * Starten:   siehe .ts.
+ * Geprüft:   ja, am 2026-12-02 mit Playwright, siehe .ts.
+ */
+
+.graph {
+  --row-h: 70px;
+  --ink: #1d1b19;
+  --paper: #fbf8f3;
+  --accent: #c2410c;
+  position: relative; /* die Knöpfe werden an der Figur ausgerichtet */
+  margin: 0;
+  font: 14px/1.35 system-ui, sans-serif;
+  color: var(--ink);
+}
+
+.graph-stage { height: calc(var(--rows) * var(--row-h)); }
+.graph-edges { display: block; width: 100%; height: 100%; overflow: visible; }
+.graph-edge {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke; /* die viewBox ist gestreckt: Linien bleiben so dick wie gesetzt */
+  opacity: 0.7;
+}
+
+.graph-nodes { list-style: none; margin: 0; padding: 0; }
+
+.graph-btn {
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--x) * 1%);
+  top: calc((var(--row) + 0.5) * var(--row-h));
+  translate: -50% -50%;
+  /* nie breiter als die eigene Spalte: lieber umbrechen als überlappen */
+  width: max-content;
+  max-width: calc(100% / var(--cols) - 8px);
+  padding: 4px 8px;
+  font: 700 14px/1.2 system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  overflow-wrap: break-word;
+  display: inline-block; /* ein Knoten ohne Details ist ein <span>: gleiche Box wie ein Knopf */
+}
+button.graph-btn { cursor: pointer; }
+.graph-btn[aria-expanded="true"] { background: var(--ink); color: var(--paper); box-shadow: 3px 3px 0 var(--accent); }
+.graph-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; z-index: 2; }
+
+.graph-to {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* offene Details stapeln sich am Desktop unter dem Graph (normaler Fluss) */
+.graph-detail {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 6px 10px;
+  border: 2px solid var(--ink);
+  border-left-width: 6px;
+}
+
+@media (max-width: 699.98px) {
+  .graph-stage { display: none; }
+  .graph-nodes { border-left: 2px solid var(--ink); margin-left: 4px; }
+  .graph-node { position: relative; margin: 0 0 8px; padding-left: calc(12px + var(--depth) * 12px); }
+  /* der Ast vom Stamm zum Knoten */
+  .graph-node::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 1.1em;
+    width: calc(12px + var(--depth) * 12px - 4px);
+    border-top: 2px solid var(--ink);
+  }
+  .graph-btn { position: static; translate: none; max-width: 100%; text-align: left; }
+  .graph-to {
+    position: static;
+    display: block;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    margin-top: 5px; /* frei vom 3-px-Schatten des Knopfs */
+    opacity: 0.75;
+  }
+}
+
+/* ── Teil 2: Zoom/Pan-Rahmen ── */
+.pz-canvas {
+  position: relative;
+  height: 420px;
+  overflow: hidden;
+  border: 1px solid #ccc;
+  touch-action: none; /* Ziehen per Finger statt Seiten-Scrollen */
+  cursor: grab;
+}
+.pz-canvas:active { cursor: grabbing; }
+.pz-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.pz-mini { position: absolute; right: 8px; bottom: 8px; width: 140px; background: #fff; border: 1px solid #ccc; }
+.pz-mini rect[data-mini-view] { fill: rgb(194 65 12 / 0.15); stroke: #c2410c; vector-effect: non-scaling-stroke; }
