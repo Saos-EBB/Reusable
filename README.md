@@ -395,6 +395,7 @@
 
 ### backup
 
+- [Nächtliches Datenbank-Backup mit gpg, Passwort über fd 3](devops/backup/backup-gpg-passphrase-fd/) `sh` – `pg_dump` (optional plus Medien-tar) wird mit AES-256 verschlüsselt, das Passwort geht über einen Dateideskriptor statt in die Prozessliste. `pipefail`, `umask 077`, Schreiben nach `.part` mit Umbenennen; die Rotation löscht nur die eigenen Namensmuster.
 - [Backup eines laufenden Servers: Speichern pausieren, tar, die neuesten N behalten](devops/backup/backup-mit-save-off-und-rotation/) `sh` – Läuft der Server, schickt das Skript save-off und save-all flush in die tmux-Konsole, wartet im Log auf die Bestätigung, packt mit tar, schaltet per trap das Speichern wieder ein und behält nur die neuesten N Archive.
 - [Nächtliches Backup als kleiner Sidecar-Container](devops/backup/backup-sidecar-container/) `sh yml` – Ein Container aus dem Postgres-Image führt ein Shell-Skript in Endlosschleife aus: bis 3 Uhr schlafen, pg_dump -Fc und Uploads als tar.gz, mit age verschlüsselt (umask 077, Ablage außerhalb des Projekts), alles älter als 14 Tage löschen.
 
