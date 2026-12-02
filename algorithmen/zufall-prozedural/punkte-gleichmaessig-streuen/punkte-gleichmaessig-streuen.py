@@ -20,7 +20,8 @@ Geprüft:   ja, am 2026-11-15 mit python3 punkte-gleichmaessig-streuen.py; Ausga
 
 Zum Zeichnen (nicht Teil dieser Datei): Das Mesh zusätzlich NUR in den Tiefenpuffer zeichnen
 (Farbausgabe aus), dann verdeckt die Vorderwand die Punkte der Rückwand. Farbe je Region als
-Uniform, dann ist ein Highlight nur ein Uniform-Update.
+Uniform, dann ist ein Highlight nur ein Uniform-Update. Ausgeführt (three.js, mit polygonOffset, Schnitt
+und mitwanderndem Okkluder) in gamedev/partikel-shader/punktwolke-schnitt-und-tiefen-okkluder.
 """
 
 import math

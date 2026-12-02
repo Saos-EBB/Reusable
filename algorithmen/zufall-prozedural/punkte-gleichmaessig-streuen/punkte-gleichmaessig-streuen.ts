@@ -22,6 +22,9 @@
  * Zum Zeichnen (nicht Teil dieser Datei): Das Mesh zusätzlich NUR in den Tiefenpuffer zeichnen
  * (colorWrite aus), dann verdeckt die Vorderwand die Punkte der Rückwand. Punktgröße in Weltmaß im
  * Vertex-Shader berechnen; Farbe je Region als Uniform, dann ist ein Highlight nur ein Uniform-Update.
+ * Ausgeführt (mit polygonOffset, Schnitt und mitwanderndem Okkluder) in
+ * gamedev/partikel-shader/punktwolke-schnitt-und-tiefen-okkluder; Punktgröße und Licht in
+ * gamedev/partikel-shader/runde-punkte-in-weltgroesse.
  */
 
 interface Mesh {
