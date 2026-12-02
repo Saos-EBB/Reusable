@@ -13,8 +13,12 @@
  *            5. Warnung höchstens alle 10 s loggen.
  *            6. Ausnahme fail-closed: Routen mit @AuthRoute() zählen zusätzlich im Throttler "auth". Für ihn
  *               sperrt der Wrapper bei Redis-Ausfall (429), statt durchzulassen.
+ *            7. Mittelweg fail-local (ohne Konfiguration): jedes strenge Limit (≤ 5 Treffer in ≤ 60 s) zählt bei
+ *               Redis-Ausfall in einer Map im Prozess weiter. Brute-Force bleibt gebremst (höchstens N Instanzen
+ *               × Limit), aber echte Nutzer werden nicht wie bei fail-closed alle ausgesperrt.
  * Herkunft:  YourBrand: backend/src/common/redis/fail-open-throttler-storage.ts, redis-fail-open.ts,
- *            redis.module.ts, backend/src/app.module.ts (ThrottlerModule.forRootAsync)
+ *            redis.module.ts, backend/src/app.module.ts (ThrottlerModule.forRootAsync);
+ *            myWebLib: skeletons/s4-community/backend/src/common/redis/fail-open-throttler-storage.ts (fail-local)
  * Braucht:   @nestjs/common + core + platform-express 12.5, @nestjs/throttler 6.7, ioredis 6, reflect-metadata, rxjs;
  *            redis-server 7 im PATH (die Demo startet einen eigenen auf Port 6391 und beendet ihn wieder).
  *            Im Projekt kam der Redis-Speicher fertig aus @nest-lab/throttler-storage-redis; hier steht eine
@@ -22,11 +26,12 @@
  * Starten:   tsc --experimentalDecorators --emitDecoratorMetadata --target es2022 --module commonjs --esModuleInterop --skipLibCheck --outDir out rate-limit-mit-redis.nestjs.ts
  *            node out/rate-limit-mit-redis.nestjs.js
  * Geprüft:   ja, am 2026-11-15 mit diesen Befehlen (tsc zusätzlich mit --strict). Der fail-closed-Teil
- *            (2026-11-22) nur mit tsc, kein redis-server in der Prüfumgebung.
+ *            (2026-11-22) und der fail-local-Teil (2026-12-02) nur mit tsc, kein redis-server in der Prüfumgebung.
  *
  * Wann NICHT fail-open: Login, Registrierung, Passwort-Reset, 2FA. Dort öffnet "ohne Limit" das Durchprobieren
- * von Passwörtern, sobald jemand Redis lahmlegt. Darum hier @AuthRoute() + fail-closed
- * (die Django-Fassung daneben wählt es ebenfalls je Route).
+ * von Passwörtern, sobald jemand Redis lahmlegt. Zwei Antworten: @AuthRoute() + fail-closed (sicher, sperrt
+ * aber bei Redis-Ausfall JEDEN Login), oder fail-local für strenge Limits (Schritt 7, Login geht weiter, nur
+ * gebremst). Die Django-Fassung daneben wählt je Route.
  */
 import 'reflect-metadata';
 import assert from 'node:assert/strict';
@@ -95,9 +100,36 @@ export class FailOpenThrottlerStorage implements ThrottlerStorage {
             this.lastWarn = Date.now();
             this.logger.warn('rate limit storage unreachable, requests pass without limit');
         }
+        // Mittelweg fail-local: strenge Limits (Login, Reset, 2FA) zählen im Prozess weiter. Bei N Instanzen
+        // gilt dann höchstens N × limit, aber Durchprobieren bleibt gebremst und niemand wird ausgesperrt.
+        if (limit <= STRICT_LIMIT && ttl <= STRICT_MAX_TTL_MS) return this.incrementLocal(key, throttlerName, ttl, limit);
         return PASS;
     }
+
+    private readonly local = new Map<string, { hits: number; expiresAt: number }>();
+
+    private incrementLocal(key: string, name: string, ttl: number, limit: number): StorageRecord {
+        const now = Date.now();
+        // Speicher begrenzen: ein Angreifer mit vielen IPs füllt sonst die Map. Abgelaufene erst bei Bedarf räumen.
+        if (this.local.size > 10_000) {
+            for (const [k, v] of this.local) if (v.expiresAt <= now) this.local.delete(k);
+        }
+        const id = `${name}:${key}`;
+        let entry = this.local.get(id);
+        if (!entry || entry.expiresAt <= now) {
+            entry = { hits: 0, expiresAt: now + ttl };
+            this.local.set(id, entry);
+        }
+        entry.hits += 1;
+        const seconds = Math.ceil((entry.expiresAt - now) / 1000);
+        const isBlocked = entry.hits > limit;
+        return { totalHits: entry.hits, timeToExpire: seconds, isBlocked, timeToBlockExpire: isBlocked ? seconds : 0 };
+    }
 }
+
+/** Ab hier gilt ein Limit als "streng" und zählt bei Redis-Ausfall lokal weiter statt durchzulassen. */
+const STRICT_LIMIT = 5;
+const STRICT_MAX_TTL_MS = 60_000;
 
 // ---- 4. Verdrahtung --------------------------------------------------------------------------------
 const REDIS_CLIENT = 'REDIS_CLIENT';
