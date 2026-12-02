@@ -249,6 +249,7 @@
 
 ### bausteine-widgets
 
+- [Fremdes HTML nur bereinigt einfügen (DOMPurify mit enger Erlaubnisliste)](frontend/bausteine-widgets/nutzer-html-bereinigen-dompurify/) `ts` – Eigene DOMPurify-Instanz, nur wenige Tags und `href`, Links nur http/https/mailto mit `rel="noopener noreferrer nofollow ugc"`. DOMPurify hier unter Apache-2.0 (Doppellizenz). Demo mit jsdom prüft 10 typische XSS-Muster.
 - [Kleines Ausgabe-Terminal im Browser, das ANSI-Farbcodes versteht und die Schrift einpasst](frontend/bausteine-widgets/ansi-terminal-im-browser/) `ts` – Text wird pro Frame gebündelt an ein pre angehängt, SGR-Farbcodes werden zu Spans, und die Schrift schrumpft, bis die breiteste Zeile passt.
 - [Fotos im Browser verkleinern und neu kodieren, bevor sie hochgeladen werden](frontend/bausteine-widgets/bild-verkleinern-vor-upload/) `ts tsx` – createImageBitmap liest die Datei mit EXIF-Drehung, ein Canvas skaliert auf höchstens 1600 px, toBlob kodiert als WebP mit JPEG-Rückfall; das Ergebnis geht als FormData an die API.
 - [Detailpanel unter der aktuellen Grid-Zeile](frontend/bausteine-widgets/detailpanel-unter-grid-zeile/) `html ts` – Ein ResizeObserver misst die Spaltenzahl (Karten mit gleicher Oberkante), das Panel wandert hinter die letzte Karte der gewählten Zeile und nimmt mit grid-column: 1 / -1 die volle Breite; ändert sich die Spaltenzahl, rutscht es mit.
