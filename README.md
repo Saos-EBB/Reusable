@@ -688,6 +688,7 @@
 
 ### audio
 
+- [Stimme ohne Sprachaufnahmen: Sägezahn plus Atemrauschen durch drei Formant-Bandpässe (Vokal-Tabelle), ein Mund](gamedev/audio/formant-stimme-webaudio/) `ts` – Sägezahn mit Tonhöhen-Rampe und Vibrato plus Rauschen läuft durch drei Bandpässe auf F1 bis F3 des Vokals; Rezepte für Ächzen, Jammern, Stöhnen, Keuchen, Seufzen, und ein belegter Mund verwirft weitere Rufe.
 - [Alle Sounds synthetisch mit WebAudio (keine Dateien), mit Kompressor, Mindestabstand und 3D-Panning](gamedev/audio/webaudio-synth-sounds/) `ts` – Bausteine envelope, tone und noise ergeben Einschläge, Klirren, Knistern; Kompressor, Mindestabstand je Art, HRTF-Panner und Drone mit LFO.
 
 ### eingabe
