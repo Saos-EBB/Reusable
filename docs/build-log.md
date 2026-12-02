@@ -2,6 +2,18 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-02 — feat(frontend): fremdes HTML nur bereinigt einfügen (DOMPurify)
+**Was:** Lücke aus dem Abgleich mit Open-Source-Quellen: kein Baustein für das Anzeigen von Nutzer-HTML. `frontend/bausteine-widgets/nutzer-html-bereinigen-dompurify`: `createHtmlCleaner(window)` mit eigener Instanz, enger Erlaubnisliste und Link-Hook. DOMPurify ist MPL-2.0 OR Apache-2.0, genutzt unter Apache-2.0 (Lizenzregel in AGENTS.md). Beleg: `node …ts` mit jsdom gibt 'ok' (erlaubtes HTML bleibt, 10 XSS-Muster ohne ausführbaren Rest), `tsc --noEmit --strict` mit lib dom ohne Fehler; dompurify 3.5.1, jsdom 31.0.1.
+**Nicht gebaut:** Nicht in myWebLib/web-kit übernommen: keine Vorlage zeigt derzeit fremdes HTML an (alles wird escaped), erst bei Bedarf. Keine Bilder/Überschriften erlaubt, kein Markdown-Parser, kein Lauf im echten Browser.
+
+## 2026-12-02 — feat(auth): Passwort gegen bekannte Datenlecks prüfen (HIBP)
+**Was:** Lücke aus dem Abgleich mit Open-Source-Quellen: kein Snippet prüfte Passwörter gegen Leaks. `backend/auth/passwort-gegen-leaks-pruefen-hibp`: `pwnedCount()` schickt nur das 5-Zeichen-Präfix des SHA-1 an `api.pwnedpasswords.com/range/`, mit `Add-Padding: true` und Timeout; `checkNewPassword()` für die Registrierung. Eigene Umsetzung nach der API-Doku, kein fremder Code. Beleg: `node …ts` gibt 'ok' (Fake-Server: Treffer, kein Treffer, nur Präfixe gesendet, 503, Timeout), `tsc --noEmit --strict --module esnext --moduleResolution bundler` ohne Fehler.
+**Nicht gebaut:** Kein Lauf gegen die echte API (Sandbox ohne Netz, `SNIPPET_LIVE=1` dafür vorgesehen); kein NTLM-Modus; kein Cache der Präfix-Antworten. Fail-open ist bewusst: ein Ausfall des Fremddienstes blockiert keine Registrierung.
+
+## 2026-12-02 — docs(agents): Lizenzregel für fremde Quellen
+**Was:** neue `AGENTS.md` (gab es noch nicht): fremder Code, Abhängigkeiten und Texte nur aus Apache-2.0, MIT, BSD, ISC; Copyleft (GPL, AGPL, LGPL, MPL, CC BY-SA) nur nach Rückfrage. Grund: Kunden besitzen am Ende alles, Copyleft kann das verhindern. Freigegeben: `@axe-core/playwright` (MPL-2.0, nur Test) und OWASP Cheat Sheets (CC BY-SA 4.0, nur lesen/verlinken).
+**Nicht gebaut:** keine automatische Lizenzprüfung der Abhängigkeiten.
+
 ## 2026-11-27 — feat(llm): lokales RAG-Notebook - Suche, Kontext, Messung, llama-server-Flags
 **Was:** Was beim Bau von LocalAI (lokales "Frag dein Repo" mit llama.cpp + Gemma 4 E4B) funktioniert hat: neuer Bereich `llm/suche-rag/` (BM25 für de/en mit Komposita, Kontext packen + Zitate prüfen), `llm/benchmarks/suche-messen-statt-raten` (54 % → 87 % richtige Datei im Kontext, Embeddings ohne Gewinn), `llm/lokaler-betrieb/llama-server-auf-16gb-laptop` (`--cache-ram 0` u. a.), `backend/http-server/lokale-web-ui-loopback-absichern`, `tools/cli-terminal/python-cli-ueberall-aufrufbar-windows`. Die vier `.py` laufen mit `python <datei>`.
 **Nicht gebaut:** Kein Embedding-Snippet (gemessen ohne Gewinn); Fragenset bleibt privat; Notebook-Web-UI selbst nicht übernommen, nur ihre Absicherung.
