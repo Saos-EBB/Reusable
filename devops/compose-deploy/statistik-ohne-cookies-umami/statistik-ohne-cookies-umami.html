@@ -1,0 +1,28 @@
+<!--
+  Umami-Tracker in eine Kundenseite einbauen (Gegenstück zur gleichnamigen .yml)
+
+  Wozu:      Seitenaufrufe zählen ohne Cookies. Ein Tag im <head>, kein npm-Paket.
+  Ablauf:    1. In Umami die Website anlegen, ihre ID kopieren.
+             2. Tag unten in den <head> der Kundenseite, ID und Domain ersetzen.
+             3. CSP der Seite erweitern (unten), sonst blockiert der Browser Skript und Senden.
+  Herkunft:  Umami-Doku, Tracker configuration (data-website-id, data-host-url, data-domains,
+             data-do-not-track). Eigene Datei.
+  Geprüft:   nein (kein laufendes Umami in der Prüfumgebung).
+
+  Attribute:
+    data-domains       nur auf diesen Domains zählen (Vorschau-, Test- und localhost-Aufrufe bleiben draußen)
+    data-do-not-track  Besucher mit "Do Not Track" im Browser werden nicht gezählt
+    data-host-url      wohin gesendet wird (Standard: Ort des Skripts)
+
+  CSP (vercel.json bzw. nginx) – nur diese zwei Stellen ändern:
+    script-src  'self' https://stats.example.com
+    connect-src 'self' https://stats.example.com
+-->
+<script
+  defer
+  src="https://stats.example.com/s.js"
+  data-website-id="00000000-0000-0000-0000-000000000000"
+  data-host-url="https://stats.example.com"
+  data-domains="kunde.at,www.kunde.at"
+  data-do-not-track="true"
+></script>

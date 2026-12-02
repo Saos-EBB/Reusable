@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-02 — feat(devops): Uptime Kuma und Umami als Compose-Snippets
+**Was:** Rest aus dem Open-Source-Abgleich (nur MIT): `devops/betrieb-monitoring/uptime-monitoring-uptime-kuma` (Image `louislam/uptime-kuma:2`, Daten in `/app/data`, Port nur lokal, Hinweise: zweiter Server, kein NFS, kein Docker-Socket, Push-Monitor fürs Backup) und `devops/compose-deploy/statistik-ohne-cookies-umami` (Umami + Postgres 16.16, `APP_SECRET`/`DB_PASSWORD` als Pflicht, `TRACKER_SCRIPT_NAME`, Skript-Tag und CSP-Einträge als .html). Fakten aus README/Wiki von Uptime Kuma und docs.umami.is. Beleg: `docker compose config -q` grün, ohne Pflichtwerte Abbruch mit Meldung.
+**Nicht gebaut / nicht geprüft:** Container nicht gestartet (Registry in der Prüfumgebung gesperrt). Umami-Image auf `latest` wie in der offiziellen Datei, Pinnen steht als Fallstrick drin. Abgleich der CSRF-Snippets mit Hono (MIT, `csrf`-Middleware): kein Änderungsbedarf, `formular-csrf-trotz-samesite` prüft schon Sec-Fetch-Site und Origin, und zwar unabhängig vom Content-Type (Honos Lücke vor 4.13.16 lag genau in der Content-Type-Erkennung).
+
 ## 2026-12-02 — feat(frontend): fremdes HTML nur bereinigt einfügen (DOMPurify)
 **Was:** Lücke aus dem Abgleich mit Open-Source-Quellen: kein Baustein für das Anzeigen von Nutzer-HTML. `frontend/bausteine-widgets/nutzer-html-bereinigen-dompurify`: `createHtmlCleaner(window)` mit eigener Instanz, enger Erlaubnisliste und Link-Hook. DOMPurify ist MPL-2.0 OR Apache-2.0, genutzt unter Apache-2.0 (Lizenzregel in AGENTS.md). Beleg: `node …ts` mit jsdom gibt 'ok' (erlaubtes HTML bleibt, 10 XSS-Muster ohne ausführbaren Rest), `tsc --noEmit --strict` mit lib dom ohne Fehler; dompurify 3.5.1, jsdom 31.0.1.
 **Nicht gebaut:** Nicht in myWebLib/web-kit übernommen: keine Vorlage zeigt derzeit fremdes HTML an (alles wird escaped), erst bei Bedarf. Keine Bilder/Überschriften erlaubt, kein Markdown-Parser, kein Lauf im echten Browser.

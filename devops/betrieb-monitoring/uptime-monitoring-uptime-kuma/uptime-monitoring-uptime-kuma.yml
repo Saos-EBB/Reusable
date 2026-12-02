@@ -1,0 +1,45 @@
+# Erreichbarkeit aller Kundenseiten überwachen: Uptime Kuma auf einem ZWEITEN Server
+#
+# Wozu:      Merken, dass eine Kundenseite down ist, bevor der Kunde anruft. Dazu Ablaufwarnung für
+#            TLS-Zertifikate und Domains, Push-Monitore für nächtliche Jobs (Backup meldet sich, sonst Alarm)
+#            und auf Wunsch eine öffentliche Statusseite.
+# Ablauf:    1. Auf einem ANDEREN Server als die Kundenseiten starten (kleinster VPS reicht). Läuft der Wächter
+#               auf demselben Server, fällt er mit ihm aus und meldet nichts.
+#            2. Erster Aufruf legt das Admin-Konto an: sofort erledigen, vorher ist die Oberfläche offen.
+#            3. Je Kundenseite ein HTTP(s)-Monitor auf die Startseite (Schlüsselwort aus dem Seitentitel
+#               prüfen, nicht nur Status 200), Zertifikats-Ablauf aktivieren.
+#            4. Je nächtlichem Backup ein Push-Monitor: das Backup-Skript ruft am Ende per `curl -fsS "<push-url>"`
+#               die URL auf, die Uptime Kuma beim Anlegen des Monitors anzeigt; bleibt der Aufruf aus, kommt Alarm.
+#            5. Benachrichtigung einrichten (Mail, Telegram, …) und einmal mit "Test" auslösen.
+# Herkunft:  Uptime Kuma (louislam/uptime-kuma, MIT), README und Wiki "How to Update" (Image `louislam/uptime-kuma:2`,
+#            Port 3001, Daten in /app/data). Eigene Datei.
+# Braucht:   Docker Compose v2, Image louislam/uptime-kuma:2
+# Starten:   docker compose -f uptime-monitoring-uptime-kuma.yml up -d
+#            Aktualisieren: docker compose … pull && docker compose … up -d --force-recreate
+# Geprüft:   syntax, am 2026-12-02 mit `docker compose -f <datei> config -q`. Image in der Prüfumgebung nicht
+#            ladbar (Registry gesperrt), also nicht gestartet.
+#
+# Caddyfile-Block auf dem Wächter-Server:
+#   status.example.com {
+#     reverse_proxy 127.0.0.1:3001
+#   }
+#
+# Fallstricke:
+#   - Daten nie auf NFS oder anderen Netzwerk-Dateisystemen ablegen (laut README nicht unterstützt): lokales Volume.
+#   - Tag `2` = Hauptversion 2, Updates darin kommen mit `pull`. Ein Wechsel auf eine neue Hauptversion ist ein
+#     bewusster Schritt (Daten vorher sichern: Volume kopieren oder Export in den Einstellungen).
+#   - Kein Docker-Socket einhängen, solange keine Container auf DIESEM Server überwacht werden: der Socket ist
+#     Root auf dem Host.
+#   - Push-Monitore nur mit HTTPS-URL aufrufen, der Token in der URL ist das Geheimnis.
+
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:3001" # nur lokal, Caddy davor
+    volumes:
+      - uptime-kuma:/app/data
+
+volumes:
+  uptime-kuma:
