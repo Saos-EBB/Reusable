@@ -592,6 +592,10 @@
 - [Audio-Filter (Bass-Boost) als PipeWire-filter-chain, per Skript an- und ausschaltbar](tools/audio/pipewire-filter-als-user-unit/) `sh` – Skript schreibt eine filter-chain-Konfig in eine Laufzeit-Datei, startet sie als transiente systemd-User-Unit, macht das virtuelle Gerät zur Standardausgabe und merkt den Zustand für den Autostart.
 - [Sprachausgabe ohne Ruckeln: TTS im Thread, Ergebnis per Queue, Abspielreihe pro Frame](tools/audio/sprachausgabe-mit-thread-und-queue/) `py` – Abspielreihe aus Texten und Sounds wird pro Frame abgearbeitet; die Synthese läuft im Daemon-Thread, liefert per queue.Queue zurück, und veraltete Aufträge werden über einen Zähler verworfen.
 
+### bildverarbeitung
+
+- [Foto zu Tinte und Maske: Personenmaske, Tinte + Raster, Schraffur](tools/bildverarbeitung/foto-zu-tinte-und-maske/) `mjs py sh` – Eine Bild-Pipeline in drei Schritten. Zuerst schneidet MediaPipe DeepLab lokal im Headless-Chromium und in überlappenden Kacheln die Personen frei. Dann macht ImageMagick daraus zwei Alpha-Masken (Linien + Rasterpunkte), die die Seite per CSS einfärbt, oder Python zeichnet XDoG-Linien mit Schraffur. Mit COVER und FLAT lassen sich Gesichter unkenntlich machen.
+
 ### browser-erweiterungen
 
 - [Minimal-Erweiterung (Manifest V3), die einer fremden Seite ein eigenes Aussehen gibt](tools/browser-erweiterungen/browser-erweiterung-seiten-skin/) `css js` – Zwei Content-Scripts: CSS bei document_start für die Oberfläche, JS in der MAIN-World bei document_idle, das Farbskalen über die Objekte der Seite selbst setzt; das Manifest steht im Kopf der JS-Datei.
