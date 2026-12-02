@@ -5,7 +5,8 @@
  *            Handshake aus. Danach entscheidet allein der Server, in welchen Räumen der Socket sitzt; andere
  *            Module stellen gezielt zu ("an User 7", "an alle Admins"), ohne Sockets zu kennen.
  * Ablauf:    1. handleConnection: Token aus handshake.auth prüfen, dann "gibt es den User, ist er
- *               gesperrt?" (Banliste in Redis), sonst trennen.
+ *               gesperrt, welche Rolle hat er?" (dieselbe Prüfung wie der HTTP-Guard), sonst trennen.
+ *               Die Rolle für den Admin-Raum kommt aus Cache/DB, nicht aus dem Token.
  *            2. Räume betreten (`user:<id>`, jede eigene Unterhaltung, `admin` für Admins), danach
  *               User-ID, Token-Ablauf und Rate-Limit-Bucket am Socket ablegen (client.data).
  *            3. Bei jedem Client-Ereignis: Payload prüfen, Token-Ablauf prüfen, Token-Bucket pro Socket,
@@ -23,6 +24,8 @@
  *            (`node datei.ts` geht hier nicht: Node entfernt nur Typen und kennt keine Decorators.)
  * Geprüft:   ja, am 2026-11-22 mit dem Befehl unter "Starten" (NestJS 11.2, socket.io 4.8, Node 22);
  *            Bann, Trennen, Raum verlassen, Rate-Limit und Token-Ablauf laufen in der Demo mit.
+ *            Rolle aus dem Store statt aus dem Token und maxHttpBufferSize (2026-12-02) nur gelesen
+ *            (Quelle: myWebLib skeletons/s3-shop/.../shop-alerts.gateway.ts, s4-community/.../chat.gateway.ts).
  */
 import 'reflect-metadata'
 import assert from 'node:assert/strict'
@@ -53,13 +56,15 @@ export class ConversationStore {
   }
 }
 
-/** "Gibt es den User noch, ist er gesperrt?" Im Projekt: userStatusCached() aus
- *  backend/auth/jwt-guard-redis-user-cache-banliste (MGET user:exists:<id> user:banned:<id>). */
+/** "Gibt es den User noch, ist er gesperrt, welche Rolle hat er JETZT?" Im Projekt: userStateCached() aus
+ *  backend/auth/jwt-guard-redis-user-cache-banliste (MGET user:state:<id> user:banned:<id>, Rückfall DB).
+ *  Die Rolle kommt von hier, nie aus dem Token: ein entzogenes Admin-Recht wirkt beim nächsten Verbinden. */
 @Injectable()
 export class UserStatusStore {
   banned = new Set<string>(['eve'])
-  async status(userId: string): Promise<UserStatus> {
-    return this.banned.has(userId) ? 'banned' : 'ok'
+  roles = new Map<string, 'user' | 'admin'>([['root', 'admin']])
+  async status(userId: string): Promise<{ status: UserStatus; role: 'user' | 'admin' }> {
+    return { status: this.banned.has(userId) ? 'banned' : 'ok', role: this.roles.get(userId) ?? 'user' }
   }
 }
 
@@ -73,7 +78,8 @@ function jwtSecret(): string {
 const ID = /^[A-Za-z0-9_-]{1,64}$/
 const BUCKET_SIZE = 10, REFILL_PER_S = 5 // pro Socket: 10 Ereignisse am Stück, dann 5 pro Sekunde
 
-@WebSocketGateway({ cors: { origin: ['http://localhost:3001'], credentials: true } })
+// maxHttpBufferSize: Default wäre 1 MB pro Paket. Größte echte Nachricht (hier 10.000 Zeichen) plus Rand reicht.
+@WebSocketGateway({ maxHttpBufferSize: 16 * 1024, cors: { origin: ['http://localhost:3001'], credentials: true } })
 export class ChatGateway implements OnGatewayConnection {
   @WebSocketServer() server!: Server
 
@@ -97,11 +103,13 @@ export class ChatGateway implements OnGatewayConnection {
       return
     }
     // Gelöscht oder gesperrt: das Token ist noch gültig, der User aber nicht mehr.
-    if ((await this.users.status(payload.sub)) !== 'ok') {
+    const user = await this.users.status(payload.sub)
+    if (user.status !== 'ok') {
       client.disconnect(true)
       return
     }
-    if (payload.role === 'admin') await client.join('admin')
+    // payload.role ist nur Anzeige fürs Frontend; ein altes Token mit role=admin öffnet den Raum nicht.
+    if (user.role === 'admin') await client.join('admin')
     for (const id of this.conversations.idsOf(payload.sub)) await client.join(`conversation:${id}`)
     // Präfixe trennen die Namensräume: eine Unterhaltung mit der ID "admin" wäre sonst der Admin-Raum.
     await client.join(`user:${payload.sub}`)
@@ -199,7 +207,8 @@ async function demo() {
     return { client, log }
   }
   const settle = () => new Promise((r) => setTimeout(r, 150))
-  const alice = await open('alice'), bob = await open('bob'), mallory = await open('mallory'), admin = await open('root', 'admin')
+  // mallory hat ein (z. B. altes) Token mit role=admin, ist laut DB aber nur user: kein Admin-Raum.
+  const alice = await open('alice'), bob = await open('bob'), mallory = await open('mallory', 'admin'), admin = await open('root')
   await settle() // Räume werden asynchron betreten
 
   alice.client.emit('send_message', { conversationId: 'c1', content: 'hi', senderId: 'bob' }) // senderId wird ignoriert
