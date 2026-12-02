@@ -436,6 +436,7 @@
 - [Verbindungsbudget beim Start prüfen: Worker × Pool + Jobs ≤ Budget](devops/betrieb-monitoring/db-verbindungsbudget-beim-start/) `py` – Beim Laden der Settings rechnet eine reine Funktion, ob Worker × Poolgröße + Job-Runner in das erlaubte Budget der Datenbank passen; wenn nicht, startet die App nicht und nennt die Rechnung.
 - [Container-CPU/RAM per `docker stats --no-stream` als JSON-Zeilen](devops/betrieb-monitoring/docker-stats-abfragen/) `js` – Erst docker ps --filter name= für Namensteile (findet auch skalierte Replikas), dann docker stats --format '{{json .}}' --no-stream und jede Zeile einzeln parsen.
 - [Kindprozess als Gruppenführer starten und die ganze Gruppe stoppen](devops/betrieb-monitoring/prozessgruppe-starten-und-stoppen/) `js` – spawn(..., { detached: true }) macht das Skript zum Führer einer eigenen Prozessgruppe; Stop sendet SIGTERM an die negative PID und nach einer Schonfrist SIGKILL.
+- [Erreichbarkeit aller Kundenseiten überwachen (Uptime Kuma auf einem zweiten Server)](devops/betrieb-monitoring/uptime-monitoring-uptime-kuma/) `yml` – HTTP-Monitor je Seite mit Schlüsselwort, Zertifikats-Ablauf, Push-Monitor je nächtlichem Backup; Port nur auf 127.0.0.1, Caddy davor. Läuft absichtlich nicht auf dem überwachten Server. Uptime Kuma: MIT.
 
 ### compose-deploy
 
@@ -445,6 +446,7 @@
 - [Compose mit getrennten Diensten für HTTP, WebSocket, Jobs und Admin-Werkzeuge](devops/compose-deploy/compose-web-ws-jobs-tools/) `sh yml` – Dasselbe Image läuft als gunicorn (HTTP), uvicorn (WebSocket) und Job-Runner; ein tools-Dienst mit eigenem Profil startet nie mit up und hat als einziger die Admin-Zugangsdaten.
 - [Kundenordner nie ganz in den Container mounten](devops/compose-deploy/kundenordner-nicht-ganz-mounten/) `mjs yml` – Nur die Dateien, die das Backend liest, als read-only Einzeldatei-Binds mit YAML-Ankern, oder ein Deploy-Skript kopiert sie vor jedem `up` in einen Staging-Ordner. `.env` und `backups/` liegen nie im Container.
 - [Render-Blueprint (render.yaml) für einen Node-Webservice](devops/compose-deploy/render-blueprint-yaml/) `yml` – Eine render.yaml beschreibt den Webservice (Region, Plan, Build- und Startbefehl) und alle Umgebungsvariablen; Secrets sind mit sync: false markiert, die Datenbank wird per fromDatabase verwiesen.
+- [Besucherstatistik ohne Cookies, selbst gehostet (Umami + Postgres)](devops/compose-deploy/statistik-ohne-cookies-umami/) `yml html` – Eine Instanz für alle Kundenseiten, Pflichtwerte per `${VAR:?}`, Port nur lokal; dazu das Skript-Tag mit `data-domains` und `data-do-not-track` und die zwei nötigen CSP-Einträge. Umami: MIT.
 
 ### docker
 

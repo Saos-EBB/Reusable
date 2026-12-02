@@ -1,0 +1,71 @@
+# Besucherstatistik ohne Cookies, selbst gehostet: Umami mit Postgres
+#
+# Wozu:      Kunden wollen wissen, wie viele Leute kommen und von wo, ohne Google Analytics, ohne Daten bei
+#            Dritten und ohne Cookie-Banner nur wegen der Statistik. Umami setzt laut eigener FAQ im
+#            Tracking-Code keine Cookies und speichert keine personenbezogenen Daten; selbst gehostet bleibt
+#            alles auf dem eigenen Server.
+# Ablauf:    1. Eine Umami-Instanz für ALLE Kundenseiten (eigene Subdomain, z. B. stats.<deine-domain>), jede
+#               Kundenseite ist darin eine "Website" mit eigener ID.
+#            2. Beim ersten Start legt Umami die Tabellen und den Login admin / umami an: sofort ändern.
+#            3. Port nur auf 127.0.0.1; nach außen geht es über Caddy (Block unten) mit HTTPS.
+#            4. In die Kundenseite kommt EIN Skript-Tag (gleichnamige .html), dazu zwei CSP-Einträge.
+#            5. TRACKER_SCRIPT_NAME benennt script.js um, damit Werbeblocker es seltener abfangen.
+# Herkunft:  Umami (umami-software/umami, MIT), Docker-Compose-Datei und Umgebungsvariablen aus der
+#            Doku docs.umami.is (Install, Environment variables, Tracker configuration, FAQ). Eigene Datei.
+# Braucht:   Docker Compose v2, Images ghcr.io/umami-software/umami und postgres:16.16-trixie, eine .env daneben
+# Starten:   docker compose -f statistik-ohne-cookies-umami.yml --env-file .env up -d
+#            Aktualisieren: docker compose … pull && docker compose … up -d
+# Geprüft:   syntax, am 2026-12-02 mit `docker compose -f <datei> config -q` (mit .env ok, ohne APP_SECRET bzw. DB_PASSWORD Abbruch
+#            mit Meldung). Images in der Prüfumgebung nicht ladbar (Registry gesperrt), also nicht gestartet.
+#
+# Die .env dazu (nie committen, Secrets mit `openssl rand -hex 32`):
+#   APP_SECRET=…            # Pflicht, Umami startet ohne nicht
+#   DB_PASSWORD=…
+#
+# Caddyfile-Block (Caddy holt das Zertifikat selbst):
+#   stats.example.com {
+#     reverse_proxy 127.0.0.1:3000
+#   }
+#
+# Fallstricke:
+#   - Image-Tag: hier `latest` wie in der offiziellen Compose-Datei. Beim Einrichten auf die aktuelle Version
+#     aus den Releases pinnen, sonst kommt mit `pull` unbemerkt ein Major-Update.
+#   - Datenschutzerklärung der Kundenseite: Umami nennen (selbst gehostet, keine Cookies). Ob ohne Einwilligung
+#     zulässig, ist eine Rechtsfrage für die jeweilige Seite; die Doku nennt sich DSGVO-konform, das ersetzt
+#     keine Prüfung.
+#   - Die CSP der Kundenseite muss die Statistik-Domain erlauben (siehe .html), sonst blockiert der Browser
+#     Skript und Senden still.
+#   - Backup: die Daten liegen nur in Postgres (Volume umami-db). In die nächtliche Sicherung aufnehmen.
+
+services:
+  db:
+    image: postgres:16.16-trixie
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: umami
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD fehlt in .env}
+    volumes:
+      - umami-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U umami -d umami"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  umami:
+    image: ghcr.io/umami-software/umami:latest
+    restart: unless-stopped
+    init: true
+    ports:
+      - "127.0.0.1:3000:3000" # nur lokal, Caddy davor
+    environment:
+      DATABASE_URL: postgresql://umami:${DB_PASSWORD:?DB_PASSWORD fehlt in .env}@db:5432/umami
+      APP_SECRET: ${APP_SECRET:?APP_SECRET fehlt in .env (openssl rand -hex 32)}
+      TRACKER_SCRIPT_NAME: s.js
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  umami-db:
