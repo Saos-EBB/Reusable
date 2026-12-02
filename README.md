@@ -720,6 +720,7 @@
 - ["Goo"-Effekt: Kleckse verschmelzen per Weichzeichnen und Alpha-Schwelle](gamedev/partikel-shader/pygame-metaball-effekt-ohne-shader/) `py` – Kreise auf verkleinerter Offscreen-Fläche, zweifaches smoothscale als Weichzeichner, dann Alphakanal mit Schwelle und Kontrast hart nachziehen: benachbarte Kleckse fließen zusammen.
 - [Punktwolke mit runden Punkten in echter Weltgröße: Licht im View-Space, Tiefenabdunklung, Größenstreuung per Hash](gamedev/partikel-shader/runde-punkte-in-weltgroesse/) `ts` – gl_PointSize aus Weltdurchmesser, projectionMatrix[1][1] und halber Pufferhöhe; Haupt-, Füll- und Randlicht im View-Space, Abdunkeln hinter der Modellmitte, runder weicher Rand mit alphaToCoverage.
 - [Soft Particles: Partikel in einem kleineren Puffer rendern und gegen die Szenen-Tiefe ausblenden](gamedev/partikel-shader/weiche-partikel-eigener-pass/) `ts` – Partikel in eigener Szene und kleinerem RenderTarget; der Shader liest die Tiefentextur der Hauptszene und blendet nahe an Geometrie weich aus; dazu Licht-Pool fester Größe.
+- [Weichteil-Wackeln auf einem Skinned Mesh: Cluster per k-means, Feder je Cluster aus der Knochenbeschleunigung, Versatz im Vertex-Shader](gamedev/partikel-shader/weichteil-wackeln-skinned-mesh/) `ts` – Weiche Vertices werden per k-means (Farthest-Point-Start) zu wenigen Klumpen; je Klumpen eine gedämpfte Feder, angetrieben von der Beschleunigung seines Knochens; der Shader mischt die Versätze per Gauß-Gewicht nach dem Skinning (onBeforeCompile).
 
 ### simulation-raster
 
