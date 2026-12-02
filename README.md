@@ -457,6 +457,7 @@
 
 - [Integrations- und Nebenläufigkeitstests gegen echtes Postgres, nur mit Env-Schalter](testing/integration/integrationstest-gegen-echtes-postgres/) `sh ts` – Echte Services von Hand gegen eine frische Postgres-DB verdrahtet (nur Außengrenzen ersetzt) und N parallele Aufrufe gegen dieselbe Zeile; läuft nur mit gesetztem IT_DB.
 - [Live-Tests gegen echte APIs, automatisch übersprungen, wenn nicht erreichbar](testing/integration/live-api-tests-ueberspringen/) `ts` – Vor der Suite prüft ein Top-Level-`await`, ob die API erreichbar ist; `describe.skipIf(!reachable)` überspringt sonst alles.
+- [Smoke-Test gegen einen laufenden Stack: API per fetch, Browser per Chromium](testing/integration/smoke-test-gegen-laufenden-stack/) `mjs` – Je eine Einzeldatei. Die API-Variante kommt ohne Pakete aus: Fehlerzähler, Warten auf den Stack, verständliche Meldung bei Nicht-JSON und eine laute Warnung, wenn der Login-Test übersprungen wird. Die Browser-Variante sammelt pageerror, eigene 4xx und fehlende Sicherheits-Header (CSP auch als Report-Only) und scrollt einmal.
 
 ### lasttest
 
