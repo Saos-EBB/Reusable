@@ -1,0 +1,65 @@
+/*
+ * Info-Karte mit drei Zuständen: Styles
+ *
+ * Wozu:      Eine Karte, drei Formen (.icard--tip, --pinned, --bubble). Die Lage setzt das Skript
+ *            (left/top im Container), die Blase bekommt einen Pfeil, der bei .is-flipped nach unten zeigt.
+ * Ablauf:    1. Der Container der Knoten braucht position: relative.
+ *            2. Der Pfeil ist ein ::before aus Rahmen, horizontal bei --arrow-x.
+ * Herkunft:  kev-me: pages/me/journey-tree/journey-tree.css (.jcard)
+ * Braucht:   nichts. Gehört zu info-karte-tooltip-dialog-sprechblase.ts.
+ * Starten:   siehe .ts.
+ * Geprüft:   ja, am 2026-12-02 mit Playwright, siehe .ts.
+ */
+
+.icard {
+  --ink: #1d1b19;
+  --paper: #fff;
+  --accent: #c2410c;
+  position: absolute;
+  z-index: 5;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 16px));
+  padding: 8px 12px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  box-shadow: 5px 5px 0 var(--accent);
+  font: 14px/1.4 system-ui, sans-serif;
+}
+.icard[hidden] { display: none; }
+.icard p { margin: 0; }
+.icard > * + * { margin-top: 6px; }
+.icard-title { font-weight: 800; }
+.icard--pinned .icard-title, .icard--bubble .icard-title { padding-right: 28px; } /* Platz für × */
+.icard-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.icard-close {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 700 20px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+.icard button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* Pfeil der Blase: oben, zur Knotenmitte; nach dem Umklappen unten */
+.icard--bubble::before {
+  content: "";
+  position: absolute;
+  left: var(--arrow-x, 50%);
+  top: -11px;
+  translate: -50% 0;
+  border: 10px solid transparent;
+  border-top: 0;
+  border-bottom-color: var(--ink);
+}
+.icard--bubble.is-flipped::before {
+  top: auto;
+  bottom: -11px;
+  border-bottom: 0;
+  border-top: 10px solid var(--ink);
+}

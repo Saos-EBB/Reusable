@@ -1,0 +1,44 @@
+<!--
+  Info-Karte mit drei Zuständen: Demo-Seite
+
+  Wozu:      Vier Knoten (einer am rechten, einer am unteren Rand); Hover, Fokus, Klick und Antippen
+             zeigen die drei Formen der Karte.
+  Ablauf:    1. Jeder Knoten ist ein <button data-info="…">; die Inhalte liefert contentOf().
+             2. Der Container hat position: relative.
+  Herkunft:  kev-me: pages/me/journey-tree/
+  Braucht:   info-karte-tooltip-dialog-sprechblase.js (aus der .ts übersetzt) und die .css daneben.
+  Starten:   python3 -m http.server, dann die Seite öffnen.
+  Geprüft:   ja, am 2026-12-02, siehe .ts.
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Info-Karte</title>
+  <link rel="stylesheet" href="info-karte-tooltip-dialog-sprechblase.css">
+  <style>
+    body { margin: 0; font: 16px/1.5 system-ui, sans-serif; }
+    #map { position: relative; height: 100vh; }
+    #map [data-info] { position: absolute; padding: 6px 10px; border: 2px solid #222; background: #fafafa; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="map">
+    <button type="button" data-info="a" style="left: 20px; top: 40px">Start</button>
+    <button type="button" data-info="b" style="left: 45%; top: 40%">Mitte</button>
+    <button type="button" data-info="c" style="right: 4px; top: 80px">Rechts</button>
+    <button type="button" data-info="d" style="left: 40%; bottom: 6px">Unten</button>
+  </div>
+  <script type="module">
+    import { initInfoCards } from "./info-karte-tooltip-dialog-sprechblase.js";
+    const DATA = {
+      a: { title: "Start", text: "Der erste Schritt." },
+      b: { title: "Mitte", text: "Hier passiert das Wichtigste.", actions: [{ label: "Mehr zeigen", run: () => (window.ran = "b") }] },
+      c: { title: "Rechts", text: "Am rechten Rand klappt die Karte nach links." },
+      d: { title: "Unten", text: "Am unteren Rand öffnet die Blase nach oben." },
+    };
+    initInfoCards(document.getElementById("map"), (node) => DATA[node.dataset.info] ?? null);
+  </script>
+</body>
+</html>
