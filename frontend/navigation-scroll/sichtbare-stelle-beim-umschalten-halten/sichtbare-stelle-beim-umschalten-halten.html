@@ -1,0 +1,43 @@
+<!--
+  Sichtbare Stelle beim Umschalten halten: Demo-Seite
+
+  Wozu:      Zehn Abschnitte, jeder mit einem Detailblock, der erst mit dem Schalter erscheint.
+             Mitten in die Seite scrollen und umschalten: Der Abschnitt in der Mitte bleibt stehen.
+  Ablauf:    1. .is-detailed am Container zeigt alle .detail-Blöcke.
+             2. overflow-anchor: none am Container: Der Browser korrigiert nicht zusätzlich selbst.
+  Herkunft:  kev-me: pages/me/xray.ts
+  Braucht:   sichtbare-stelle-beim-umschalten-halten.js (aus der .ts übersetzt) daneben.
+  Starten:   python3 -m http.server, dann die Seite öffnen.
+  Geprüft:   ja, am 2026-12-02, siehe .ts.
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stelle halten</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; margin: 0; }
+    #switch { position: fixed; top: 1rem; right: 1rem; z-index: 1; }
+    #switch[aria-pressed="true"] { background: #222; color: #fff; }
+    .list { overflow-anchor: none; max-width: 40rem; margin: 0 auto; padding: 1rem; }
+    .list > section { min-height: 300px; border-bottom: 1px solid #ccc; }
+    .detail { display: none; height: 300px; background: #eef; }
+    .list.is-detailed .detail { display: block; }
+  </style>
+</head>
+<body>
+  <button type="button" id="switch" aria-pressed="false">Details</button>
+  <div class="list" id="list"></div>
+  <script type="module">
+    import { initDetailSwitch } from "./sichtbare-stelle-beim-umschalten-halten.js";
+    const list = document.getElementById("list");
+    for (let i = 1; i <= 10; i++) {
+      list.insertAdjacentHTML("beforeend", `<section id="s${i}"><h2>Abschnitt ${i}</h2><p>Text.</p><div class="detail">Details zu ${i}</div></section>`);
+    }
+    window.refreshed = 0;
+    // Mit GSAP: () => ScrollTrigger.refresh()
+    initDetailSwitch(list, document.getElementById("switch"), () => window.refreshed++);
+  </script>
+</body>
+</html>
