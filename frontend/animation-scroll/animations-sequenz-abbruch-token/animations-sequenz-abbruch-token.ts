@@ -10,7 +10,13 @@
  *            3. close() ersetzt `current`; damit enden alle laufenden Sequenzen und
  *               rAF-Schleifen beim nächsten Vergleich von selbst.
  *            4. close() räumt den sichtbaren Zustand auf.
- * Herkunft:  kev.dev: src/raygun/raygun.ts (Port von SAOS.ME: JavaScript/SocialButton.js)
+ *            5. Zielen mit außermittiger Mündung: sitzt die Spitze der Grafik nicht in ihrer Mitte,
+ *               zeigt nach rotate(Winkel zum Ziel) die Mitte aufs Ziel, nicht die Mündung. Die Mündung
+ *               als Abstand + Winkel zur Bildmitte messen (als Anteil der Bildgröße, skaliert mit), dann
+ *               um (Winkel zum Ziel − Mündungswinkel) drehen; der Strahl startet an der Mündung, nicht
+ *               in der Mitte des Knopfs (`rotationDeg`, `nozzlePoint`).
+ * Herkunft:  kev.dev: src/raygun/raygun.ts (Port von SAOS.ME: JavaScript/SocialButton.js);
+ *            Mündungs-Versatz: YourBrand concept-page: src/lib/raygunGeometry.ts, src/lib/RaygunButton.tsx
  * Braucht:   nichts (Browser). Geprüft mit tsc 6.0.2.
  * Starten:   npx tsc --target es2022 --module es2022 animations-sequenz-abbruch-token.ts
  *            dann die erzeugte .js in eine HTML-Seite einbinden, die ein
@@ -19,6 +25,9 @@
  *            handgeschriebene .js gleichen Namens; mit --outDir in einen anderen Ordner bauen.
  * Geprüft:   ja, am 2026-11-15 mit tsc --strict und Playwright (headless Chromium):
  *            Klick, Icons fliegen; Abbruch mitten in der Sequenz stoppt die restlichen Schüsse.
+ *            Mündungs-Versatz am 2026-12-02 (tsc --strict, Playwright): mit data-nozzle="191.5 -58.5 512"
+ *            dreht der Knopf für ein Ziel genau rechts um 16,99° (statt 0°), der Strahl beginnt 23 px
+ *            rechts der Mitte an der Mündung; Abbruch funktioniert weiter.
  *
  * Token oder AbortController? Ein AbortSignal ist die bessere Wahl, sobald etwas
  * Abbrechbares dranhängt (fetch, addEventListener mit { signal }). Für reine
@@ -31,6 +40,23 @@ interface SequenceOptions {
   chargeMs?: number;
   shotDelayMs?: number;
   radius?: number;
+  /** Mündung relativ zur Bildmitte, in Pixeln der Vorlage (z. B. gemessen im 512er-PNG: x 191.5, y -58.5). */
+  nozzle?: { x: number; y: number; artSize: number };
+}
+
+// ── Zielen mit außermittiger Mündung (reine Geometrie, ohne DOM) ──────────────
+const DEG = 180 / Math.PI;
+
+/** Drehung der Grafik, damit ihre Mündung (bei `nozzleAngleDeg` von der Mitte aus) aufs Ziel zeigt. */
+export function rotationDeg(c: Point, to: Point, nozzleAngleDeg: number): number {
+  // atan2 statt atan: richtiger Winkel in allen vier Quadranten, auch bei dx = 0.
+  return Math.atan2(to.y - c.y, to.x - c.x) * DEG - nozzleAngleDeg;
+}
+
+/** Wo die Mündung nach dieser Drehung liegt: auf der Linie Mitte → Ziel, im Abstand `nozzleDist`. */
+export function nozzlePoint(c: Point, to: Point, nozzleDist: number): Point {
+  const a = Math.atan2(to.y - c.y, to.x - c.x);
+  return { x: c.x + Math.cos(a) * nozzleDist, y: c.y + Math.sin(a) * nozzleDist };
 }
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -38,8 +64,12 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 function createShotSequence(
   button: HTMLElement,
   icons: HTMLElement[],
-  { chargeMs = 600, shotDelayMs = 300, radius = 160 }: SequenceOptions = {},
+  { chargeMs = 600, shotDelayMs = 300, radius = 160, nozzle = { x: 0, y: 0, artSize: 1 } }: SequenceOptions = {},
 ) {
+  // Als Anteil + Winkel gespeichert, damit es bei jeder Darstellungsgröße passt.
+  const nozzleRatio = Math.hypot(nozzle.x, nozzle.y) / nozzle.artSize;
+  const nozzleAngleDeg = Math.atan2(nozzle.y, nozzle.x) * DEG;
+  const nozzleDist = () => nozzleRatio * button.offsetWidth;
   // Vollbild-Canvas für den Strahl. pointer-events:none, sonst fängt es alle Klicks ab.
   const canvas = document.createElement("canvas");
   canvas.style.cssText = "position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none";
@@ -85,7 +115,7 @@ function createShotSequence(
 
   // Strahl verblasst in einer eigenen rAF-Schleife, die sich am Token selbst beendet.
   function fireBeam(to: Point, token: object) {
-    const from = center(button);
+    const from = nozzlePoint(center(button), to, nozzleDist()); // an der Mündung, nicht in der Mitte
     const startedAt = performance.now();
     const frame = (now: number) => {
       if (current !== token) return;
@@ -121,9 +151,7 @@ function createShotSequence(
       const to = points[i]!;
       const c = center(button);
 
-      // atan2 statt atan: richtiger Winkel in allen vier Quadranten, auch bei dx = 0.
-      const angle = (Math.atan2(to.y - c.y, to.x - c.x) * 180) / Math.PI;
-      button.style.transform = `rotate(${angle}deg)`;
+      button.style.transform = `rotate(${rotationDeg(c, to, nozzleAngleDeg)}deg)`;
       fireBeam(to, token);
 
       // Start ohne Transition setzen, Layout erzwingen, dann erst Transition + Ziel.
@@ -161,5 +189,7 @@ function createShotSequence(
 // Verdrahtung, falls die Seite die erwarteten Elemente enthält.
 const shotButton = document.getElementById("shotButton");
 if (shotButton) {
-  createShotSequence(shotButton, Array.from(document.querySelectorAll<HTMLElement>(".shot-icon")));
+  // Optional: <button id="shotButton" data-nozzle="191.5 -58.5 512"> = Mündung x, y relativ zur Mitte, Vorlagengröße.
+  const [x = 0, y = 0, artSize = 1] = (shotButton.dataset.nozzle ?? "").split(" ").filter(Boolean).map(Number);
+  createShotSequence(shotButton, Array.from(document.querySelectorAll<HTMLElement>(".shot-icon")), { nozzle: { x, y, artSize } });
 }

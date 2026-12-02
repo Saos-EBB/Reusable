@@ -210,7 +210,7 @@
 
 ### animation-scroll
 
-- [Mehrstufige Animations-Sequenz mit Abbruch-Token (Laden, dann Schuss pro Icon)](frontend/animation-scroll/animations-sequenz-abbruch-token/) `js ts` – Klick startet eine Kette aus Timeouts und rAF-Schleifen; ein Token-Objekt wird beim Schließen ersetzt, und jeder Schritt prüft es und hört auf.
+- [Mehrstufige Animations-Sequenz mit Abbruch-Token (Laden, dann Schuss pro Icon)](frontend/animation-scroll/animations-sequenz-abbruch-token/) `js ts` – Klick startet eine Kette aus Timeouts und rAF-Schleifen; ein Token-Objekt wird beim Schließen ersetzt, und jeder Schritt prüft es und hört auf. Die TS-Fassung zielt mit einer außermittigen Mündung (Winkel-Offset) und startet den Strahl dort.
 - [Ein-Punkt-Perspektive nur mit CSS-3D (vier Wände, um ihre Kante gedreht)](frontend/animation-scroll/css-3d-korridor/) `css html ts` – Ein Korridor aus vier flachen Panels, jedes so tief wie der Schacht und 90° um die Kante gedreht, die es mit der Vorderebene teilt; der Fluchtpunkt wird beim Scrollen mitgeführt.
 - [Keyframe-Animationen: Puls, Schweben, Blinken, per JS injizierte Keyframes](frontend/animation-scroll/css-keyframes-sammlung/) `css js` – Kleine, wiederverwendbare Keyframes (Halte-Puls, Status-Punkt, Cursor-Blinken, Leucht-Puls, Schwebe-Reihe) und ein Script, das seine Keyframes selbst als <style> einfügt.
 - [Einblenden beim Scrollen mit IntersectionObserver](frontend/animation-scroll/einblenden-beim-scrollen/) `css html js ts` – Elemente mit einer Marker-Klasse werden beobachtet; sobald sie sichtbar werden, bekommen sie eine Klasse (CSS-Transition) und werden nicht weiter beobachtet.
