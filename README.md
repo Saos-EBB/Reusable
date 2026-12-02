@@ -529,6 +529,7 @@
 
 ### datenstrukturen
 
+- [Baum zeichnen ohne Bibliothek: Teilbäume per Kontur dicht nebeneinander (vereinfachter Reingold-Tilford)](algorithmen/datenstrukturen/baum-layout-mit-konturen/) `cpp cs java py ts` – Jeder Teilbaum kennt je Zeile seine linke und rechte Ausdehnung samt Beschriftung; Geschwister rücken so nah, wie jede gemeinsame Zeile erlaubt, der Elternknoten steht mittig darüber. Ohne DOM, Textbreite geschätzt.
 - [Dynamisches Array mit Verdopplung (eigene ArrayList)](algorithmen/datenstrukturen/dynamisches-array-verdopplung/) `cpp cs java py ts` – Liste auf einem Array fester Länge: Kapazität und Größe getrennt, bei vollem Speicher verdoppeln und umkopieren.
 - [Queue als Hülle um die verkettete Liste (Komposition)](algorithmen/datenstrukturen/queue-auf-verketteter-liste/) `cpp cs java py ts` – FIFO-Queue hält die Liste als privates Feld statt zu erben; dequeue(n) prüft erst und entnimmt dann (alles oder nichts).
 - [Stack auf wachsendem Array](algorithmen/datenstrukturen/stack-auf-array/) `cpp cs java py ts` – Stapel (LIFO) mit push, pop, peek und peek(indexFromTop); leer und falscher Index sind zwei verschiedene Fehlerarten.
