@@ -168,6 +168,7 @@
 
 ### queues-jobs
 
+- [Aufräumen ohne Scheduler](backend/queues-jobs/aufraeumen-ohne-scheduler/) `ts` – Der ohnehin laufende Kassen-Aufruf stößt das Löschen alter offener Bestellungen an, höchstens einmal pro Stunde und Prozess, ohne darauf zu warten; Fehler landen nur im Log.
 - [Geplante Jobs auf mehreren Instanzen: genau ein Lauf pro Termin über Redis-Sperre](backend/queues-jobs/cron-lock-redis-mehrere-instanzen/) `lua ts` – Alle Instanzen planen die Cron-Jobs, vor dem Lauf holt sich jede die Sperre SET cron:<name> <token> PX … NX; nur wer sie bekommt, läuft, und die Sperre bleibt bis kurz vor dem nächsten Termin stehen.
 - [DSGVO-Datenexport als Hintergrund-Job mit PDF per Mail](backend/queues-jobs/dsgvo-export-als-queue-job/) `ts` – Der Request prüft nur die Sperrfrist (einmal pro 30 Tage) und reiht einen Job ein; der Worker baut das PDF, mailt es und setzt erst dann den Zeitstempel.
 - [Queue-Job so bauen, dass ein Retry nichts doppelt macht](backend/queues-jobs/idempotenter-queue-job/) `sql ts` – Beleg-Job prüft vor dem Erzeugen, ob der Beleg schon existiert, verschickt getrennt über sent_at IS NULL; mehrstufige Jobs sichern jeden Schritt einzeln ab, Unique-Constraints als zweite Sicherung.
