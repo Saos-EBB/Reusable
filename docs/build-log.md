@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-02 — feat(auth): Passwort gegen bekannte Datenlecks prüfen (HIBP)
+**Was:** Lücke aus dem Abgleich mit Open-Source-Quellen: kein Snippet prüfte Passwörter gegen Leaks. `backend/auth/passwort-gegen-leaks-pruefen-hibp`: `pwnedCount()` schickt nur das 5-Zeichen-Präfix des SHA-1 an `api.pwnedpasswords.com/range/`, mit `Add-Padding: true` und Timeout; `checkNewPassword()` für die Registrierung. Eigene Umsetzung nach der API-Doku, kein fremder Code. Beleg: `node …ts` gibt 'ok' (Fake-Server: Treffer, kein Treffer, nur Präfixe gesendet, 503, Timeout), `tsc --noEmit --strict --module esnext --moduleResolution bundler` ohne Fehler.
+**Nicht gebaut:** Kein Lauf gegen die echte API (Sandbox ohne Netz, `SNIPPET_LIVE=1` dafür vorgesehen); kein NTLM-Modus; kein Cache der Präfix-Antworten. Fail-open ist bewusst: ein Ausfall des Fremddienstes blockiert keine Registrierung.
+
 ## 2026-12-02 — docs(agents): Lizenzregel für fremde Quellen
 **Was:** neue `AGENTS.md` (gab es noch nicht): fremder Code, Abhängigkeiten und Texte nur aus Apache-2.0, MIT, BSD, ISC; Copyleft (GPL, AGPL, LGPL, MPL, CC BY-SA) nur nach Rückfrage. Grund: Kunden besitzen am Ende alles, Copyleft kann das verhindern. Freigegeben: `@axe-core/playwright` (MPL-2.0, nur Test) und OWASP Cheat Sheets (CC BY-SA 4.0, nur lesen/verlinken).
 **Nicht gebaut:** keine automatische Lizenzprüfung der Abhängigkeiten.
