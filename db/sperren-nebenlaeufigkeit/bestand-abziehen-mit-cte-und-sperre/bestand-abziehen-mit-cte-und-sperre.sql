@@ -9,11 +9,14 @@
 --               UPDATE  = stock = GREATEST(stock - qty, 0),
 --               RETURNING = Fehlmenge pro Artikel.
 --            3. Fehlmenge > 0 (jemand war zwischen 1 und 2 schneller) wird protokolliert, nicht geworfen.
--- Herkunft:  shop00: backend/src/modules/core/shop/shop-fulfillment.service.ts (checkAvailability, takeStock)
+--            Besser (siehe .ts): Schritt 1 in DIESELBE Transaktion wie Capture und Abzug legen und vorher
+--            sortiert sperren (lock_rows unten). Dann kommt der Engpass gar nicht erst zustande.
+-- Herkunft:  shop00: backend/src/modules/core/shop/shop-fulfillment.service.ts (checkAvailability, takeStock);
+--            myWebLib: skeletons/s3-shop/backend/src/modules/core/shop/shop-fulfillment.service.ts (Sperre vor der Prüfung)
 -- Braucht:   PostgreSQL (geprüft mit 16), sonst nichts.
 -- Starten:   createdb ref_demo && psql -v ON_ERROR_STOP=1 -d ref_demo -f bestand-abziehen-mit-cte-und-sperre.sql
 -- Geprüft:   ja, am 2026-11-15 mit psql -v ON_ERROR_STOP=1 -f (PostgreSQL 16, eigene Datenbank; eine Sitzung,
---            zwei gleichzeitige Annahmen zeigt die .ts-Datei)
+--            zwei gleichzeitige Annahmen zeigt die .ts-Datei). lock_rows (2026-12-02) nur gelesen.
 
 CREATE TABLE products (
     id    int PRIMARY KEY,
@@ -32,8 +35,14 @@ CREATE TABLE order_events (
 
 -- ── Schritt 1: Vorab-Prüfung ────────────────────────────────────────────────────────────────────
 -- Liefert die Artikel, bei denen mehr bestellt als vorhanden ist. Kommt etwas zurück, lehnt die
--- Anwendung ab, bevor die Zahlung abgebucht wird. Keine Sperre: das ist nur der freundliche Normalfall,
+-- Anwendung ab, bevor die Zahlung abgebucht wird. Ohne Sperre ist das nur der freundliche Normalfall,
 -- die Garantie ("nie unter 0") liefert Schritt 2.
+-- Mit lock_rows direkt davor (in derselben Transaktion wie Capture und Abzug) wird es eine echte
+-- Garantie: die zweite Annahme wartet an der Sperre und wird danach abgelehnt, bevor sie bezahlt.
+PREPARE lock_rows(int) AS
+    SELECT 1 FROM products
+     WHERE id IN (SELECT product_id FROM order_items WHERE order_id = $1)
+     ORDER BY id FOR UPDATE;                                -- sortiert: keine Deadlocks über Kreuz
 PREPARE check_availability(int) AS
     SELECT p.title, p.stock, sum(i.quantity)::int AS wanted
       FROM order_items i JOIN products p ON p.id = i.product_id
