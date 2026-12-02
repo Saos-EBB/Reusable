@@ -537,6 +537,7 @@
 ### geometrie-3d
 
 - [DICOM-CT-Serie per Schwellwert in eine STL-Oberfläche wandeln (nur Standardbibliothek)](algorithmen/geometrie-3d/ct-serie-zu-oberflaeche/) `cpp cs java py ts` – CT-Serie lesen, per Hounsfield-Schwelle ein Volumen bilden, größte Struktur behalten, mit Marching Tetrahedra eine STL-Oberfläche erzeugen.
+- [Aus einer 2D-Maske eine aufgeblasene Folie: Distanzfeld, Poisson-Höhe, Nähte per Jump Flooding](algorithmen/geometrie-3d/folie-aus-maske-distanzfeld-poisson-jfa/) `cpp cs java py ts` – Exaktes Distanzfeld (Felzenszwalb) verbreitert die Maske zur Naht, SOR löst Δh = -1 für die Wölbung, Jump Flooding findet je Pixel den nächsten Randpunkt; Rauschen dort gelesen ergibt Falten quer zur Naht.
 - [Gitterkarte: Wände als Kanten-Set, Koordinaten als Template-Literal-Typen](algorithmen/geometrie-3d/gitter-mit-kanten-als-waenden/) `cpp cs java py ts` – Wände gehören zur Kante zwischen zwei Feldern (sortierter Schlüssel in einem Set), move liefert ein Ergebnis als Union statt Exception.
 - [Mesh verkleinern durch Vertex-Clustering auf einem Gitter](algorithmen/geometrie-3d/mesh-dezimierung-per-vertex-clustering/) `cpp cs java js py ts` – STL-Netz verkleinern: Gitter aus der eigenen Ausdehnung, Ecken je Zelle zu ihrem Mittel zusammenfassen, zusammengefallene Dreiecke entfernen.
 
