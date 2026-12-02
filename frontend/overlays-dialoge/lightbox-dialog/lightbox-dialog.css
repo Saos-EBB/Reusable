@@ -1,0 +1,54 @@
+/*
+ * Bildbetrachter (Lightbox) mit <dialog>: Styles
+ *
+ * Wozu:      Der Dialog füllt den ganzen Bildschirm, damit "Klick daneben" (target === dialog) überall
+ *            neben dem Bild greift. Das Bild passt sich ein, die Knöpfe liegen am Rand.
+ * Ablauf:    1. <dialog>-Vorgaben (max-width/-height, Rahmen, Padding) ausdrücklich überschreiben.
+ *            2. Grid zentriert die figure, das Bild ist durch max-width/-height begrenzt.
+ *            3. ::backdrop ist hier unsichtbar, die Abdunklung macht der Dialog selbst.
+ * Herkunft:  myWebLib: webLab/web-kit/src/lightbox.ts (dort ohne eigenes CSS, hier ergänzt)
+ * Braucht:   nichts. Gehört zu lightbox-dialog.ts.
+ * Starten:   siehe lightbox-dialog.ts.
+ * Geprüft:   ja, am 2026-12-02 mit Playwright, siehe lightbox-dialog.ts.
+ */
+
+.lightbox[open] {
+  display: grid;
+  place-items: center;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgb(0 0 0 / 0.88);
+  color: #fff;
+}
+.lightbox::backdrop { background: transparent; }
+
+.lightbox figure { margin: 0; text-align: center; }
+.lightbox img {
+  display: block;
+  max-width: 92vw;
+  max-height: 82dvh;
+  object-fit: contain;
+}
+.lightbox figcaption { margin-top: 0.6rem; font-size: 0.95rem; opacity: 0.85; }
+
+.lightbox button {
+  position: fixed;
+  width: 3rem;
+  height: 3rem;
+  border: 0;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.12);
+  color: inherit;
+  font-size: 1.8rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.lightbox button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.lightbox .lb-prev { left: 1rem; top: 50%; translate: 0 -50%; }
+.lightbox .lb-next { right: 1rem; top: 50%; translate: 0 -50%; }
+.lightbox .lb-close { right: 1rem; top: 1rem; }

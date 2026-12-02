@@ -1,0 +1,54 @@
+<!--
+  Bildbetrachter (Lightbox) mit <dialog>: Demo-Seite
+
+  Wozu:      Drei Vorschaubilder als Knöpfe; ein Klick öffnet den Betrachter beim passenden Bild.
+  Ablauf:    1. Bilder als data:-SVG, damit die Demo ohne Dateien läuft.
+             2. Jeder Vorschau-Knopf ruft lb.open(items, i).
+  Herkunft:  myWebLib: webLab/web-kit/src/lightbox.ts
+  Braucht:   lightbox-dialog.js (aus lightbox-dialog.ts übersetzt) und lightbox-dialog.css daneben.
+  Starten:   python3 -m http.server, dann http://localhost:8000/lightbox-dialog.html
+  Geprüft:   ja, am 2026-12-02 mit Playwright, siehe lightbox-dialog.ts.
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lightbox</title>
+  <link rel="stylesheet" href="lightbox-dialog.css">
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; padding: 1rem; }
+    .thumbs { display: flex; gap: 0.5rem; }
+    .thumbs button { padding: 0; border: 0; cursor: zoom-in; }
+    .thumbs img { width: 120px; height: 80px; display: block; }
+  </style>
+</head>
+<body>
+  <div class="thumbs"></div>
+  <script type="module">
+    import { createLightbox } from "./lightbox-dialog.js";
+
+    const svg = (color, text) =>
+      "data:image/svg+xml," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800"><rect width="100%" height="100%" fill="${color}"/>` +
+        `<text x="50%" y="50%" font-size="120" text-anchor="middle" fill="#fff">${text}</text></svg>`);
+
+    const items = [
+      { src: svg("#3a6ea5", "1"), alt: "Blaues Beispielbild", caption: "Bild 1 von 3" },
+      { src: svg("#a53a6e", "2"), alt: "Rotes Beispielbild", caption: "Bild 2 von 3" },
+      { src: svg("#6ea53a", "3"), alt: "Grünes Beispielbild" },
+    ];
+
+    const lb = createLightbox();
+    const thumbs = document.querySelector(".thumbs");
+    items.forEach((it, i) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("aria-label", `${it.alt} groß zeigen`);
+      b.innerHTML = `<img src="${it.src}" alt="">`;
+      b.addEventListener("click", () => lb.open(items, i));
+      thumbs.append(b);
+    });
+  </script>
+</body>
+</html>
