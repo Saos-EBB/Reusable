@@ -273,7 +273,7 @@
 - [Server Component lädt vor, Client-Ansicht übernimmt und lädt nach](frontend/build-auslieferung/server-prefetch-client-refetch/) `ts tsx` – Server holt öffentliche Daten kurz gecacht und gibt sie als initial weiter; der Client überspringt den ersten identischen Abruf und lädt danach selbst; 404 wird von Backend-Ausfall getrennt.
 - [Vercel-Redirects, Rewrites und API-Routen im Vite-Dev-Server nachbauen](frontend/build-auslieferung/vite-dev-middleware-wie-vercel/) `ts` – Zwei Vite-Plugins hängen Middleware in Dev- und Preview-Server: Redirects/Rewrites wie in vercel.json und eine lokale API-Route mit demselben Kern wie die Vercel-Funktion.
 - [Ganzes Spiel als eine einzige HTML-Datei bauen, zweiter Build über --mode](frontend/build-auslieferung/vite-eine-html-datei-und-modes/) `ts` – vite-plugin-singlefile inlined JS und CSS in eine HTML-Datei; --mode wählt einen zweiten Einstieg mit eigenem Ausgabeordner.
-- [Vite mit mehreren HTML-Einstiegen (Multi-Page ohne Router)](frontend/build-auslieferung/vite-mehrere-html-einstiege/) `ts` – Weitere HTML-Seiten unter build.rollupOptions.input eintragen; preserveEntrySignatures strict hält geteilten Code aus fremden Einstiegs-Chunks heraus.
+- [Vite mit mehreren HTML-Einstiegen (Multi-Page ohne Router)](frontend/build-auslieferung/vite-mehrere-html-einstiege/) `ts` – Eine Tabelle URL-Name → Ordner liefert die Einstiege; ein Plugin legt jede Seite nach dem Build als dist/<name>.html ab (saubere URLs), eine Middleware bildet dieselben URLs in Dev und Preview nach; preserveEntrySignatures strict hält geteilten Code aus fremden Einstiegs-Chunks heraus.
 
 ### canvas-3d-physik
 
