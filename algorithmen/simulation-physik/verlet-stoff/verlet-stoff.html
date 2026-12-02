@@ -8,11 +8,14 @@
   Ablauf:    1. Das Canvas füllt eine Karte fester Höhe; darüber liegt ganz normaler Seiteninhalt.
              2. Das Canvas trägt pointer-events: none, die Zeiger-Ereignisse fängt das Skript am window ab.
              3. Die Linienfarbe kommt aus der CSS-Variable --grid-color; der Knopf wechselt das Theme.
+             4. Die Überschrift mit data-cloth-text ist im DOM durchsichtig; das Skript malt sie als
+                Textur auf den Stoff, sie verformt sich beim Ziehen mit.
   Herkunft:  kev.dev: src/hero/cloth.ts (dazu Regeln für #cloth-canvas in style.css)
   Braucht:   verlet-stoff.js im selben Ordner (aus verlet-stoff.ts erzeugt), sonst nichts
   Starten:   tsc --target es2022 --module es2022 --skipLibCheck verlet-stoff.ts
              dann diese Datei im Browser öffnen (geht direkt von der Platte, kein Server nötig)
-  Geprüft:   ja, am 2026-11-15 mit Playwright/Chromium: Seite geladen, Knoten gezogen, keine Konsolenfehler
+  Geprüft:   ja, am 2026-11-15 mit Playwright/Chromium: Seite geladen, Knoten gezogen, keine Konsolenfehler;
+             am 2026-12-02 mit Text-Textur: Überschrift verformt sich mit dem Stoff, keine Konsolenfehler
 -->
 <html lang="de">
   <head>
@@ -55,6 +58,14 @@
         position: relative;
         padding: 16px;
       }
+      /* Diese Überschrift malt das Skript auf den Stoff. Im DOM bleibt sie lesbar für Screenreader
+         und Suche, ist aber durchsichtig; die Farbe für die Textur steht in --cloth-text-color. */
+      [data-cloth-text] {
+        color: transparent;
+        --cloth-text-color: var(--text);
+        font-size: clamp(40px, 9vw, 96px);
+        margin: 8vh 0 0;
+      }
       main {
         padding: 16px;
         max-width: 60ch;
@@ -65,8 +76,8 @@
     <section class="hero">
       <canvas id="cloth"></canvas>
       <div class="hero-content">
-        <h1>Stoffgitter</h1>
         <button id="theme" type="button">Theme wechseln</button>
+        <h1 data-cloth-text>Stoffgitter</h1>
       </div>
     </section>
     <main>

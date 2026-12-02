@@ -545,7 +545,7 @@
 ### simulation-physik
 
 - [Kollision mit Raster-Beschleunigung: Kreise, gedrehte Boxen, begehbare Oberkanten mit Stufenhöhe](algorithmen/simulation-physik/kollision-raster-kreise-boxen/) `cpp cs java py ts` – Hindernisse liegen in einem Raster, sodass nur nahe geprüft werden; niedrige Oberkanten sind begehbar, höhere schieben die Figur heraus.
-- [Interaktives Stoffgitter mit Verlet-Integration und Distanz-Constraints](algorithmen/simulation-physik/verlet-stoff/) `cpp cs html java py ts` – Knoten merken sich ihre vorige Position statt einer Geschwindigkeit; Abstands-Constraints lassen die Nachbarn eines gezogenen Knotens folgen.
+- [Interaktives Stoffgitter mit Verlet-Integration und Distanz-Constraints](algorithmen/simulation-physik/verlet-stoff/) `cpp cs html java py ts` – Knoten merken sich ihre vorige Position statt einer Geschwindigkeit; Abstands-Constraints lassen die Nachbarn eines gezogenen Knotens folgen. In der TS-Fassung liegt eine Überschrift als Textur auf dem Stoff (affine Dreiecke, je 4 % größer gegen Nahtlinien).
 
 ### sortieren
 
