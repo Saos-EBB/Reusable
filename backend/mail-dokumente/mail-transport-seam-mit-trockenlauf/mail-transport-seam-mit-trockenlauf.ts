@@ -8,14 +8,18 @@
  * Ablauf:    1. `ComposedEmail`: die fertige Nachricht mit allem, was zum Zustellen nötig ist
  *               (Empfänger, Betreff, Text, CC, Anhänge). Der Transport schlägt nichts mehr nach.
  *            2. `MailTransport`: `draft(email)` und `send(email)`.
- *            3. Adapter: der echte (hier nur angedeutet) und `dryRunTransport`, der nur loggt.
+ *            3. Adapter: der echte (hier nur angedeutet) und `dryRunTransport`, der nur loggt. Lokal mit
+ *               Empfänger und erstem Link (zum Anklicken), online nur "nicht gesendet": ein Reset-Link im Log
+ *               wäre für jeden mit Log-Zugriff nutzbar.
  *            4. `defaultTransport(config)`: die EINE Stelle, die zwischen den Adaptern wählt.
  *            5. `dispatch()`: feste Folge Nachricht bauen -> zustellen -> Status weiterdrehen -> loggen.
  * Herkunft:  instantJobbot: mail/transport.ts, lib/versand.ts, mail/gmail.ts (gmailTransport),
- *            test/transport.test.ts, test/versand.test.ts
+ *            test/transport.test.ts, test/versand.test.ts; myWebLib: skeletons/s4-community/backend/src/common/
+ *            mail/mail.service.ts (logMailer: online weder Adresse noch Link)
  * Braucht:   nichts. Geprüft mit Node 22.
  * Starten:   node mail-transport-seam-mit-trockenlauf.ts
- * Geprüft:   ja, am 2026-11-15 mit `node mail-transport-seam-mit-trockenlauf.ts` und `tsc --noEmit --strict`
+ * Geprüft:   ja, am 2026-11-15 mit `node mail-transport-seam-mit-trockenlauf.ts` und `tsc --noEmit --strict`;
+ *            mit lokal/online-Unterscheidung erneut am 2026-12-02 (Node 22.23)
  *
  * Der echte Gmail-Adapter steht im Eintrag gmail-senden-und-entwurf, die Sperre gegen Doppelversand
  * im Eintrag doppelversand-sperre.
@@ -48,12 +52,25 @@ function line(kind: 'draft' | 'send', email: ComposedEmail): string {
     return `[MAIL_DRY_RUN] ${kind} -> ${email.to} | ${email.subject}${files}${cc}`;
 }
 
-/** Stellt nichts zu. Zeigt aber alles, was zugestellt würde, damit man den Lauf im Terminal prüfen kann. */
-export function createDryRunTransport(log: (line: string) => void = console.log): MailTransport {
+/** Für die Konsole lokal: der erste Link der Mail (Bestätigen, Passwort zurücksetzen), damit man ihn anklicken kann. */
+const firstLink = (email: ComposedEmail) => email.text.match(/https?:\/\/\S+/)?.[0] ?? null;
+
+/**
+ * Stellt nichts zu. Lokal zeigt er alles, was zugestellt würde (plus den ersten Link), damit man den Lauf im
+ * Terminal prüfen kann. Online (reveal: false) steht nur DASS nichts gesendet wurde im Log: weder Adresse noch
+ * Link. Ein Reset- oder Bestätigungs-Link im Log wäre für jeden mit Log-Zugriff ein Generalschlüssel.
+ */
+export function createDryRunTransport(log: (line: string) => void = console.log, opts: { reveal?: boolean } = {}): MailTransport {
+    const reveal = opts.reveal ?? true;
+    const out = (kind: 'draft' | 'send', email: ComposedEmail) => {
+        if (!reveal) return log(`[MAIL_DRY_RUN] ${kind}: Mail nicht gesendet (kein Mail-Zugang konfiguriert)`);
+        const link = firstLink(email);
+        log(line(kind, email) + (link ? ` | ${link}` : ''));
+    };
     return {
         name: 'dry-run',
-        async draft(email) { log(line('draft', email)); },
-        async send(email) { log(line('send', email)); },
+        async draft(email) { out('draft', email); },
+        async send(email) { out('send', email); },
     };
 }
 
@@ -66,8 +83,10 @@ export const smtpTransport: MailTransport = {
 };
 
 // ---- Die eine Stelle, die auswählt -----------------------------------------------------------------
-export function defaultTransport(config: { mailDryRun: boolean }): MailTransport {
-    return config.mailDryRun ? createDryRunTransport() : smtpTransport;
+// online: true, sobald die App nicht lokal läuft (z. B. PUBLIC_URL nicht localhost). Dann loggt der Trockenlauf
+// (etwa weil der API-Key fehlt) nur noch "nicht gesendet", ohne Empfänger und Link.
+export function defaultTransport(config: { mailDryRun: boolean; online?: boolean }): MailTransport {
+    return config.mailDryRun ? createDryRunTransport(console.log, { reveal: !config.online }) : smtpTransport;
 }
 
 // ---- Die feste Folge -------------------------------------------------------------------------------
@@ -173,7 +192,15 @@ async function demo() {
     assert.equal(job().status, 'sent');
     assert.equal(job().sentAt, fixed.toISOString());
     assert.notEqual(job().updatedAt, job().sentAt);
-    console.log('ok: Auswahl an einer Stelle, Trockenlauf loggt, Fehler lässt den Status stehen');
+
+    // Lokal: erster Link mit im Log. Online: weder Adresse noch Link.
+    const reset: ComposedEmail = { to: 'person@example.org', subject: 'Passwort zurücksetzen', text: 'Klick: https://app.example/reset?token=abc123 (1 h gültig)' };
+    const local: string[] = [], online: string[] = [];
+    await createDryRunTransport((l) => local.push(l)).send(reset);
+    await createDryRunTransport((l) => online.push(l), { reveal: false }).send(reset);
+    assert.match(local[0]!, /person@example\.org .*\| https:\/\/app\.example\/reset\?token=abc123$/);
+    assert.doesNotMatch(online[0]!, /person|token|https/);
+    console.log('ok: Auswahl an einer Stelle, Trockenlauf loggt, Fehler lässt den Status stehen, online ohne Adresse/Link');
 }
 
 demo().catch((err) => { console.error(err); process.exit(1); });
