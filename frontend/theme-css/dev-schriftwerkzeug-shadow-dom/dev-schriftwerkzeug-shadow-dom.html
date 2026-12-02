@@ -1,0 +1,35 @@
+<!--
+  Dev-Schriftwerkzeug im Shadow DOM: Demo-Seite
+
+  Wozu:      Eine Seite mit zwei Schrift-Rollen und einem absichtlich groben Seiten-CSS (* { color }),
+             das das Panel NICHT erreichen soll. Unten links öffnet "Aa" das Werkzeug.
+  Ablauf:    1. Die Seite nutzt --font-display und --font-body.
+             2. mountFontTool() hängt Knopf, Panel und das <style> für die Änderungen an.
+  Herkunft:  kev-less: src/dev/font-tool.ts
+  Braucht:   dev-schriftwerkzeug-shadow-dom.js (aus der .ts übersetzt) daneben.
+  Starten:   python3 -m http.server, dann die Seite öffnen.
+  Geprüft:   ja, am 2026-12-02, siehe .ts.
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Schriftwerkzeug</title>
+  <style>
+    :root { --font-display: Impact, sans-serif; --font-body: system-ui, sans-serif; }
+    * { color: red; }
+    body { font-family: var(--font-body); margin: 2rem; }
+    h1 { font-family: var(--font-display); }
+  </style>
+</head>
+<body>
+  <h1>Überschrift</h1>
+  <p class="lead"><a href="#link-getroffen">Einleitung mit Link</a> und etwas Text.</p>
+  <p>Ein normaler Absatz.</p>
+  <script type="module">
+    import { mountFontTool } from "./dev-schriftwerkzeug-shadow-dom.js";
+    mountFontTool();
+  </script>
+</body>
+</html>
