@@ -1,0 +1,50 @@
+<!--
+  Mehrsprachige statische Rechtsseiten: Seite (im Projekt z. B. pages/legal/datenschutz/index.html)
+
+  Wozu:      Trägt data-doc und den Platzhalter; der Build setzt dort alle Sprachen ein.
+  Ablauf:    1. body[data-doc] nennt das Dokument.
+             2. Der Platzhalter-Kommentar "legal-content" in main wird ersetzt (er darf nicht in diesem
+                Kopf stehen: HTML-Kommentare lassen sich nicht schachteln).
+             3. Das Skript liest die Sprache aus ?lang= oder localStorage und schaltet um.
+  Herkunft:  myWebLib: webLab/legal/ und webLab/vite-plugins/legal-markup.ts
+  Braucht:   mehrsprachige-rechtsseiten.vite.ts als vite.config.ts, mehrsprachige-rechtsseiten.ts daneben.
+  Starten:   npx vite build && npx vite preview
+  Geprüft:   ja, am 2026-12-02, siehe mehrsprachige-rechtsseiten.ts.
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Datenschutz</title>
+</head>
+<body data-doc="DATENSCHUTZ">
+  <nav><button type="button" data-set-lang="de">Deutsch</button> <button type="button" data-set-lang="en">English</button></nav>
+  <main>
+    <!-- legal-content -->
+  </main>
+  <script type="module">
+    import { initLegalPage } from "./mehrsprachige-rechtsseiten.ts";
+
+    const KEY = "lang";
+    const EVENT = "langchange";
+    const read = () => {
+      const fromUrl = new URLSearchParams(location.search).get("lang");
+      if (fromUrl) return fromUrl;
+      try { return localStorage.getItem(KEY) ?? "de"; } catch { return "de"; }
+    };
+    let lang = read();
+    document.querySelectorAll("[data-set-lang]").forEach((b) => b.addEventListener("click", () => {
+      lang = b.dataset.setLang;
+      try { localStorage.setItem(KEY, lang); } catch { /* gesperrt: nur für diese Seite */ }
+      document.documentElement.lang = lang;
+      document.dispatchEvent(new Event(EVENT));
+    }));
+    initLegalPage({
+      currentLang: () => lang,
+      langEvent: EVENT,
+      titles: { DATENSCHUTZ: { de: "Datenschutz", en: "Privacy" } },
+    });
+  </script>
+</body>
+</html>

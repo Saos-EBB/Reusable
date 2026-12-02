@@ -309,6 +309,7 @@
 - [Schriftgröße, hoher Kontrast und Leichte Sprache als Nutzereinstellung](frontend/i18n-barrierefreiheit/barrierefreiheit-schrift-kontrast/) `css html ts tsx` – Attribute am <html>-Element schalten Schriftgröße (Prozent + rem) und Kontrast-Tokens um; Leichte Sprache ist eine eigene UI-Sprache, die vorherige wird gemerkt.
 - [t(nav.feed) mit JSON-Wörterbuch, und ein Test, der Fehlercodes aus der Doku gegen die Texte prüft](frontend/i18n-barrierefreiheit/i18n-punkt-schluessel-und-doku-test/) `ts` – t(key, params) läuft den Punkt-Pfad durch ein JSON-Objekt und füllt {platzhalter}; ein Test zieht die Fehlercodes aus der erzeugten Doku und verlangt für jeden einen Text.
 - [i18n ohne Bibliothek: typisierte Wörterbücher je Sprache](frontend/i18n-barrierefreiheit/i18n-typisierte-woerterbuecher/) `ts` – Jede Sprache ist ein TS-Objekt; ein gemeinsamer Typ erzwingt alle Schlüssel. Zwei Varianten: Sprache im persistierten Store (React) und Sprache einmal beim Laden (Vanilla).
+- [Mehrsprachige statische Rechtsseiten: alle Sprachen im HTML, ohne JS bleibt die erste lesbar](frontend/i18n-barrierefreiheit/mehrsprachige-rechtsseiten/) `html ts` – Ein Vite-Plugin schreibt Impressum oder Datenschutz in jeder Sprache als eigenen `[data-legal]`-Block ins HTML (nur der erste sichtbar) und lässt Abschnitte pro Seite weg; ein kleines Skript zeigt danach die gewählte Sprache.
 
 ### navigation-scroll
 
