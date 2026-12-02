@@ -1,0 +1,37 @@
+<!--
+  Detailpanel unter der aktuellen Grid-Zeile: Demo-Seite
+
+  Wozu:      Zehn Karten im Raster (1/2/4 Spalten); Klick öffnet die Details unter der Zeile.
+  Ablauf:    1. Karten sind <button data-card>, das Raster ein CSS-Grid mit Breakpoints.
+             2. .grid-panel { grid-column: 1 / -1 } nimmt die ganze Zeile.
+  Herkunft:  YourBrand concept-page: src/app/whitelabel/page.tsx
+  Braucht:   detailpanel-unter-grid-zeile.js (aus der .ts übersetzt) daneben.
+  Starten:   python3 -m http.server, dann die Seite öffnen und die Fensterbreite ändern.
+  Geprüft:   ja, am 2026-12-02, siehe .ts.
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Detailpanel</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; margin: 1rem auto; max-width: 1100px; padding: 0 1rem; }
+    .grid { display: grid; gap: 12px; grid-template-columns: 1fr; }
+    @media (min-width: 600px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1000px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+    .grid [data-card] { min-height: 90px; border: 2px solid #222; background: #fafafa; font: inherit; cursor: pointer; }
+    .grid [data-card][aria-expanded="true"] { background: #222; color: #fff; }
+    .grid-panel { grid-column: 1 / -1; padding: 1rem; border: 2px solid #222; border-left-width: 8px; }
+  </style>
+</head>
+<body>
+  <div class="grid" id="features"></div>
+  <script type="module">
+    import { initGridDetails } from "./detailpanel-unter-grid-zeile.js";
+    const grid = document.getElementById("features");
+    for (let i = 1; i <= 10; i++) grid.insertAdjacentHTML("beforeend", `<button type="button" data-card="${i}" aria-expanded="false">Funktion ${i}</button>`);
+    initGridDetails(grid, (card) => `<h3>Funktion ${card.dataset.card}</h3><p>Details zur Funktion ${card.dataset.card}.</p>`);
+  </script>
+</body>
+</html>
