@@ -80,6 +80,7 @@
 
 ### auth
 
+- [Admin-Eingriffe: Audit-Zeile mit Ergebnis, Übernahme-Regel am Zielkonto](backend/auth/admin-eingriffe-audit-und-uebernahmeschutz/) `sql ts` – Owner-Konten nie, Admin-Konten nur durch den Owner ändern (Mail, Passwort-Reset, Sperre). Jede Aktion schreibt best-effort eine Audit-Zeile mit dem Ergebnis im Namen (`…_sent`/`…_failed`); fehlt die Tabelle, bleibt die Aktion gültig und der Fehler steht im Log.
 - [API-Auth als Standard "eingeloggt", offene Routen ausdrücklich, Rollen mit Rangfolge](backend/auth/auth-default-login-und-csrf/) `py` – Die API verlangt für jede Operation eine Session; offene Routen wählen ausdrücklich `auth=None` oder `auth=require_csrf`.
 - [bcrypt in eigenem Worker-Thread-Pool (piscina) mit Rehash beim Login](backend/auth/bcrypt-worker-thread-pool/) `ts` – Passwort-Hashing läuft in einem eigenen Thread-Pool, damit es weder den Event-Loop noch den libuv-Pool (DNS, fs, zlib) belegt; Passwörter über 72 Byte werden abgelehnt statt abgeschnitten.
 - [Verschlüsselte E-Mail-Spalte mit Hash für die Suche](backend/auth/feldverschluesselung-mit-such-hash/) `py ts` – Die E-Mail steht nie im Klartext in der DB (AES-256-GCM, Manipulation wirft); gesucht wird über eine zweite Spalte mit HMAC-SHA256 und eigenem Schlüssel.
