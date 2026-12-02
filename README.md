@@ -584,6 +584,7 @@
 ### admin-werkzeuge
 
 - [Admin-Konto per CLI anlegen, Passwort nie als Argument](tools/admin-werkzeuge/admin-cli-passwort-aus-umgebung/) `sh ts` – CLI legt das Admin-Konto an oder setzt das Passwort neu; das Passwort kommt verdeckt abgefragt über eine Umgebungsvariable, die Mail wird verschlüsselt gespeichert und per HMAC-Lookup-Hash gefunden.
+- [.env-Datei sicher anlegen und einzelne Werte patchen](tools/admin-werkzeuge/env-datei-sicher-anlegen-und-patchen/) `mjs` – Anlegen mit Modus 0600 und frischen Secrets, nie über eine bestehende Datei. Werte mit Zeilenumbruch werden abgelehnt, beim Patchen bleiben die Rechte erhalten. Slug und Port prüft eine Allowlist, dazu ein Check, ob ein neuer Workspace im Lockfile steht.
 - [Lokale Console über alle Mandanten als einzelnes Node-Skript](tools/admin-werkzeuge/mandanten-console-lokal/) `html ts` – HTTP-Server ohne Framework auf 127.0.0.1 zeigt alle Mandanten, liest ihre Datenbanken über einen rows-Callback, validiert und schreibt tenant.json atomar und startet Container neu.
 
 ### audio
