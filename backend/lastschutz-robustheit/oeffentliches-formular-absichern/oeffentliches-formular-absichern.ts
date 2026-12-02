@@ -13,6 +13,8 @@
  *            5. Nebenwirkungen (Bestätigungsmail, Alarm) dürfen die Anfrage nicht scheitern lassen.
  *            6. Bestätigungsmails pro EMPFÄNGER begrenzen (3 pro 24 h): das IP-Limit hilft nicht, wenn jemand
  *               von vielen IPs fremde Adressen einträgt und unseren Server als Mailbombe benutzt.
+ *               Hier im Speicher (eine Instanz). Mehrere Instanzen: dieselben Grenzen atomar in SQL, dazu
+ *               Gesamtlimit, Tageslimit und "kein Freitext in der Bestätigung" in *.mail-limits.sql.
  * Herkunft:  shop00: backend/src/modules/core/shop/shop-requests.service.ts, dto/request.dto.ts,
  *            shop.controller.ts, backend/src/modules/auth/auth.controller.ts, backend/src/app.module.ts, backend/src/main.ts
  * Braucht:   @nestjs/common + core + platform-express 12.5, @nestjs/throttler 6.7, class-validator, class-transformer,
