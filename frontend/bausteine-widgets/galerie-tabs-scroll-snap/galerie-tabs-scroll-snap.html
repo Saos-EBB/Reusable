@@ -1,0 +1,55 @@
+<!--
+  Galerie: Tabs plus scroll-snap-Spur: Demo-Seite
+
+  Wozu:      Zwei Ansichten: "Breit" (ein Bild pro Breite, 4 Bilder) und "Schmal" (drei nebeneinander).
+             Die Bilder der zweiten Ansicht tragen data-src und laden erst beim Öffnen.
+  Ablauf:    1. Tabs und Navigation stehen mit hidden im HTML; das Skript zeigt sie.
+             2. Jede Ansicht ist ein role=tabpanel mit einer fokussierbaren Spur (tabindex 0).
+  Herkunft:  kev-me: pages/me/index.html (data-gallery)
+  Braucht:   galerie-tabs-scroll-snap.js (aus der .ts übersetzt) und die .css daneben.
+  Starten:   python3 -m http.server, dann die Seite öffnen.
+  Geprüft:   ja, am 2026-12-02, siehe .ts.
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Galerie</title>
+  <link rel="stylesheet" href="galerie-tabs-scroll-snap.css">
+  <style>body { font: 16px/1.5 system-ui, sans-serif; margin: 1rem auto; max-width: 720px; padding: 0 1rem; }</style>
+</head>
+<body>
+  <div class="gal" data-gallery role="group" aria-label="Screens">
+    <div class="gal-tabs" role="tablist" aria-label="Ansicht" hidden>
+      <button type="button" role="tab" id="tab-wide" aria-controls="view-wide" aria-selected="true" tabindex="0">Breit</button>
+      <button type="button" role="tab" id="tab-narrow" aria-controls="view-narrow" aria-selected="false" tabindex="-1">Schmal</button>
+    </div>
+    <div class="gal-view" id="view-wide" role="tabpanel" aria-labelledby="tab-wide">
+      <ul class="gal-track" tabindex="0">
+        <li class="gal-slide"><figure><img width="800" height="450" alt="Bild 1" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 450'%3E%3Crect width='800' height='450' fill='%233a6ea5'/%3E%3C/svg%3E"><figcaption>Bild 1</figcaption></figure></li>
+        <li class="gal-slide"><figure><img width="800" height="450" alt="Bild 2" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 450'%3E%3Crect width='800' height='450' fill='%23a53a6e'/%3E%3C/svg%3E"><figcaption>Bild 2</figcaption></figure></li>
+        <li class="gal-slide"><figure><img width="800" height="450" alt="Bild 3" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 450'%3E%3Crect width='800' height='450' fill='%236ea53a'/%3E%3C/svg%3E"><figcaption>Bild 3</figcaption></figure></li>
+        <li class="gal-slide"><figure><img width="800" height="450" alt="Bild 4" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 450'%3E%3Crect width='800' height='450' fill='%23a5833a'/%3E%3C/svg%3E"><figcaption>Bild 4</figcaption></figure></li>
+      </ul>
+    </div>
+    <div class="gal-view gal-view--narrow" id="view-narrow" role="tabpanel" aria-labelledby="tab-narrow" hidden>
+      <ul class="gal-track" tabindex="0">
+        <li class="gal-slide"><figure><img width="300" height="600" alt="Hochkant 1" data-src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 600'%3E%3Crect width='300' height='600' fill='%23555'/%3E%3C/svg%3E"></figure></li>
+        <li class="gal-slide"><figure><img width="300" height="600" alt="Hochkant 2" data-src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 600'%3E%3Crect width='300' height='600' fill='%23777'/%3E%3C/svg%3E"></figure></li>
+        <li class="gal-slide"><figure><img width="300" height="600" alt="Hochkant 3" data-src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 600'%3E%3Crect width='300' height='600' fill='%23999'/%3E%3C/svg%3E"></figure></li>
+        <li class="gal-slide"><figure><img width="300" height="600" alt="Hochkant 4" data-src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 600'%3E%3Crect width='300' height='600' fill='%23bbb'/%3E%3C/svg%3E"></figure></li>
+      </ul>
+    </div>
+    <div class="gal-nav" hidden>
+      <button type="button" class="gal-prev" aria-label="Zurück">‹</button>
+      <span class="gal-count" aria-live="polite"></span>
+      <button type="button" class="gal-next" aria-label="Weiter">›</button>
+    </div>
+  </div>
+  <script type="module">
+    import { mountGalleries } from "./galerie-tabs-scroll-snap.js";
+    mountGalleries();
+  </script>
+</body>
+</html>
