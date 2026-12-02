@@ -1,0 +1,36 @@
+<!--
+  Daten zur Build-Zeit doppelt nutzen: Demo-Seite (im Projekt als index.html)
+
+  Wozu:      Zeigt beide Wege: Die Liste steht nach dem Build schon im HTML (Platzhalter unten), das
+             Skript holt dieselben Daten aus virtual:items und das Git-Log aus virtual:git-log.
+  Ablauf:    1. Den Platzhalter-Kommentar "items" im body ersetzt das Plugin durch <ul> und einen JSON-Block
+             (der Platzhalter darf nicht in diesem Kopf stehen: Kommentare lassen sich nicht schachteln).
+             2. Das Modul-Skript ergänzt nur, was ohne JS fehlt (Anzahl, letzte Commits).
+  Herkunft:  siehe build-daten-virtuelles-modul.ts
+  Braucht:   build-daten-virtuelles-modul.ts als vite.config.ts.
+  Starten:   npx vite build, dann npx vite preview.
+  Geprüft:   ja, am 2026-12-02, siehe build-daten-virtuelles-modul.ts.
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Build-Daten</title>
+</head>
+<body>
+  <h1>Einträge</h1>
+  <!-- items -->
+  <p id="count"></p>
+  <h2>Zuletzt geändert</h2>
+  <ol id="log"></ol>
+  <script type="module">
+    import items from "virtual:items";
+    import log from "virtual:git-log";
+
+    document.getElementById("count").textContent = `${items.length} Einträge`;
+    // subject ist im Plugin schon escaped, deshalb hier innerHTML.
+    document.getElementById("log").innerHTML = log.map((c) => `<li><code>${c.hash}</code> ${c.when} ${c.subject}</li>`).join("");
+  </script>
+</body>
+</html>
