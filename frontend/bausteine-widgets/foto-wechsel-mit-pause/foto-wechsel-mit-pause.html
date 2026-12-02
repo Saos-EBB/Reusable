@@ -1,0 +1,50 @@
+<!--
+  Foto-Wechsel im Seitenkopf: Demo-Seite
+
+  Wozu:      Drei Fotos (hier farbige SVG-Flächen) im Rahmen, Punkte darunter. ?every=300 setzt den Takt.
+  Ablauf:    1. Bilder übereinander im selben Grid-Feld, .on ist sichtbar.
+             2. Die Punkte stehen mit hidden im HTML; erst das Skript zeigt sie.
+  Herkunft:  myWebLib: skeletons/s2-product/web/render.ts und src/style.css
+  Braucht:   foto-wechsel-mit-pause.js (aus der .ts übersetzt) daneben.
+  Starten:   python3 -m http.server, dann die Seite öffnen.
+  Geprüft:   ja, am 2026-12-02, siehe .ts.
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Foto-Wechsel</title>
+  <style>
+    body { margin: 2rem auto; max-width: 480px; font: 16px system-ui, sans-serif; }
+    [hidden] { display: none !important; }
+    .photo-frame { position: relative; display: grid; aspect-ratio: 4 / 5; overflow: hidden; border-radius: 16px; background: #eee; }
+    .photo-frame img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: cover; opacity: 0; transform: scale(1.04); transition: opacity 1s, transform 6s linear; }
+    .photo-frame img.on { opacity: 1; transform: none; }
+    .photo-dots { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; gap: 4px; }
+    .photo-dots button { all: unset; cursor: pointer; width: 28px; height: 24px; display: grid; place-items: center; }
+    .photo-dots button::before { content: ""; width: 8px; height: 8px; border-radius: 999px; background: rgb(255 255 255 / 0.55); box-shadow: 0 1px 4px rgb(0 0 0 / 0.35); transition: width 0.3s; }
+    .photo-dots button[aria-pressed="true"]::before { width: 22px; background: #fff; }
+    .photo-dots button:focus-visible::before { outline: 2px solid #fff; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { .photo-frame img { transition: none; } }
+  </style>
+</head>
+<body>
+  <div class="photo-frame" id="frame">
+    <img class="on" alt="Foto 1" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 5'%3E%3Crect width='4' height='5' fill='%233a6ea5'/%3E%3C/svg%3E">
+    <img alt="Foto 2" aria-hidden="true" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 5'%3E%3Crect width='4' height='5' fill='%23a53a6e'/%3E%3C/svg%3E">
+    <img alt="Foto 3" aria-hidden="true" loading="lazy" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 5'%3E%3Crect width='4' height='5' fill='%236ea53a'/%3E%3C/svg%3E">
+    <div class="photo-dots" hidden>
+      <button type="button" data-slide="0" aria-label="Foto 1 von 3" aria-pressed="true"></button>
+      <button type="button" data-slide="1" aria-label="Foto 2 von 3" aria-pressed="false"></button>
+      <button type="button" data-slide="2" aria-label="Foto 3 von 3" aria-pressed="false"></button>
+    </div>
+  </div>
+  <p>Text unter dem Kopf.</p>
+  <script type="module">
+    import { photoRotator } from "./foto-wechsel-mit-pause.js";
+    const every = Number(new URLSearchParams(location.search).get("every")) || 5000;
+    photoRotator(document.getElementById("frame"), every);
+  </script>
+</body>
+</html>
