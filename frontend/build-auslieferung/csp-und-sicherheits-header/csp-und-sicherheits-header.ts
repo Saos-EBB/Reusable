@@ -15,8 +15,14 @@
  *               script-src 'unsafe-inline', dafür bleibt die Seite vorgerendert.
  *            5. Referrer-Policy, nosniff und Permissions-Policy über headers() an alle Pfade hängen.
  *            6. 'unsafe-eval' nur im Entwicklungsmodus zulassen.
+ *            7. Liegen API oder WebSocket auf einem anderen Origin, kommen die Origins aus der Env
+ *               (https wird zusätzlich wss), statt sie fest einzutragen. Ein Zahlungsanbieter
+ *               (hier Stripe Embedded Checkout) bekommt seine Hosts gezielt in script/connect/frame-src.
+ *            8. poweredByHeader: false, und der Socket-Pfad läuft nicht durch proxy().
  * Herkunft:  monorepo/frontend/b2b-cv: next.config.ts (Variante B); Variante A nach der Next-Doku
- *            „Content Security Policy“ ergänzt
+ *            „Content Security Policy“ ergänzt; Env-Origins, Stripe und Matcher aus
+ *            myWebLib: skeletons/s4-community/frontend/proxy.ts, skeletons/s3-shop/frontend/proxy.ts
+ *            und next.config.ts
  * Braucht:   next 16 (geprüft mit 16.4.6), react 19.
  * Starten:   Im Projekt zwei Dateien: Teil A als `proxy.ts` (vor Next 16: `middleware.ts`, Funktion
  *            `middleware`), der Rest als `next.config.ts`, hier wegen „eine Datei pro Sprache“ zusammen.
@@ -26,7 +32,10 @@
  *            `next start` (Next 16.4.6); mit Playwright 1.63 (headless Chromium): Header auf / und
  *            Unterseite vorhanden, Seite hydriert (Klick-Zähler läuft), Bild von example.com wird
  *            blockiert, fetch nach example.com wird blockiert; mit `next dev` läuft die Seite ebenfalls.
- *            Variante A nein, nur `tsc --noEmit --strict` gegen next 16.2.4.
+ *            Variante A teilweise, am 2026-12-02: tsc --strict gegen next 16.2.4, dazu proxy() mit
+ *            node und einem NextRequest direkt aufgerufen: mit API/WS-URL und Stripe-Key stehen
+ *            https+wss und die Stripe-Hosts in der CSP, mit relativer API-URL nur 'self' und
+ *            frame-src 'none'; poweredByHeader ist false. Nicht im laufenden `next start` geprüft.
  */
 import type { NextConfig } from 'next';
 import { NextResponse, type NextRequest } from 'next/server';
@@ -34,6 +43,34 @@ import { NextResponse, type NextRequest } from 'next/server';
 const isDev = process.env.NODE_ENV === 'development';
 // true = Variante A: Die CSP setzt proxy() pro Anfrage, headers() unten lässt sie weg.
 const USE_NONCE = true;
+
+// ── Fremde Origins, die die eigene App wirklich braucht ─────────────────────────────────────
+// API und WebSocket liegen oft woanders (api.example.com, lokal :3000). Fest eingetragen bricht das
+// beim nächsten Umzug; aus der Env gelesen stimmt die CSP immer mit der Konfiguration überein.
+// Die NEXT_PUBLIC_*-Werte stehen zur Bauzeit fest, proxy() und next.config sehen dieselben.
+function origins(...urls: string[]): string[] {
+  return urls.flatMap((url) => {
+    try {
+      const { origin } = new URL(url);
+      // connect-src unterscheidet Schemata: https://api… erlaubt KEIN wss://api…
+      return [origin, origin.replace(/^http/, 'ws')];
+    } catch {
+      return []; // leer oder relativ ("/api/v1") = eigener Origin, steckt schon in 'self'
+    }
+  });
+}
+
+const apiOrigins = origins(process.env.NEXT_PUBLIC_API_URL ?? '', process.env.NEXT_PUBLIC_WS_URL ?? '');
+
+// Zahlungsanbieter nur, wenn er eingeschaltet ist. Jede Zeile hier gehört auch in die Datenschutzerklärung.
+const USE_STRIPE = Boolean(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY);
+const stripe = USE_STRIPE
+  ? {
+      script: ' https://js.stripe.com',
+      connect: ['https://api.stripe.com', 'https://checkout.stripe.com'],
+      frame: 'https://js.stripe.com https://*.js.stripe.com https://checkout.stripe.com https://hooks.stripe.com',
+    }
+  : { script: '', connect: [] as string[], frame: '' };
 
 function buildCsp(scriptSrc: string): string {
   return [
@@ -55,9 +92,10 @@ function buildCsp(scriptSrc: string): string {
     // Falls die Seite WebAssembly ausführt (im Original ein Emulator): zusätzlich 'wasm-unsafe-eval'.
     // Das erlaubt nur das Übersetzen von WebAssembly, nicht eval().
 
-    // fetch/XHR/WebSocket nur zur eigenen Herkunft. Hier fallen eingeschleuste Analyse-Skripte auf.
-    // Im Entwicklungsmodus braucht Next eine WebSocket-Verbindung für Fast Refresh.
-    `connect-src 'self'${isDev ? ' ws:' : ''}`,
+    // fetch/XHR/WebSocket nur zur eigenen Herkunft plus die Origins aus der Env. Hier fallen
+    // eingeschleuste Analyse-Skripte auf. Im Entwicklungsmodus braucht Next ws: für Fast Refresh.
+    // Set: API und WS auf demselben Host ergäben sonst doppelte Einträge.
+    `connect-src ${[...new Set(["'self'", ...apiOrigins, ...stripe.connect])].join(' ')}${isDev ? ' ws:' : ''}`,
 
     // Web Worker nur aus eigenen Dateien. Startet eine Bibliothek Worker aus Blobs: `worker-src 'self' blob:`.
     "worker-src 'self'",
@@ -67,7 +105,8 @@ function buildCsp(scriptSrc: string): string {
     // Mit dem Snippet frontend/audio-medien/youtube-iframe-api-player: frame-src https://www.youtube-nocookie.com,
     // in Variante B zusätzlich https://www.youtube.com in script-src (die IFrame API); in Variante A lässt
     // 'strict-dynamic' das nachgeladene Skript zu. Dann aber in der Datenschutzerklärung nennen.
-    "frame-src 'none'",
+    // Ein eingeschalteter Zahlungsanbieter rendert seine Kasse in einem iframe.
+    `frame-src ${stripe.frame || "'none'"}`,
     "object-src 'none'",
 
     // Diese Seite darf selbst nirgends eingebettet werden (Schutz vor Clickjacking).
@@ -97,7 +136,8 @@ const devEval = isDev ? " 'unsafe-eval'" : '';
 // <Script>-Tags bekommen ihn per `nonce={(await headers()).get('x-nonce') ?? undefined}`.
 export function proxy(request: NextRequest) {
   const nonce = btoa(crypto.randomUUID()); // pro Anfrage neu, nicht erratbar
-  const csp = buildCsp(`script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${devEval}`);
+  // Bei 'strict-dynamic' ignorieren moderne Browser die Host-Liste; der Stripe-Host bleibt für ältere.
+  const csp = buildCsp(`script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${stripe.script}${devEval}`);
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set('x-nonce', nonce);
   requestHeaders.set('Content-Security-Policy', csp);
@@ -107,9 +147,10 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Statische Dateien und Prefetches brauchen keinen eigenen Nonce.
+  // Statische Dateien und Prefetches brauchen keinen eigenen Nonce. socket.io: Läuft der WebSocket
+  // über denselben Host (Rewrite oder Reverse Proxy), hat der Handshake nichts im proxy() verloren.
   matcher: [{
-    source: '/((?!api|_next/static|_next/image|favicon.ico).*)',
+    source: '/((?!api|socket.io|_next/static|_next/image|favicon.ico).*)',
     missing: [{ type: 'header', key: 'next-router-prefetch' }, { type: 'header', key: 'purpose', value: 'prefetch' }],
   }],
 };
@@ -119,7 +160,7 @@ export const config = {
 // Damit läuft aber auch jedes eingeschleuste Inline-Skript: Die CSP schützt dann nicht mehr vor XSS,
 // nur noch vor fremden Servern. Vertretbar NUR, wenn die Seite keine fremden Inhalte und keine
 // Nutzereingaben ausgibt (Visitenkarte, Lebenslauf).
-const staticCsp = buildCsp(`script-src 'self' 'unsafe-inline'${devEval}`);
+const staticCsp = buildCsp(`script-src 'self' 'unsafe-inline'${stripe.script}${devEval}`);
 
 const securityHeaders = [
   ...(USE_NONCE ? [] : [{ key: 'Content-Security-Policy', value: staticCsp }]),
@@ -133,6 +174,8 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // Kein `X-Powered-By: Next.js`: verrät nur das Framework (und damit passende Lücken).
+  poweredByHeader: false,
   async headers() {
     // '/:path*' trifft auch die Startseite und alle statischen Dateien.
     return [{ source: '/:path*', headers: securityHeaders }];

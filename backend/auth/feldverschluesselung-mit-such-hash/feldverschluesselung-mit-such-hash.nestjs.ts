@@ -6,23 +6,27 @@
  *            Deshalb zwei Spalten: `email` (Blob, zum Entschlüsseln für den Mailversand) und
  *            `email_search_hash` (HMAC der normalisierten Adresse, zum Suchen, UNIQUE).
  * Ablauf:    1. Beim Start beide Schlüssel prüfen (alle Fehler auf einmal melden).
- *            2. Speichern: Blob = 1 Byte Version · 12 Byte zufälliger IV · AES-256-GCM-Ciphertext · 16 Byte Tag;
+ *            2. Speichern: Blob = Präfix "v2:" · 12 Byte zufälliger IV · AES-256-GCM-Ciphertext · 16 Byte Tag;
  *               Hash = HMAC-SHA256(normalisiert) mit eigenem Schlüssel.
  *            3. Login / "gibt es die Adresse schon?": Eingabe hashen, über die Hash-Spalte suchen.
  *            4. Mailversand: Blob entschlüsseln. Falscher Schlüssel oder veränderter Blob → Ausnahme.
+ *            5. Umstellen von Altbestand (AES-CBC ohne Präfix): bleibt lesbar, neue Werte sind immer GCM,
+ *               readAndUpgrade() liefert beim Lesen gleich den neuen Blob zum Zurückschreiben. Ein GCM-Tag-Fehler
+ *               wirft und fällt nie auf den CBC-Zweig zurück.
  * Herkunft:  YourBrand: backend/src/common/crypto/crypto.helper.ts, backend/src/common/tenant/tenant-secrets.ts,
- *            backend/src/modules/core/auth/auth.service.ts
+ *            backend/src/modules/core/auth/auth.service.ts; myWebLib: skeletons/s4-community/backend/src/common/
+ *            crypto/crypto.helper.ts (Präfix v2:, CBC-Altbestand lesbar)
  * Braucht:   nichts (node:crypto, geprüft mit Node 22.23). Die Datei ist frei von NestJS, sie liegt dort nur als Helfer.
  * Starten:   node feldverschluesselung-mit-such-hash.nestjs.ts
  * Geprüft:   ja, am 2026-11-22 mit `node feldverschluesselung-mit-such-hash.nestjs.ts` und
- *            `tsc --noEmit --strict --target es2022 --module nodenext --skipLibCheck --types node` (mit @types/node)
+ *            `tsc --noEmit --strict --target es2022 --module nodenext --skipLibCheck --types node` (mit @types/node);
+ *            mit Präfix und CBC-Altbestand erneut am 2026-12-02 (node, fünf Läufe, und tsc --strict)
  *
  * Grenzen dieser Variante (die Django-Variante daneben löst sie):
- * - Kein Schlüsselwechsel eingebaut: das Versions-Byte macht ihn möglich (neue Version = neuer Schlüssel,
- *   alte Blobs nach und nach umschlüsseln), die Verwaltung mehrerer Schlüssel fehlt hier aber.
+ * - Kein Schlüsselwechsel eingebaut: das Präfix macht ihn möglich (neues Präfix "v3:" = neuer Schlüssel,
+ *   alte Blobs nach und nach umschlüsseln wie bei CBC → v2), die Verwaltung mehrerer Schlüssel fehlt hier aber.
  *   Der HMAC-Schlüssel darf sich nie ändern, sonst findet der Login niemanden mehr.
  * - Kein gebundener Kontext (AAD): ein Blob lässt sich in eine andere Zeile kopieren und entschlüsselt dort.
- * - Altbestand aus der früheren CBC-Variante (ohne Versions-Byte) muss einmal migriert werden.
  */
 import { createCipheriv, createDecipheriv, createHmac, randomBytes } from 'node:crypto';
 import assert from 'node:assert/strict';
@@ -46,7 +50,9 @@ export function loadSecrets(env: Record<string, string | undefined>): Secrets {
     return { key: Buffer.from(env.APP_ENCRYPTION_KEY!, 'hex'), hashKey: Buffer.from(env.EMAIL_HASH_KEY!, 'hex') };
 }
 
-const VERSION = 1, IV_BYTES = 12, TAG_BYTES = 16;
+// Präfix statt eines einzelnen Versions-Bytes: Altbestand (CBC) beginnt mit einem zufälligen IV, und ein
+// einzelnes Byte träfe ihn in 1 von 256 Fällen. 3 Byte ASCII "v2:" treffen ihn in 1 von 16,7 Millionen.
+const PREFIX = Buffer.from('v2:'), IV_BYTES = 12, TAG_BYTES = 16;
 
 export function encryptField(value: string, { key }: Secrets): Buffer {
     // Neuer IV pro Wert: gleiche Adresse ergibt jedes Mal einen anderen Blob. Bei GCM darf sich ein IV mit
@@ -54,19 +60,45 @@ export function encryptField(value: string, { key }: Secrets): Buffer {
     const iv = randomBytes(IV_BYTES);
     const cipher = createCipheriv('aes-256-gcm', key, iv);
     const data = Buffer.concat([cipher.update(value, 'utf8'), cipher.final()]);
-    return Buffer.concat([Buffer.of(VERSION), iv, data, cipher.getAuthTag()]);
+    return Buffer.concat([PREFIX, iv, data, cipher.getAuthTag()]);
 }
+
+export const isCurrent = (blob: Buffer) => blob.subarray(0, PREFIX.length).equals(PREFIX);
 
 /** null nur für "keine Adresse gespeichert". Falscher Schlüssel, veränderter oder abgeschnittener Blob werfen:
  *  das ist ein Betriebsfehler oder Manipulation und darf nicht still als "leer" durchgehen. */
-export function decryptField(blob: Buffer | null, { key }: Secrets): string | null {
+export function decryptField(blob: Buffer | null, secrets: Secrets): string | null {
     if (!blob) return null;
-    if (blob[0] !== VERSION) throw new Error(`Unbekannte Blob-Version ${blob[0]}`);
-    if (blob.length < 1 + IV_BYTES + TAG_BYTES) throw new Error('Blob zu kurz');
-    const decipher = createDecipheriv('aes-256-gcm', key, blob.subarray(1, 1 + IV_BYTES));
+    if (!isCurrent(blob)) return decryptLegacyCbc(blob, secrets);   // Altbestand, siehe unten
+    const p = PREFIX.length;
+    if (blob.length < p + IV_BYTES + TAG_BYTES) throw new Error('Blob zu kurz');
+    const decipher = createDecipheriv('aes-256-gcm', secrets.key, blob.subarray(p, p + IV_BYTES));
     decipher.setAuthTag(blob.subarray(blob.length - TAG_BYTES));
     // final() prüft den Tag und wirft bei jeder Abweichung ("Unsupported state or unable to authenticate data").
-    return Buffer.concat([decipher.update(blob.subarray(1 + IV_BYTES, blob.length - TAG_BYTES)), decipher.final()]).toString('utf8');
+    return Buffer.concat([decipher.update(blob.subarray(p + IV_BYTES, blob.length - TAG_BYTES)), decipher.final()]).toString('utf8');
+}
+
+/**
+ * Umstellen ohne Big-Bang-Migration: Alte Werte (AES-256-CBC, IV(16) | Chiffrat, ohne Präfix) bleiben lesbar,
+ * neue werden immer als GCM geschrieben. Beim nächsten Speichern (Login, Profil ändern) oder per Hintergrund-Job
+ * (`WHERE substring(email from 1 for 3) <> 'v2:'`) werden sie umgeschlüsselt; danach diesen Zweig löschen.
+ * CBC hat keinen Tag: ein manipulierter Altwert fällt nur auf, wenn das Padding kaputtgeht. Auch hier werfen,
+ * nicht still null liefern.
+ */
+function decryptLegacyCbc(blob: Buffer, { key }: Secrets): string {
+    if (blob.length < 32 || blob.length % 16 !== 0) throw new Error('Unbekanntes Blob-Format');
+    try {
+        const decipher = createDecipheriv('aes-256-cbc', key, blob.subarray(0, 16));
+        return Buffer.concat([decipher.update(blob.subarray(16)), decipher.final()]).toString('utf8');
+    } catch (err) {
+        throw new Error(`Altwert (CBC) nicht entschlüsselbar: ${(err as Error).message}`);
+    }
+}
+
+/** Beim Lesen gleich umstellen: liefert den neuen Blob, wenn der alte noch CBC war (zum Zurückschreiben). */
+export function readAndUpgrade(blob: Buffer | null, secrets: Secrets): { value: string | null; upgraded: Buffer | null } {
+    const value = decryptField(blob, secrets);
+    return { value, upgraded: blob && value !== null && !isCurrent(blob) ? encryptField(value, secrets) : null };
 }
 
 /** Dieselbe Normalisierung an JEDER Stelle (Registrierung, Login, E-Mail ändern), sonst findet der Login nichts. */
@@ -114,8 +146,25 @@ assert.throws(() => decryptField(row.email, other), /authenticate/);
 const tampered = Buffer.from(row.email);
 tampered[20] ^= 1;
 assert.throws(() => decryptField(tampered, secrets), /authenticate/);
-assert.throws(() => decryptField(Buffer.of(9, 1, 2, 3), secrets), /Version/);
+assert.throws(() => decryptField(Buffer.of(9, 1, 2, 3), secrets), /Unbekanntes Blob-Format/);
 assert.equal(decryptField(null, secrets), null);
+
+// Altbestand: CBC-Blob ohne Präfix wird gelesen und beim Lesen auf GCM umgestellt.
+const legacyIv = randomBytes(16);
+const legacyCipher = createCipheriv('aes-256-cbc', secrets.key, legacyIv);
+const legacy = Buffer.concat([legacyIv, legacyCipher.update('alt@example.com', 'utf8'), legacyCipher.final()]);
+assert.equal(decryptField(legacy, secrets), 'alt@example.com');
+const { value, upgraded } = readAndUpgrade(legacy, secrets);
+assert.equal(value, 'alt@example.com');
+assert.ok(upgraded && isCurrent(upgraded), 'neuer Blob mit Präfix');
+assert.equal(decryptField(upgraded, secrets), 'alt@example.com');
+assert.equal(readAndUpgrade(upgraded, secrets).upgraded, null, 'aktueller Blob wird nicht noch einmal geschrieben');
+// Manipulierter GCM-Blob wird nicht als Altwert "gerettet", sondern wirft.
+const bad = Buffer.from(upgraded!);
+bad[bad.length - 1] ^= 1;
+assert.throws(() => decryptField(bad, secrets), /authenticate/);
+// Altwert mit falschem Schlüssel: meist Padding-Fehler → Ausnahme. Nicht immer (CBC hat keinen Tag, in etwa
+// 1 von 256 Fällen passt das Padding zufällig und es kommt Datenmüll heraus), darum hier nicht geprüft.
 
 // Alle Konfigurationsfehler kommen in einer Meldung.
 assert.throws(() => loadSecrets({ APP_ENCRYPTION_KEY: 'abc' }), /APP_ENCRYPTION_KEY.*EMAIL_HASH_KEY/);

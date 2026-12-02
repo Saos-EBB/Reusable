@@ -9,24 +9,27 @@
  *               und setzt sie auch als Antwort-Header.
  *            2. @Catch() ohne Argument fängt alles.
  *            3. HttpException → Status und Text übernehmen. QueryFailedError → Code in PG_STATUS nachschlagen.
- *               Alles andere → 500 mit festem Text (keine Interna nach außen).
+ *               Zu großer Body (body-parser, type 'entity.too.large') → 413. Alles andere → 500 mit festem Text
+ *               (keine Interna nach außen). 429 bekommt einen festen Text statt "ThrottlerException: …".
  *            4. Eine Zeile loggen: Request-ID | Methode Pfad | Status | User | Meldung.
  *               5xx = error mit Stack, 401/403/404/429 = debug, übrige 4xx = warn.
  *            5. Bei 503 durch Timeout `Retry-After` setzen; Antwort immer als {statusCode, error, message}.
  * Herkunft:  YourBrand: backend/src/common/filters/http-exception.filter.ts (+ .spec.ts),
- *            backend/src/main.ts (Request-ID-Middleware)
+ *            backend/src/main.ts (Request-ID-Middleware); myWebLib: skeletons/s4-community/backend/src/common/
+ *            filters/http-exception.filter.ts (22P02, 413, fester 429-Text)
  * Braucht:   @nestjs/common, @nestjs/core, @nestjs/platform-express 12.x, typeorm (nur für QueryFailedError),
  *            reflect-metadata, rxjs. Decorators: tsc mit experimentalDecorators.
  * Starten:   tsc --experimentalDecorators --emitDecoratorMetadata --target es2022 --module commonjs --esModuleInterop
  *              --skipLibCheck --outDir out exception-filter-pg-codes.ts && node out/exception-filter-pg-codes.js
- * Geprüft:   ja, am 2026-11-15 mit dem Befehl unter "Starten" (NestJS 12.5, typeorm 1.1, Node 22)
+ * Geprüft:   ja, am 2026-11-15 mit dem Befehl unter "Starten" (NestJS 12.5, typeorm 1.1, Node 22); mit 22P02, 413
+ *            und 429-Text erneut am 2026-12-02 (tsc --strict, NestJS 11.1, Node 22.23)
  */
 import 'reflect-metadata'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import {
   ArgumentsHost, BadRequestException, Catch, Controller, ExceptionFilter, Get, HttpException, HttpStatus,
-  Logger, LoggerService, Module, NotFoundException,
+  Body, Logger, LoggerService, Module, NotFoundException, Post,
 } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 import type { NextFunction, Request, Response } from 'express'
@@ -38,12 +41,20 @@ const PG_STATUS: Record<string, { status: number; message: string }> = {
   '23505': { status: 409, message: 'Konflikt: Eintrag existiert bereits' }, // unique_violation
   '23503': { status: 409, message: 'Konflikt: verknüpfter Eintrag fehlt oder wird noch verwendet' }, // foreign_key_violation
   '23P01': { status: 409, message: 'Konflikt: Anfrage läuft bereits' }, // exclusion_violation
+  // invalid_text_representation: kaputte UUID/Zahl aus Pfad oder Body ('abc'::uuid). Eingabefehler, kein 500;
+  // der Text bleibt fest, die PG-Meldung nennt sonst Typ und Wert.
+  '22P02': { status: 400, message: 'Ungültige Eingabe' },
   '57014': { status: 503, message: 'Zeitlimit überschritten, bitte erneut versuchen' }, // query_canceled (statement_timeout)
 }
 
 // Erwartbar und von Clients ausgelöst (Token abgelaufen, Rate-Limit, Bots auf falschen Pfaden).
 // Auf warn würden sie das Log genau dann fluten, wenn man es braucht.
 const QUIET_STATUS = new Set([401, 403, 404, 429])
+
+// body-parser (Express) wirft zu große Bodys als http-errors-Objekt mit type 'entity.too.large',
+// nicht als HttpException. Ohne diese Erkennung wird jeder zu große Upload eine 500 mit Stack im Log.
+const isPayloadTooLarge = (e: unknown) =>
+  !(e instanceof HttpException) && (e as { type?: string } | null)?.type === 'entity.too.large'
 
 /**
  * Request-ID: Der Proxy darf eine mitgeben (dann findet man dieselbe ID in dessen Log), aber nur,
@@ -71,9 +82,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
       ? PG_STATUS[(exception.driverError as { code?: string } | undefined)?.code ?? '']
       : undefined
 
-    let status = pg?.status ?? 500
+    const tooLarge = isPayloadTooLarge(exception)
+    let status = tooLarge ? 413 : pg?.status ?? 500
     // Bei unbekannten Fehlern NIE exception.message ausgeben: darin stehen SQL, Pfade, Spaltennamen.
-    let message: string | string[] = pg?.message ?? 'Internal server error'
+    let message: string | string[] = tooLarge ? 'Anfrage zu groß' : pg?.message ?? 'Internal server error'
     let error = HttpStatus[status] ?? 'Error'
     if (exception instanceof HttpException) {
       status = exception.getStatus()
@@ -82,6 +94,9 @@ export class AllExceptionsFilter implements ExceptionFilter {
       message = typeof body === 'string' ? body : obj.message ?? exception.message
       error = obj.error ?? HttpStatus[status] ?? 'Error'
     }
+    // Rate-Limit: der Throttler liefert "ThrottlerException: Too Many Requests", also den Klassennamen nach
+    // außen. Fester Text, der dem Nutzer etwas sagt.
+    if (status === 429) message = 'Zu viele Anfragen, bitte später erneut versuchen'
 
     // Query-String abschneiden: darin landen Tokens, Mailadressen, Suchbegriffe.
     const path = (req.originalUrl ?? req.url).split('?')[0]
@@ -113,6 +128,9 @@ class DemoController {
   @Get('bad') bad() { throw new BadRequestException(['name must be a string']) }
   @Get('gone') gone() { throw new NotFoundException('Gibt es nicht') }
   @Get('boom') boom() { throw new TypeError('interner Zustand kaputt') }
+  @Get('bad-uuid') badUuid() { throw pgError('22P02') }
+  @Get('throttled') throttled() { throw new HttpException('ThrottlerException: Too Many Requests', 429) }
+  @Post('upload') upload(@Body() body: unknown) { return body }
 }
 
 @Module({ controllers: [DemoController] })
@@ -164,6 +182,16 @@ async function demo() {
   assert.match(boom.headers.get('x-request-id') ?? '', /^[0-9a-f-]{36}$/)
   assert.equal(logged.at(-1)?.level, 'error')
   assert.match(logged.at(-1)?.stack ?? '', /TypeError: interner Zustand kaputt/)
+
+  const badUuid = await get('/bad-uuid')
+  assert.deepEqual(badUuid.body, { statusCode: 400, error: 'BAD_REQUEST', message: 'Ungültige Eingabe' })
+  const throttled = await get('/throttled')
+  assert.equal(throttled.body.message, 'Zu viele Anfragen, bitte später erneut versuchen')
+  // Body über dem Limit des JSON-Parsers (Nest-Standard 100 KB): 413 statt 500, kein Stack im Log.
+  const big = await fetch(url + '/upload', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ x: 'a'.repeat(200_000) }) })
+  assert.equal(big.status, 413)
+  assert.equal(((await big.json()) as { message: string }).message, 'Anfrage zu groß')
+  assert.equal(logged.at(-1)?.level, 'warn')
 
   await app.close()
   console.log('ok: Postgres-Codes zugeordnet, Log-Level abgestuft, Request-ID geprüft')

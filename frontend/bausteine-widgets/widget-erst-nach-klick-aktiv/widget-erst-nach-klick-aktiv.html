@@ -1,0 +1,65 @@
+<!--
+  Widget erst nach Klick aktiv: Demo-Seite
+
+  Wozu:      Eine lange Seite mit einem Canvas-Widget in der Mitte: Rad zoomt einen Kreis, Pfeiltasten
+             verschieben ihn, Ziehen ebenfalls (mit Pointer Capture). Vor dem Klick scrollt das Rad die Seite.
+  Ablauf:    1. Das Widget ist fokussierbar (tabindex 0), damit Tasten ankommen.
+             2. .is-engaged zeigt per Rahmen, dass Rad und Tasten jetzt dem Widget gehören.
+  Herkunft:  kev-adhdlab: pages/labs/adhdLab/demo-renderer.ts
+  Braucht:   widget-erst-nach-klick-aktiv.js (aus der .ts übersetzt) daneben.
+  Starten:   python3 -m http.server, dann die Seite öffnen.
+  Geprüft:   ja, am 2026-12-02, siehe .ts.
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Widget nach Klick</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 720px; padding: 0 1rem; }
+    .spacer { height: 120vh; }
+    .widget { position: relative; height: 360px; background: #111; outline: none; }
+    .widget canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+    .widget::after { content: ""; position: absolute; inset: 0; pointer-events: none; border: 2px solid transparent; transition: border-color 0.2s; }
+    .widget.is-engaged::after { border-color: #f59e0b; }
+    .widget .hint { position: absolute; left: 8px; bottom: 6px; color: #aaa; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <div class="spacer">Nach unten scrollen.</div>
+  <div class="widget" id="w" tabindex="0" aria-label="Zeichenfläche: klicken, dann Rad zum Zoomen, Pfeile zum Verschieben, Escape zum Verlassen">
+    <canvas></canvas>
+    <span class="hint" id="hint">Klicken zum Bedienen</span>
+  </div>
+  <div class="spacer"></div>
+  <script type="module">
+    import { engageOnClick } from "./widget-erst-nach-klick-aktiv.js";
+    const host = document.getElementById("w");
+    const canvas = host.querySelector("canvas");
+    const ctx = canvas.getContext("2d");
+    const s = (window.state = { r: 40, x: 0, y: 0 });
+    const draw = () => {
+      canvas.width = canvas.clientWidth; canvas.height = canvas.clientHeight;
+      ctx.fillStyle = "#3a6ea5";
+      ctx.beginPath(); ctx.arc(canvas.width / 2 + s.x, canvas.height / 2 + s.y, s.r, 0, Math.PI * 2); ctx.fill();
+    };
+    engageOnClick(host, {
+      onWheel: (e) => { s.r = Math.max(5, Math.min(170, s.r * Math.exp(-e.deltaY * 0.002))); draw(); },
+      onKey: (e) => {
+        const d = { ArrowLeft: [-10, 0], ArrowRight: [10, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[e.key];
+        if (!d) return false;
+        s.x += d[0]; s.y += d[1]; draw();
+        return true;
+      },
+      onChange: (on) => { document.getElementById("hint").textContent = on ? "Esc oder Maus raus zum Verlassen" : "Klicken zum Bedienen"; },
+    });
+    // Ziehen mit Pointer Capture: Beim Loslassen kommt ein pointerleave, obwohl die Maus noch drin ist.
+    let last = null;
+    canvas.addEventListener("pointerdown", (e) => { last = e; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener("pointermove", (e) => { if (!last) return; s.x += e.clientX - last.clientX; s.y += e.clientY - last.clientY; last = e; draw(); });
+    canvas.addEventListener("pointerup", () => { last = null; });
+    draw();
+  </script>
+</body>
+</html>

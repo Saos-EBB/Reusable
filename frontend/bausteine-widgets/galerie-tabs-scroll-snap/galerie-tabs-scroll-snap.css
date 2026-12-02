@@ -1,0 +1,57 @@
+/*
+ * Galerie mit Tabs und scroll-snap-Spur: Styles
+ *
+ * Wozu:      Die Spur ist ohne JS schon benutzbar (seitlich scrollen, einrasten). --per legt fest,
+ *            wie viele Bilder nebeneinander stehen.
+ * Ablauf:    1. .gal-track: flex, overflow-x auto, scroll-snap-type x mandatory, position: relative
+ *               (dann zählt offsetLeft der Bilder ab der Spur).
+ *            2. overscroll-behavior-x: contain: Wischen am Ende blättert nicht die Browser-History.
+ *            3. [hidden] an Tabs, Navigation und Ansichten ausdrücklich verstecken (display: flex
+ *               würde das Attribut sonst überstimmen).
+ * Herkunft:  kev-me: pages/me/sections.css (.gal)
+ * Braucht:   nichts. Gehört zu galerie-tabs-scroll-snap.ts.
+ * Starten:   siehe .ts.
+ * Geprüft:   ja, am 2026-12-02 mit Playwright, siehe .ts.
+ */
+
+.gal { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.gal-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.gal-tabs[hidden], .gal-nav[hidden], .gal-view[hidden] { display: none; }
+.gal button {
+  min-height: 40px;
+  padding: 4px 12px;
+  border: 2px solid #222;
+  background: #fff;
+  color: #222;
+  font: 700 14px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+.gal [role="tab"][aria-selected="true"] { background: #222; color: #fff; }
+.gal button:disabled { opacity: 0.35; cursor: default; }
+.gal button:focus-visible, .gal-track:focus-visible { outline: 3px solid #c2410c; outline-offset: 2px; }
+
+.gal-track {
+  --per: 1;
+  --gap: 12px;
+  position: relative;
+  display: flex;
+  gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+}
+.gal-view--narrow .gal-track { --per: 3; }
+.gal-slide {
+  flex: 0 0 calc((100% - (var(--per) - 1) * var(--gap)) / var(--per));
+  min-width: 0;
+  scroll-snap-align: start;
+}
+.gal-slide figure { margin: 0; }
+.gal-slide img { display: block; width: 100%; height: auto; }
+.gal-nav { display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.gal-count { font: 700 14px/1 system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .gal-view--narrow .gal-track { --per: 2; } }

@@ -10,7 +10,8 @@
   Braucht:   dropdown-klick-daneben-und-suche.css und .js (aus der .ts-Datei erzeugt).
   Starten:   npx tsc --target es2022 --module es2022 dropdown-klick-daneben-und-suche.ts
              python3 -m http.server 8080   # http://localhost:8080/dropdown-klick-daneben-und-suche.html
-  Geprüft:   ja, am 2026-11-15 mit Playwright (Chromium headless), keine Konsolenfehler
+  Geprüft:   ja, am 2026-11-15 und (Auswahlmenü mit ARIA) am 2026-12-02 mit Playwright (Chromium headless),
+             keine Konsolenfehler
 -->
 <html lang="de">
 <head>
@@ -24,13 +25,14 @@
 
   <!-- Knopf und Menü liegen im selben Container: Alles darin gilt als „innen“. -->
   <div class="dropdown" id="status-picker">
-    <button type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="status-menu">Status wählen</button>
-    <div id="status-menu" role="menu" hidden>
-      <button type="button" role="menuitem">Online</button>
-      <button type="button" role="menuitem">Abwesend</button>
-      <button type="button" role="menuitem">Nicht stören</button>
+    <button type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="status-menu" aria-label="Status">Status: <span class="dropdown-value">Online</span></button>
+    <div id="status-menu" role="menu" aria-label="Status" hidden>
+      <button type="button" role="menuitemradio" aria-checked="true" data-value="online">Online</button>
+      <button type="button" role="menuitemradio" aria-checked="false" data-value="away">Abwesend</button>
+      <button type="button" role="menuitemradio" aria-checked="false" data-value="dnd">Nicht stören</button>
     </div>
   </div>
+  <p><a href="#unter-dem-menue" id="under-link">Link, der unter dem Menü liegen könnte</a></p>
 
   <br>
 

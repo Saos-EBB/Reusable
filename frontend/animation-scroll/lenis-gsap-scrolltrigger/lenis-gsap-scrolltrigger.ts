@@ -13,13 +13,20 @@
  *            5. Szene: eine pausierte Timeline, die ein ScrollTrigger mit `pin` und `scrub`
  *               an die Scroll-Position hängt. Zurückscrollen spielt sie rückwärts.
  *            6. Overlays halten die Seite dahinter mit lenis.stop() an und geben sie mit start() frei.
+ *            7. Startup-Gate: Lenis startet gestoppt. Erst wenn window.load UND die Intro-Animation
+ *               fertig sind: ScrollTrigger.refresh(), ein Frame Pause, dann lenis.start(). Sonst misst
+ *               ScrollTrigger auf dem Handy gepinnte Bereiche, bevor Bilder und Schriften das Layout
+ *               festgelegt haben, und die Pins sitzen falsch.
+ *            Ohne GSAP (nur Lenis, Schleife schläft im Leerlauf): lenis-gsap-scrolltrigger-ohne-gsap.ts
  * Herkunft:  kev.dev: src/main.ts, src/scroll/transition.ts, src/projects/carousel.ts,
- *            src/projects/project-sheet.ts
+ *            src/projects/project-sheet.ts; Gate und Variante ohne GSAP: myWebLib: webLab/web-kit/src/smooth.ts
  * Braucht:   gsap 3.15.1 (ScrollTrigger), lenis 1.3.27, TypeScript 6.
  * Starten:   npm i gsap lenis
  *            npx tsc --target es2022 --module es2022 --moduleResolution bundler --skipLibCheck lenis-gsap-scrolltrigger.ts
  *            python3 -m http.server 8080  und http://localhost:8080/lenis-gsap-scrolltrigger.html öffnen
- * Geprüft:   ja, am 2026-11-15 mit tsc --strict und Playwright (headless Chromium).
+ * Geprüft:   ja, am 2026-11-15 mit tsc --strict und Playwright (headless Chromium). Startup-Gate am
+ *            2026-12-02 (gsap 3.x und lenis 1.3.26 aus node_modules): vor load + Intro bewegt das Mausrad
+ *            nichts, danach scrollt die Seite und die Szene pinnt und baut die Karten auf; keine Konsolenfehler.
  */
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -100,3 +107,22 @@ function setOverlay(open: boolean) {
 }
 document.getElementById("openOverlay")?.addEventListener("click", () => setOverlay(true));
 document.getElementById("closeOverlay")?.addEventListener("click", () => setOverlay(false));
+
+// ── 7: Startup-Gate ─────────────────────────────────────────────────────────
+
+/** Startet Lenis genau einmal, nach window.load UND `ready` (z. B. Ende der Intro-Animation). */
+export function startWhenReady(ready: Promise<unknown>): Promise<void> {
+  lenis.stop(); // bis dahin keine Rad- oder Touch-Bewegung
+  const loaded = document.readyState === "complete"
+    ? Promise.resolve()
+    : new Promise<void>((r) => window.addEventListener("load", () => r(), { once: true }));
+  return Promise.all([loaded, ready]).then(() => {
+    ScrollTrigger.refresh(); // jetzt mit fertigem Layout messen
+    // Ein Frame Zeit, damit ScrollTrigger seine Pins gesetzt hat, bevor Lenis Scroll-Ereignisse liefert.
+    return new Promise<void>((r) => requestAnimationFrame(() => { lenis.start(); r(); }));
+  });
+}
+
+// Hier steht eine kurze Pause für die Intro-Animation (Ladebildschirm o. Ä.).
+const intro = new Promise<void>((r) => setTimeout(r, 600));
+startWhenReady(intro).then(() => document.documentElement.classList.add("is-ready"));

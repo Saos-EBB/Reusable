@@ -12,14 +12,23 @@
  *            4. Constraints: für jede Gitterkante den Abstand in Richtung Ruhelänge korrigieren,
  *               mehrmals pro Schritt. Erst dadurch folgen die Nachbarn.
  *            5. Zeichnen: Linien nach Dehnung in wenige Farbstufen sortieren, je Stufe ein Pfad.
- * Herkunft:  kev.dev: src/hero/cloth.ts, src/hero/cloth-drift.ts, src/hero/cloth-pulls.ts, src/colors.ts
- *            Weggelassen: verzerrter Text auf dem Gitter, Leuchtfleck, Sonderwerte für Handys.
+ *            6. Text auf dem Stoff: die Überschrift wird in eine Canvas-Textur gemalt (doppelte Auflösung).
+ *               Je 4x4 Gitterzellen ein Viereck aus zwei Dreiecken; jedes Dreieck der Textur wird per
+ *               affiner Abbildung (`affineFromTriangles`, ctx.transform + Clip) auf die aktuelle Lage
+ *               seiner drei Knoten gezeichnet. Der Clip wächst je Dreieck um 4 % (GROW_FRACTION) um
+ *               seinen Schwerpunkt, sonst blitzen an den gemeinsamen Kanten feine Nahtlinien durch.
+ * Herkunft:  kev.dev: src/hero/cloth.ts, src/hero/cloth-drift.ts, src/hero/cloth-pulls.ts, src/colors.ts;
+ *            Text-Textur: kev-less: src/hero/cloth.ts (drawTriangle, buildWarpCells), pages/lessAdhd/main.ts
+ *            (paintNameTexture). Weggelassen: Verlauf, Glanz und Leuchten der Schrift, Leuchtfleck,
+ *            Sonderwerte für Handys.
  * Braucht:   Browser mit Canvas; zum Übersetzen tsc 6 (oder esbuild). Die Selbstprüfung läuft mit Node 22.
  * Starten:   Selbstprüfung der Physik:  node verlet-stoff.ts
  *            Im Browser:  tsc --target es2022 --module es2022 --skipLibCheck verlet-stoff.ts
  *                         (erzeugt verlet-stoff.js), dann verlet-stoff.html öffnen.
  * Geprüft:   ja, am 2026-11-15 mit tsc --noEmit --strict, node verlet-stoff.ts und im Chromium
- *            (Playwright: Seite geladen, Knoten gezogen, keine Konsolenfehler)
+ *            (Playwright: Seite geladen, Knoten gezogen, keine Konsolenfehler); Text-Textur am 2026-12-02
+ *            mit tsc --strict --noUncheckedIndexedAccess, node verlet-stoff.ts (affine Ecken, Zellauswahl)
+ *            und Playwright (Überschrift verformt sich beim Ziehen ohne Nahtlinien, keine Konsolenfehler)
  */
 
 // ---------------------------------------------------------------- Physik (ohne Browser nutzbar)
@@ -195,6 +204,68 @@ function makeDrift(random: () => number = Math.random): (seconds: number) => Res
   };
 }
 
+// ---- Text-Textur auf dem verformten Gitter (reine Mathematik, ohne Browser prüfbar)
+
+/** Die eindeutige affine Abbildung, die das Quelldreieck s auf das Zieldreieck d legt, als
+ *  [a, b, c, d, e, f] für ctx.transform. Drei Punktpaare bestimmen eine affine Abbildung genau. */
+function affineFromTriangles(s: number[], d: number[]): number[] | null {
+  const [sx0, sy0, sx1, sy1, sx2, sy2] = s as [number, number, number, number, number, number];
+  const [dx0, dy0, dx1, dy1, dx2, dy2] = d as [number, number, number, number, number, number];
+  const denom = sx0 * (sy1 - sy2) + sx1 * (sy2 - sy0) + sx2 * (sy0 - sy1);
+  if (Math.abs(denom) < 1e-6) return null; // Quelldreieck ohne Fläche
+  return [
+    (dx0 * (sy1 - sy2) + dx1 * (sy2 - sy0) + dx2 * (sy0 - sy1)) / denom,
+    (dy0 * (sy1 - sy2) + dy1 * (sy2 - sy0) + dy2 * (sy0 - sy1)) / denom,
+    (dx0 * (sx2 - sx1) + dx1 * (sx0 - sx2) + dx2 * (sx1 - sx0)) / denom,
+    (dy0 * (sx2 - sx1) + dy1 * (sx0 - sx2) + dy2 * (sx1 - sx0)) / denom,
+    (dx0 * (sx1 * sy2 - sx2 * sy1) + dx1 * (sx2 * sy0 - sx0 * sy2) + dx2 * (sx0 * sy1 - sx1 * sy0)) / denom,
+    (dy0 * (sx1 * sy2 - sx2 * sy1) + dy1 * (sx2 * sy0 - sx0 * sy2) + dy2 * (sx0 * sy1 - sx1 * sy0)) / denom,
+  ];
+}
+
+// Benachbarte Dreiecke mit weichen (geglätteten) Clip-Kanten decken sich an der gemeinsamen Kante nur
+// halb + halb, das ergibt keine volle Deckung: eine feine Naht. Deshalb wächst jeder Clip etwas über
+// seinen Rand. Anteilig zur Dreiecksgröße, nicht in festen Pixeln: beim Ziehen dehnen sich die
+// Zellen unterschiedlich, ein fester Betrag reicht bei den stark gedehnten nicht mehr.
+const GROW_FRACTION = 0.04;
+
+function drawTriangle(ctx: CanvasRenderingContext2D, img: CanvasImageSource, s: number[], d: number[]): void {
+  const m = affineFromTriangles(s, d);
+  if (!m) return;
+  const cx = (d[0]! + d[2]! + d[4]!) / 3;
+  const cy = (d[1]! + d[3]! + d[5]!) / 3;
+  ctx.save();
+  ctx.beginPath();
+  for (let i = 0; i < 6; i += 2) ctx.lineTo(d[i]! + (d[i]! - cx) * GROW_FRACTION, d[i + 1]! + (d[i + 1]! - cy) * GROW_FRACTION);
+  ctx.closePath();
+  ctx.clip();
+  ctx.transform(m[0]!, m[1]!, m[2]!, m[3]!, m[4]!, m[5]!);
+  ctx.drawImage(img, 0, 0);
+  ctx.restore();
+}
+
+const WARP_STEP = 4; // Gitterzellen je Textur-Viereck: gröber = schneller, feiner = rundere Verformung
+const TEXTURE_SUPERSAMPLE = 2; // Textur in doppelter Auflösung, sonst wird die Schrift beim Dehnen weich
+
+/** Ein Viereck der Textur: vier Knoten und das Quellrechteck in Textur-Pixeln. */
+interface WarpCell { tl: number; tr: number; bl: number; br: number; su0: number; sv0: number; su1: number; sv1: number }
+
+/** Zellen nur dort, wo der Text liegt. u/v kommen aus den RUHE-Positionen: die Textur klebt am Stoff. */
+function buildWarpCells(sim: ClothSim, box: { x: number; y: number; width: number; height: number }, texW: number, texH: number): WarpCell[] {
+  const cells: WarpCell[] = [];
+  const u = (i: number) => (sim.restX[i]! - box.x) / box.width;
+  const v = (i: number) => (sim.restY[i]! - box.y) / box.height;
+  for (let r = 0; r + WARP_STEP < sim.rows; r += WARP_STEP) {
+    for (let c = 0; c + WARP_STEP < sim.cols; c += WARP_STEP) {
+      const tl = r * sim.cols + c, tr = tl + WARP_STEP, bl = tl + WARP_STEP * sim.cols, br = bl + WARP_STEP;
+      // Zellen, die nur teilweise im Text liegen, bleiben drin (jenseits der Textur ist sie durchsichtig).
+      if (u(br) < 0 || u(tl) > 1 || v(br) < 0 || v(tl) > 1) continue;
+      cells.push({ tl, tr, bl, br, su0: u(tl) * texW, sv0: v(tl) * texH, su1: u(br) * texW, sv1: v(br) * texH });
+    }
+  }
+  return cells;
+}
+
 // ---------------------------------------------------------------- Browser: Canvas und Zeiger
 
 // Das Gitter ruht auf einer Fläche, die so viel größer ist als das sichtbare Canvas. Die Knoten
@@ -251,6 +322,42 @@ function mountCloth(canvas: HTMLCanvasElement): void {
     const rows = Math.max(2, Math.floor((height * REST_EXPANSE) / SPACING));
     // Gitter mittig über das Canvas legen; der Überstand ragt auf allen Seiten gleich weit hinaus.
     sim = new ClothSim(cols, rows, (width - (cols - 1) * SPACING) / 2, (height - (rows - 1) * SPACING) / 2);
+    paintText();
+  }
+
+  // ---- Text auf dem Stoff: Elemente mit data-cloth-text werden in eine Textur gemalt. Im DOM
+  // bleiben sie (Screenreader, Suche), aber durchsichtig (CSS: color: transparent).
+  let textTexture: HTMLCanvasElement | null = null;
+  let warpCells: WarpCell[] = [];
+  function paintText(): void {
+    const sources = Array.from(canvas.parentElement?.querySelectorAll<HTMLElement>("[data-cloth-text]") ?? []);
+    if (sources.length === 0) return;
+    const c = canvas.getBoundingClientRect();
+    // Die Textur deckt das ganze Canvas ab; so passen Textur- und Canvas-Koordinaten 1:1 (mal Supersample).
+    const box = { x: 0, y: 0, width, height };
+    const tex = document.createElement("canvas");
+    tex.width = Math.round(width * TEXTURE_SUPERSAMPLE);
+    tex.height = Math.round(height * TEXTURE_SUPERSAMPLE);
+    const t = tex.getContext("2d")!;
+    t.setTransform(TEXTURE_SUPERSAMPLE, 0, 0, TEXTURE_SUPERSAMPLE, 0, 0);
+    t.textBaseline = "middle";
+    for (const el of sources) {
+      const r = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      t.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      t.fillStyle = style.getPropertyValue("--cloth-text-color").trim() || "#fff";
+      t.fillText(el.textContent ?? "", r.left - c.left, r.top - c.top + r.height / 2);
+    }
+    textTexture = tex;
+    warpCells = buildWarpCells(sim, box, tex.width, tex.height);
+  }
+  function drawText(): void {
+    if (!textTexture) return;
+    const { x, y } = sim;
+    for (const k of warpCells) {
+      drawTriangle(ctx!, textTexture, [k.su0, k.sv0, k.su1, k.sv0, k.su0, k.sv1], [x[k.tl]!, y[k.tl]!, x[k.tr]!, y[k.tr]!, x[k.bl]!, y[k.bl]!]);
+      drawTriangle(ctx!, textTexture, [k.su1, k.sv0, k.su1, k.sv1, k.su0, k.sv1], [x[k.tr]!, y[k.tr]!, x[k.br]!, y[k.br]!, x[k.bl]!, y[k.bl]!]);
+    }
   }
 
   function readColor(): void {
@@ -293,6 +400,7 @@ function mountCloth(canvas: HTMLCanvasElement): void {
       }
       ctx!.stroke();
     });
+    drawText();
   }
 
   // ---- Zeiger
@@ -412,6 +520,7 @@ function mountCloth(canvas: HTMLCanvasElement): void {
 
   resize();
   readColor();
+  document.fonts?.ready.then(paintText); // Webfont kam später: Textur mit der richtigen Schrift neu malen
   let lastWidth = window.innerWidth;
   window.addEventListener("resize", () => {
     // Ändert sich nur die Höhe, ist das auf Handys die ein- und ausfahrende Adressleiste.
@@ -420,7 +529,7 @@ function mountCloth(canvas: HTMLCanvasElement): void {
     lastWidth = window.innerWidth;
     resize();
   }, { passive: true });
-  new MutationObserver(readColor).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  new MutationObserver(() => { readColor(); paintText(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     draw(); // nur das ruhende Gitter zeigen, keine Schleife, keine Zeiger-Wirkung
@@ -472,6 +581,18 @@ function selfTest(): void {
   const drift = makeDrift(() => (seed = (seed * 16807) % 2147483647) / 2147483647);
   for (let i = 0; i < 600; i++) sim.step(null, drift(i / 60));
   check(maxMoved() > 0.5 && maxMoved() < 3 * DRIFT_AMPLITUDE * Math.SQRT2 + 5, "Drift bewegt sanft");
+
+  // Affine Abbildung: die drei Quellpunkte landen genau auf den Zielpunkten.
+  const src = [0, 0, 40, 0, 0, 20], dst = [10, 5, 60, 25, -5, 30];
+  const m = affineFromTriangles(src, dst)!;
+  for (let i = 0; i < 6; i += 2) {
+    const px = m[0]! * src[i]! + m[2]! * src[i + 1]! + m[4]!, py = m[1]! * src[i]! + m[3]! * src[i + 1]! + m[5]!;
+    check(Math.abs(px - dst[i]!) < 1e-9 && Math.abs(py - dst[i + 1]!) < 1e-9, "affine Abbildung trifft die Ecken");
+  }
+  check(affineFromTriangles([0, 0, 1, 1, 2, 2], dst) === null, "Dreieck ohne Fläche wird übersprungen");
+  // Zellen nur über dem Text: eine Box in der Gittermitte erfasst nur wenige Vierecke.
+  const cells = buildWarpCells(sim, { x: 100, y: 80, width: 80, height: 40 }, 160, 80);
+  check(cells.length > 0 && cells.length < 6, "Text-Zellen nur im Textbereich");
 
   check(hexToRgb("#fff").join() === "255,255,255" && hexToRgb("#c80032").join() === "200,0,50", "Farbwerte");
   console.log("ok");

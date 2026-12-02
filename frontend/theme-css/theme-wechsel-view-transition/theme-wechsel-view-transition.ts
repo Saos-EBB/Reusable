@@ -12,9 +12,13 @@
              3. Sobald transition.ready erfüllt ist, existiert das Pseudo-Element
                 ::view-transition-new(root); darauf läuft die clip-path-Animation.
              4. Das CSS schaltet die Standard-Überblendung ab (theme-wechsel-view-transition.css).
-             5. Ohne die API oder bei „Bewegung reduzieren“: direkt umschalten.
+             5. Ohne die API: dieselben Keyframes auf einer festen Abdeckung in der NEUEN Hintergrundfarbe.
+                Sie läuft über die alte Seite, darunter wird umgeschaltet, sobald sie alles deckt, dann läuft
+                sie rückwärts wieder ab. Gleiche Form, nur ohne echtes Standbild der neuen Seite.
+             6. Bei „Bewegung reduzieren“: direkt umschalten.
   Herkunft:  kev.dev: src/theme/spill.ts, src/theme/theme.ts, src/theme/theme.css
-             (dort ist die Form eine verlaufende Flüssigkeit mit Rinnsalen; hier eine einfache Wellenfront)
+             (dort ist die Form eine verlaufende Flüssigkeit mit Rinnsalen; hier eine einfache Wellenfront);
+             kev-less: src/theme/spill.ts (spillSwitch: Abdeckung als Rückfall ohne API)
   Braucht:   nichts. View Transitions: Chromium ab 111, Safari ab 18, Firefox ab 144; sonst greift Schritt 5.
   Starten:   npx tsc --target es2022 --module es2022 theme-wechsel-view-transition.ts
              dann in einer Seite mit dem Stylesheet und <button class="theme-toggle">Theme</button>:
@@ -22,7 +26,9 @@
   Geprüft:   ja, am 2026-11-16: tsc --strict, dann mit Playwright (headless Chromium): Klick, Animation in
              der Mitte angehalten, Bildschirmfoto: links neue Farbe, rechts alte; nach dem Ende ist
              data-theme gewechselt und keine Animation übrig; mit reduzierter Bewegung sofortiger Wechsel;
-             keine Konsolenfehler
+             keine Konsolenfehler. Rückfall (Schritt 5) am 2026-12-02 mit Playwright, startViewTransition
+             im Test entfernt: Abdeckung erscheint in der neuen Farbe, data-theme wechselt erst nach dem
+             Hinlauf, danach ist die Abdeckung wieder weg.
 
   Fallstricke:
   - Der Browser kann zwischen zwei polygon() nur überblenden, wenn beide GLEICH VIELE Punkte haben. Sonst
@@ -65,17 +71,38 @@ function revealFrames(): string[] {
   return Array.from({ length: FRAMES + 1 }, (_, i) => frame(i / FRAMES))
 }
 
-// `apply` schaltet das Theme wirklich um (DOM ändern). Die Funktion hier entscheidet nur, WIE.
-function switchWithReveal(apply: () => void): void {
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
-  // typeof-Prüfung statt „if (!document.startViewTransition)“: die TS-Typen kennen die Methode als immer
-  // vorhanden, ältere Browser haben sie trotzdem nicht.
-  if (reducedMotion || typeof document.startViewTransition !== 'function') {
+// Ohne View Transitions: Eine Fläche in der neuen Farbe läuft über die Seite, darunter wird umgeschaltet,
+// dann läuft sie (Keyframes rückwärts) wieder ab. Gesamtdauer etwa wie mit der API.
+function coverSwitch(apply: () => void, color: string, clipPath: string[]): void {
+  const cover = document.createElement('div')
+  cover.setAttribute('aria-hidden', 'true')
+  cover.style.cssText = `position:fixed;inset:0;z-index:2147483647;background:${color};pointer-events:none`
+  document.documentElement.append(cover)
+  const half = DURATION * 0.55
+  void cover.animate({ clipPath }, { duration: half, easing: 'linear', fill: 'both' }).finished.then(() => {
+    apply() // jetzt ist alles bedeckt: das Umschalten sieht niemand
+    // Rückwärts heißt hier: die Welle zieht sich zur Startseite zurück und gibt die neue Seite frei.
+    void cover
+      .animate({ clipPath: [...clipPath].reverse() }, { duration: DURATION - half, easing: 'linear', fill: 'both' })
+      .finished.then(() => cover.remove())
+  })
+}
+
+// `apply` schaltet das Theme wirklich um (DOM ändern), `color` ist der neue Hintergrund (nur für den
+// Rückfall ohne API). Die Funktion hier entscheidet nur, WIE.
+function switchWithReveal(apply: () => void, color: string): void {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     apply()
     return
   }
 
   const clipPath = revealFrames()
+  // typeof-Prüfung statt „if (!document.startViewTransition)“: die TS-Typen kennen die Methode als immer
+  // vorhanden, ältere Browser haben sie trotzdem nicht.
+  if (typeof document.startViewTransition !== 'function') {
+    coverSwitch(apply, color, clipPath)
+    return
+  }
   const transition = document.startViewTransition(apply)
 
   transition.ready.then(
@@ -98,6 +125,8 @@ function switchWithReveal(apply: () => void): void {
 // ---------- Umschalter ----------
 
 const root = document.documentElement
+// Hintergrund je Theme für die Abdeckung (dieselben Werte wie --color-bg im CSS).
+const BG: Record<Theme, string> = { light: '#f4efe6', dark: '#0d0e12' }
 
 function currentTheme(): Theme {
   return root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'
@@ -117,7 +146,7 @@ function initThemeToggle(): void {
     switchWithReveal(() => {
       root.setAttribute('data-theme', next)
       show()
-    })
+    }, BG[next])
   })
 }
 

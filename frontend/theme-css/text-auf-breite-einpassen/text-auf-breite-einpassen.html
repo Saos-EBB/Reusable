@@ -1,0 +1,35 @@
+<!--
+  Text exakt auf Breite einpassen: Demo-Seite
+
+  Wozu:      Drei einzeilige Überschriften füllen ihre Zeile; die dritte ist auf 15 % der Fensterhöhe begrenzt.
+  Ablauf:    1. line-height: 1, damit die Höhengrenze stimmt.
+             2. keepFitted() passt jetzt, bei resize und nach dem Laden der Schriften an.
+  Herkunft:  kev-less: pages/lessAdhd/main.ts
+  Braucht:   text-auf-breite-einpassen.js (aus der .ts übersetzt) daneben.
+  Starten:   python3 -m http.server, dann die Seite öffnen und die Fensterbreite ändern.
+  Geprüft:   ja, am 2026-12-02, siehe .ts.
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Text auf Breite</title>
+  <style>
+    body { margin: 0 auto; max-width: 1100px; padding: 0 16px; font-family: Georgia, serif; }
+    .fit { margin: 0 0 12px; padding: 0 8px; line-height: 1; border: 1px dashed #bbb; }
+  </style>
+</head>
+<body>
+  <h1 class="fit">Überschrift</h1>
+  <p class="fit">Ein etwas längerer Untertitel</p>
+  <p class="fit" id="capped">kurz</p>
+  <script type="module">
+    import { fitBlocksToWidth, keepFitted } from "./text-auf-breite-einpassen.js";
+    const els = [...document.querySelectorAll(".fit")];
+    keepFitted(els.slice(0, 2));
+    keepFitted([document.getElementById("capped")], 0.15);
+    window.fitBlocksToWidth = fitBlocksToWidth;
+  </script>
+</body>
+</html>

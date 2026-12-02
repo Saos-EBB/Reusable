@@ -1,0 +1,76 @@
+<!--
+  Listenfilter mit Rückfall ohne JS: Demo-Seite (so, wie es ein Build-Schritt ausgeben würde)
+
+  Wozu:      Eine kleine Speisekarte mit zwei Kategorien. Ohne JS: Sprungmarken und die volle Liste.
+             Mit JS: Filter-Panel, Sprungmarken weg.
+  Ablauf:    1. data-tags an jedem Eintrag; data-allergens nur, wo die Angabe existiert ("Tagessuppe" hat keine).
+             2. Das Panel steht mit hidden im HTML.
+  Herkunft:  myWebLib: skeletons/s2-product/web/render.ts
+  Braucht:   listenfilter-ohne-js-fallback.js (aus der .ts übersetzt) daneben.
+  Starten:   python3 -m http.server, dann die Seite öffnen.
+  Geprüft:   ja, am 2026-12-02, siehe .ts.
+-->
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Listenfilter</title>
+  <style>
+    body { font: 16px/1.5 system-ui, sans-serif; margin: 1rem auto; max-width: 640px; padding: 0 1rem; }
+    [hidden] { display: none !important; }
+    .filter { display: grid; gap: 8px; padding: 12px; background: #f3f0ea; border-radius: 8px; }
+    .row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter button { padding: 4px 12px; border: 1px solid #999; border-radius: 999px; background: #fff; cursor: pointer; }
+    .filter button[aria-pressed="true"] { background: #222; color: #fff; }
+    ul { padding-left: 1.2rem; }
+    small { color: #666; }
+  </style>
+</head>
+<body>
+  <section data-list>
+    <nav data-jump aria-label="Kategorien"><a href="#k0">Vorspeisen</a> · <a href="#k1">Hauptgerichte</a></nav>
+    <div class="filter" data-filter hidden>
+      <div class="row" role="group" aria-label="Kategorie">
+        <button type="button" data-cat="" aria-pressed="true">Alle</button>
+        <button type="button" data-cat="0" aria-pressed="false">Vorspeisen</button>
+        <button type="button" data-cat="1" aria-pressed="false">Hauptgerichte</button>
+      </div>
+      <div class="row" role="group" aria-label="Merkmale">
+        <button type="button" data-tag="vegetarisch" aria-pressed="false">vegetarisch</button>
+        <button type="button" data-tag="scharf" aria-pressed="false">scharf</button>
+      </div>
+      <details>
+        <summary>Ohne Allergene</summary>
+        <div class="row" role="group" aria-label="Ohne Allergene">
+          <button type="button" data-allergen="A" aria-pressed="false"><b>A</b> Gluten</button>
+          <button type="button" data-allergen="G" aria-pressed="false"><b>G</b> Milch</button>
+        </div>
+        <small>Einträge ohne Allergen-Angabe werden dabei ausgeblendet. Im Zweifel bitte nachfragen.</small>
+      </details>
+      <div><span role="status" data-count></span> <button type="button" data-reset hidden>Filter zurücksetzen</button></div>
+    </div>
+
+    <div data-group="0" id="k0">
+      <h3>Vorspeisen</h3>
+      <ul>
+        <li data-tags='["vegetarisch"]' data-allergens='["A","G"]'>Brot mit Butter <small>A G</small></li>
+        <li data-tags='["vegetarisch","scharf"]' data-allergens='[]'>Scharfe Bohnen</li>
+        <li data-tags='[]'>Tagessuppe <small>(Allergene: bitte fragen)</small></li>
+      </ul>
+    </div>
+    <div data-group="1" id="k1">
+      <h3>Hauptgerichte</h3>
+      <ul>
+        <li data-tags='["vegetarisch"]' data-allergens='["A"]'>Nudeln mit Tomaten <small>A</small></li>
+        <li data-tags='["scharf"]' data-allergens='["G"]'>Curry <small>G</small></li>
+      </ul>
+    </div>
+    <p data-empty hidden>Kein Eintrag passt zu diesem Filter.</p>
+  </section>
+  <script type="module">
+    import { initListFilter } from "./listenfilter-ohne-js-fallback.js";
+    document.querySelectorAll("[data-list]").forEach((el) => initListFilter(el, ["Gericht", "Gerichte", "Gerichten"]));
+  </script>
+</body>
+</html>

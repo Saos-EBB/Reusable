@@ -65,6 +65,7 @@ body {
 }
 
 [role='menuitem'],
+[role='menuitemradio'],
 [role='option'] {
   display: block;
   width: 100%;
@@ -79,8 +80,15 @@ body {
 
 [role='menuitem']:hover,
 [role='menuitem']:focus-visible,
+[role='menuitemradio']:hover,
+[role='menuitemradio']:focus-visible,
 [role='option']:hover,
 [role='option'][aria-selected='true'] {
   background: #0b5cad;
   color: #fff;
+}
+
+/* Die aktuelle Wahl erkennt man auch ohne Farbe: Haken vor dem Text. */
+[role='menuitemradio'][aria-checked='true']::before {
+  content: '✓ ';
 }

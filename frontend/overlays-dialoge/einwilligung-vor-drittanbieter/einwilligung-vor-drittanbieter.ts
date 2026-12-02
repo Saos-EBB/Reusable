@@ -10,20 +10,26 @@
  *            3. Klick: schon zugestimmt -> laden. Sonst Hinweis an Ort und Stelle (was lädt, von wem,
  *               Link zur Datenschutzerklärung) mit „Laden“ und „Abbrechen“.
  *            4. „Laden“ speichert die Zustimmung und erzeugt erst dann das fremde Element.
- *            5. Widerruf: Liste aller Features mit Stand und Knopf, gedacht für die Datenschutzseite.
+ *            5. Die Rückfrage ist ein Promise (askBeforeLoad): true = laden, false = nicht. Escape und
+ *               ein Klick daneben zählen als „Abbrechen“; der Klick daneben wird in der Capture-Phase
+ *               geschluckt, damit er nicht nebenbei etwas anderes auslöst. Der Hinweis hängt unter dem
+ *               Knopf und wird am Bildschirmrand geklemmt; beim Abbrechen geht der Fokus zurück.
+ *            6. Widerruf: Liste aller Features mit Stand und Knopf, gedacht für die Datenschutzseite.
  * Herkunft:  kev.dev: src/consent.ts, src/music/youtube.ts (Hinweis am Knopf),
- *            src/legal/legal-overlay.ts (Widerruf)
+ *            src/legal/legal-overlay.ts (Widerruf); askBeforeLoad aus myWebLib: webLab/web-kit/src/consent.ts
  * Braucht:   nichts. Geprüft mit TypeScript 6.
  * Starten:   npx tsc --target es2022 --module es2022 einwilligung-vor-drittanbieter.ts
  *            Eine Seite daneben legen, die nur das Skript lädt (`?demo` schaltet die Demo am Dateiende ein):
  *              <!doctype html><meta charset="utf-8"><body>
  *              <script type="module" src="einwilligung-vor-drittanbieter.js?demo"></script>
  *            dann `python3 -m http.server` und die Seite öffnen.
- * Geprüft:   ja, am 2026-11-16 mit `tsc --strict` und, übersetzt, mit Playwright 1.63 (headless Chromium,
+ * Geprüft:   ja, am 2026-12-02 mit `tsc --strict` und, übersetzt, mit Playwright (headless Chromium,
  *            390x844 und 1280x800; example.com im Test abgefangen): vor der Zustimmung kein iframe und
  *            keine Anfrage nach außen; „Abbrechen“ lädt nichts; „Laden“ erzeugt das iframe und merkt die
  *            Zustimmung; nach Neuladen lädt der Klick ohne Rückfrage; Widerruf lädt die Seite neu und
  *            es wird wieder gefragt; bei gesperrtem Storage erscheint der Hinweis jedes Mal;
+ *            Escape schließt und fokussiert den Knopf; Klick daneben schließt, ohne den Link darunter
+ *            auszulösen; der Hinweis bleibt bei 390 px Breite und Knopf am rechten Rand im Bild;
  *            keine Konsolenfehler.
  *
  * Fallstricke:
@@ -67,6 +73,96 @@ export function revokeConsent(id: ConsentId): void {
   }
 }
 
+export interface AskOptions {
+  id: ConsentId;
+  /** Was lädt und von wem, in einem Satz. */
+  notice: string;
+  privacyHref: string;
+  /** Element, unter dem der Hinweis erscheint (der eigene Knopf); ohne: unten mittig. */
+  anchor?: HTMLElement;
+  accept?: string;
+  cancel?: string;
+  /** Bricht eine offene Rückfrage von außen ab (löst mit false auf). */
+  signal?: AbortSignal;
+}
+
+/**
+ * Rückfrage vor dem Laden als Promise. Mit gemerkter Zustimmung sofort true, ohne Hinweis.
+ * „Laden“ merkt die Zustimmung und löst mit true auf; „Abbrechen“, Escape, Klick daneben oder
+ * signal.abort() lösen mit false auf. Aufrufer: `if (await askBeforeLoad({...})) load();`
+ */
+export function askBeforeLoad(o: AskOptions): Promise<boolean> {
+  if (hasConsent(o.id)) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const box = document.createElement('div');
+    box.className = 'consent-notice';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-label', 'Einwilligung');
+    box.style.position = 'fixed';
+    box.style.zIndex = '1000';
+
+    const text = document.createElement('p');
+    const link = document.createElement('a');
+    link.href = o.privacyHref;
+    link.textContent = 'Datenschutz';
+    text.append(o.notice + ' ', link);
+
+    const accept = document.createElement('button');
+    accept.type = 'button';
+    accept.className = 'consent-accept';
+    accept.textContent = o.accept ?? 'Laden';
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'consent-cancel';
+    cancel.textContent = o.cancel ?? 'Abbrechen';
+    box.append(text, accept, cancel);
+    document.body.append(box);
+
+    // Unter dem Anker, aber nie über den Bildschirmrand hinaus: Ein Knopf ganz rechts am Handy
+    // würde den Hinweis sonst zur Hälfte aus dem Bild schieben.
+    const margin = 12;
+    const width = Math.min(300, window.innerWidth - margin * 2);
+    box.style.width = `${width}px`;
+    const r = o.anchor?.getBoundingClientRect();
+    if (r) box.style.top = `${r.bottom + 10}px`;
+    else box.style.bottom = `${margin}px`;
+    const left = r ? r.left + r.width / 2 - width / 2 : (window.innerWidth - width) / 2;
+    box.style.left = `${Math.max(margin, Math.min(left, window.innerWidth - width - margin))}px`;
+
+    const done = (yes: boolean) => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('click', onOutside, true);
+      o.signal?.removeEventListener('abort', onAbort);
+      box.remove();
+      if (yes) grantConsent(o.id);
+      else o.anchor?.focus(); // Fokus nicht im Nichts stehen lassen (Element ist weg)
+      resolve(yes);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') done(false);
+    };
+    // Klick daneben schließt NUR den Hinweis. Capture-Phase + stopPropagation + preventDefault:
+    // Der Klick erreicht weder einen Link noch einen Knopf darunter. Wer daneben klickt, will meist
+    // nur, dass der Hinweis weggeht, nicht nebenbei etwas anderes öffnen.
+    // Der Anker selbst ist ausgenommen: Sein eigener Klick-Handler entscheidet (z. B. Umschalten).
+    const onOutside = (e: Event) => {
+      const t = e.target as Node;
+      if (box.contains(t) || o.anchor?.contains(t)) return;
+      e.preventDefault();
+      e.stopPropagation();
+      done(false);
+    };
+    const onAbort = () => done(false);
+
+    accept.addEventListener('click', () => done(true));
+    cancel.addEventListener('click', () => done(false));
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('click', onOutside, true);
+    o.signal?.addEventListener('abort', onAbort);
+    accept.focus();
+  });
+}
+
 interface GateOptions {
   id: ConsentId;
   /** Der eigene Knopf, der das Feature startet. */
@@ -78,58 +174,22 @@ interface GateOptions {
   load: () => void;
 }
 
-/** Hängt die Rückfrage vor ein Feature. Der Hinweis entsteht erst, wenn er gebraucht wird. */
+/** Hängt die Rückfrage vor ein Feature. Ein zweiter Klick auf den Knopf schließt den offenen Hinweis. */
 export function gateBehindConsent({ id, button, notice, privacyHref, load }: GateOptions): void {
-  let box: HTMLElement | null = null;
-
-  const closeNotice = (): void => {
-    box?.remove();
-    box = null;
-    button.setAttribute('aria-expanded', 'false');
-  };
-
-  const openNotice = (): void => {
-    box = document.createElement('div');
-    box.className = 'consent-notice';
-    box.setAttribute('role', 'dialog');
-    box.setAttribute('aria-label', 'Einwilligung');
-
-    const text = document.createElement('p');
-    const link = document.createElement('a');
-    link.href = privacyHref;
-    link.textContent = 'Datenschutz';
-    text.append(notice + ' ', link);
-
-    const accept = document.createElement('button');
-    accept.type = 'button';
-    accept.className = 'consent-accept';
-    accept.textContent = 'Laden';
-    accept.addEventListener('click', () => {
-      closeNotice();
-      grantConsent(id);
-      load();
-    });
-
-    const cancel = document.createElement('button');
-    cancel.type = 'button';
-    cancel.className = 'consent-cancel';
-    cancel.textContent = 'Abbrechen';
-    cancel.addEventListener('click', () => {
-      closeNotice();
-      button.focus();
-    });
-
-    box.append(text, accept, cancel);
-    button.after(box); // direkt am Feature, nicht als Banner am Seitenrand
-    button.setAttribute('aria-expanded', 'true');
-    accept.focus();
-  };
+  let open: AbortController | null = null;
 
   button.setAttribute('aria-haspopup', 'dialog');
-  button.addEventListener('click', () => {
-    if (hasConsent(id)) load();
-    else if (box) closeNotice();
-    else openNotice();
+  button.addEventListener('click', async () => {
+    if (open) {
+      open.abort();
+      return;
+    }
+    open = new AbortController();
+    button.setAttribute('aria-expanded', 'true');
+    const yes = await askBeforeLoad({ id, notice, privacyHref, anchor: button, signal: open.signal });
+    open = null;
+    button.setAttribute('aria-expanded', 'false');
+    if (yes) load();
   });
 }
 

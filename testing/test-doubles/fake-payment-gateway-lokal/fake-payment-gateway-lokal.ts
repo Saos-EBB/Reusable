@@ -14,10 +14,12 @@
  *            5. Die Testkasse im Frontend ruft `/payment/fake/pay` → Fake verschickt `authorized` über
  *               den Broker. capture/cancel/refund protokollieren nur.
  * Herkunft:  shop00: backend/src/modules/core/payment/fake-payment.gateway.ts, fake-payment.controller.ts,
- *            payment.module.ts, fake-payment.gateway.spec.ts, deploy/compose.yml (Zeilen um DEV_PAYMENTS)
+ *            payment.module.ts, fake-payment.gateway.spec.ts, deploy/compose.yml (Zeilen um DEV_PAYMENTS);
+ *            Ablauf per TTL, Währung im Ereignis und Abgleich beim Empfänger aus myWebLib:
+ *            packages/payment/src/fake.ts, fake.test.ts, skeletons/s2-product/api/src/shop.service.ts (onPayment)
  * Braucht:   nichts außer Node (geprüft mit Node 22). Im Original NestJS; die Zuordnung steht in den Kommentaren.
  * Starten:   node --test fake-payment-gateway-lokal.ts
- * Geprüft:   ja, am 2026-11-16 mit `node --test fake-payment-gateway-lokal.ts` und tsc --noEmit --strict
+ * Geprüft:   ja, am 2026-12-02 mit `node --test fake-payment-gateway-lokal.ts` (Node 22.23) und tsc --noEmit --strict
  *
  * Fallstricke:
  * - Im Original fällt die Wahl beim LADEN des Moduls (`const fake = process.env.DEV_PAYMENTS === 'fake'`
@@ -26,7 +28,10 @@
  * - In Produktion den Schalter fest verdrahten, nicht aus einer Variable durchreichen
  *   (Compose: `DEV_PAYMENTS: "stripe"`). Zusätzlich verweigert `selectPayments` hier den Start, außer bei
  *   NODE_ENV=development oder test (Allowlist: eine leere Variable in Staging oder im Container zählt als verboten). Eine offene "Bezahlen ohne Geld"-Route wäre teuer.
- * - Sitzungen liegen nur im Speicher: nach einem Neustart ist eine offene Testkasse weg (klare Fehlermeldung).
+ * - Sitzungen liegen nur im Speicher und laufen nach `ttlMs` ab (Standard 1 h, wie eine echte Checkout-Sitzung):
+ *   nach Ablauf oder Neustart ist eine offene Testkasse weg (klare Fehlermeldung). Aufgeräumt wird bei
+ *   jedem Zugriff, ein Timer würde in Tests den Prozess offen halten.
+ * - Das Ereignis trägt Betrag UND Währung; der Empfänger vergleicht beides mit der Bestellung (`outcomeFor`).
  * - Der Karten-Fingerabdruck wird aus der Mailadresse abgeleitet. So bleiben Regeln wie
  *   "gleiche Karte bei mehreren Bestellungen" auch mit dem Fake testbar.
  */
@@ -40,6 +45,7 @@ import { test } from 'node:test';
 
 interface CheckoutInput {
   lines: { name: string; unitAmountCents: number; quantity: number }[];
+  currency: string; // ISO-Code klein, wie bei Stripe ("eur")
   metadata: Record<string, string>; // enthält `kind`, damit der Broker den Empfänger findet
   returnUrl: string;
 }
@@ -49,6 +55,8 @@ interface AuthorizedEvent {
   paymentIntentId: string;
   metadata: Record<string, string>;
   amountCents: number;
+  currency: string; // ohne Währung wären 100 CHF und 100 EUR für den Empfänger dasselbe
+
   card: { fingerprint: string; country: string };
   billing: { name: string | null; email: string };
 }
@@ -84,26 +92,48 @@ const FAKE_SECRET_PREFIX = 'fake_';
 
 class FakeSessionGone extends Error {}
 
-interface FakeSession { metadata: Record<string, string>; amountCents: number; returnUrl: string; paymentIntentId: string }
+interface FakeSession {
+  metadata: Record<string, string>;
+  amountCents: number;
+  currency: string;
+  returnUrl: string;
+  paymentIntentId: string;
+  expiresAt: number;
+}
 
 class FakePaymentGateway implements PaymentGateway {
   private readonly sessions = new Map<string, FakeSession>();
   readonly log: string[] = [];
   private readonly broker: Broker;
+  private readonly ttlMs: number;
+  private readonly now: () => number;
 
-  constructor(broker: Broker) {
+  // ttlMs/now: wie echte Checkout-Sitzungen laufen auch Testkassen ab. Die Uhr ist injizierbar, damit
+  // Tests den Ablauf ohne Warten prüfen. Ohne Ablauf wüchse die Map in einem lange laufenden Dev-Server.
+  constructor(broker: Broker, ttlMs = 60 * 60 * 1000, now: () => number = Date.now) {
     this.broker = broker;
+    this.ttlMs = ttlMs;
+    this.now = now;
     broker.providePayments(this); // NestJS: in onModuleInit()
     this.log.push('Test-Bezahlung aktiv, es fließt kein echtes Geld'); // beim Start laut warnen
   }
 
+  /** Abgelaufene Sitzungen entfernen: bei jedem Zugriff, kein Timer nötig. */
+  private purge(): void {
+    const t = this.now();
+    for (const [id, s] of this.sessions) if (s.expiresAt <= t) this.sessions.delete(id);
+  }
+
   async createReservedCheckout(input: CheckoutInput) {
+    this.purge();
     const sessionId = `fake_cs_${randomUUID()}`;
     this.sessions.set(sessionId, {
       metadata: input.metadata,
       amountCents: input.lines.reduce((sum, line) => sum + line.unitAmountCents * line.quantity, 0),
+      currency: input.currency,
       returnUrl: input.returnUrl,
       paymentIntentId: `fake_pi_${randomUUID()}`,
+      expiresAt: this.now() + this.ttlMs,
     });
     // Am Präfix erkennt das Frontend, dass es die Testkasse statt des Anbieter-Formulars zeigen soll.
     return { sessionId, clientSecret: `${FAKE_SECRET_PREFIX}${sessionId}` };
@@ -111,6 +141,7 @@ class FakePaymentGateway implements PaymentGateway {
 
   /** Entspricht dem Webhook des echten Anbieters nach erfolgreicher Kartenzahlung. */
   async authorize(clientSecret: string, billing: { name: string; email: string }): Promise<{ returnUrl: string }> {
+    this.purge();
     const sessionId = clientSecret.slice(FAKE_SECRET_PREFIX.length);
     const session = this.sessions.get(sessionId);
     if (!session) throw new FakeSessionGone('Testkasse abgelaufen, bitte neu bestellen');
@@ -120,6 +151,7 @@ class FakePaymentGateway implements PaymentGateway {
       paymentIntentId: session.paymentIntentId,
       metadata: session.metadata,
       amountCents: session.amountCents,
+      currency: session.currency,
       card: { fingerprint: `fake_fp_${billing.email.toLowerCase()}`, country: 'DE' },
       billing: { name: billing.name || null, email: billing.email },
     });
@@ -132,6 +164,19 @@ class FakePaymentGateway implements PaymentGateway {
     this.log.push(`refund ${paymentIntentId} ${amountCents}`);
     return { refundId: `fake_re_${randomUUID()}` };
   }
+}
+
+// ── Empfänger-Seite: Betrag UND Währung gegen die Bestellung prüfen ────────
+// Auch beim echten Anbieter kann der bezahlte Betrag von der Bestellung abweichen (Preis während des
+// Bezahlens geändert, Gutschein, Bug). Dann nicht "bezahlt" führen (kein Versand, keine Bestätigung),
+// sondern als Abweichung markieren; der Betreiber klärt das von Hand. Das Fake liefert dieselben Felder,
+// damit dieser Zweig lokal testbar ist.
+
+type PaymentOutcome = 'paid' | 'amount_mismatch';
+
+function outcomeFor(order: { totalCents: number; currency: string }, event: AuthorizedEvent): PaymentOutcome {
+  const same = order.totalCents === event.amountCents && order.currency.toLowerCase() === event.currency.toLowerCase();
+  return same ? 'paid' : 'amount_mismatch';
 }
 
 // ── Auswahl beim Start ──────────────────────────────────────────────────────
@@ -207,6 +252,7 @@ test('ganzer Weg mit Fake: Kasse anlegen, bezahlen, Shop bekommt "authorized", a
   broker.onPaymentEvent('shop', async (event) => { received.push(event); });
   const { clientSecret } = await broker.payments().createReservedCheckout({
     lines: [{ name: 'Top', unitAmountCents: 2900, quantity: 2 }, { name: 'Versand', unitAmountCents: 490, quantity: 1 }],
+    currency: 'eur',
     metadata: { kind: 'shop', orderId: 'o1' },
     returnUrl: 'http://localhost/shop/orders/o1?placed=1',
   });
@@ -221,6 +267,8 @@ test('ganzer Weg mit Fake: Kasse anlegen, bezahlen, Shop bekommt "authorized", a
   const event = received[0]!;
   assert.equal(event.type, 'authorized');
   assert.equal(event.amountCents, 6290, 'Summe der Positionen');
+  assert.equal(event.currency, 'eur');
+  assert.equal(outcomeFor({ totalCents: 6290, currency: 'EUR' }, event), 'paid', 'Groß/klein egal');
   assert.deepEqual(event.metadata, { kind: 'shop', orderId: 'o1' });
   assert.equal(event.card.fingerprint, 'fake_fp_kim@example.com', 'gleiche Mail = gleiche "Karte"');
 
@@ -231,6 +279,36 @@ test('ganzer Weg mit Fake: Kasse anlegen, bezahlen, Shop bekommt "authorized", a
   await broker.payments().capture(event.paymentIntentId);
   assert.ok(fake.log.includes(`capture ${event.paymentIntentId}`));
   assert.equal((await pay(base, { clientSecret: 'x' })).status, 400);
+});
+
+test('Testkassen laufen ab (injizierte Uhr): danach kein Bezahlen mehr, frische Kassen gehen weiter', async () => {
+  let t = 0;
+  const broker = new Broker();
+  const fake = new FakePaymentGateway(broker, 1000, () => t);
+  const received: AuthorizedEvent[] = [];
+  broker.onPaymentEvent('shop', async (event) => { received.push(event); });
+  const input: CheckoutInput = { lines: [{ name: 'A', unitAmountCents: 100, quantity: 1 }], currency: 'eur', metadata: { kind: 'shop' }, returnUrl: '/ok' };
+
+  const a = await fake.createReservedCheckout(input);
+  t = 1000; // genau am Ablauf: weg
+  await assert.rejects(fake.authorize(a.clientSecret, { name: '', email: 'a@example.com' }), FakeSessionGone);
+  const b = await fake.createReservedCheckout(input); // läuft bis 2000
+  t = 1999;
+  await fake.authorize(b.clientSecret, { name: '', email: 'a@example.com' });
+  assert.equal(received.length, 1);
+});
+
+test('Empfänger: falscher Betrag oder falsche Währung ergibt amount_mismatch statt paid', async () => {
+  const broker = new Broker();
+  const fake = new FakePaymentGateway(broker);
+  const received: AuthorizedEvent[] = [];
+  broker.onPaymentEvent('shop', async (event) => { received.push(event); });
+  const s = await fake.createReservedCheckout({ lines: [{ name: 'A', unitAmountCents: 10000, quantity: 1 }], currency: 'chf', metadata: { kind: 'shop' }, returnUrl: '/ok' });
+  await fake.authorize(s.clientSecret, { name: '', email: 'a@example.com' });
+  const event = received[0]!;
+  assert.equal(outcomeFor({ totalCents: 10000, currency: 'eur' }, event), 'amount_mismatch', '100 CHF sind nicht 100 EUR');
+  assert.equal(outcomeFor({ totalCents: 9900, currency: 'chf' }, event), 'amount_mismatch');
+  assert.equal(outcomeFor({ totalCents: 10000, currency: 'chf' }, event), 'paid');
 });
 
 test('ohne Schalter gibt es weder Fake noch Test-Route', async (t) => {

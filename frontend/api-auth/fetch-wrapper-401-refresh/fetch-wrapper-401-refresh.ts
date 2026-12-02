@@ -10,17 +10,34 @@
  *            4. Scheitert der Refresh: ausloggen und Fehler werfen.
  *            5. Laufen mehrere Anfragen gleichzeitig in 401, teilen sie sich EIN Refresh-Promise.
  *            6. fetchApi<T>() setzt darauf das JSON-Parsing (204 und leerer Body → undefined).
- * Herkunft:  YourBrand: frontend/lib/api.ts
+ *            7. Das Access-Token liegt nur im Speicher. Nach F5 ist es weg: ensureSession() holt
+ *               über dasselbe geteilte Refresh ein neues, Seiten mit Rollenprüfung warten darauf.
+ * Herkunft:  YourBrand: frontend/lib/api.ts; myWebLib: skeletons/s4-community/frontend/lib/api.ts
+ *            und lib/store/authStore.ts (ensureSession, persist nur mit user)
  * Braucht:   nichts (Node >= 22 mit eingebautem fetch; im Browser identisch). Im Original
  *            liegt das Token in einem zustand-Store; hier ein schlichtes Objekt.
  * Starten:   node fetch-wrapper-401-refresh.ts
  *            (startet für die Demo einen kleinen Testserver auf localhost, zufälliger Port)
- * Geprüft:   ja, am 2026-11-15 mit node fetch-wrapper-401-refresh.ts (Node 22) und tsc --strict
+ * Geprüft:   ja, am 2026-12-02 mit node fetch-wrapper-401-refresh.ts (Node 22, inkl. ensureSession)
+ *            und tsc --strict
  *
  * Warum das geteilte Promise: Refresh-Tokens sind meist Einmal-Tokens (jede Benutzung gibt
  * ein neues aus und entwertet das alte). Lädt eine Seite fünf Dinge parallel und alle bekommen
  * 401, würden ohne Sperre fünf Refreshs starten. Der erste gewinnt, die anderen vier schicken
  * ein schon verbrauchtes Token, scheitern und loggen den Nutzer aus.
+ *
+ * Warum das Token nur im Speicher: Was in localStorage steht, kann jedes eingeschleuste Script
+ * lesen. Gespeichert wird höchstens, WER angemeldet ist (für die Anzeige direkt nach dem Laden).
+ * Mit zustand sieht das so aus:
+ *
+ *   persist(storeFn, {
+ *     name: "auth",
+ *     partialize: (s) => ({ user: s.user }),             // Token wird nie geschrieben
+ *     // Alte Einträge, die noch ein Token enthalten, nicht wieder einlesen:
+ *     merge: (saved, current) => ({ ...current, user: (saved as { user?: User })?.user ?? null }),
+ *   })
+ *
+ * `merge` statt `migrate`: migrate läuft nur bei Versionswechsel, merge bei jedem Laden.
  */
 
 // ── Token-Store (im echten Projekt: zustand, Signal o. Ä.) ───────────────────
@@ -57,6 +74,22 @@ function tryRefresh(): Promise<boolean> {
     }
   })();
   return refreshPromise;
+}
+
+// ── Nach dem Neuladen: Sitzung einmal über das Cookie wiederherstellen ───────
+/**
+ * true = angemeldet (Token da oder frisch geholt), false = nicht angemeldet.
+ * Seiten, die eine Rolle prüfen, warten darauf, bevor sie entscheiden. Sonst sieht eine
+ * Admin-Seite direkt nach F5 kurz "kein Token" und leitet fälschlich zum Login um:
+ *
+ *   const [ready, setReady] = useState(false);
+ *   useEffect(() => { ensureSession().finally(() => setReady(true)); }, []);
+ *   if (!ready) return <Spinner />;
+ *
+ * Mehrere Komponenten dürfen gleichzeitig rufen: tryRefresh() teilt das Promise.
+ */
+async function ensureSession(): Promise<boolean> {
+  return auth.accessToken ? true : tryRefresh();
 }
 
 // ── request: Token, einmal Refresh, Fehlertext ──────────────────────────────
@@ -187,6 +220,21 @@ async function demo() {
     assert.equal(server.refreshCalls, 2);
     assert.equal(auth.accessToken, null);
     assert.equal(refreshPromise, null);
+
+    // 7. "F5": Token weg, Cookie noch gültig. Zwei Seitenteile rufen ensureSession() gleichzeitig,
+    //    es gibt genau einen Refresh. Mit Token ruft ensureSession() gar nicht erst den Server.
+    server.refreshAllowed = true;
+    auth.accessToken = null;
+    const before = server.refreshCalls;
+    assert.deepEqual(await Promise.all([ensureSession(), ensureSession()]), [true, true]);
+    assert.equal(server.refreshCalls, before + 1);
+    assert.equal(await ensureSession(), true);
+    assert.equal(server.refreshCalls, before + 1);
+    assert.deepEqual(await fetchApi("/items"), [{ id: 1 }]);
+    // Abgelaufenes Cookie: false, aber kein Logout-Redirect (das entscheidet die Seite).
+    server.refreshAllowed = false;
+    auth.accessToken = null;
+    assert.equal(await ensureSession(), false);
 
     console.log("alle Prüfungen bestanden (Refresh-Aufrufe insgesamt:", server.refreshCalls + ")");
   } finally {

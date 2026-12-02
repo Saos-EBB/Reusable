@@ -1,0 +1,42 @@
+# Betriebs-Gate: Ports lokal nur auf 127.0.0.1, offen erst durch das Deploy-Skript nach geprüfter .env
+#
+# Wozu:      Derselbe Compose-Stack läuft lokal und auf dem Server. Lokal soll er nicht im WLAN erreichbar sein
+#            (Demo-Login, Testkasse, Platzhalter-Secrets), online muss er auf 0.0.0.0 lauschen. Steht "0.0.0.0"
+#            fest in der Datei oder in der .env, ist ein halb eingerichteter Stack sofort öffentlich.
+# Ablauf:    1. Ports als "${BIND_ADDR:-127.0.0.1}:${HTTP_PORT:-80}:80". Ohne Variable: nur lokal erreichbar.
+#            2. BIND_ADDR steht NICHT in der .env. Nur das Deploy-Skript setzt sie, und zwar in der Prozess-Umgebung
+#               von `docker compose`, nachdem es die .env geprüft hat (siehe .sh daneben: ready()).
+#            3. Variante mit zwei Dateien (Dokument 2 unten): lokal veröffentlicht der Web-Dienst einen Port auf
+#               127.0.0.1; die Betriebs-Datei entfernt ihn mit `ports: !reset []` und lässt nur den Proxy offen.
+# Herkunft:  myWebLib: skeletons/s3-shop/deploy/compose.yml (BIND_ADDR), bin/mylib.mjs (deploy, ready()),
+#            skeletons/s2-product/compose.prod.yml (ports: !reset [])
+# Braucht:   Docker Compose v2 (`!reset` ab 2.24).
+# Starten:   Dokument 1 als compose.yml speichern (Dokument 2 als compose.prod.yml), dann
+#              docker compose config | grep published                         → host_ip 127.0.0.1
+#              BIND_ADDR=0.0.0.0 docker compose config | grep -B1 published   → host_ip 0.0.0.0
+#              docker compose -f compose.yml -f compose.prod.yml config       → web ohne ports
+# Geprüft:   teilweise: am 2026-12-02 mit `docker compose config` (Docker Compose v5.8) für beide Dokumente: lokal
+#            host_ip 127.0.0.1, mit BIND_ADDR=0.0.0.0 alle Ports auf 0.0.0.0, mit compose.prod.yml hat web keine
+#            Ports mehr; nicht gestartet.
+
+# ---- Dokument 1: compose.yml ------------------------------------------------------------------------------
+services:
+  web:
+    image: nginx:1.27-alpine
+    ports:
+      # lokal nur auf 127.0.0.1; das Deploy-Skript setzt BIND_ADDR=0.0.0.0 erst nach der Prüfung
+      - "${BIND_ADDR:-127.0.0.1}:${WEB_PORT:-8080}:80"
+
+  proxy:
+    image: caddy:2.11-alpine
+    ports:
+      - "${BIND_ADDR:-127.0.0.1}:${HTTP_PORT:-80}:80"
+      - "${BIND_ADDR:-127.0.0.1}:${HTTPS_PORT:-443}:443"
+---
+# ---- Dokument 2: compose.prod.yml (Zusatz für den Betrieb) -------------------------------------------------
+# docker compose -f compose.yml -f compose.prod.yml up -d
+# Online ist nur der Proxy offen; der direkte Port des Web-Dienstes verschwindet. Ohne !reset würde Compose
+# die Port-Listen der beiden Dateien ZUSAMMENFÜHREN, der lokale Port bliebe also bestehen.
+services:
+  web:
+    ports: !reset []

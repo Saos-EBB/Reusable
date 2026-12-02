@@ -1,0 +1,47 @@
+# Kundenordner nie ganz in den Container mounten: Einzeldatei-Binds mit YAML-Ankern, read_only
+#
+# Wozu:      Pro Kunde gibt es einen Ordner mit allem: Konfig (site.json), Logo, öffentliche Design-Dateien, aber
+#            auch .env mit allen Secrets und backups/ mit Datenbank-Dumps. "- ${SITE_HOST}:/site:ro" ist bequem,
+#            legt aber .env und Dumps in den Container. Eine Pfad-Lücke im Backend (Datei-Route, Template, Log)
+#            reicht dann, um sie auszuliefern. Gemountet wird nur, was das Backend wirklich liest.
+# Ablauf:    1. Jede Datei bzw. der eine öffentliche Unterordner als eigener Bind in Langform (type: bind),
+#               read_only. Langform-Binds legen fehlende Quellen NICHT an: fehlt site.json, bricht der Start ab,
+#               statt still einen leeren Ordner an ihre Stelle zu setzen.
+#            2. Die Binds als YAML-Anker (&site-json) definieren und im Worker per *site-json wiederverwenden:
+#               eine Liste, die nicht auseinanderläuft.
+#            3. Dateinamen, die der Kunde wählt (Logo), kommen als Variable mit Standardwert.
+#            4. Alternative ohne Einzeldateien: das Deploy-Skript kopiert die freigegebenen Dateien in einen
+#               Staging-Ordner und mountet nur diesen (siehe .mjs daneben).
+# Herkunft:  myWebLib: skeletons/s3-shop/deploy/compose.yml (Einzeldatei-Binds mit Ankern),
+#            skeletons/s4-community/deploy/compose.yml und bin/mylib.mjs (stageTenant, Mount von .runtime/)
+# Braucht:   Docker Compose v2.
+# Starten:   SITE_HOST=/srv/kunden/acme docker compose -f kundenordner-nicht-ganz-mounten.yml config
+# Geprüft:   teilweise: am 2026-12-02 mit `docker compose -f kundenordner-nicht-ganz-mounten.yml config` (Datei
+#            gültig, Anker aufgelöst) gegen einen Beispielordner; Container nicht gestartet. Dass Langform-Binds
+#            fehlende Quellen nicht anlegen (create_host_path nur bei Kurzform), steht so in der Compose-Doku,
+#            hier nicht ausprobiert.
+#
+# Merksatz: Was im Container nicht liegt, kann keine Lücke ausliefern. backups/ gehört ohnehin nur in den
+# Backup-Dienst (und dort nur schreibend, siehe devops/backup).
+
+services:
+  backend:
+    image: ${BACKEND_IMAGE:-node:22-alpine}
+    command: ["node", "-e", "setInterval(() => {}, 1e9)"]   # Platzhalter für das echte Backend
+    volumes:
+      - &site-json   { type: bind, source: "${SITE_HOST:?SITE_HOST fehlt}/site.json", target: /site/site.json, read_only: true }
+      - &site-public { type: bind, source: "${SITE_HOST}/public", target: /site/public, read_only: true }
+      - &site-logo   { type: bind, source: "${SITE_HOST}/${SITE_LOGO:-logo.svg}", target: "/site/${SITE_LOGO:-logo.svg}", read_only: true }
+      - uploads:/uploads
+      # NICHT: - ${SITE_HOST}:/site:ro   (brächte .env und backups/ mit)
+
+  worker:
+    image: ${BACKEND_IMAGE:-node:22-alpine}
+    command: ["node", "-e", "setInterval(() => {}, 1e9)"]
+    # Dieselben Binds über die Anker. Braucht der Worker weniger (kein Logo), einfach weglassen.
+    volumes:
+      - *site-json
+      - *site-public
+
+volumes:
+  uploads:
