@@ -1,0 +1,82 @@
+# CI-Smoke ohne Docker, Teil 2: Job mit Postgres-Dienst, API + vite preview im Hintergrund, Lint nur als Bericht
+#
+# Wozu:      Ein Smoke-Test soll nach jedem Push zeigen, dass gebaute API und gebautes Frontend zusammen starten und
+#            antworten. Docker-Images zu bauen kostet in der CI Minuten; die Dienste direkt mit Node zu starten
+#            reicht für "läuft es überhaupt". nginx ersetzt `vite preview` mit /api-Proxy (Teil 1, .ts daneben).
+#            Lint soll sichtbar sein, aber (noch) nicht blockieren, solange der Altbestand Warnungen hat.
+# Ablauf:    1. Postgres als `services:`-Container mit Healthcheck; der Job wartet automatisch, bis er gesund ist.
+#            2. API und Frontend bauen, beide im Hintergrund starten, Ausgaben in Log-Dateien.
+#            3. Warten, bis /api/health ÜBER DEN PROXY antwortet (prüft API und Proxy zugleich), höchstens 60 s.
+#            4. Smoke-Skript gegen die eine URL. Bei Fehlschlag die Logs ausgeben.
+#            5. Lint-Schritte mit `continue-on-error: true`: der Schritt wird gelb markiert, der Job bleibt grün.
+# Herkunft:  myWebLib: .github/workflows/ci.yml (Jobs s2-smoke und s4), .github/ci/s2-preview.config.ts
+# Braucht:   GitHub Actions. Ein Projekt mit api/ (npm run build → dist/main.js, /api/health) und web/ (Vite).
+# Starten:   als .github/workflows/smoke.yml ablegen; die Preview-Konfig als .github/ci/preview.config.ts.
+# Geprüft:   teilweise: am 2026-12-02 nur der Kern (vite preview mit Proxy, warten auf /api/health) lokal
+#            nachgestellt, siehe .ts daneben. Der Workflow selbst lief nicht auf GitHub.
+#
+# Hinweis: Actions per Commit-SHA pinnen (wie unten), nicht per Tag: ein umgehängter Tag würde sonst fremden Code
+# mit Zugriff auf die Secrets ausführen.
+
+name: smoke
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci_test
+          POSTGRES_PASSWORD: ci_test
+          POSTGRES_DB: ci_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U ci_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://ci_test:ci_test@localhost:5432/ci_test
+      PUBLIC_URL: http://localhost:8080
+      WEB_PORT: 8080
+      API_PORT: 3000
+      PORT: 3000
+      # Nur für diesen Lauf, kein Geheimnis
+      SESSION_SECRET: ci-session-secret-0123456789abcdef
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build -w api && npm run build -w web
+      - name: API und Vorschau starten
+        run: |
+          (cd api && node dist/main.js > /tmp/api.log 2>&1 &)
+          npx vite preview --config .github/ci/preview.config.ts > /tmp/web.log 2>&1 &
+          # über den Proxy warten: so ist klar, dass API UND Weiterleitung stehen
+          timeout 60 bash -c 'until curl -sf http://localhost:$WEB_PORT/api/health > /dev/null; do sleep 1; done'
+      - run: node smoke.mjs "http://localhost:$WEB_PORT"
+      - name: Logs
+        if: failure()
+        run: cat /tmp/api.log /tmp/web.log || true
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Typecheck (blockierend)
+        run: npx tsc --noEmit
+      - name: Lint (Bericht, nicht blockierend)
+        continue-on-error: true
+        run: npx eslint .
