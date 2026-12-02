@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-02 — docs(agents): Lizenzregel für fremde Quellen
+**Was:** neue `AGENTS.md` (gab es noch nicht): fremder Code, Abhängigkeiten und Texte nur aus Apache-2.0, MIT, BSD, ISC; Copyleft (GPL, AGPL, LGPL, MPL, CC BY-SA) nur nach Rückfrage. Grund: Kunden besitzen am Ende alles, Copyleft kann das verhindern. Freigegeben: `@axe-core/playwright` (MPL-2.0, nur Test) und OWASP Cheat Sheets (CC BY-SA 4.0, nur lesen/verlinken).
+**Nicht gebaut:** keine automatische Lizenzprüfung der Abhängigkeiten.
+
 ## 2026-11-27 — feat(llm): lokales RAG-Notebook - Suche, Kontext, Messung, llama-server-Flags
 **Was:** Was beim Bau von LocalAI (lokales "Frag dein Repo" mit llama.cpp + Gemma 4 E4B) funktioniert hat: neuer Bereich `llm/suche-rag/` (BM25 für de/en mit Komposita, Kontext packen + Zitate prüfen), `llm/benchmarks/suche-messen-statt-raten` (54 % → 87 % richtige Datei im Kontext, Embeddings ohne Gewinn), `llm/lokaler-betrieb/llama-server-auf-16gb-laptop` (`--cache-ram 0` u. a.), `backend/http-server/lokale-web-ui-loopback-absichern`, `tools/cli-terminal/python-cli-ueberall-aufrufbar-windows`. Die vier `.py` laufen mit `python <datei>`.
 **Nicht gebaut:** Kein Embedding-Snippet (gemessen ohne Gewinn); Fragenset bleibt privat; Notebook-Web-UI selbst nicht übernommen, nur ihre Absicherung.
