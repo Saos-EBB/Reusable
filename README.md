@@ -262,6 +262,7 @@
 - [Schreibmaschinen-Effekt, der eine Liste von Namen tippt, hält und wieder löscht](frontend/bausteine-widgets/schreibmaschine-namen-rotation/) `ts` – Schleife tippt Zeichen für Zeichen, hält, löscht rückwärts, nimmt den nächsten Eintrag; Schriftgröße einmal auf den längsten Namen angepasst.
 - [Diagramme als reines SVG: Linie/Fläche, Säulen, Funnel, Heatmap, Sparkline](frontend/bausteine-widgets/svg-diagramme-ohne-bibliothek/) `css html ts tsx` – Kleine Bausteine zeichnen Diagramme direkt als SVG, Breite am Container gemessen, Umschalter zur Tabellenansicht, Farben aus CSS-Variablen.
 - [Schwebender, verschiebbarer Taschenrechner mit gemerkter Position und eigenem Ausdrucks-Parser](frontend/bausteine-widgets/verschiebbares-schwebefenster/) `css html ts tsx` – Knopf in einer Ecke öffnet ein Panel, das sich mit Maus oder Finger ziehen lässt; Position gespeichert und ins Fenster zurückgeholt; Rechnen mit rekursivem Parser ohne eval.
+- [Eingebettetes Widget bekommt Mausrad und Tasten erst nach einem Klick](frontend/bausteine-widgets/widget-erst-nach-klick-aktiv/) `html ts` – Vor dem Klick scrollt das Rad die Seite; danach (is-engaged) gehört es dem Widget, mit stopPropagation gegen Smooth-Scroller. Escape oder Maus raus geben es zurück; das pointerleave nach einer Pointer Capture wird über die Zeigerposition ausgefiltert.
 
 ### build-auslieferung
 
