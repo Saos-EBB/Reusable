@@ -12,7 +12,7 @@
  * Braucht:   nichts (node:crypto, geprüft mit Node 22.23).
  * Starten:   node scrypt-passwort-hash-ohne-abhaengigkeit.ts
  * Geprüft:   ja, am 2026-11-15 mit `node scrypt-passwort-hash-ohne-abhaengigkeit.ts` und
- *            `tsc --noEmit --strict --target es2022 --module nodenext --skipLibCheck --types node`
+ *            `tsc --noEmit --strict --target es2022 --module esnext --moduleResolution bundler --skipLibCheck --types node` (Befehl am 2026-12-03 korrigiert: mit nodenext scheitert await auf oberster Ebene, TS1309)
  */
 import { randomBytes, scrypt as scryptCb, timingSafeEqual, type ScryptOptions } from 'node:crypto';
 import { promisify } from 'node:util';

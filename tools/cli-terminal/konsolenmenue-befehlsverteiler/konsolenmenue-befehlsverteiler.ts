@@ -15,7 +15,7 @@ Braucht:   Node >= 22.18 (führt .ts direkt aus), sonst nichts
 Starten:   node konsolenmenue-befehlsverteiler.ts               (Selbsttest mit vorgegebenen Eingaben)
            node konsolenmenue-befehlsverteiler.ts --interaktiv  (selbst tippen)
 Geprüft:   ja, am 2026-11-16 mit `node konsolenmenue-befehlsverteiler.ts` und
-           `tsc --noEmit --strict --target es2022 --module nodenext --types node`
+           `tsc --noEmit --strict --target es2022 --module esnext --moduleResolution bundler --types node` (Befehl am 2026-12-03 korrigiert: mit nodenext scheitert await auf oberster Ebene, TS1309)
 
 Fallstricke:
 - JavaScript-`switch` fällt durch wie das alte Java-switch: ohne `break`/`return` läuft der nächste Zweig
