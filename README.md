@@ -497,6 +497,7 @@
 - [Minimaler Browser-Ersatz für Node-Tests: „alles geht"-Proxy als `document`, Map als localStorage](testing/frontend-tests/browser-ersatz-proxy-fuer-node-tests/) `ts` – Module, die beim Laden DOM oder localStorage anfassen, lassen sich in Node testen, wenn vorher Globals gesetzt werden: ein Proxy, der bei jedem Zugriff, Aufruf und `new` wieder sich selbst liefert, und ein Map-basierter Storage.
 - [React-Hooks unter node:test: eigenes renderHook, flushAsync, FakeEventSource](testing/frontend-tests/react-hooks-testen-ohne-testing-library/) `ts` – Ein handgebautes `renderHook` auf Basis von `react-test-renderer` liefert `result.current`, `rerender`, `unmount`; dazu flushAsync und ein globaler EventSource-Ersatz.
 - [Frontend-Logik ohne Browser testen: `fetch`/`document` stubben, Fake-Socket, Fake-Timer](testing/frontend-tests/vitest-globale-stubs-und-fake-timer/) `ts` – Tests in der Node-Umgebung: `vi.stubGlobal` ersetzt `fetch` und `document.cookie`, eine Fake-Socket-Fabrik und Fake-Timer prüfen Requests, Fehlerklassen und Reconnect-Abstände.
+- [Barrierefreiheit automatisch prüfen mit axe-core](testing/frontend-tests/barrierefreiheit-axe-playwright/) `mjs` – Playwright lädt jede Route, axe prüft WCAG 2.1 A/AA, jeder Verstoß ist ein Fehler (alt-Text, Knopf-Name, lang, Kontrast). MPL-2.0, nur als devDependency freigegeben.
 
 ### integration
 

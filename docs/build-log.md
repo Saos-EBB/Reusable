@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-03 — feat(testing): Barrierefreiheit mit axe-core über Playwright prüfen
+**Was:** Aus myWebLib `webLab/smoke/smoke.mjs --a11y`: eigener Kontext je Route, scrollen, `withTags(wcag2a/aa, wcag21a/aa)`, Verstöße als eine Zeile je Regel, Exit 1. Demo mit kaputter und reparierter Seite. `CHROME_PATH` für ein vorhandenes Chromium. Lizenz: @axe-core/playwright MPL-2.0, freigegebene Ausnahme (AGENTS.md).
+**Beleg:** Playwright 1.65.2 + @axe-core/playwright 4.14.1: kaputt → button-name, color-contrast, html-has-lang, image-alt; repariert → 0, Exit 0.
+
 ## 2026-12-03 — feat(frontend): Kontrast der Farb-Tokens nach WCAG prüfen
 **Was:** Aus myWebLib `packages/core/src/contrast.ts`: Luminanz/Kontrast nach WCAG 2.1, Paare mit eigenem Mindestwert (4,5:1 normal, 3:1 große Schrift), Nicht-Hex wird übersprungen. Nicht gebaut: APCA (WCAG 3, noch Entwurf), Farbvorschläge.
 **Beleg:** `node` (Schwarz/Weiß 21:1, #767676 auf Weiß 4,54:1, #777 knapp darunter; 2 schwache Paare gefunden) und `tsc --strict` grün.
