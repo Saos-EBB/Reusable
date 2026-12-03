@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-03 — feat(db): typeorm-where-null-pruefen
+**Was:** Neues Snippet `db/migrationen/typeorm-where-null-pruefen` (Node + TypeScript-Compiler-API): findet where-Werte, die laut Typ null/undefined/any sein können, als Vorbereitung auf typeorm 1.x. Aus dem Upgrade von myWebLib S4.
+**Beleg:** an myWebLib S4 (180 Aufrufe → 2 Funde, einer echt: Stripe-Webhook-Update mit `any`-ID) und S3 (3 Aufrufe, 0 Funde).
+
 ## 2026-12-03 — feat(auth): Passkeys (WebAuthn) mit @simplewebauthn
 **Was:** Neues Snippet `backend/auth/passkeys-webauthn-simplewebauthn`: Demo-Server (node:http, Session-Cookie, Speicher im RAM) mit registrieren, anmelden ohne Namen, abmelden; Browser-Seite ohne Inline-Skript (CSP script-src 'self'). Fallen im Kopf: Challenge einmalig, rpID/Origin, zufällige Benutzer-ID, Zähler, Rückweg ins Konto. Prüfskript `.pruefen.mjs` mit virtuellem CTAP2-Authenticator über das Chrome-DevTools-Protokoll. @simplewebauthn/server 14.1.0 und /browser 14.0.0, beide MIT.
 **Beleg:** Prüfskript gegen Chrome for Testing 158 headless: registrieren → abmelden → anmelden, `/me` zeigt den Nutzer; dieselbe Antwort ein zweites Mal → 400. `tsc --strict` ohne Fehler.
