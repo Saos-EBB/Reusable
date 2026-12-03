@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-03 — feat(backend): Webhooks signieren/prüfen (Standard Webhooks), Abmelden mit einem Klick (RFC 8058)
+**Was:** Zwei neue Snippets. `backend/http-server/webhooks-signieren-und-pruefen`: Signatur nach der Spezifikation Standard Webhooks (Apache-2.0; JS-Bibliothek `standardwebhooks` MIT), eigener Code ohne Abhängigkeit, mit Zeitfenster 5 min, Schlüsselwechsel und rohem Body. `backend/mail-dokumente/abmelden-mit-einem-klick-rfc8058`: List-Unsubscribe-Header, HMAC-URL, POST meldet ab, GET nicht; Fallen DKIM, keine Weiterleitung, keine Cookies/CSRF (RFC 8058, Google-Absenderrichtlinien).
+**Beleg:** beide mit `node` und `tsc --strict` geprüft; Webhooks zusätzlich in beide Richtungen gegen `standardwebhooks` 1.0.0. Details im Kopf.
+
 ## 2026-12-03 — feat(devops): Sicherungen prüfen, melden, abholen, probehalber einspielen; nginx-404
 **Was:** Aus myWebLib übernommen (eigener Code): `backup-gpg-passphrase-fd` liest jede Sicherung vor dem Umbenennen ganz zurück (`pg_restore -f /dev/null`, `tar -tzf`) und meldet optional an Uptime Kuma (up nach Erfolg, down über EXIT-Trap); Kopfzeile zu dash korrigiert (pipefail erst ab Debian-Paket 0.5.12-7, nicht „≥ 0.5.11“). Neu: `sicherung-abholen-rrsync` (Pull per rsync, Schlüssel auf `rrsync -ro` beschränkt, Hinweis CVE-2026-53783: Server-rsync ≥ 3.5.0), `probe-wiederherstellung-docker` (Wegwerf-Container, Daten im RAM, Tabellen zählen), `nginx-eigene-404-seite` (error_page, Header mit always, keine Soft-404). rsync/rrsync (GPL-3) nur als Programm aufgerufen, von Saos freigegeben.
 **Beleg:** Backup-Demo (bash als sh) inkl. kaputter Probe grün, Kuma-Attrappe bekommt down/up; Abholen gegen lokales sshd + rrsync; Probe-Wiederherstellung mit Docker-Attrappe (18 Tabellen); nginx-Datei mit `nginx -t` und curl. Details im Kopf jeder Datei.
