@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-03 — fix(devops): Images ohne Security-Support und `latest` in Snippets ersetzt
+**Was:** Ergebnis von `/sec scan` (Report `update.logs/2026-12-03/StuffToResuse.md`). `nginx:1.27-alpine` (Security-Support seit 24.06.2025 vorbei) in betriebs-gate-bind-addr und beiden Lasttest-Snippets → `nginx:1.30.8-alpine` (stabile Linie); `nginx:alpine` (ohne Version) in routenklassen-schotten → `nginx:1.30.8-alpine`; `alpine:3.20` (Support seit 01.04.2026 vorbei) im Backup-Sidecar → `alpine:3.24.4`; `umami:latest` → `umami:3.5.1` (Umami veröffentlicht x.y.z-Tags, laut `.github/workflows/cd.yml` im Release v3.5.1).
+**Beleg:** Support-Daten von endoflife.date (nginx, alpine-linux); Tags aus docker-library/official-images `library/nginx`, `library/alpine`. `resolve` im upstream braucht nginx ≥ 1.27.3, 1.30.8 erfüllt das. Nicht geändert: `minio:latest` im Lasttest (dort steht schon „festen Tag eintragen“), `example/backend:latest` (Platzhalter).
+
 ## 2026-12-03 — feat(auth): Passkeys (WebAuthn) mit @simplewebauthn
 **Was:** Neues Snippet `backend/auth/passkeys-webauthn-simplewebauthn`: Demo-Server (node:http, Session-Cookie, Speicher im RAM) mit registrieren, anmelden ohne Namen, abmelden; Browser-Seite ohne Inline-Skript (CSP script-src 'self'). Fallen im Kopf: Challenge einmalig, rpID/Origin, zufällige Benutzer-ID, Zähler, Rückweg ins Konto. Prüfskript `.pruefen.mjs` mit virtuellem CTAP2-Authenticator über das Chrome-DevTools-Protokoll. @simplewebauthn/server 14.1.0 und /browser 14.0.0, beide MIT.
 **Beleg:** Prüfskript gegen Chrome for Testing 158 headless: registrieren → abmelden → anmelden, `/me` zeigt den Nutzer; dieselbe Antwort ein zweites Mal → 400. `tsc --strict` ohne Fehler.
