@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-03 — feat(frontend): JSON-LD LocalBusiness und Kontaktbox aus einer Quelle
+**Was:** Aus myWebLib (`seo.ts` localBusinessJsonLd, `business.ts` contactPairs/dayRange, Typ `Business`): eine Quelle für JSON-LD und sichtbare Kontaktzeilen, Unterart per `type`, `<` als \\u003c. Nicht gebaut: priceRange/servesCuisine/menu (gibt es in myWebLib, hier weggelassen für Kürze), englische Tagesnamen.
+**Beleg:** `node` (8 Asserts, ausgegebenes JSON mit Python geparst) und `tsc --strict` grün. Nicht im Rich-Results-Test (braucht öffentliche URL).
+
 ## 2026-12-03 — docs(frontend): security.txt-Kontakt = Dienstleister
 **Was:** Wie myWebLib #42: `Contact` ist die Adresse des Dienstleisters, nicht des Kunden (Meldungen zuerst an ihn, er gibt sie weiter). Route-Beispiel nimmt `SECURITY_EMAIL` aus der Umgebung.
 **Beleg:** `node security-txt.ts` und `tsc --strict` grün.
