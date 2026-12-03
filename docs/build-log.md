@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-03 — feat(frontend): security.txt (RFC 9116)
+**Was:** Neues Snippet `frontend/build-auslieferung/security-txt` aus myWebLib (PR #40): `securityTxt(email)` baut Contact/Expires/Preferred-Languages, Expires = heute + 180 Tage, ohne echte Adresse `null` (Route → 404). Next-Route und statische Variante im Kopf. Nicht gebaut: `Canonical`, PGP-Signatur (`Encryption`), beides optional.
+**Beleg:** `node security-txt.ts` (3 Asserts) und `tsc --strict` grün.
+
 ## 2026-12-03 — feat(auth): Passkeys (WebAuthn) mit @simplewebauthn
 **Was:** Neues Snippet `backend/auth/passkeys-webauthn-simplewebauthn`: Demo-Server (node:http, Session-Cookie, Speicher im RAM) mit registrieren, anmelden ohne Namen, abmelden; Browser-Seite ohne Inline-Skript (CSP script-src 'self'). Fallen im Kopf: Challenge einmalig, rpID/Origin, zufällige Benutzer-ID, Zähler, Rückweg ins Konto. Prüfskript `.pruefen.mjs` mit virtuellem CTAP2-Authenticator über das Chrome-DevTools-Protokoll. @simplewebauthn/server 14.1.0 und /browser 14.0.0, beide MIT.
 **Beleg:** Prüfskript gegen Chrome for Testing 158 headless: registrieren → abmelden → anmelden, `/me` zeigt den Nutzer; dieselbe Antwort ein zweites Mal → 400. `tsc --strict` ohne Fehler.
