@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-03 — feat(frontend): Bildvarianten mit sharp und srcset
+**Was:** Aus myWebLib `skeletons/s2-product/web/images.ts` + `render.ts` ohne Vite: `bildVarianten()` schreibt WebP-Varianten ins Ziel, `imgAttribute()` baut srcset/sizes/width/height. Nicht gebaut: AVIF (langsamer zu erzeugen), Vite-Plugin-Hülle (steht in myWebLib).
+**Beleg:** `node` mit sharp 0.35.5: 1600er Foto → 640/960, 800er → nur 640, Quellordner unverändert, Attribut-String exakt, SVG übersprungen; `tsc --strict` grün.
+
 ## 2026-12-03 — feat(testing): Barrierefreiheit mit axe-core über Playwright prüfen
 **Was:** Aus myWebLib `webLab/smoke/smoke.mjs --a11y`: eigener Kontext je Route, scrollen, `withTags(wcag2a/aa, wcag21a/aa)`, Verstöße als eine Zeile je Regel, Exit 1. Demo mit kaputter und reparierter Seite. `CHROME_PATH` für ein vorhandenes Chromium. Lizenz: @axe-core/playwright MPL-2.0, freigegebene Ausnahme (AGENTS.md).
 **Beleg:** Playwright 1.65.2 + @axe-core/playwright 4.14.1: kaputt → button-name, color-contrast, html-has-lang, image-alt; repariert → 0, Exit 0.
