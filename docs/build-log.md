@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-03 — docs: zwei Fallen aus myWebLib nachgetragen
+**Was:** `devops/git-ci/ci-github-actions-mit-diensten`: PostGIS-Image legt in POSTGRES_DB schon Erweiterungen und Schema "tiger" an, eine Baseline mit eigenem `CREATE SCHEMA tiger` bricht ab → eigene DB aus template1 (aus einem echten CI-Lauf). `frontend/build-auslieferung/seo-metadaten-jsonld-sitemap`: robots.txt als Erlaubnisliste, damit private Pfade nicht in der öffentlichen Sperrliste stehen.
+**Beleg:** myWebLib PR #37 (CI-Log: „schema "tiger" already exists“, danach mit eigener DB 15/15) und PR #38 (`next dev`, robots.txt-Ausgabe).
+
 ## 2026-12-03 — feat(db): typeorm-where-null-pruefen
 **Was:** Neues Snippet `db/migrationen/typeorm-where-null-pruefen` (Node + TypeScript-Compiler-API): findet where-Werte, die laut Typ null/undefined/any sein können, als Vorbereitung auf typeorm 1.x. Aus dem Upgrade von myWebLib S4.
 **Beleg:** an myWebLib S4 (180 Aufrufe → 2 Funde, einer echt: Stripe-Webhook-Update mit `any`-ID) und S3 (3 Aufrufe, 0 Funde).
