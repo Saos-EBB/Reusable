@@ -284,6 +284,7 @@
 - [Vercel-Redirects, Rewrites und API-Routen im Vite-Dev-Server nachbauen](frontend/build-auslieferung/vite-dev-middleware-wie-vercel/) `ts` – Zwei Vite-Plugins hängen Middleware in Dev- und Preview-Server: Redirects/Rewrites wie in vercel.json und eine lokale API-Route mit demselben Kern wie die Vercel-Funktion.
 - [Ganzes Spiel als eine einzige HTML-Datei bauen, zweiter Build über --mode](frontend/build-auslieferung/vite-eine-html-datei-und-modes/) `ts` – vite-plugin-singlefile inlined JS und CSS in eine HTML-Datei; --mode wählt einen zweiten Einstieg mit eigenem Ausgabeordner.
 - [Vite mit mehreren HTML-Einstiegen (Multi-Page ohne Router)](frontend/build-auslieferung/vite-mehrere-html-einstiege/) `ts` – Eine Tabelle URL-Name → Ordner liefert die Einstiege; ein Plugin legt jede Seite nach dem Build als dist/<name>.html ab (saubere URLs), eine Middleware bildet dieselben URLs in Dev und Preview nach; preserveEntrySignatures strict hält geteilten Code aus fremden Einstiegs-Chunks heraus.
+- [Eigene 404-Seite hinter nginx (Status bleibt 404, Header bleiben dran)](frontend/build-auslieferung/nginx-eigene-404-seite/) `conf` – error_page 404 /404.html auf Server-Ebene, Sicherheits-Header mit always, API-404 bleibt JSON; Fallen: Soft-404, fehlende Header, relative Links auf der Fehlerseite.
 
 ### canvas-3d-physik
 
@@ -426,9 +427,11 @@
 
 ### backup
 
-- [Nächtliches Datenbank-Backup mit gpg, Passwort über fd 3](devops/backup/backup-gpg-passphrase-fd/) `sh` – `pg_dump` (optional plus Medien-tar) wird mit AES-256 verschlüsselt, das Passwort geht über einen Dateideskriptor statt in die Prozessliste. `pipefail`, `umask 077`, Schreiben nach `.part` mit Umbenennen; die Rotation löscht nur die eigenen Namensmuster.
+- [Nächtliches Datenbank-Backup mit gpg, Passwort über fd 3](devops/backup/backup-gpg-passphrase-fd/) `sh` – `pg_dump` (optional plus Medien-tar) wird mit AES-256 verschlüsselt, das Passwort geht über einen Dateideskriptor statt in die Prozessliste. `pipefail`, `umask 077`, Schreiben nach `.part` mit Umbenennen, jede Sicherung vor dem Umbenennen ganz zurückgelesen (`pg_restore -f /dev/null`, `tar -tzf`), optional Meldung an Uptime Kuma; die Rotation löscht nur die eigenen Namensmuster.
+- [Probe-Wiederherstellung: neueste Sicherung in einen Wegwerf-Container](devops/backup/probe-wiederherstellung-docker/) `sh` – Neueste db-*.dump(.gpg) entschlüsseln, mit demselben Postgres-Image (Daten nur im RAM) einspielen, alle Tabellen zählen; 0 Tabellen/Zeilen = Fehler, Container wird immer entfernt, optional Uptime-Kuma-Meldung. Monatlich per Timer.
 - [Backup eines laufenden Servers: Speichern pausieren, tar, die neuesten N behalten](devops/backup/backup-mit-save-off-und-rotation/) `sh` – Läuft der Server, schickt das Skript save-off und save-all flush in die tmux-Konsole, wartet im Log auf die Bestätigung, packt mit tar, schaltet per trap das Speichern wieder ein und behält nur die neuesten N Archive.
 - [Nächtliches Backup als kleiner Sidecar-Container](devops/backup/backup-sidecar-container/) `sh yml` – Ein Container aus dem Postgres-Image führt ein Shell-Skript in Endlosschleife aus: bis 3 Uhr schlafen, pg_dump -Fc und Uploads als tar.gz, mit age verschlüsselt (umask 077, Ablage außerhalb des Projekts), alles älter als 14 Tage löschen.
+- [Sicherungen vom Server abholen (Pull per rsync, Schlüssel auf rrsync -ro beschränkt)](devops/backup/sicherung-abholen-rrsync/) `sh` – PC, Pi oder zweiter Server holt ab, der Server hat keinen Zugang zurück; authorized_keys-Zeile mit rrsync -ro und restrict, lokale Aufbewahrung, Fehler bei veralteter Sicherung, optional Kuma. rsync ≥ 3.5.0 am Server (CVE-2026-53783).
 
 ### betrieb-monitoring
 

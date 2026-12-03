@@ -2,6 +2,14 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-03 — feat(devops): Sicherungen prüfen, melden, abholen, probehalber einspielen; nginx-404
+**Was:** Aus myWebLib übernommen (eigener Code): `backup-gpg-passphrase-fd` liest jede Sicherung vor dem Umbenennen ganz zurück (`pg_restore -f /dev/null`, `tar -tzf`) und meldet optional an Uptime Kuma (up nach Erfolg, down über EXIT-Trap); Kopfzeile zu dash korrigiert (pipefail erst ab Debian-Paket 0.5.12-7, nicht „≥ 0.5.11“). Neu: `sicherung-abholen-rrsync` (Pull per rsync, Schlüssel auf `rrsync -ro` beschränkt, Hinweis CVE-2026-53783: Server-rsync ≥ 3.5.0), `probe-wiederherstellung-docker` (Wegwerf-Container, Daten im RAM, Tabellen zählen), `nginx-eigene-404-seite` (error_page, Header mit always, keine Soft-404). rsync/rrsync (GPL-3) nur als Programm aufgerufen, von Saos freigegeben.
+**Beleg:** Backup-Demo (bash als sh) inkl. kaputter Probe grün, Kuma-Attrappe bekommt down/up; Abholen gegen lokales sshd + rrsync; Probe-Wiederherstellung mit Docker-Attrappe (18 Tabellen); nginx-Datei mit `nginx -t` und curl. Details im Kopf jeder Datei.
+
+## 2026-12-03 — fix: tsc-Prüfbefehl in fünf Snippet-Köpfen
+**Was:** Fünf Köpfe nannten `tsc … --module nodenext`; die Dateien nutzen `await` auf oberster Ebene, das scheitert so mit TS1309 (ohne `"type": "module"` daneben). Befehl auf `--module esnext --moduleResolution bundler` geändert und mit Datum vermerkt: httponly-session-cookie, scrypt-passwort-hash-ohne-abhaengigkeit, terminal-spinner-tty-bewusst, eingabe-pruefen-in-schleife, konsolenmenue-befehlsverteiler.
+**Beleg:** alle 16 Köpfe mit `nodenext` einzeln mit ihrem Befehl geprüft: 9 ohne Fehler, 2 nennen den Haken schon selbst (cpp-threads-ohne-locks, scheduler-mit-zwei-limits), 5 mit TS1309; diese 5 mit dem neuen Befehl 0 Fehler.
+
 ## 2026-12-02 — feat(devops): Uptime Kuma und Umami als Compose-Snippets
 **Was:** Rest aus dem Open-Source-Abgleich (nur MIT): `devops/betrieb-monitoring/uptime-monitoring-uptime-kuma` (Image `louislam/uptime-kuma:2`, Daten in `/app/data`, Port nur lokal, Hinweise: zweiter Server, kein NFS, kein Docker-Socket, Push-Monitor fürs Backup) und `devops/compose-deploy/statistik-ohne-cookies-umami` (Umami + Postgres 16.16, `APP_SECRET`/`DB_PASSWORD` als Pflicht, `TRACKER_SCRIPT_NAME`, Skript-Tag und CSP-Einträge als .html). Fakten aus README/Wiki von Uptime Kuma und docs.umami.is. Beleg: `docker compose config -q` grün, ohne Pflichtwerte Abbruch mit Meldung.
 **Nicht gebaut / nicht geprüft:** Container nicht gestartet (Registry in der Prüfumgebung gesperrt). Umami-Image auf `latest` wie in der offiziellen Datei, Pinnen steht als Fallstrick drin. Abgleich der CSRF-Snippets mit Hono (MIT, `csrf`-Middleware): kein Änderungsbedarf, `formular-csrf-trotz-samesite` prüft schon Sec-Fetch-Site und Origin, und zwar unabhängig vom Content-Type (Honos Lücke vor 4.13.16 lag genau in der Content-Type-Erkennung).
