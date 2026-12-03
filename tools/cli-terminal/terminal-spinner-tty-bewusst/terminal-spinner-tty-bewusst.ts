@@ -17,7 +17,7 @@ Braucht:   Node >= 22.18 (führt .ts direkt aus), sonst nichts
 Starten:   node terminal-spinner-tty-bewusst.ts          (im Terminal sieht man die Animation)
 Geprüft:   ja, am 2026-11-16 mit `node terminal-spinner-tty-bewusst.ts` (in einer Pipe; der TTY-Zweig läuft
            dabei gegen einen nachgebauten Ausgabestrom mit isTTY=true, die Animation selbst wurde nicht in
-           einem echten Terminal angesehen) und `tsc --noEmit --strict --target es2022 --module nodenext --types node`
+           einem echten Terminal angesehen) und `tsc --noEmit --strict --target es2022 --module esnext --moduleResolution bundler --types node` (Befehl am 2026-12-03 korrigiert: mit nodenext scheitert await auf oberster Ebene, TS1309)
 
 Fallstricke:
 - `\r` springt nur an den Anfang der AKTUELLEN Bildschirmzeile. Ist die Meldung breiter als das Terminal,

@@ -15,7 +15,7 @@ Braucht:   Node >= 22.18 (führt .ts direkt aus), sonst nichts
 Starten:   node eingabe-pruefen-in-schleife.ts               (Selbsttest mit vorgegebenen Eingaben)
            node eingabe-pruefen-in-schleife.ts --interaktiv  (selbst tippen)
 Geprüft:   ja, am 2026-11-16 mit `node eingabe-pruefen-in-schleife.ts` und
-           `tsc --noEmit --strict --target es2022 --module nodenext --types node`
+           `tsc --noEmit --strict --target es2022 --module esnext --moduleResolution bundler --types node` (Befehl am 2026-12-03 korrigiert: mit nodenext scheitert await auf oberster Ebene, TS1309)
 
 Fallstricke:
 - `regex.test(text)` sucht irgendwo im Text. Für "ganzer Text" immer `^…$` schreiben.

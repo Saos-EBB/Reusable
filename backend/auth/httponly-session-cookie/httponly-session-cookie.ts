@@ -18,7 +18,7 @@
  *            die JWT-Bibliothek, damit die Datei allein läuft. In echt eine JWT-Bibliothek nehmen.
  * Starten:   node httponly-session-cookie.ts
  * Geprüft:   ja, am 2026-11-22 mit `node httponly-session-cookie.ts` (echter HTTP-Server auf localhost) und
- *            `tsc --noEmit --strict --target es2022 --module nodenext --skipLibCheck --types node`
+ *            `tsc --noEmit --strict --target es2022 --module esnext --moduleResolution bundler --skipLibCheck --types node` (Befehl am 2026-12-03 korrigiert: mit nodenext scheitert await auf oberster Ebene, TS1309)
  *
  * Was außerhalb dieser Datei stimmen muss:
  * - API und Frontend müssen same-site sein (shop.example.com + api.example.com ist ok, verschiedene
