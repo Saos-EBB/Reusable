@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-03 — feat(frontend): Kontrast der Farb-Tokens nach WCAG prüfen
+**Was:** Aus myWebLib `packages/core/src/contrast.ts`: Luminanz/Kontrast nach WCAG 2.1, Paare mit eigenem Mindestwert (4,5:1 normal, 3:1 große Schrift), Nicht-Hex wird übersprungen. Nicht gebaut: APCA (WCAG 3, noch Entwurf), Farbvorschläge.
+**Beleg:** `node` (Schwarz/Weiß 21:1, #767676 auf Weiß 4,54:1, #777 knapp darunter; 2 schwache Paare gefunden) und `tsc --strict` grün.
+
 ## 2026-12-03 — feat(auth): ersten Owner nur mit Setup-Token anlegen
 **Was:** Aus myWebLib S4 (`setup.controller.ts`, NestJS + Redis) ohne Framework: `setupTokenOk()` mit timingSafeEqual über SHA-256, Zähler pro IP (hier Map, mehrere Instanzen: Redis INCR), nach dem ersten Owner zu. Nicht gebaut: Ablauf des Tokens (nach dem Setup ist /setup ohnehin zu).
 **Beleg:** `node` (6 Asserts über echtes HTTP) und `tsc --strict` grün.

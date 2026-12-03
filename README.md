@@ -328,6 +328,7 @@
 - [i18n ohne Bibliothek: typisierte Wörterbücher je Sprache](frontend/i18n-barrierefreiheit/i18n-typisierte-woerterbuecher/) `ts` – Jede Sprache ist ein TS-Objekt; ein gemeinsamer Typ erzwingt alle Schlüssel. Zwei Varianten: Sprache im persistierten Store (React) und Sprache einmal beim Laden (Vanilla).
 - [Mehrsprachige statische Rechtsseiten: alle Sprachen im HTML, ohne JS bleibt die erste lesbar](frontend/i18n-barrierefreiheit/mehrsprachige-rechtsseiten/) `html ts` – Ein Vite-Plugin schreibt Impressum oder Datenschutz in jeder Sprache als eigenen `[data-legal]`-Block ins HTML (nur der erste sichtbar) und lässt Abschnitte pro Seite weg; ein kleines Skript zeigt danach die gewählte Sprache.
 - [Eigene Texte eines Mandanten über typisierte Standardtexte legen](frontend/i18n-barrierefreiheit/standardtexte-ueberschreiben/) `ts` – applyTexts(base, { "bereich.name": "…" }) ersetzt nur Schlüssel, die es in den Standardtexten gibt (Object.hasOwn), überspringt unbekannte still und kopiert nur geänderte Bereiche.
+- [Kontrast der Farb-Tokens nach WCAG 2.1 prüfen](frontend/i18n-barrierefreiheit/kontrast-der-farb-tokens-pruefen/) `ts` – Luminanz und Kontrastverhältnis ohne Paket, nur Paare die das CSS als Text auf Fläche nutzt, AA 4,5:1 bzw. 3:1 für große Schrift; läuft beim Laden der Kundenfarben statt erst im Browser.
 
 ### navigation-scroll
 
