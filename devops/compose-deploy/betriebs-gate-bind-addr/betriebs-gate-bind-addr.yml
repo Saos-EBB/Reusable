@@ -22,7 +22,7 @@
 # ---- Dokument 1: compose.yml ------------------------------------------------------------------------------
 services:
   web:
-    image: nginx:1.27-alpine
+    image: nginx:1.30.8-alpine
     ports:
       # lokal nur auf 127.0.0.1; das Deploy-Skript setzt BIND_ADDR=0.0.0.0 erst nach der Prüfung
       - "${BIND_ADDR:-127.0.0.1}:${WEB_PORT:-8080}:80"
