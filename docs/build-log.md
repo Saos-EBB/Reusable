@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-03 — feat(frontend): vier weitere Sicherheits-Header (COOP, CORP, Origin-Agent-Cluster, X-Permitted-Cross-Domain-Policies)
+**Was:** Aus myWebLib (`skeletons/s2-product/nginx.conf`, Abgleich mit den Standard-Headern von helmet 8.1.0, MIT) in `csp-und-sicherheits-header` übernommen, nginx und Next. Im `/assets/`-Block wiederholt (add_header ersetzt die oberen). Hinweis: CORP same-origin verhindert, dass fremde Seiten Bilder per `<img>` einbinden. Nicht übernommen: X-XSS-Protection (nicht setzen), X-Download-Options (nur alter IE), HSTS (endet am Proxy).
+**Beleg:** nginx 1.24 lokal: `nginx -t` ok, `/`, `/gibtsnicht` (404), `/assets/x.js` je 8 Header. Next-Variante `tsc --strict` gegen next 16.4.6.
+
 ## 2026-12-03 — docs(frontend): security.txt-Kontakt = Dienstleister
 **Was:** Wie myWebLib #42: `Contact` ist die Adresse des Dienstleisters, nicht des Kunden (Meldungen zuerst an ihn, er gibt sie weiter). Route-Beispiel nimmt `SECURITY_EMAIL` aus der Umgebung.
 **Beleg:** `node security-txt.ts` und `tsc --strict` grün.
