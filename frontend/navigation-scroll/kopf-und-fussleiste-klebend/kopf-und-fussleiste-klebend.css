@@ -1,0 +1,81 @@
+/*
+ * Klassische Kopf- und Fußleiste, beide immer sichtbar (nur CSS)
+ *
+ * Wozu:      Name, Abschnitts-Links oben und Impressum/Datenschutz unten sollen auf jeder Scrollposition
+ *            einen Klick entfernt sein, ohne Skript und ohne dass die Leisten Inhalt verdecken.
+ * Ablauf:    1. Beide Leisten sind Kinder der Seitenhülle (.page), die die ganze Seite umfasst.
+ *            2. Header: `position: sticky; top: 0`, Footer: `position: sticky; bottom: 0` als LETZTES Kind.
+ *               Weil .page vom Anfang bis zum Ende reicht, klebt der Footer die ganze Zeit unten und
+ *               liegt am Seitenende ganz normal unter dem letzten Block: kein padding-bottom-Trick nötig.
+ *            3. Dreispaltiges Raster (1fr auto 1fr): links Marke bzw. Copyright, Mitte Links, rechts Recht.
+ *            4. Volle Breite für den Hintergrund, Inhalt trotzdem in der Spalte: padding-inline rechnet
+ *               den Rand aus der Spaltenbreite (max(gutter, (100% - max) / 2 + gutter)).
+ *            5. Sprungziele bekommen scroll-margin in Höhe der Leiste, sonst landen sie darunter.
+ *            6. Schmal: Mitte und Copyright fallen weg, lange Labels werden zu kurzen, ganz schmal nur
+ *               noch das Zeichen der Marke.
+ * Herkunft:  kev.dev: pages/me/index.html (header/footer .me-bar), pages/me/base.css (.me-bar …).
+ *            Dort sind die Leisten `fixed` und blenden sich in der Seitenmitte aus (pages/me/bars.ts,
+ *            vgl. rand-leisten-header-footer); hier die klassische, immer sichtbare Form mit `sticky`.
+ * Braucht:   nichts. Gehört zu kopf-und-fussleiste-klebend.html
+ * Starten:   kopf-und-fussleiste-klebend.html im Browser öffnen.
+ * Geprüft:   siehe .html.
+ *
+ * Fallstricke:
+ *  - Ein Vorfahre mit `overflow: hidden/auto` macht sticky wirkungslos. `overflow-x: clip` ist erlaubt
+ *    (erzeugt keinen Scroll-Container) und hält trotzdem waagrechtes Überlaufen fern.
+ *  - Der Footer klebt nur, solange sein Elternblock im Bild ist. Steht er außerhalb der Hülle (direkt
+ *    im body hinter <main>), klebt er erst am Seitenende: dann ist er ein normaler Footer.
+ *  - Weitere klebende Leisten (Filter, Kategorien) brauchen top = Höhe des Headers: eine Variable
+ *    (--bar-h) für beide, nicht zwei Zahlen.
+ *  - Zwei Leisten kosten am Handy Platz: niedrig halten (hier 44/40 px) und die Mitte weglassen.
+ */
+
+:root {
+  --bar-h: 48px;
+  --gutter: max(20px, 5vw);
+  --max: 1240px;
+  --bg: #f6f0e6;
+  --fg: #1f2a1f;
+  --muted: #6f7566;
+  --line: #e0d6c4;
+  --accent: #2f5d3a;
+}
+@media (max-width: 760px) { :root { --bar-h: 44px; } }
+
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, sans-serif; }
+/* clip statt hidden: sticky bleibt intakt */
+.page { overflow-x: clip; }
+main section { max-width: var(--max); margin: 0 auto; padding: 48px var(--gutter); min-height: 70vh; scroll-margin-top: var(--bar-h); }
+
+.bar {
+  position: sticky; z-index: 50; height: var(--bar-h); box-sizing: border-box; /* Rand zählt zur Höhe, sonst landet ein Sprungziel 1 px unter dem Header */
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px;
+  padding-inline: max(var(--gutter), calc((100% - var(--max)) / 2 + var(--gutter)));
+  /* halb durchsichtig + Weichzeichner; ohne backdrop-filter bleibt es 90 % deckend */
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  font-size: 14px; white-space: nowrap;
+}
+.bar--top { top: 0; border-bottom: 1px solid var(--line); }
+.bar--bottom { bottom: 0; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+.bar > :first-child { justify-self: start; }
+.bar-mid, .bar-end { display: flex; gap: 20px; }
+.bar-end { justify-self: end; }
+.bar a { color: inherit; text-decoration: none; padding: 10px 0; }
+.bar a:hover { color: var(--accent); }
+.bar a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.bar-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; color: var(--fg) !important; }
+.bar-brand svg { width: 28px; height: 28px; flex: none; }
+.bar-short { display: none; }
+
+@media (max-width: 760px) {
+  .bar { grid-template-columns: auto auto; justify-content: space-between; gap: 12px; }
+  .bar--top .bar-mid { gap: 14px; font-size: 13px; }
+  .bar--top .bar-end, .bar-copy { display: none; }
+  .bar--bottom { grid-template-columns: 1fr; justify-items: center; }
+  .bar-long { display: none; }
+  .bar-short { display: inline; }
+}
+@media (max-width: 400px) {
+  .bar-brand span { display: none; } /* nur das Zeichen */
+}
