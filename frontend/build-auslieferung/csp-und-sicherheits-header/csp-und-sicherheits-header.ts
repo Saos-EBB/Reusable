@@ -36,6 +36,8 @@
  *            node und einem NextRequest direkt aufgerufen: mit API/WS-URL und Stripe-Key stehen
  *            https+wss und die Stripe-Hosts in der CSP, mit relativer API-URL nur 'self' und
  *            frame-src 'none'; poweredByHeader ist false. Nicht im laufenden `next start` geprüft.
+ *            Am 2026-12-03 COOP, CORP, Origin-Agent-Cluster, X-Permitted-Cross-Domain-Policies ergänzt (aus
+ *            myWebLib, Abgleich mit helmet 8.1.0): tsc --strict gegen next 16.4.6.
  */
 import type { NextConfig } from 'next';
 import { NextResponse, type NextRequest } from 'next/server';
@@ -171,6 +173,13 @@ const securityHeaders = [
   // Gerätefunktionen pauschal abschalten, auch für eingebettete Inhalte. Das Original führte noch
   // `interest-cohort=()` auf; das Merkmal gibt es nicht mehr und Chrome meldet es als unbekannt.
   { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+  // Wie die Standard-Header von helmet 8.1.0 (MIT). Popups/fremde Fenster bekommen keinen Zugriff auf dieses.
+  { key: 'Cross-Origin-Opener-Policy', value: 'same-origin' },
+  // Fremde Seiten dürfen Dateien von hier nicht per <img>/<script> einbinden (sonst: cross-origin).
+  { key: 'Cross-Origin-Resource-Policy', value: 'same-origin' },
+  // Eigener Prozess je Herkunft; alte Plugins bekommen keine domainübergreifenden Richtlinien.
+  { key: 'Origin-Agent-Cluster', value: '?1' },
+  { key: 'X-Permitted-Cross-Domain-Policies', value: 'none' },
 ];
 
 const nextConfig: NextConfig = {
