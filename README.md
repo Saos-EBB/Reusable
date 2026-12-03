@@ -97,6 +97,7 @@
 - [Ein globales JWT-Modul mit Secret als `KeyObject`](backend/auth/shared-jwt-module-keyobject/) `ts` – Statt die JWT-Registrierung in 14 Modulen zu kopieren, gibt es ein `@Global()`-Modul; das Secret ist ein KeyObject statt String.
 - [Zwei-Faktor-Login mit TOTP, Replay-Schutz und einmaligen Backup-Codes](backend/auth/totp-2fa-mit-backup-codes/) `py` – Ein Code gilt nur, wenn sein Zeitschritt neuer ist als der zuletzt benutzte; Backup-Codes liegen nur als HMAC in der DB und werden im prüfenden UPDATE entfernt.
 - [Zustandslose Mail-Tokens mit eigener Laufzeit auf Basis von Djangos Token-Generator](backend/auth/zeitlich-begrenzte-tokens-ohne-tabelle/) `py` – Tokens für Passwort-Reset und E-Mail-Bestätigung kommen aus Djangos `PasswordResetTokenGenerator` mit eigenem Höchstalter und eigenem Salt.
+- [Anmelden mit Passkeys (WebAuthn) über @simplewebauthn](backend/auth/passkeys-webauthn-simplewebauthn/) `ts mjs` – Registrieren mit auffindbarem Passkey, Anmelden ohne Benutzernamen, Challenge einmalig und kurz gültig, Zähler, zufällige WebAuthn-Benutzer-ID; Prüfskript mit virtuellem Authenticator in Chrome (Playwright, DevTools-Protokoll). @simplewebauthn: MIT.
 
 ### bots-integrationen
 
@@ -133,6 +134,7 @@
 - [Lokale Web-UI absichern: nur 127.0.0.1, Host-Header, eigener Header + JSON, Body vor dem Ablehnen lesen](backend/http-server/lokale-web-ui-loopback-absichern/) `py` – Standardbibliothek-Server für ein lokales Tool: Host-Prüfung gegen DNS-Rebinding, POST nur mit X-LocalAI-Header und JSON (fremde Seiten bräuchten einen Preflight, der nie erlaubt wird), Body erst lesen, dann ablehnen (sonst Verbindungsabbruch unter Windows).
 - [Reiner node:http-Server: Routenmodule als Handler-Kette, JSON-Helfer, Whitelist für statische Dateien](backend/http-server/node-http-server-ohne-framework/) `ts` – Jedes Routenmodul ist eine Funktion (req, res, url, ctx) => Promise<boolean> und meldet, ob es die Anfrage bedient hat; der Dispatcher probiert sie der Reihe nach.
 - [Zentrale Liste von Fehlercodes; jede Antwort hat dieselbe Form](backend/http-server/zentrale-fehlercodes/) `py` – Alle Fehler stehen in einer Tabelle code → (HTTP-Status, Bedeutung); jede Fehlerantwort ist {error, detail}, die Doku wird aus der Tabelle erzeugt.
+- [Webhooks signieren und prüfen nach „Standard Webhooks“](backend/http-server/webhooks-signieren-und-pruefen/) `ts` – HMAC-SHA256 über `id.zeitstempel.rohbody`, 5 Minuten Zeitfenster gegen Wiederabspielen, mehrere Signaturen für Schlüsselwechsel ohne Ausfall, zeitkonstanter Vergleich, webhook-id als Idempotenz-Schlüssel. Gegenprobe mit `standardwebhooks` (MIT).
 
 ### konfiguration
 
@@ -167,6 +169,7 @@
 - [Mail-Transport als Naht: echter Adapter und Trockenlauf-Adapter, Auswahl an einer Stelle](backend/mail-dokumente/mail-transport-seam-mit-trockenlauf/) `ts` – MailTransport mit draft/send über eine fertig zusammengesetzte Nachricht; der Trockenlauf-Adapter loggt nur (lokal mit Empfänger und erstem Link, online ohne beides), eine Funktion wählt den Adapter, dispatch() kapselt bauen, zustellen, Status, Log.
 - [Newsletter-Double-Opt-in: Bestätigen und Abmelden per POST-Knopf](backend/mail-dokumente/newsletter-double-opt-in-per-knopf/) `ts` – Die Links in der Mail führen auf eine Seite, die beim Laden nichts tut; erst der Knopf schickt POST mit dem Token. So lösen Link-Scanner der Mail-Programme weder Bestätigung noch Abmeldung aus.
 - [PDF erzeugen](backend/mail-dokumente/pdf-erzeugen/) `ts` – Zwei Wege: HTML mit Print-CSS bauen und von Headless-Chromium als A4 drucken lassen (Playwright), oder mit pdfkit direkt in einen Buffer zeichnen (Rechnung mit Seitenumbruch und Fußzeilen).
+- [Abmelden mit einem Klick für Newsletter-Mails (RFC 8058)](backend/mail-dokumente/abmelden-mit-einem-klick-rfc8058/) `ts` – List-Unsubscribe und List-Unsubscribe-Post, URL mit HMAC statt Token-Tabelle; POST meldet sofort ab (ohne Redirect, ohne Cookies/CSRF), GET nur mit Knopf; DKIM muss beide Header abdecken. Gmail verlangt es ab 5000 Mails am Tag.
 
 ### queues-jobs
 
