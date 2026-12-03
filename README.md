@@ -99,6 +99,7 @@
 - [Zwei-Faktor-Login mit TOTP, Replay-Schutz und einmaligen Backup-Codes](backend/auth/totp-2fa-mit-backup-codes/) `py` – Ein Code gilt nur, wenn sein Zeitschritt neuer ist als der zuletzt benutzte; Backup-Codes liegen nur als HMAC in der DB und werden im prüfenden UPDATE entfernt.
 - [Zustandslose Mail-Tokens mit eigener Laufzeit auf Basis von Djangos Token-Generator](backend/auth/zeitlich-begrenzte-tokens-ohne-tabelle/) `py` – Tokens für Passwort-Reset und E-Mail-Bestätigung kommen aus Djangos `PasswordResetTokenGenerator` mit eigenem Höchstalter und eigenem Salt.
 - [Anmelden mit Passkeys (WebAuthn) über @simplewebauthn](backend/auth/passkeys-webauthn-simplewebauthn/) `ts mjs` – Registrieren mit auffindbarem Passkey, Anmelden ohne Benutzernamen, Challenge einmalig und kurz gültig, Zähler, zufällige WebAuthn-Benutzer-ID; Prüfskript mit virtuellem Authenticator in Chrome (Playwright, DevTools-Protokoll). @simplewebauthn: MIT.
+- [Ersten Owner nur mit Setup-Token anlegen](backend/auth/erster-owner-nur-mit-setup-token/) `ts` – offenes /setup gehört sonst dem, der die Seite zuerst findet. Token aus der .env im Header, timingSafeEqual über SHA-256, ohne Token in der Umgebung ganz zu, 5 Versuche pro IP, nach dem ersten Owner zu.
 
 ### bots-integrationen
 

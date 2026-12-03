@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-03 — feat(auth): ersten Owner nur mit Setup-Token anlegen
+**Was:** Aus myWebLib S4 (`setup.controller.ts`, NestJS + Redis) ohne Framework: `setupTokenOk()` mit timingSafeEqual über SHA-256, Zähler pro IP (hier Map, mehrere Instanzen: Redis INCR), nach dem ersten Owner zu. Nicht gebaut: Ablauf des Tokens (nach dem Setup ist /setup ohnehin zu).
+**Beleg:** `node` (6 Asserts über echtes HTTP) und `tsc --strict` grün.
+
 ## 2026-12-03 — docs(frontend): security.txt-Kontakt = Dienstleister
 **Was:** Wie myWebLib #42: `Contact` ist die Adresse des Dienstleisters, nicht des Kunden (Meldungen zuerst an ihn, er gibt sie weiter). Route-Beispiel nimmt `SECURITY_EMAIL` aus der Umgebung.
 **Beleg:** `node security-txt.ts` und `tsc --strict` grün.
