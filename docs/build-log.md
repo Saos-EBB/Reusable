@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-03 — feat(frontend): JSON-LD LocalBusiness und Kontaktbox aus einer Quelle
+**Was:** Aus myWebLib (`seo.ts` localBusinessJsonLd, `business.ts` contactPairs/dayRange, Typ `Business`): eine Quelle für JSON-LD und sichtbare Kontaktzeilen, Unterart per `type`, `<` als \\u003c. Nicht gebaut: priceRange/servesCuisine/menu (gibt es in myWebLib, hier weggelassen für Kürze), englische Tagesnamen.
+**Beleg:** `node` (8 Asserts, ausgegebenes JSON mit Python geparst) und `tsc --strict` grün. Nicht im Rich-Results-Test (braucht öffentliche URL).
+
 ## 2026-12-03 — feat(frontend): Bildvarianten mit sharp und srcset
 **Was:** Aus myWebLib `skeletons/s2-product/web/images.ts` + `render.ts` ohne Vite: `bildVarianten()` schreibt WebP-Varianten ins Ziel, `imgAttribute()` baut srcset/sizes/width/height. Nicht gebaut: AVIF (langsamer zu erzeugen), Vite-Plugin-Hülle (steht in myWebLib).
 **Beleg:** `node` mit sharp 0.35.5: 1600er Foto → 640/960, 800er → nur 640, Quellordner unverändert, Attribut-String exakt, SVG übersprungen; `tsc --strict` grün.
