@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-03 — feat(http-server): Download-Dateinamen sicher setzen
+**Was:** Neues Snippet `backend/http-server/download-dateiname-sicher`: `Content-Disposition` über `create()` aus content-disposition 3 (jshttp, MIT) statt Template-String, vorher `path.basename()` (Version 3 entfernt Pfade nicht mehr selbst). Fremde Uploads immer `attachment` + nosniff + `CSP: sandbox`. Nicht gebaut: eigener RFC-8187-Encoder (die Bibliothek ist klein und steckt ohnehin in Express).
+**Beleg:** `node` (Node 22.23, express 5.3.0, content-disposition 3.1.0): Template-String gibt bei „Łódź Bericht.pdf“ und CRLF 500 (ERR_INVALID_CHAR), Bibliothek 200 mit gültigem Header, kein eingeschleuster Set-Cookie. `tsc --strict` ohne Fehler.
+
 ## 2026-12-03 — feat(auth): Passkeys (WebAuthn) mit @simplewebauthn
 **Was:** Neues Snippet `backend/auth/passkeys-webauthn-simplewebauthn`: Demo-Server (node:http, Session-Cookie, Speicher im RAM) mit registrieren, anmelden ohne Namen, abmelden; Browser-Seite ohne Inline-Skript (CSP script-src 'self'). Fallen im Kopf: Challenge einmalig, rpID/Origin, zufällige Benutzer-ID, Zähler, Rückweg ins Konto. Prüfskript `.pruefen.mjs` mit virtuellem CTAP2-Authenticator über das Chrome-DevTools-Protokoll. @simplewebauthn/server 14.1.0 und /browser 14.0.0, beide MIT.
 **Beleg:** Prüfskript gegen Chrome for Testing 158 headless: registrieren → abmelden → anmelden, `/me` zeigt den Nutzer; dieselbe Antwort ein zweites Mal → 400. `tsc --strict` ohne Fehler.
