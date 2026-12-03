@@ -37,7 +37,7 @@ services:
   # Eingang wie in Produktion: der Lastgenerator zielt auf http://localhost:8080 statt direkt aufs Backend.
   # Erst damit misst man keep-alive, Puffer und Timeouts des Proxys mit.
   lb:
-    image: nginx:1.27-alpine           # fester Tag, damit Messreihen vergleichbar bleiben
+    image: nginx:1.30.8-alpine           # fester Tag, damit Messreihen vergleichbar bleiben
     ports:
       - "127.0.0.1:8080:80"
     volumes:
