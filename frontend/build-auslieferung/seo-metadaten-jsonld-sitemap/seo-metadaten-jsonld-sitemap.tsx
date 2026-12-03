@@ -160,6 +160,11 @@ export async function sitemap(): Promise<MetadataRoute.Sitemap> {
 }
 
 // ------------------------------------------------------------ app/robots.ts  (Export: default)
+// Gegenstück für Apps, deren Pfade niemand sehen soll (versteckte Bereiche, Admin unter eigenem Namen): eine
+// Sperrliste zählt sie in der öffentlichen robots.txt auf. Dann umgekehrt nur Öffentliches erlauben:
+//   rules: { userAgent: "*", allow: ["/$", "/login", "/impressum", "/datenschutz"], disallow: "/" }
+// "/$" = nur die Startseite (Google und Bing kennen "$", die längste passende Regel gewinnt).
+// So in myWebLib S4 (app/robots.ts), Ausgabe mit `next dev` geprüft am 2026-12-03.
 export function robots(): MetadataRoute.Robots {
   return {
     rules: { userAgent: "*", allow: "/", disallow: ["/admin", "/login", "/shop/cart", "/shop/checkout"] },

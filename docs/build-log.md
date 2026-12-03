@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-03 — docs: zwei Fallen aus myWebLib nachgetragen
+**Was:** `devops/git-ci/ci-github-actions-mit-diensten`: PostGIS-Image legt in POSTGRES_DB schon Erweiterungen und Schema "tiger" an, eine Baseline mit eigenem `CREATE SCHEMA tiger` bricht ab → eigene DB aus template1 (aus einem echten CI-Lauf). `frontend/build-auslieferung/seo-metadaten-jsonld-sitemap`: robots.txt als Erlaubnisliste, damit private Pfade nicht in der öffentlichen Sperrliste stehen.
+**Beleg:** myWebLib PR #37 (CI-Log: „schema "tiger" already exists“, danach mit eigener DB 15/15) und PR #38 (`next dev`, robots.txt-Ausgabe).
+
 ## 2026-12-03 — feat(auth): Passkeys (WebAuthn) mit @simplewebauthn
 **Was:** Neues Snippet `backend/auth/passkeys-webauthn-simplewebauthn`: Demo-Server (node:http, Session-Cookie, Speicher im RAM) mit registrieren, anmelden ohne Namen, abmelden; Browser-Seite ohne Inline-Skript (CSP script-src 'self'). Fallen im Kopf: Challenge einmalig, rpID/Origin, zufällige Benutzer-ID, Zähler, Rückweg ins Konto. Prüfskript `.pruefen.mjs` mit virtuellem CTAP2-Authenticator über das Chrome-DevTools-Protokoll. @simplewebauthn/server 14.1.0 und /browser 14.0.0, beide MIT.
 **Beleg:** Prüfskript gegen Chrome for Testing 158 headless: registrieren → abmelden → anmelden, `/me` zeigt den Nutzer; dieselbe Antwort ein zweites Mal → 400. `tsc --strict` ohne Fehler.

@@ -15,7 +15,9 @@
 # Starten:   läuft bei jedem Push und Pull Request; lokal nachstellen z. B. mit `act -j backend`
 # Geprüft:   syntax, am 2026-11-15 mit PyYAML geladen und Struktur per Assertion geprüft (Dienste,
 #            Healthchecks, permissions, concurrency, timeout, alle `uses` mit 40-stelligem Hash).
-#            Nicht auf GitHub ausgeführt. Die Commit-Hashes stammen aus dem Original und wurden nicht
+#            Nicht auf GitHub ausgeführt. Der Hinweis zur PostGIS-DB (Schema "tiger") stammt aus einem echten
+#            CI-Lauf in myWebLib am 2026-12-03 (postgis/postgis:16-3.4, Baseline-Migration brach ab, mit eigener
+#            DB aus template1 grün). Die Commit-Hashes stammen aus dem Original und wurden nicht
 #            gegen GitHub abgeglichen: vor Gebrauch prüfen, z. B.
 #            `gh api repos/actions/checkout/git/ref/tags/<version>`.
 
@@ -45,6 +47,12 @@ jobs:
     services:
       postgres:
         # Eigenes Image, weil die App PostGIS braucht; ohne Geodaten reicht `postgres:<version>`.
+        # Falle: das PostGIS-Image legt in POSTGRES_DB schon postgis, postgis_topology und den Tiger-Geocoder
+        # (Schema "tiger") an. Ein Schema-Dump/Baseline mit eigenem `CREATE SCHEMA tiger` bricht dort mit
+        # „schema "tiger" already exists“ ab. Dann eine eigene DB anlegen (Vorlage template1, wie in Produktion)
+        # und Migrationen dort einspielen, z. B.:
+        #   docker exec -i ${{ job.services.postgres.id }} psql -U ci -d postgres -c "CREATE DATABASE app_it"
+        #   for f in migrations/*.sql; do docker exec -i ${{ job.services.postgres.id }} psql -v ON_ERROR_STOP=1 -U ci -d app_it < "$f"; done
         image: postgis/postgis:17-3.5
         env:
           POSTGRES_DB: test_app
