@@ -6,6 +6,26 @@ Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut
 **Was:** Aus myWebLib (`seo.ts` localBusinessJsonLd, `business.ts` contactPairs/dayRange, Typ `Business`): eine Quelle für JSON-LD und sichtbare Kontaktzeilen, Unterart per `type`, `<` als \\u003c. Nicht gebaut: priceRange/servesCuisine/menu (gibt es in myWebLib, hier weggelassen für Kürze), englische Tagesnamen.
 **Beleg:** `node` (8 Asserts, ausgegebenes JSON mit Python geparst) und `tsc --strict` grün. Nicht im Rich-Results-Test (braucht öffentliche URL).
 
+## 2026-12-03 — feat(frontend): Bildvarianten mit sharp und srcset
+**Was:** Aus myWebLib `skeletons/s2-product/web/images.ts` + `render.ts` ohne Vite: `bildVarianten()` schreibt WebP-Varianten ins Ziel, `imgAttribute()` baut srcset/sizes/width/height. Nicht gebaut: AVIF (langsamer zu erzeugen), Vite-Plugin-Hülle (steht in myWebLib).
+**Beleg:** `node` mit sharp 0.35.5: 1600er Foto → 640/960, 800er → nur 640, Quellordner unverändert, Attribut-String exakt, SVG übersprungen; `tsc --strict` grün.
+
+## 2026-12-03 — feat(testing): Barrierefreiheit mit axe-core über Playwright prüfen
+**Was:** Aus myWebLib `webLab/smoke/smoke.mjs --a11y`: eigener Kontext je Route, scrollen, `withTags(wcag2a/aa, wcag21a/aa)`, Verstöße als eine Zeile je Regel, Exit 1. Demo mit kaputter und reparierter Seite. `CHROME_PATH` für ein vorhandenes Chromium. Lizenz: @axe-core/playwright MPL-2.0, freigegebene Ausnahme (AGENTS.md).
+**Beleg:** Playwright 1.65.2 + @axe-core/playwright 4.14.1: kaputt → button-name, color-contrast, html-has-lang, image-alt; repariert → 0, Exit 0.
+
+## 2026-12-03 — feat(frontend): Kontrast der Farb-Tokens nach WCAG prüfen
+**Was:** Aus myWebLib `packages/core/src/contrast.ts`: Luminanz/Kontrast nach WCAG 2.1, Paare mit eigenem Mindestwert (4,5:1 normal, 3:1 große Schrift), Nicht-Hex wird übersprungen. Nicht gebaut: APCA (WCAG 3, noch Entwurf), Farbvorschläge.
+**Beleg:** `node` (Schwarz/Weiß 21:1, #767676 auf Weiß 4,54:1, #777 knapp darunter; 2 schwache Paare gefunden) und `tsc --strict` grün.
+
+## 2026-12-03 — feat(auth): ersten Owner nur mit Setup-Token anlegen
+**Was:** Aus myWebLib S4 (`setup.controller.ts`, NestJS + Redis) ohne Framework: `setupTokenOk()` mit timingSafeEqual über SHA-256, Zähler pro IP (hier Map, mehrere Instanzen: Redis INCR), nach dem ersten Owner zu. Nicht gebaut: Ablauf des Tokens (nach dem Setup ist /setup ohnehin zu).
+**Beleg:** `node` (6 Asserts über echtes HTTP) und `tsc --strict` grün.
+
+## 2026-12-03 — feat(frontend): vier weitere Sicherheits-Header (COOP, CORP, Origin-Agent-Cluster, X-Permitted-Cross-Domain-Policies)
+**Was:** Aus myWebLib (`skeletons/s2-product/nginx.conf`, Abgleich mit den Standard-Headern von helmet 8.1.0, MIT) in `csp-und-sicherheits-header` übernommen, nginx und Next. Im `/assets/`-Block wiederholt (add_header ersetzt die oberen). Hinweis: CORP same-origin verhindert, dass fremde Seiten Bilder per `<img>` einbinden. Nicht übernommen: X-XSS-Protection (nicht setzen), X-Download-Options (nur alter IE), HSTS (endet am Proxy).
+**Beleg:** nginx 1.24 lokal: `nginx -t` ok, `/`, `/gibtsnicht` (404), `/assets/x.js` je 8 Header. Next-Variante `tsc --strict` gegen next 16.4.6.
+
 ## 2026-12-03 — docs(frontend): security.txt-Kontakt = Dienstleister
 **Was:** Wie myWebLib #42: `Contact` ist die Adresse des Dienstleisters, nicht des Kunden (Meldungen zuerst an ihn, er gibt sie weiter). Route-Beispiel nimmt `SECURITY_EMAIL` aus der Umgebung.
 **Beleg:** `node security-txt.ts` und `tsc --strict` grün.
