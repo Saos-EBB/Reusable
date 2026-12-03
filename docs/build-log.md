@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-03 — feat(auth): Passkeys (WebAuthn) mit @simplewebauthn
+**Was:** Neues Snippet `backend/auth/passkeys-webauthn-simplewebauthn`: Demo-Server (node:http, Session-Cookie, Speicher im RAM) mit registrieren, anmelden ohne Namen, abmelden; Browser-Seite ohne Inline-Skript (CSP script-src 'self'). Fallen im Kopf: Challenge einmalig, rpID/Origin, zufällige Benutzer-ID, Zähler, Rückweg ins Konto. Prüfskript `.pruefen.mjs` mit virtuellem CTAP2-Authenticator über das Chrome-DevTools-Protokoll. @simplewebauthn/server 14.1.0 und /browser 14.0.0, beide MIT.
+**Beleg:** Prüfskript gegen Chrome for Testing 158 headless: registrieren → abmelden → anmelden, `/me` zeigt den Nutzer; dieselbe Antwort ein zweites Mal → 400. `tsc --strict` ohne Fehler.
+
 ## 2026-12-03 — feat(backend): Webhooks signieren/prüfen (Standard Webhooks), Abmelden mit einem Klick (RFC 8058)
 **Was:** Zwei neue Snippets. `backend/http-server/webhooks-signieren-und-pruefen`: Signatur nach der Spezifikation Standard Webhooks (Apache-2.0; JS-Bibliothek `standardwebhooks` MIT), eigener Code ohne Abhängigkeit, mit Zeitfenster 5 min, Schlüsselwechsel und rohem Body. `backend/mail-dokumente/abmelden-mit-einem-klick-rfc8058`: List-Unsubscribe-Header, HMAC-URL, POST meldet ab, GET nicht; Fallen DKIM, keine Weiterleitung, keine Cookies/CSRF (RFC 8058, Google-Absenderrichtlinien).
 **Beleg:** beide mit `node` und `tsc --strict` geprüft; Webhooks zusätzlich in beide Richtungen gegen `standardwebhooks` 1.0.0. Details im Kopf.
