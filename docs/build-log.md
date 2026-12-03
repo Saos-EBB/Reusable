@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-03 — docs(frontend): security.txt-Kontakt = Dienstleister
+**Was:** Wie myWebLib #42: `Contact` ist die Adresse des Dienstleisters, nicht des Kunden (Meldungen zuerst an ihn, er gibt sie weiter). Route-Beispiel nimmt `SECURITY_EMAIL` aus der Umgebung.
+**Beleg:** `node security-txt.ts` und `tsc --strict` grün.
+
 ## 2026-12-03 — feat(frontend): security.txt (RFC 9116)
 **Was:** Neues Snippet `frontend/build-auslieferung/security-txt` aus myWebLib (PR #40): `securityTxt(email)` baut Contact/Expires/Preferred-Languages, Expires = heute + 180 Tage, ohne echte Adresse `null` (Route → 404). Next-Route und statische Variante im Kopf. Nicht gebaut: `Canonical`, PGP-Signatur (`Encryption`), beides optional.
 **Beleg:** `node security-txt.ts` (3 Asserts) und `tsc --strict` grün.

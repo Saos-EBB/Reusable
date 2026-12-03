@@ -5,11 +5,12 @@
  * Ablauf:    1. Pflicht: `Contact` (mailto: oder https:) und `Expires` (RFC 3339, empfohlen unter einem Jahr).
  *            2. Statisch: Datei nach public/.well-known/security.txt, Expires von Hand setzen und einen Termin
  *               zum Erneuern eintragen. Abgelaufen = für Scanner ungültig.
- *            3. Dynamisch (hier): die Datei bei jedem Abruf aus der Konfiguration bauen, Expires = heute + 180 Tage.
- *               Adresse und Ablauf sind nie veraltet.
- *            4. Ohne echte Adresse (Konfiguration fehlt, Platzhalter) 404 statt einer Datei ohne Contact.
- *            5. Nur über https, text/plain; charset=utf-8. `Canonical` ist optional und fehlt hier.
- * Herkunft:  myWebLib (PR #40): skeletons/s3-shop/frontend/lib/site/security-txt.ts, app/.well-known/security.txt/route.ts;
+ *            3. Dynamisch (hier): die Datei bei jedem Abruf bauen, Expires = heute + 180 Tage, läuft also nie ab.
+ *            4. Contact = Adresse des Dienstleisters, nicht des Kunden: Meldungen gehen zuerst an ihn, er prüft
+ *               und gibt weiter (Kunden sind oft nicht technisch). In myWebLib aus SECURITY_EMAIL in der .env.
+ *            5. Ohne echte Adresse (Variable leer, Platzhalter) 404 statt einer Datei ohne Contact.
+ *            6. Nur über https, text/plain; charset=utf-8. `Canonical` ist optional und fehlt hier.
+ * Herkunft:  myWebLib (PR #40, #42): skeletons/s3-shop/frontend/lib/site/security-txt.ts, app/.well-known/security.txt/route.ts;
  *            Vorlage webLab/design/security.txt.template. Grundlage RFC 9116.
  * Braucht:   Node 22. Next.js (App Router) nur für die Route unten.
  * Starten:   node security-txt.ts
@@ -18,8 +19,8 @@
  *
  * Next.js-Route: app/.well-known/security.txt/route.ts
  *   export const dynamic = 'force-dynamic'
- *   export async function GET() {
- *     const body = securityTxt((await getConfig()).legal.email)
+ *   export function GET() {
+ *     const body = securityTxt(process.env.SECURITY_EMAIL ?? '')
  *     if (!body) return new Response('Not Found', { status: 404 })
  *     return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } })
  *   }
