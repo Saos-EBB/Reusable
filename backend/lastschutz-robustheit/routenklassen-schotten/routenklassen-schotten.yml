@@ -33,7 +33,7 @@ x-backend: &backend
 
 services:
   lb:
-    image: nginx:alpine
+    image: nginx:1.30.8-alpine   # stabile Linie, fester Tag
     ports:
       - "127.0.0.1:8080:8080" # nur lokal; nach außen der Proxy davor
     volumes:
