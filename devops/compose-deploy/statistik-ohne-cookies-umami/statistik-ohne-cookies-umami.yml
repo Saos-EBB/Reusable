@@ -54,7 +54,7 @@ services:
       retries: 10
 
   umami:
-    image: ghcr.io/umami-software/umami:latest
+    image: ghcr.io/umami-software/umami:3.5.1   # fester Tag statt latest (Umami veröffentlicht x.y.z, x.y, x)
     restart: unless-stopped
     init: true
     ports:
