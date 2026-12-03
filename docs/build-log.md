@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-03 — feat(frontend): Kontrast der Farb-Tokens nach WCAG prüfen
+**Was:** Aus myWebLib `packages/core/src/contrast.ts`: Luminanz/Kontrast nach WCAG 2.1, Paare mit eigenem Mindestwert (4,5:1 normal, 3:1 große Schrift), Nicht-Hex wird übersprungen. Nicht gebaut: APCA (WCAG 3, noch Entwurf), Farbvorschläge.
+**Beleg:** `node` (Schwarz/Weiß 21:1, #767676 auf Weiß 4,54:1, #777 knapp darunter; 2 schwache Paare gefunden) und `tsc --strict` grün.
+
 ## 2026-12-03 — docs(frontend): security.txt-Kontakt = Dienstleister
 **Was:** Wie myWebLib #42: `Contact` ist die Adresse des Dienstleisters, nicht des Kunden (Meldungen zuerst an ihn, er gibt sie weiter). Route-Beispiel nimmt `SECURITY_EMAIL` aus der Umgebung.
 **Beleg:** `node security-txt.ts` und `tsc --strict` grün.
