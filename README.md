@@ -291,6 +291,7 @@
 - [Ganzes Spiel als eine einzige HTML-Datei bauen, zweiter Build über --mode](frontend/build-auslieferung/vite-eine-html-datei-und-modes/) `ts` – vite-plugin-singlefile inlined JS und CSS in eine HTML-Datei; --mode wählt einen zweiten Einstieg mit eigenem Ausgabeordner.
 - [Vite mit mehreren HTML-Einstiegen (Multi-Page ohne Router)](frontend/build-auslieferung/vite-mehrere-html-einstiege/) `ts` – Eine Tabelle URL-Name → Ordner liefert die Einstiege; ein Plugin legt jede Seite nach dem Build als dist/<name>.html ab (saubere URLs), eine Middleware bildet dieselben URLs in Dev und Preview nach; preserveEntrySignatures strict hält geteilten Code aus fremden Einstiegs-Chunks heraus.
 - [Eigene 404-Seite hinter nginx (Status bleibt 404, Header bleiben dran)](frontend/build-auslieferung/nginx-eigene-404-seite/) `conf` – error_page 404 /404.html auf Server-Ebene, Sicherheits-Header mit always, API-404 bleibt JSON; Fallen: Soft-404, fehlende Header, relative Links auf der Fehlerseite.
+- [Bildvarianten beim Build mit sharp, ausgeliefert per srcset](frontend/build-auslieferung/bildvarianten-sharp-srcset/) `ts` – 640/960-px-WebP nur ins Build-Ziel, nie hochskaliert, Kundendateien nie überschrieben; `<img>` mit srcset, sizes und width/height gegen Layout-Sprünge. sharp nur als Build-Werkzeug freigegeben.
 
 ### canvas-3d-physik
 

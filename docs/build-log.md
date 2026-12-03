@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-03 — feat(frontend): Bildvarianten mit sharp und srcset
+**Was:** Aus myWebLib `skeletons/s2-product/web/images.ts` + `render.ts` ohne Vite: `bildVarianten()` schreibt WebP-Varianten ins Ziel, `imgAttribute()` baut srcset/sizes/width/height. Nicht gebaut: AVIF (langsamer zu erzeugen), Vite-Plugin-Hülle (steht in myWebLib).
+**Beleg:** `node` mit sharp 0.35.5: 1600er Foto → 640/960, 800er → nur 640, Quellordner unverändert, Attribut-String exakt, SVG übersprungen; `tsc --strict` grün.
+
 ## 2026-12-03 — docs(frontend): security.txt-Kontakt = Dienstleister
 **Was:** Wie myWebLib #42: `Contact` ist die Adresse des Dienstleisters, nicht des Kunden (Meldungen zuerst an ihn, er gibt sie weiter). Route-Beispiel nimmt `SECURITY_EMAIL` aus der Umgebung.
 **Beleg:** `node security-txt.ts` und `tsc --strict` grün.
