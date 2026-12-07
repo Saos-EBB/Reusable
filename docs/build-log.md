@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-07 — feat(auth): Passwort-Reset ohne Konto-Enumeration
+**Was:** Aus yb-java (`mod-auth/.../Reset.java`, `Tokens.java`, `db/auth/001–003.sql`, docs/decisions.md). Einlöse-Schritte als Funktionen `reset_token_open` und `confirm_reset` (SQLSTATE RT001, rollt auch used_at zurück) in der .sql; Token-Form und Hash in `ResetTokens.java`; Anfrage und Job (kein Lookup, AES-GCM mit Job-Id als AAD, Giftjob wird verworfen, Mail-Limit wird freigegeben) in `ResetRequest.java`. SQL plus Java statt alles im Speicher, weil atomares UPDATE und Rollback nur in Postgres echt prüfbar sind. Nicht gebaut: Rate-Limit pro IP (siehe `login-limit-ohne-aussperren`), Leak-Check (siehe `passwort-gegen-leaks-pruefen-hibp`), echter Scheduler und Mailversand.
+**Beleg:** .sql + .demo.sql im Schema demo_reset grün (postgres:17-alpine, 17.12, ohne Ports); ohne Schema bricht die Sperre ab, zweimal einspielbar. `java -ea ResetTokens.java` und `java -ea ResetRequest.java` grün (OpenJDK 25.0.5.1; ResetRequest lädt ResetTokens aus dem Ordner mit, braucht Java 22+).
+
 ## 2026-12-07 — feat(auth): Login-Limit ohne Aussperren
 **Was:** Aus yb-java (`mod-auth/.../Login.java`, `Limiter.java`, `Passwords.java`, docs/decisions.md): feste Zeitfenster per ConcurrentHashMap.compute statt Caffeine, PBKDF2 aus dem JDK als Platzhalter für Argon2id, Semaphore mit tryAcquire(250 ms), sonst 503. Abweichung: ein 503 gibt die Reservierung zurück (in yb-java bleibt sie stehen; wer Überlast erzeugt, könnte dort ein Konto sperren). Nicht gebaut: echtes Argon2 (password4j), verteilte Limits (Redis), Geräteverwaltung (siehe `neues-geraet-per-mail-bestaetigen`).
 **Beleg:** `java -ea LoginLimiter.java` (OpenJDK 25.0.5.1, fünf Läufe) grün: Erfolge zählen nicht, Sperre nach 5 Fehlversuchen, Inhaberin mit Gerät kommt durch, Zeitfenster läuft ab, Unbekannte kosten einen Hash, IP-Limit pro /64 auch mit Gerät, own:-Limit getrennt, 20 parallele Fehlversuche → genau 5 × 401 und 15 × 429 bei 5 Hashes, 503 zählt nicht. Mutation (Reservierung erst nach dem Hash) lässt die Demo fehlschlagen.
