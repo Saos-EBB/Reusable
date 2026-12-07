@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-07 — feat(http-server): Client-IP hinter vertrauten Proxys
+**Was:** Aus yb-java (`kernel/.../http/TrustedProxies.java`, `Http.clientIp`, `docs/decisions.md`) ohne Javalin und Servlet: `clientIp(remoteAddr, xffHeaders, TrustedProxies)`, Proxy-Liste aus IPs und CIDRs. /0, zu langes Präfix und IPv4-mapped mit Präfix scheitern beim Laden; Zone am Peer wird abgeschnitten, Eintrag mit Port gilt als kaputt. Nicht gebaut: Header `Forwarded` (RFC 7239), Laden der Proxy-Liste aus einer Config.
+**Beleg:** `java -ea ClientIp.java` (JDK 25.0.5.1) → ok. Asserts: gefälschter linker XFF-Eintrag, mehrere Header-Zeilen, Junk, leere Einträge, Port, IPv6-Normalisierung, IPv4-mapped, Zone am Peer, strenger Parser (localhost, 01.2.3.4, 1::2::3, [::1]), abgelehnte Proxy-Einträge.
+
 ## 2026-12-03 — feat(frontend): JSON-LD LocalBusiness und Kontaktbox aus einer Quelle
 **Was:** Aus myWebLib (`seo.ts` localBusinessJsonLd, `business.ts` contactPairs/dayRange, Typ `Business`): eine Quelle für JSON-LD und sichtbare Kontaktzeilen, Unterart per `type`, `<` als \\u003c. Nicht gebaut: priceRange/servesCuisine/menu (gibt es in myWebLib, hier weggelassen für Kürze), englische Tagesnamen.
 **Beleg:** `node` (8 Asserts, ausgegebenes JSON mit Python geparst) und `tsc --strict` grün. Nicht im Rich-Results-Test (braucht öffentliche URL).
