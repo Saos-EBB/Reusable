@@ -48,6 +48,7 @@
 
 - [Migrationen als wiederholbares, reines SQL schreiben](db/migrationen/idempotente-sql-migrationen/) `sql` – Jede Migration lässt sich mehrfach einspielen: IF NOT EXISTS, CREATE OR REPLACE, DROP … IF EXISTS vor CREATE TRIGGER, Enum-Typen im DO-Block.
 - [Eigener Migrations-Runner für nummerierte SQL-Dateien](db/migrationen/migrations-runner-sql-dateien/) `dockerfile sh sql ts` – Ein kleines Skript spielt alle migrations/NNN_*.sql in Reihenfolge ein und merkt sich Eingespieltes in einer Tabelle; mit Advisory-Lock für parallele Containerstarts oder als Init pro Mandanten-DB.
+- [Migrator für Module: Schema, eigene Login-Rolle und nummerierte SQL-Dateien mit Checksumme](db/migrationen/migrator-schema-und-rolle-pro-modul/) `java` – Lädt db/<modul>/001.sql, 002.sql … bis eine Nummer fehlt, jede Datei in eigener Transaktion mit SET LOCAL search_path; eine geänderte oder fehlende angewandte Datei (SHA-256) bricht den Start ab. Pro Modul eine LOGIN-NOINHERIT-Rolle mit HMAC-Passwort, privilegierte Rolle gleichen Namens wird abgelehnt, alles unter pg_advisory_lock; Demo nur gegen DB demo_*.
 - [typeorm: where-Werte finden, die null oder undefined sein können](db/migrationen/typeorm-where-null-pruefen/) `cjs` – Vor dem Upgrade auf typeorm 1.x: TypeScript-Typprüfer über alle find*/update/delete-Aufrufe, meldet where-Werte mit null/undefined/any (0.3 hat sie still übergangen, `update({ id: undefined })` traf alle Zeilen; 1.x wirft).
 
 ### postgis-suche
