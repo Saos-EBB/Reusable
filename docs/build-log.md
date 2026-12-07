@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-07 — feat(http-server): HTTP-Range-Anfragen mit 206 und 416
+**Was:** Aus yb-java `mod-media/.../MediaServing.java` (parseRange, parseId, serve) ohne Javalin, Postgres und Rechteprüfung; Dateien im Speicher, eine Datei ohne Inhalt zeigt die saubere 404. Nicht gebaut: multipart/byteranges (mehrere Bereiche → ganzer Inhalt, erlaubt RFC 9110), If-Range/ETag (im Kopf als Grenze), HEAD.
+**Beleg:** `java -ea RangeRequests.java` (JDK 25.0.5.1) → ok. 17 Asserts auf die reine Funktion (Überlauf, `-0`, leere Datei, `+1-2`); gegen den eigenen Server per HttpClient: 200, 206 für 100-199 / 990- / -5 mit richtigem Content-Range, 416 mit `bytes */1000`, mehrere Bereiche 200, `1-1-1-1-1` 404, fehlende Datei 404.
+
 ## 2026-12-07 — feat(http-server): Client-IP hinter vertrauten Proxys
 **Was:** Aus yb-java (`kernel/.../http/TrustedProxies.java`, `Http.clientIp`, `docs/decisions.md`) ohne Javalin und Servlet: `clientIp(remoteAddr, xffHeaders, TrustedProxies)`, Proxy-Liste aus IPs und CIDRs. /0, zu langes Präfix und IPv4-mapped mit Präfix scheitern beim Laden; Zone am Peer wird abgeschnitten, Eintrag mit Port gilt als kaputt. Nicht gebaut: Header `Forwarded` (RFC 7239), Laden der Proxy-Liste aus einer Config.
 **Beleg:** `java -ea ClientIp.java` (JDK 25.0.5.1) → ok. Asserts: gefälschter linker XFF-Eintrag, mehrere Header-Zeilen, Junk, leere Einträge, Port, IPv6-Normalisierung, IPv4-mapped, Zone am Peer, strenger Parser (localhost, 01.2.3.4, 1::2::3, [::1]), abgelehnte Proxy-Einträge.
