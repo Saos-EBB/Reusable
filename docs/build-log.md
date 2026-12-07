@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-07 — feat(auth): Feldverschlüsselung in Java mit Zeilen-AAD, Key-Rotation und UUIDv7
+**Was:** Aus yb-java (`kernel/.../crypto/FieldCrypto.java`, `SearchHash.java`, `Crypto.java`, `mod-chat/.../Uuid7.java`, `CryptoTest.java`, decisions.md „Feldverschlüsselung: AES-256-GCM mit AAD und Key-ID-Byte“) als Variante im bestehenden Ordner. Format `[keyId][Nonce 12][CT+Tag]`, leere AAD wirft, AAD enthält die Zeilen-Id (schließt die Grenze „kein gebundener Kontext“ der TS-Fassung). Rotation über `CRYPTO_KEYS=1:<b64>,2:<b64>` und `CRYPTO_ACTIVE` plus `needsReencrypt()`. Such-HMAC mit eigenem Key und Längenpräfix vor dem Kontext; Such-Key gleich Krypto-Key ist Startfehler. UUIDv7 streng monoton (12-Bit-Zähler, Uhr darf zurücklaufen). Nicht gebaut: Neu-Verschlüsselungs-Job über die DB (steht in der Django-Fassung), Monotonie über mehrere JVMs.
+**Beleg:** `java -ea FieldCrypto.java` (OpenJDK 25.0.5.1) → ok: Roundtrip, Kopie in andere Zeile wirft, gekipptes Bit wirft, unbekannte Key-ID wirft, Rotation in beide Richtungen, Such-Hash `"a"+"bc"` ≠ `"ab"+"c"`, fünf Konfigurationsfehler ohne Key in der Meldung, 5000 Ids mit 10 s zurückgesprungener Uhr streng steigend. Gegenprobe mit zwei Mutationen schlägt fehl.
+
 ## 2026-12-07 — feat(http-server): HTTP-Range-Anfragen mit 206 und 416
 **Was:** Aus yb-java `mod-media/.../MediaServing.java` (parseRange, parseId, serve) ohne Javalin, Postgres und Rechteprüfung; Dateien im Speicher, eine Datei ohne Inhalt zeigt die saubere 404. Nicht gebaut: multipart/byteranges (mehrere Bereiche → ganzer Inhalt, erlaubt RFC 9110), If-Range/ETag (im Kopf als Grenze), HEAD.
 **Beleg:** `java -ea RangeRequests.java` (JDK 25.0.5.1) → ok. 17 Asserts auf die reine Funktion (Überlauf, `-0`, leere Datei, `+1-2`); gegen den eigenen Server per HttpClient: 200, 206 für 100-199 / 990- / -5 mit richtigem Content-Range, 416 mit `bytes */1000`, mehrere Bereiche 200, `1-1-1-1-1` 404, fehlende Datei 404.
