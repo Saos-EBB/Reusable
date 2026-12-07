@@ -25,6 +25,7 @@
 - [Atomar schreiben: Temp-Datei im Zielordner, dann rename (optional mit .bak davor)](db/dateispeicher/atomares-schreiben-temp-rename/) `cpp cs java py ts` – Temp-Datei mit Zufallssuffix im selben Verzeichnis schreiben und per rename aufs Ziel legen; ein Abbruch hinterlässt nie eine halbe Datei.
 - [JSON-Datei-Store: eine Datei pro Datensatz, atomar geschrieben](db/dateispeicher/json-datei-store/) `ts` – Storage-Interface mit Dateisystem-Implementierung: Suche über die volle id (16 Hex) im Dateinamen, exakter Vergleich, Status als Unterordner, update() liest frisch und mischt den Patch ein.
 - [SQLite mit bun:sqlite: idempotentes Schema beim Start, drei Query-Helfer, Upsert](db/dateispeicher/sqlite-schema-und-query-helfer/) `sql ts` – Schema per CREATE TABLE IF NOT EXISTS bei jedem Öffnen, one/many/run mit benannten Parametern, Upsert, INSERT OR IGNORE und NULL-sicherer Unique-Index (COALESCE) mit INSERT OR IGNORE.
+- [Datei-Ablage mit Pfadschutz: Key-Whitelist pro Modul, keine Symlinks auf dem Weg](db/dateispeicher/storage-pfadschutz-ohne-symlinks/) `java` – Keys nur per Whitelist-Regex und an das Präfix des Moduls gebunden; jede Pfadkomponente wird einzeln mit NOFOLLOW_LINKS geprüft (gilt sonst nur für die letzte) und Verzeichnisse mit 0700 selbst angelegt; Schreiben über Temp-Datei, fsync und ATOMIC_MOVE, die Größe wird beim Kopieren überlaufsicher gezählt.
 
 ### datenschutz-loeschung
 
