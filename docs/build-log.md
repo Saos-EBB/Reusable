@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-07 — feat(lastschutz): Strikes mit eskalierender Sperre im SQL
+**Was:** Aus yb-java `mod-security/.../db/security/002.sql` (ban, add_strike), `Policy.java` (Standardwerte 3/90/7) und decisions.md: `add_strike` und `ban` als plpgsql mit `pg_advisory_xact_lock(hashtextextended(...))` pro User, `GET DIAGNOSTICS` nach `ON CONFLICT DO NOTHING`, Upsert mit NULL = dauerhaft, eigene SQLSTATEs SK010–SK015. Nachbar `auto-sperre-nach-meldungen` verlinkt. Nicht gebaut: Fall-Protokoll (Verweis auf `append-only-tabelle-per-trigger`), Entsperren, Sitzungen beenden, `create_case`-Port.
+**Beleg:** postgres:17-alpine (17.12), Schema demo_strikes: alle ASSERTs grün (Schwelle, gleitendes Fenster, Doppel-Strike, kürzere Sperre verkürzt nicht, Perma gewinnt, Owner/fremder Fall/unbekannt/Config); .sql zweimal einspielbar. Race-Test mit zwei Sitzungen: mit Lock wartet B und sperrt, mit No-op-Lock keine Sperre.
+
 ## 2026-12-07 — feat(auth): Neues Gerät per Mail bestätigen
 **Was:** Aus yb-java (`mod-auth/.../Login.java`, `SessionResolver.java`, `Cookies.java`, `db/auth/001–003.sql`, docs/decisions.md) als Funktionen device_for_login, issue_device_token, confirm_device (DV001/DV002/YB001), start_session (YB001–YB003, Eviction nach ältestem last_seen_at, nie das aktuelle Gerät) und touch_session (`least(now()+30 Tage, created_at+90 Tage)`, höchstens alle 5 min). Abweichung: start_session setzt `devices.last_seen_at` selbst. `DeviceCookies.java`: `__Host-`-Namen, Cookie-Flags, nur Token-Form lesen, Bestätigung mit MessageDigest.isEqual. Nicht gebaut: Aufräum-Job für unbestätigte Geräte, Mailversand, Spalten-Grants, Login-Limit (siehe `login-limit-ohne-aussperren`).
 **Beleg:** .sql + .demo.sql im Schema demo_device grün (postgres:17-alpine, 17.12, ohne Ports); mit umgedrehter Eviction-Reihenfolge und ohne 90-Tage-Deckel schlägt die Demo fehl. Paralleltest von Hand (zwei psql-Sitzungen mit pg_sleep): 2 Geräte mit Session, ohne FOR UPDATE 3. `java -ea DeviceCookies.java` grün (OpenJDK 25.0.5.1).
