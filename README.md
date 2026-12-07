@@ -123,6 +123,7 @@
 
 ### echtzeit
 
+- [Gelesen, Tippen, Online im Chat: nur gegenseitig sichtbar](backend/echtzeit/gelesen-tippen-online-gegenseitig/) `java sql` – Gelesen-Marke und Online-Status sieht nur, wer sie selbst zeigt; Tippen hängt am Schalter des Absenders, ein abgelehntes Signal verbraucht das 2-s-Fenster nicht. mark_read rückt nur vor und meldet auch ohne Fortschritt „getroffen“, deshalb wird die eigene Marke vorher und nachher verglichen; zu häufige Presence-Abfragen bekommen still eine leere Liste, Online gilt 70 s. Demo mit Prüfungen in *.demo.sql (löscht Daten, nur Wegwerf-DB, Schema demo_*); die .sql-Datei ist nur Schema.
 - [Live-Ereignisse erst nach Commit senden, über einen dauerhaften Event-Loop pro Prozess](backend/echtzeit/push-nach-commit-eigener-event-loop/) `py` – push() hängt das Senden an transaction.on_commit und schickt über einen Event-Loop im Daemon-Thread; der Request wartet höchstens 1 s.
 - [Socket.IO über mehrere Instanzen: Redis-Adapter und Sticky-Routing im Proxy](backend/echtzeit/socketio-redis-adapter-sticky/) `conf ts` – Der Redis-Adapter verteilt Raum-Ereignisse an alle Instanzen; nginx schickt /socket.io/ per hash $remote_addr immer zur selben Instanz; die User-ID für den Raum kommt aus dem geprüften JWT.
 - [Server-Sent Events ohne Library: Kanal mit Client-Set und broadcast](backend/echtzeit/sse-kanal-im-node-http-server/) `js ts` – Response offen halten, in ein Set eintragen und bei close austragen; broadcast schreibt data-Frames an alle, der Browser liest mit EventSource.

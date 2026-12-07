@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-07 — feat(echtzeit): Gelesen, Tippen, Online nur gegenseitig
+**Was:** Aus yb-java (`mod-chat/.../ChatLive.java` read/typing/presence, `ChatPresence.java`, `ChatRoutes.java`, `db/chat/001.sql` mark_read, `003.sql` peer_flags): JDK-only, ConcurrentHashMap mit Ablaufzeit und atomarem compute statt Caffeine, injizierbare Uhr, DB als Attrappe. UUID-Vergleich vorzeichenlos wie Postgres (Long.compareUnsigned), im Kopf als Falle. mark_read/peer_flags als .sql mit Demo, der Kürze halber mit p_me-Parameter statt SECURITY DEFINER und Sitzungs-User. Fallstrick: in PL/pgSQL sieht eine Unterabfrage im selben ASSERT die Änderung einer VOLATILE-Funktion noch nicht → getrennte ASSERTs. Nicht gebaut: WebSocket-Transport, Block-Prüfung, Einstellungsseite, Größenbegrenzung der Maps.
+**Beleg:** `java -ea ReadTypingPresence.java` (JDK 25.0.5) grün; SQL-Demo in postgres:17 (17.12) per psql -v ON_ERROR_STOP=1 grün (Marke geht nie zurück, „getroffen“ ohne Fortschritt, fremde Nachricht nicht getroffen, uuid mit Höchstbit größer, peer_flags ohne Zeile alles an), Schema-Sperre bricht in public ab.
+
 ## 2026-12-07 — feat(architektur): Plugin-Module per ServiceLoader mit deterministischer Startreihenfolge
 **Was:** Aus yb-java (`kernel/.../module/ModuleLoader.java`, `Module.java`, `ModuleLoaderTest.java`, `Kernel.java` ServiceLoader.load, `arch/ModuleDependencyRulesTest.java`): Namensregeln, unbekannte requires/uses, Kahn mit alphabetischem Tie-Break, Zyklus-Meldung ohne die nur blockierten Module. Zweite Datei ModuleBoundariesCheck: Abhängigkeiten aus POM-Strings ohne dependencyManagement/Plugins/exclusions, mit Profilen. Nicht gebaut: dbPorts/dbUses, JUnit-Hülle über echte mod-*-Ordner (im Kopf), Regel „ports nur test-Abhängigkeiten“ (im Kopf).
 **Beleg:** `java -ea ModuleLoader.java` (12 Prüfungen, u. a. Zyklus aa↔bb mit cc/dd dahinter → Meldung „aa, bb“) und `java -ea ModuleBoundariesCheck.java` (direkte, Profil-, Management-, Plugin-, Exclusion-Fälle, XXE-DOCTYPE abgelehnt), JDK 25.0.5.
