@@ -55,6 +55,7 @@
 ### postgis-suche
 
 - [Umkreissuche mit PostGIS (ST_DWithin auf geography)](db/postgis-suche/postgis-umkreissuche/) `sql ts` – Profile tragen eine geography-Punkt-Spalte; gesucht wird mit ST_DWithin in Metern über einen GiST-Index, wahlweise mit Entfernungs- und Interessen-Score in einer Query.
+- [Standort-Raster gegen Einkreisen (ohne PostGIS)](db/postgis-suche/standort-raster-gegen-einkreisen/) `sql` – snap() legt beide Seiten auf ein Raster aus 0,05° × 0,05°/cos(Breite) (cube/earthdistance); die Entfernung geht nur in 5-km-Stufen raus, der Radius filtert auf der Stufe, GiST-Index auf snap(). Ein Trigger lässt den Standort nur alle 10 Minuten wechseln, setzt den Zeitstempel selbst und behält ihn beim Leeren. So lernt auch, wer sich selbst verschiebt, nie mehr als die Zelle. Demo mit Prüfungen in *.demo.sql (löscht Daten, nur Wegwerf-DB, Schema demo_*); die .sql-Datei ist nur Schema.
 - [Profilsuche ohne Privatsphäre-Orakel](db/postgis-suche/suche-ohne-privatsphaere-orakel/) `ts` – Jeder Suchfilter trägt die Freigabe des Felds im WHERE (`show_age = true AND …`), sonst lässt sich ein verborgener Wert durch Abtasten zurückrechnen. Die Umkreissuche hängt an der Freigabe der Stadt, die Entfernung geht nur in Stufen raus.
 
 ### seeds

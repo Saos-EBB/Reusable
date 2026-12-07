@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-07 — feat(db): Standort-Raster gegen Einkreisen
+**Was:** Aus yb-java `mod-profile/.../db/profile/001.sql` (snap, guard_location, nearby) und `002.sql` (distance_between): Antwort auf die Grenze „Einkreisen an Stufengrenzen“ in `suche-ohne-privatsphaere-orakel`. contrib cube/earthdistance statt PostGIS. `snap`/`distance_step` als plpgsql statt SQL (nicht eingebettete SQL-Funktion war ~10× langsamer: nearby bei 400 Zeilen ~150 → ~8 ms). Der Trigger hält `location_changed_at` auch ohne Standortwechsel fest (im Original nur per Spaltenrecht). Nicht gebaut: Freigabe-/Sperr-/Altersfilter (Nachbar-Snippet bzw. Original), Art.-9-Felder, distance_between als eigener Port.
+**Beleg:** postgres:17-alpine (17.12), Schema demo_geo: Zellgröße, Stufen 5/10, Radius filtert auf der Stufe; für 400 Viewer-Standorte sind zwei Ziele derselben Zelle immer gleich weit (bei > 3 verschiedenen Stufen); EXPLAIN nutzt den Index; 10-Minuten-Limit (SR030), Leeren + Neusetzen scheitert, Zeitstempel nicht zurückdrehbar, nach 11 Minuten erlaubt; .sql zweimal einspielbar.
+
 ## 2026-12-07 — feat(db): Audit-Trigger mit SECURITY DEFINER und Spaltenrechten
 **Was:** Aus yb-java `kernel/src/main/resources/db/kernel/003.sql` und decisions.md (Settings-Audit): FORCE RLS auf beiden Tabellen, Policies `module = current_user`, `audit_insert TO CURRENT_USER`, BEFORE-Trigger stempelt `updated_by` aus `app.current_user_id`, `REVOKE EXECUTE … FROM PUBLIC`, `grant_settings_to(regrole)` für die Spaltenrechte. Nicht gebaut: Lesezugang zum Audit (Admin-Rolle), Cache/Settings-API.
 **Beleg:** postgres:17-alpine (17.12) mit Rollen demo_audit_owner, demo_mod_a, demo_mod_b (danach gelöscht): Modul ändert `value` → Audit-Zeile, gleicher Wert → keine, `updated_by = 7` statt mitgeschicktem 999; 42501 bei key/module ändern, fremdes Modul, Audit lesen/schreiben, `LOCK TABLE … ACCESS EXCLUSIVE`, DELETE; `has_function_privilege` false, Trigger feuert trotzdem; ohne Owner-Policy scheitert das UPDATE an der RLS und rollt komplett zurück.
