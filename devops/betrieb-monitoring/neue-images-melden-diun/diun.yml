@@ -1,0 +1,25 @@
+# Diun-Konfiguration (gehört zu neue-images-melden-diun.yml). Token als Compose-Secret, nicht in dieser Datei.
+db:
+  path: /data/diun.db
+watch:
+  workers: 5
+  schedule: "0 */6 * * *"
+  jitter: 30s
+  firstCheckNotif: false # beim ersten Lauf nicht alles als „neu“ melden
+  runOnStartup: true
+providers:
+  file:
+    filename: /etc/diun/images.yml
+notif:
+  ntfy:
+    endpoint: https://ntfy.example.com
+    topic: alarme
+    tokenFile: /run/secrets/ntfy_token
+    priority: 3
+    tags:
+      - package
+    timeout: 10s
+    templateTitle: "Neues Image: {{ .Entry.Image }}"
+    templateBody: |
+      {{ .Entry.Image }} hat einen neuen Stand ({{ .Entry.Status }}).
+      Basis in der Lib anheben, CI baut und signiert, dann Update in Wellen.

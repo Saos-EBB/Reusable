@@ -1,0 +1,56 @@
+# Eigener ntfy-Server für Betriebsalarme: Zugriff standardmäßig gesperrt, nur über Caddy erreichbar
+#
+# Wozu:      Push-Nachrichten aufs Handy des Betreibers (Rollback, Backup fehlt, Missbrauch), ohne dass ein
+#            fremder Dienst mitliest. Gegenstück zu alarm-aufs-handy-ntfy.ts.
+# Ablauf:    1. Auf dem Wächter-Server starten (dort, wo auch Uptime Kuma oder Gatus läuft).
+#            2. Admin anlegen:   docker compose -f alarm-aufs-handy-ntfy.yml exec ntfy ntfy user add --role=admin saos
+#            3. Absender anlegen, nur Schreibrecht auf das Topic:
+#                                ntfy user add melder
+#                                ntfy access melder alarme write-only
+#                                ntfy token add melder    → Token kommt als NTFY_TOKEN in die Mandanten-Stacks
+#            4. Handy-App: Server-URL eintragen, als saos anmelden, Topic `alarme` abonnieren.
+#            5. Testmeldung: curl -H "Authorization: Bearer tk_…" -d test https://ntfy.example.com/alarme
+# Herkunft:  ntfy (binwiederhier/ntfy, Apache-2.0 oder GPLv2, hier Apache-2.0 gewählt), docs/config.md
+#            (Compose mit NTFY_AUTH_DEFAULT_ACCESS: deny-all, NTFY_BEHIND_PROXY) und docs/install.md
+#            (Healthcheck /v1/health). Eigene Datei.
+# Braucht:   Docker Compose v2, Image binwiederhier/ntfy
+# Starten:   docker compose -f alarm-aufs-handy-ntfy.yml up -d
+# Geprüft:   syntax, am 2026-12-07 mit `docker compose -f <datei> config -q`. Image in der Prüfumgebung nicht
+#            ladbar (kein Docker-Daemon), also nicht gestartet.
+#
+# Caddyfile-Block:
+#   ntfy.example.com {
+#     reverse_proxy 127.0.0.1:2586
+#   }
+#
+# Fallstricke:
+#   - Ohne deny-all darf jeder auf jedes Topic schreiben und lesen. Erst danach öffentlich machen.
+#   - NTFY_BASE_URL muss die öffentliche HTTPS-Adresse sein, sonst stimmen Links in Nachrichten nicht.
+#   - Image-Tag festnageln (hier v2), damit ein Pull keine neue Hauptversion bringt.
+
+services:
+  ntfy:
+    image: binwiederhier/ntfy:v2
+    command: serve
+    restart: unless-stopped
+    init: true
+    environment:
+      NTFY_BASE_URL: https://ntfy.example.com
+      NTFY_CACHE_FILE: /var/lib/ntfy/cache.db
+      NTFY_AUTH_FILE: /var/lib/ntfy/auth.db
+      NTFY_AUTH_DEFAULT_ACCESS: deny-all
+      NTFY_BEHIND_PROXY: "true"
+      NTFY_ENABLE_LOGIN: "true"
+    volumes:
+      - ntfy:/var/lib/ntfy
+    ports:
+      - "127.0.0.1:2586:80" # nur lokal, Caddy davor
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --tries=1 http://localhost:80/v1/health -O - | grep -Eo '\"healthy\"\\s*:\\s*true' || exit 1"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  ntfy:

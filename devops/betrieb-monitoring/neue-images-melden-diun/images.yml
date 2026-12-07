@@ -1,0 +1,13 @@
+# Images aus den Mandanten-Stacks. Hier den Tag eintragen, der wirklich läuft.
+# Gleicher Tag, neuer Digest = Sicherheits-Rebuild (z. B. postgres:16 mit gepatchter Basis).
+- name: docker.io/library/postgres:16-alpine
+- name: docker.io/library/caddy:2-alpine
+- name: docker.io/library/node:26-alpine
+# Neue Minor-Versionen von Postgres 16 melden, nicht 17 (Major-Wechsel ist ein eigener Schritt)
+- name: docker.io/library/postgres
+  watch_mode: all
+  notify_on:
+    - new
+  include_tags:
+    - ^16\.\d+-alpine$
+  max_tags: 20

@@ -1,0 +1,52 @@
+# Melden, wenn es neue Versionen der Basis-Images gibt (Postgres, Caddy, Node, eigenes App-Image)
+#
+# Wozu:      Sicherheits-Updates kommen oft als neues Basis-Image. Diun prüft nach Zeitplan die Registries
+#            und schickt eine Meldung, wenn ein Tag neu ist oder sich sein Digest geändert hat. Es zieht
+#            nichts und startet nichts neu: aktualisiert wird bewusst über update-signiert-mit-rollback.
+# Ablauf:    1. images.yml listet die Images, die in den Mandanten-Stacks stecken (eine Liste für alle).
+#            2. diun.yml: Zeitplan alle 6 Stunden, Meldung über ntfy (Token aus der Umgebung).
+#            3. Meldung kommt → in der Lib Basis-Image anheben, CI baut und signiert, Update in Wellen.
+# Herkunft:  Diun (crazy-max/diun, MIT), Doku: install/docker (Compose, healthcheck `diun healthcheck`),
+#            providers/file (Image-Liste als Datei), notif/ntfy, config (Suche nach /etc/diun/diun.yml).
+#            Eigene Datei.
+# Braucht:   Docker Compose v2, Image crazymax/diun:latest
+# Starten:   printf %s 'tk_…' > ntfy_token && chmod 600 ntfy_token
+#            docker compose -f neue-images-melden-diun.yml up -d
+# Geprüft:   syntax, am 2026-12-07 mit `docker compose -f <datei> config -q`, diun.yml und images.yml mit
+#            PyYAML 6 geparst. Diun nicht gestartet (kein Docker-Daemon).
+#
+# Fallstricke:
+#   - KEIN Docker-Socket: Der File-Provider braucht ihn nicht. Der Socket wäre Root auf dem Host, nur um
+#     Images zu finden, die man auch in eine Liste schreiben kann.
+#   - Docker Hub begrenzt anonyme Abrufe. Alle 6 Stunden für eine Handvoll Images ist unkritisch; bei vielen
+#     Images Zugangsdaten unter `regopts` eintragen.
+#   - Token-Datei ohne Zeilenumbruch schreiben (printf %s, nicht echo): Diun nimmt den Inhalt exakt so,
+#     wie er ist (docs/faq.md), ein \n am Ende macht das Token ungültig.
+#   - Tag `latest` von Diun selbst: wer feste Versionen will, Release-Tag eintragen.
+
+services:
+  diun:
+    image: crazymax/diun:latest
+    command: serve
+    restart: unless-stopped
+    environment:
+      TZ: Europe/Vienna
+    volumes:
+      - ./diun.yml:/etc/diun/diun.yml:ro
+      - ./images.yml:/etc/diun/images.yml:ro
+      - diun-data:/data
+    secrets:
+      - ntfy_token # landet als /run/secrets/ntfy_token, nicht als Umgebungsvariable
+    healthcheck:
+      test: ["CMD", "diun", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+volumes:
+  diun-data:
+
+secrets:
+  ntfy_token:
+    file: ./ntfy_token

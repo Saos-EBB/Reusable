@@ -2,6 +2,38 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-07 — feat(backup): zweite Kopie außer Haus mit restic
+**Was:** Neues Snippet `devops/backup/zweite-kopie-ausser-haus-restic` als dritter Schritt nach `sicherung-abholen-rrsync` (3-2-1). Bewusst kein automatisches `restic init`: bei nicht eingehängter USB-Platte entstünde sonst ein Repository auf der Systemplatte. Nicht gebaut: prune von einem zweiten Rechner bei Append-only-Ziel (im Kopf beschrieben), S3-Beispiel mit Object Lock.
+**Beleg:** `sh zweite-kopie-ausser-haus-restic.test.sh` mit restic 0.16.4 (Ubuntu 24.04) und lokalem Repository: ohne Repository Abbruch + down ohne angelegtes Repo, zwei Läufe → 2 Schnappschüsse + up, Wiederherstellung per diff identisch, falsches Passwort → Abbruch + down; shellcheck ohne Meldungen. Nicht mit S3/B2/SFTP, nicht auf einem Pi.
+
+## 2026-12-07 — feat(integrationen): Termine per CalDAV in den Kundenkalender
+**Was:** Neues Snippet `backend/bots-integrationen/termine-in-kundenkalender-caldav` für das geplante Modul `kalender` (Termine, Erinnerungen): tsdav 2.5.2 (MIT) für PUT/REPORT, iCal-Text selbst gebaut statt weiterer Bibliothek. Nicht gebaut: Discovery über createDAVClient (Kalender-URL kommt aus der Config), Google-OAuth, Wiederholungen (RRULE), VTIMEZONE (bewusst nur UTC).
+**Beleg:** `npx tsx` (Node 22.23) gegen einen HTTP-Fake mit PUT/REPORT: iCal escaped und gefaltet (jede Zeile ≤ 75 Byte, entfaltet unverändert), zweites Anlegen → 412 erkannt, Zeitraum liefert den Termin; `tsc --noEmit --strict` grün. Nicht gegen Nextcloud/iCloud/Google.
+
+## 2026-12-07 — feat(betrieb): neue Basis-Images melden mit Diun
+**Was:** Neues Snippet `devops/betrieb-monitoring/neue-images-melden-diun` (Compose, diun.yml, images.yml): File-Provider statt Docker-Socket, ntfy-Token über `tokenFile` aus `/run/secrets`, Minor-Versionen von Postgres 16 über `include_tags`. Nicht gebaut: automatisches Anheben des Basis-Images (bewusst Mensch + CI), Registry-Zugangsdaten (`regopts`).
+**Beleg:** `docker compose config -q` ok, diun.yml und images.yml mit PyYAML 6 geparst und Felder geprüft; Template-Variablen laut docs/faq.md. Diun nicht gestartet (kein Docker-Daemon).
+
+## 2026-12-07 — feat(deploy): Update in Wellen mit Signatur, Smoke-Test und Rollback
+**Was:** Neues Snippet `devops/compose-deploy/update-signiert-mit-rollback` für das geplante Werkzeug `updates` (Lib einmal fixen, an alle verteilen): Welle = Liste von Slugs, erste rote Welle hält an. Watchtower bewusst nicht (archiviert am 17.12.2025, kennt weder Wellen noch Rollback). Nicht gebaut: Rollback von Migrationen (Regel im Kopf: nur abwärtskompatible Migrationen), Lizenz-Key-Abfrage für selbst gehostete Kunden, Security-/Voll-Kanal (zwei Digests, gleiche Mechanik).
+**Beleg:** `bash update-signiert-mit-rollback.test.sh` (bash 5.2) mit Attrappen für docker/cosign/curl: Tag abgelehnt (Exit 2), unsigniert abgelehnt ohne Start (Exit 4), demo1 grün + demo2 rot → demo2 mit altem Image neu gestartet, Alarm, kunde unberührt (Exit 1), zweiter Lauf überspringt aktuelle Mandanten; shellcheck ohne Meldungen. Nicht mit echtem cosign/Registry/Docker.
+
+## 2026-12-07 — feat(betrieb): Gatus-Konfiguration aus der Mandantenliste
+**Was:** Neues Snippet `devops/betrieb-monitoring/statusseite-gatus-aus-mandantenliste`: Alternative zu Uptime Kuma, wenn Monitore nicht von Hand gepflegt werden sollen (myWebLib: viele Mandanten aus `clients/`). Slug/Domain werden geprüft, `$` im Titel als `$$`, `*` entfernt. Nicht gebaut: Push-Monitore für Backups (stehen bei Uptime Kuma), Einlesen direkt aus `clients/*/.env` (projektabhängig).
+**Beleg:** `npx tsx` (Node 22.23): Ausgabe mit PyYAML 6 geparst, Namen/Gruppe/Bedingungen/Token-Platzhalter geprüft, ungültiger Slug und Domain mit Pfad werfen; `tsc --noEmit --strict` grün; `docker compose config -q` ok. Gatus nicht gestartet (kein Docker-Daemon).
+
+## 2026-12-07 — feat(betrieb): Alarm aufs Handy über ntfy ohne Kundendaten
+**Was:** Neues Snippet `devops/betrieb-monitoring/alarm-aufs-handy-ntfy` für Rollback-, Backup- und Missbrauchsmeldungen aus dem geplanten Modul `monitoring`. Titel nur ASCII aus festen Texten, Mandant nur als Slug, kein Inhalt in der Nachricht (sonst Auftragsverarbeitung). Image `binwiederhier/ntfy:v2` (Major-Tag laut .goreleaser.yml). Nicht gebaut: Web-Push/iOS-Upstream, Anhänge.
+**Beleg:** `npx tsx` (Node 22.23) gegen lokalen HTTP-Fake: Header/Pfad/Body stimmen, zweite gleiche Meldung gesperrt, falsches Token → false, Freitext als Mandant wirft, Server weg → false ohne Absturz; `tsc --noEmit --strict` grün; `docker compose config -q` ok. Kein echter ntfy-Server (kein Docker-Daemon).
+
+## 2026-12-07 — feat(queues-jobs): Queue und Cron ohne Redis mit pg-boss
+**Was:** Neues Snippet `backend/queues-jobs/queue-und-cron-in-postgres-pg-boss` als Ersatz für BullMQ/Redis und @nestjs/schedule (myWebLib-Umbau: Stack pro Mandant = Postgres + App + Caddy). pg-boss 12.41.0 (MIT). Nicht gebaut: eigener Worker-Prozess (gehört in den Kernel), Partitionierung großer Queues.
+**Beleg:** `npx tsx` gegen PostgreSQL 16 (Socket), Node 22.23: Doppel-Auftrag liefert `null`, Gegenprobe auf 'standard'-Queue erzeugt zwei Jobs, erster Versuch wirft nach dem INSERT → 2 Versuche, 1 Rechnung, Zeitplan mit Europe/Vienna eingetragen; `tsc --noEmit --strict` grün.
+
+## 2026-12-07 — feat(frontend): Seiten-Editor für den Owner mit Puck
+**Was:** Neues Snippet `frontend/bausteine-widgets/seiten-editor-puck` für das geplante Owner-Modul `studio`: Puck (@puckeditor/core 0.24.2, MIT) mit Hero/Textblock/Bild, Felder nur Token-Namen und Medienliste, `pruefeSeite()` lehnt fremde Block-Typen, fremde Felder, freie Bild-URLs und leeres alt ab. Nicht gebaut: Entwurf/Freigabe-Tabellen und Versionen (gehören ins Modul), Puck Cloud (gehostet, Daten blieben nicht beim Mandanten).
+**Beleg:** `npx tsx` (react 19, Node 22.23): Render serverseitig → erwartetes HTML, 4 böse Fälle erkannt; `tsc --noEmit --strict` grün. Drag and drop im Browser nicht geprüft.
+
 ## 2026-12-07 — feat(db): Standort-Raster gegen Einkreisen
 **Was:** Aus yb-java `mod-profile/.../db/profile/001.sql` (snap, guard_location, nearby) und `002.sql` (distance_between): Antwort auf die Grenze „Einkreisen an Stufengrenzen“ in `suche-ohne-privatsphaere-orakel`. contrib cube/earthdistance statt PostGIS. `snap`/`distance_step` als plpgsql statt SQL (nicht eingebettete SQL-Funktion war ~10× langsamer: nearby bei 400 Zeilen ~150 → ~8 ms). Der Trigger hält `location_changed_at` auch ohne Standortwechsel fest (im Original nur per Spaltenrecht). Nicht gebaut: Freigabe-/Sperr-/Altersfilter (Nachbar-Snippet bzw. Original), Art.-9-Felder, distance_between als eigener Port.
 **Beleg:** postgres:17-alpine (17.12), Schema demo_geo: Zellgröße, Stufen 5/10, Radius filtert auf der Stufe; für 400 Viewer-Standorte sind zwei Ziele derselben Zelle immer gleich weit (bei > 3 verschiedenen Stufen); EXPLAIN nutzt den Index; 10-Minuten-Limit (SR030), Leeren + Neusetzen scheitert, Zeitstempel nicht zurückdrehbar, nach 11 Minuten erlaubt; .sql zweimal einspielbar.

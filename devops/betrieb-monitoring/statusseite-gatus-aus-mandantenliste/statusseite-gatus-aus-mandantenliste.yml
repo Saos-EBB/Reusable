@@ -1,0 +1,34 @@
+# Gatus auf dem Wächter-Server: liest config/config.yaml, die aus der Mandantenliste erzeugt wird
+#
+# Wozu:      Statusseite und Alarme für alle Kundenseiten, Konfiguration komplett als Datei (siehe .ts daneben).
+# Ablauf:    1. config/config.yaml mit dem Skript erzeugen.
+#            2. NTFY_TOKEN in .env neben dieser Datei (Token des ntfy-Benutzers mit Schreibrecht auf `alarme`).
+#            3. Starten; Gatus lädt eine geänderte config.yaml ohne Neustart.
+# Herkunft:  Gatus (TwiN/gatus, Apache-2.0), README: Image ghcr.io/twin/gatus:stable, Port 8080,
+#            Konfiguration unter /config/config.yaml, sqlite-Speicher. Eigene Datei.
+# Braucht:   Docker Compose v2, Image ghcr.io/twin/gatus:stable
+# Starten:   docker compose -f statusseite-gatus-aus-mandantenliste.yml up -d
+# Geprüft:   syntax, am 2026-12-07 mit `docker compose -f <datei> config -q`. Nicht gestartet (kein Docker-Daemon).
+#
+# Caddyfile-Block (Statusseite nur für dich: basic_auth oder nur im VPN erreichbar):
+#   status.example.com {
+#     reverse_proxy 127.0.0.1:8080
+#   }
+#
+# Fallstricke:
+#   - Die Statusseite zeigt alle Kundendomains. Öffentlich nur, wenn die Kunden das wollen.
+#   - `:stable` folgt neuen Versionen; für feste Versionen den Release-Tag eintragen.
+
+services:
+  gatus:
+    image: ghcr.io/twin/gatus:stable
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:8080:8080" # nur lokal, Caddy davor
+    volumes:
+      - ./config:/config:ro
+      - gatus-data:/data
+
+volumes:
+  gatus-data:
