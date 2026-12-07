@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-07 — feat(architektur): Plugin-Module per ServiceLoader mit deterministischer Startreihenfolge
+**Was:** Aus yb-java (`kernel/.../module/ModuleLoader.java`, `Module.java`, `ModuleLoaderTest.java`, `Kernel.java` ServiceLoader.load, `arch/ModuleDependencyRulesTest.java`): Namensregeln, unbekannte requires/uses, Kahn mit alphabetischem Tie-Break, Zyklus-Meldung ohne die nur blockierten Module. Zweite Datei ModuleBoundariesCheck: Abhängigkeiten aus POM-Strings ohne dependencyManagement/Plugins/exclusions, mit Profilen. Nicht gebaut: dbPorts/dbUses, JUnit-Hülle über echte mod-*-Ordner (im Kopf), Regel „ports nur test-Abhängigkeiten“ (im Kopf).
+**Beleg:** `java -ea ModuleLoader.java` (12 Prüfungen, u. a. Zyklus aa↔bb mit cc/dd dahinter → Meldung „aa, bb“) und `java -ea ModuleBoundariesCheck.java` (direkte, Profil-, Management-, Plugin-, Exclusion-Fälle, XXE-DOCTYPE abgelehnt), JDK 25.0.5.
+
 ## 2026-12-07 — feat(queues-jobs): Job in derselben Transaktion einplanen
 **Was:** Aus yb-java (`kernel/.../jobs/TxDataSource.java`, `Jobs.java` Savepoint, `events/Events.java`, `db/kernel/002.sql`; decisions.md „TxDataSource“, „scheduled_tasks mit RLS“): ThreadLocal-tx, Proxy um Connection (close no-op, commit/rollback()/setAutoCommit gesperrt, rollback(Savepoint) erlaubt), schedule() mit Savepoint, RLS `split_part(task_name,'.',1) = current_user`. Ein kleiner Stellvertreter ersetzt db-scheduler (SELECT, INSERT, close() wie scheduleIfNotExists). Nachbarn `mail-outbox-skip-locked` und `job-runner-registry-advisory-lock` verlinkt. Nicht gebaut: echte db-scheduler-Anbindung (keine neue Abhängigkeit), Ausführungsseite.
 **Beleg:** `java -ea -cp postgresql-42.7.15.jar TxDataSource.java jdbc:postgresql://…/demo_jobs` (JDK 25.0.5, PostgreSQL 17.12) zweimal grün als Nicht-Superuser-Rolle: Rollback → weder Bestellung noch Job; Commit → beide; commit/rollback/setAutoCommit über den Proxy werfen; fremdes Präfix → 42501, Bestellung trotzdem committet (Savepoint); fremder Job per RLS unsichtbar.
