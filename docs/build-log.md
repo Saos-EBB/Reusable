@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-07 — feat(db): Audit-Trigger mit SECURITY DEFINER und Spaltenrechten
+**Was:** Aus yb-java `kernel/src/main/resources/db/kernel/003.sql` und decisions.md (Settings-Audit): FORCE RLS auf beiden Tabellen, Policies `module = current_user`, `audit_insert TO CURRENT_USER`, BEFORE-Trigger stempelt `updated_by` aus `app.current_user_id`, `REVOKE EXECUTE … FROM PUBLIC`, `grant_settings_to(regrole)` für die Spaltenrechte. Nicht gebaut: Lesezugang zum Audit (Admin-Rolle), Cache/Settings-API.
+**Beleg:** postgres:17-alpine (17.12) mit Rollen demo_audit_owner, demo_mod_a, demo_mod_b (danach gelöscht): Modul ändert `value` → Audit-Zeile, gleicher Wert → keine, `updated_by = 7` statt mitgeschicktem 999; 42501 bei key/module ändern, fremdes Modul, Audit lesen/schreiben, `LOCK TABLE … ACCESS EXCLUSIVE`, DELETE; `has_function_privilege` false, Trigger feuert trotzdem; ohne Owner-Policy scheitert das UPDATE an der RLS und rollt komplett zurück.
+
 ## 2026-12-07 — feat(db): Rechtstexte versioniert mit Einwilligung auf die Fassung
 **Was:** Aus yb-java `mod-legal/.../db/legal/001.sql`, `002.sql`, `LegalImport.java` und decisions.md: documents mit UNIQUE (kind, lang, version) und sha256, Ein-Zeilen-Tabelle `id boolean PRIMARY KEY CHECK (id)`, consents nur zum Anhängen per Trigger, `record_consent` (alles oder nichts), `record_own_consent` (User aus `app.current_user_id`, nur art9_*). Import als SQL-Funktion statt Java, mit Normalisierung (CRLF → LF, Rand getrimmt). SECURITY DEFINER bekommt den search_path per DO-Block, weil das Schema erst beim Einspielen feststeht (im Kopf: im Projekt fest in CREATE FUNCTION). Nicht gebaut: Widerruf (offene Frage im Original), Aufbewahrungsfristen, Datei-Einlesen.
 **Beleg:** postgres:17-alpine (17.12), Schema demo_legal: alle ASSERTs grün, .sql zweimal einspielbar. Zwei parallele Sitzungen: bei anderem Text wartet B und bekommt Version 2, bei gleichem Text dieselbe Version.
