@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-07 — feat(db): Upload-Budget und Tageslimit unter Advisory-Lock
+**Was:** Aus yb-java `mod-media/.../db/media/001.sql`, `002.sql` (reserve, chat_daily) und `MediaUploads.java` (store, precheck): reserve() mit Advisory-Lock pro Nutzer, Byte-Budget für profile, Tageszähler pro UTC-Tag für chat, Rückgabe als Text. Upload-Reihenfolge im Kopf. Nicht gebaut: kind/mime/expires_at und Aufbewahrung, SECURITY DEFINER mit festem search_path (nur Hinweis), Aufräumen alter Zählerzeilen.
+**Beleg:** postgres:17-alpine (17.12) ohne Ports, Demo im Schema demo_upload grün: Budget voll, abgelehnte/gelöschte Dateien geben Budget frei, Tageslimit greift, löschen + neu hochladen bleibt gesperrt, voller Zähler von gestern sperrt heute nicht, Sperre bricht in public ab, Schema zweimal einspielbar. Zwei parallele psql-Sitzungen: B wartet am Lock und bekommt 'budget'; Gegenprobe ohne Lock: beide 'ok', 1200 von 1000 Bytes.
+
 ## 2026-12-07 — feat(uploads-medien): Magic Bytes für Foto, Audio und Video in Java
 **Was:** Aus yb-java `MagicBytes.java`, `MagicBytesTest.java` und `MediaUploads.store` als vierte Variante: Typ aus gewünschter Art und den ersten 64 Bytes. JPEG, PNG, RIFF/WEBP (nicht WAVE), ID3 bzw. MP3-Frame-Sync, OggS, ftyp „M4A “ als Audio, Video-Brands als mp4/quicktime, EBML als WebM; HEIC/HEIF und AVIF abgelehnt. Kopf per SequenceInputStream zurück vor den Stream. Grenzen im Kopf: Polyglot-Dateien, schwacher Frame-Sync, EBML trifft auch .mkv. Nicht gebaut: Matroska-DocType-Prüfung, GIF/AVIF als erlaubte Typen.
 **Beleg:** `java -ea MagicBytes.java` (OpenJDK 25.0.5): Prüfungen aus dem Original-Test plus Stream-Rundlauf. Echte Dateien aus ffmpeg 8.1.3 erkannt (jpg, png, webp, mp3, ogg, m4a, webm, mp4, mov), abgelehnt: wav als Foto, mp4 als Audio, m4a als Video, AVIF aus vips 8.18.3. HEIC nur mit nachgebauten Bytes (kein HEVC-Encoder lokal).
