@@ -205,6 +205,7 @@
 
 - [Medien über das Backend ausliefern: Stream aus S3 mit Prüfung des Freigabe-Status](backend/uploads-medien/media-proxy-mit-freigabestatus/) `ts` – Der Bucket ist nie öffentlich; das Backend streamt freigegebene Dateien öffentlich und cachebar, wartende nur an Besitzer und Admins, sonst 404.
 - [Datei-Upload nach Inhalt prüfen (Magic Bytes) und sicher ausliefern](backend/uploads-medien/upload-pruefung-magic-bytes/) `py ts` – Der Dateityp wird aus den ersten Bytes bestimmt (JPEG, PNG, WebP), nicht aus Name oder Browser-Header; drei Varianten: Platte + DB, Storage + Worker (Rohdatei privat unter raw/, öffentlich erst nach Neukodierung mit Pixel-Limit), Neukodieren + ffprobe + Bildhash.
+- [Verwaiste Dateien ohne Listing finden: Storage-Journal plus Aufräum-Job](backend/uploads-medien/verwaiste-dateien-per-storage-journal/) `java sql` – Jeder Schlüssel kommt vor dem put ins Journal und geht in derselben tx wie die Zeile wieder raus; beim Löschen erst Zeile plus Journal, dann die Datei. Ein stündlicher Job löscht Einträge älter als 1 Tag ohne Zeile, zählt Fehlversuche (ab 10 liegen lassen + WARN) und macht nie Storage-I/O in einer tx.
 
 ### zahlung
 
