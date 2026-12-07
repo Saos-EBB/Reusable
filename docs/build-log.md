@@ -2,6 +2,10 @@
 
 Neue Einträge oben. Pro Schritt: warum es ihn gibt und was bewusst nicht gebaut wurde.
 
+## 2026-12-07 — feat(db): Rechtstexte versioniert mit Einwilligung auf die Fassung
+**Was:** Aus yb-java `mod-legal/.../db/legal/001.sql`, `002.sql`, `LegalImport.java` und decisions.md: documents mit UNIQUE (kind, lang, version) und sha256, Ein-Zeilen-Tabelle `id boolean PRIMARY KEY CHECK (id)`, consents nur zum Anhängen per Trigger, `record_consent` (alles oder nichts), `record_own_consent` (User aus `app.current_user_id`, nur art9_*). Import als SQL-Funktion statt Java, mit Normalisierung (CRLF → LF, Rand getrimmt). SECURITY DEFINER bekommt den search_path per DO-Block, weil das Schema erst beim Einspielen feststeht (im Kopf: im Projekt fest in CREATE FUNCTION). Nicht gebaut: Widerruf (offene Frage im Original), Aufbewahrungsfristen, Datei-Einlesen.
+**Beleg:** postgres:17-alpine (17.12), Schema demo_legal: alle ASSERTs grün, .sql zweimal einspielbar. Zwei parallele Sitzungen: bei anderem Text wartet B und bekommt Version 2, bei gleichem Text dieselbe Version.
+
 ## 2026-12-07 — feat(lastschutz): Strikes mit eskalierender Sperre im SQL
 **Was:** Aus yb-java `mod-security/.../db/security/002.sql` (ban, add_strike), `Policy.java` (Standardwerte 3/90/7) und decisions.md: `add_strike` und `ban` als plpgsql mit `pg_advisory_xact_lock(hashtextextended(...))` pro User, `GET DIAGNOSTICS` nach `ON CONFLICT DO NOTHING`, Upsert mit NULL = dauerhaft, eigene SQLSTATEs SK010–SK015. Nachbar `auto-sperre-nach-meldungen` verlinkt. Nicht gebaut: Fall-Protokoll (Verweis auf `append-only-tabelle-per-trigger`), Entsperren, Sitzungen beenden, `create_case`-Port.
 **Beleg:** postgres:17-alpine (17.12), Schema demo_strikes: alle ASSERTs grün (Schwelle, gleitendes Fenster, Doppel-Strike, kürzere Sperre verkürzt nicht, Perma gewinnt, Owner/fremder Fall/unbekannt/Config); .sql zweimal einspielbar. Race-Test mit zwei Sitzungen: mit Lock wartet B und sperrt, mit No-op-Lock keine Sperre.

@@ -30,6 +30,7 @@
 ### datenschutz-loeschung
 
 - [DSGVO über Hooks pro App: Export und Löschung mit Abdeckungstest](db/datenschutz-loeschung/dsgvo-hooks-pro-app/) `py` – Jede App liefert Export- und Lösch-Hooks samt Tabellenlisten; der Privacy-Dienst ruft alle in fester Reihenfolge, ein Test prüft die Abdeckung aller Tabellen mit User-Bezug.
+- [Rechtstexte versioniert, Einwilligung auf genau die Version](db/datenschutz-loeschung/rechtstexte-versioniert-mit-einwilligung/) `sql` – import_document rechnet sha256 selbst und legt nur bei geändertem Text eine neue Version an, unter Zwei-int-Advisory-Lock (Blue-Green). Einwilligungen (nur anhängen) zeigen per document_id auf die Fassung (Beleg nach Art. 7 Abs. 1 DSGVO); record_consent prüft erst alle Arten, dann schreibt es, der schmale Port record_own_consent nimmt den User aus der Transaktion. Widerruf ist noch nicht erfasst. Demo mit Prüfungen in *.demo.sql (löscht Daten, nur Wegwerf-DB, Schema demo_*); die .sql-Datei ist nur Schema.
 - [DSGVO-Löschung in zwei Stufen: Soft-Delete, dann Pseudonymisierung per DB-Funktion und Cron](db/datenschutz-loeschung/soft-delete-und-pseudonymisierung/) `sql ts` – Löschen setzt nur deleted_at; nach 30 Tagen listet eine View die fälligen Konten und ein nächtlicher Job ruft pseudonymize_user() auf. Demo (ts) nur mit `SNIPPET_DEMO=1` bei direktem Aufruf, im eigenen Schema. Demo mit Prüfungen in *.demo.sql (löscht Daten, nur Wegwerf-DB, Schema demo_*); die .sql-Datei ist nur Schema.
 
 ### indizes-abfragen
