@@ -818,6 +818,7 @@
 ### benchmarks
 
 - [Bench-Skripte: feste Stichprobe, echter Codepfad, Ergebnisse fortlaufend in Markdown](llm/benchmarks/bench-skripte-fuer-modelle/) `ts` – Eine deterministische, geschichtete Stichprobe läuft nur lesend durch denselben Entscheidungs-Pfad wie der echte Lauf; pro Modus eine Zeile in results.md, Detaildatei, Vorhersagen als JSON und --rescore ohne Modell.
+- [Prompt-Version nur befördern, wenn sie auf einem festen Prüfset strikt besser ist](llm/benchmarks/prompt-kandidat-gegen-pruefset-befoerdern/) `sql ts` – Menschliche Korrekturen werden zu Labels, satzFuerId (erstes Byte von SHA-256(id) mod N) teilt sie fest in Beispiele und Prüfset, ein Trigger verbietet das Umhängen; ein partieller UNIQUE-Index erlaubt höchstens eine aktive Version, der Nachtjob schaltet unter FOR UPDATE nur bei strikt mehr Treffern um, bei Modellausfall wird nichts entschieden.
 - [RAG-Suche messen statt raten: Fragenset, Kontext-Treffer, Sweep, verblindetes Urteil, Dev/Test](llm/benchmarks/suche-messen-statt-raten/) `md` – Kennzahl "richtige Datei im Modell-Kontext" statt Top-30, Parameter-Sweep ohne Modell, Antworten verblindet bewerten, Test-Set erst am Ende; Ergebnis 54 % → 87 %, Embeddings ohne Gewinn.
 
 ### chat-sitzung
