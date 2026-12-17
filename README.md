@@ -804,6 +804,7 @@
 ### agenten-tools
 
 - [Schicht 1 vor dem Modell: kurze Befehle per Stichwort direkt zur Bestätigungskarte](llm/agenten-tools/keyword-schicht-vor-dem-llm/) `ts` – Kurze Eingaben ohne Fragezeichen und ohne Verneinung werden per Regex auf ein Tool + Argumente abgebildet und ohne Modellaufruf als Vorschlag angezeigt.
+- [Shell-Befehl gegen Präfix-Regeln prüfen: nur ein einfacher Befehl, sonst Rückfrage](llm/agenten-tools/shell-befehl-praefix-regeln/) `ts` – Ein strenger Tokenizer nimmt nur genau einen einfachen Befehl an (keine Pipe, Liste, Umleitung, Ersetzung, Variable, Glob, Zuweisung, kein Wrapper wie env/sudo/bash/xargs, kein Pfad-Programm); das Präfix (Programm plus Unterbefehle) kommt aus einer Stelligkeits-Tabelle, Erlaubt-Regeln greifen nur exakt darauf, die Verboten-Liste (z. B. rm, git push --force/-f) wird vorher geprüft und lässt sich per „immer erlauben“ nie freischalten; Ergebnis erlaubt/rueckfrage/verboten, alles Unklare ist Rückfrage.
 - [Tool-Calling-Agent-Loop: Rechte im Code, ändernde Tools nur als Vorschlag](llm/agenten-tools/tool-calling-agent-loop-mit-bestaetigung/) `ts` – Schleife Modell ↔ Tools bis zur reinen Textantwort; lesende Tools laufen sofort, ändernde (mit Pflicht-describe) werden zu einem Vorschlag, der sitzungsgebunden auf dem Server liegt und den erst executePending(id) nach Bestätigung genau einmal ausführt.
 
 ### ausgabe-pruefung
