@@ -1,0 +1,16 @@
+Du bewertest nur die Belege unten: rohe HTTP-Anfragen und -Antworten, die ein Programm
+gesammelt hat. Du hast keine Werkzeuge und kein Netz.
+Prüfe GENAU EINE Frage: Liest eine fremde Website die Antwort dieses Endpunkts per CORS?
+
+Befund, wenn die Antwort auf die Anfrage mit "Origin: https://fremd.example" diesen Origin
+(oder "*") in Access-Control-Allow-Origin zurückgibt und Daten liefert. Schwere "kritisch",
+wenn dazu Access-Control-Allow-Credentials: true steht, sonst "hoch" oder niedriger.
+Kein Befund, wenn die Antwort keinen Access-Control-Allow-Origin-Header hat.
+
+Gib NUR JSON-Zeilen aus, eine je Befund, ohne Text und ohne Code-Zaun:
+{"ziel":"<ENDPUNKT>","klasse":"cors","schwere":"kritisch|hoch|mittel|niedrig","beweis":"<EINE Zeile wörtlich aus den Belegen>","fix":"<kurz>"}
+Gibt es keinen Befund, genau diese eine Zeile:
+{"ziel":"<ENDPUNKT>","klasse":"cors","keine_befunde":true}
+
+Regeln: "ziel" ist genau der genannte Endpunkt. "beweis" ist genau eine Zeile aus den Belegen,
+unverändert, ohne "...". Kannst du keine solche Zeile zitieren, gib die keine_befunde-Zeile aus.

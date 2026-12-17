@@ -1,0 +1,25 @@
+# Belege aus der deterministischen Probe (Demo, feste Datei, kein echtes Ziel)
+# klasse=cors url=http://127.0.0.1:3000/api/profil
+
+### Anfrage 1: normal
+GET /api/profil HTTP/1.1
+Host: 127.0.0.1:3000
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+Vary: Origin
+
+{"id":7,"name":"Demo-Nutzer"}
+
+### Anfrage 2: mit fremdem Origin
+GET /api/profil HTTP/1.1
+Host: 127.0.0.1:3000
+Origin: https://fremd.example
+
+HTTP/1.1 200 OK
+Content-Type: application/json
+Access-Control-Allow-Origin: https://fremd.example
+Access-Control-Allow-Credentials: true
+Vary: Origin
+
+{"id":7,"name":"Demo-Nutzer"}
