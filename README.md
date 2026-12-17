@@ -565,6 +565,7 @@
 - [Fake-LLM: vorgegebene Antworten in Reihenfolge, Errors werden geworfen, Aufrufe aufgezeichnet](testing/test-doubles/fake-provider-als-test-double/) `ts` – fakeProvider([...]) erfüllt das Provider-Interface ohne Netz, spielt Antworten und Fehler der Reihe nach ab und zeichnet alle Requests auf.
 - [Test-Nähte per Parameter: Default = echt, Test reicht Fake herein](testing/test-doubles/injizierbare-abhaengigkeiten-als-test-naht/) `ts` – Funktionen nehmen ihre Seiteneffekte (Fetcher, DNS, Browser-Fabrik, Uhr, Umgebung) als optionale Parameter oder deps-Objekt mit echtem Default; Tests laufen ohne Netz, Browser und Uhr.
 - [ESM-only-Paket in Jest (CommonJS) per moduleNameMapper stubben](testing/test-doubles/jest-esm-paket-per-stub-umgehen/) `ts` – Ein ESM-only-Paket wird für Unit-Tests per moduleNameMapper auf einen Stub mit No-op-Dekoratoren umgelenkt; der Processor wird im Test direkt instanziiert.
+- [Software-Authenticator für Passkey-Tests: ES256, Attestation none, ohne Browser](testing/test-doubles/webauthn-software-authenticator/) `ts` – Ein reines Node-Objekt erzeugt Registrierungs- und Anmeldeantworten wie ein Gerät: ES256-Schlüssel, COSE-Key und attestationObject (fmt none) per kleinem CBOR-Encoder, authenticatorData mit Flags und signCount, Signatur über authData und sha256(clientDataJSON). Der Server prüft sie mit dem echten @simplewebauthn/server; die Browser-Variante steht unter backend/auth/passkeys-webauthn-simplewebauthn.
 
 ### unit-grundlagen
 
