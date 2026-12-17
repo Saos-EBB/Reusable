@@ -7,5 +7,5 @@ Für Agents, die hier Snippets ergänzen oder ändern. Aufbau eines Eintrags: si
 - Code, Abhängigkeiten und Texte nur aus **Apache-2.0, MIT, BSD oder ISC**.
 - **Copyleft** (GPL, AGPL, LGPL, MPL, CC BY-SA, …) nur nach **Rückfrage bei Saos**, auch wenn nur die Idee übernommen wird.
 - Bei Doppellizenz die freie wählen und im Kopf unter „Herkunft“ nennen.
-- Freigegebene Ausnahmen: `@axe-core/playwright` (MPL-2.0, nur als devDependency in Tests), OWASP Cheat Sheets (CC BY-SA 4.0, nur lesen und verlinken, Inhalte in eigenen Worten).
+- Freigegebene Ausnahmen: `@axe-core/playwright` (MPL-2.0, nur als devDependency in Tests), OWASP Cheat Sheets (CC BY-SA 4.0, nur lesen und verlinken, Inhalte in eigenen Worten), ARTEX von BaaRai (AGPL-3.0, nur als Ideenquelle: nichts kopieren, Inhalte in eigenen Worten, Herkunft mit Lizenz nennen; Saos 2026-12-17).
 - Ideen aus fremden Projekten: Projekt und Lizenz unter „Herkunft“ nennen.
