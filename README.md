@@ -1,5 +1,7 @@
 # Nachschlagewerk
 
+Zum Durchklicken: `python3 tools/stoebern/bauen.py . stoebern.html` baut eine offline lesbare Seite mit allen Snippets (Suche, Zufall, Code mit Kopieren).
+
 - [Datenbank](#db)
 - [Backend](#backend)
 - [Frontend](#frontend)

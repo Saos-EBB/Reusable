@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StuffToResuse – Stöbern</title>
+<style>
+:root{--bg:#0d0d11;--bg2:#15151b;--bg3:#1d1d25;--ink:#e6e6ea;--grau:#8a8a94;--linie:#2a2a30;--lila:#a05aff;--pink:#ff5fa2;--rot:#ff5d5d;--blau:#5a8cff;--gruen:#4fd18b;--orange:#ffb14d;
+--verlauf:linear-gradient(90deg,#ff4d5e,#ff5fa2 33%,#a05aff 66%,#5a8cff)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter","Segoe UI",system-ui,sans-serif;overflow:hidden}
+a{color:inherit}
+code,pre,.mono{font-family:"JetBrains Mono","Fira Code",ui-monospace,monospace}
+header{height:58px;display:flex;align-items:center;gap:14px;padding:0 18px;border-bottom:1px solid var(--linie);background:var(--bg2);position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--verlauf)}
+.marke{font-weight:700;font-size:19px;letter-spacing:.2px;white-space:nowrap;cursor:pointer}
+.marke span{background:var(--verlauf);-webkit-background-clip:text;background-clip:text;color:transparent}
+#suche{flex:1;max-width:520px;background:var(--bg);border:1px solid var(--linie);color:var(--ink);border-radius:8px;padding:9px 12px;font-size:16px;outline:none}
+#suche:focus{border-color:var(--lila)}
+button{font:inherit;color:var(--ink);background:var(--bg3);border:1px solid var(--linie);border-radius:8px;padding:8px 13px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--lila)}
+button:focus-visible,a:focus-visible,#suche:focus-visible{outline:2px solid var(--lila);outline-offset:2px}
+.zahl{color:var(--grau);font-size:14px;white-space:nowrap;margin-left:auto}
+#menu{display:none}
+main{display:grid;grid-template-columns:290px minmax(0,1fr);height:calc(100% - 58px)}
+nav{overflow:auto;border-right:1px solid var(--linie);padding:10px 8px 40px;background:var(--bg2)}
+nav .k{margin:2px 0}
+nav .kn{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:7px;cursor:pointer;font-weight:600}
+nav .kn:hover,nav .sn:hover{background:var(--bg3)}
+nav .kn small,nav .sn small{color:var(--grau);font-weight:400;font-size:13px}
+nav .subs{display:none;margin:2px 0 6px 10px;border-left:1px solid var(--linie)}
+nav .k.offen .subs{display:block}
+nav .sn{display:flex;justify-content:space-between;padding:5px 10px;border-radius:6px;cursor:pointer;font-size:14.5px;color:#cfcfd6}
+nav .aktiv{background:var(--bg3);color:var(--ink);box-shadow:inset 3px 0 0 var(--lila)}
+#inhalt{overflow:auto;padding:28px clamp(16px,4vw,48px) 80px}
+h1{font-size:clamp(26px,3.2vw,38px);line-height:1.1;margin:0 0 8px}
+h2{font-size:20px;margin:30px 0 12px}
+.unter{color:var(--grau);margin:0 0 22px}
+.raster{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.karte{background:var(--bg2);border:1px solid var(--linie);border-radius:10px;padding:15px 16px;cursor:pointer;display:flex;flex-direction:column;gap:7px;transition:border-color .15s,transform .15s}
+.karte:hover{border-color:var(--lila);transform:translateY(-2px)}
+.karte b{font-size:16px;line-height:1.3}
+.karte p{margin:0;color:#b8b8c2;font-size:14px;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.ort{color:var(--grau);font-size:12.5px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--linie);color:#cfcfd6;font-family:"JetBrains Mono",ui-monospace,monospace}
+.chip.ts,.chip.tsx,.chip.js,.chip.mjs,.chip.cjs{border-color:#5a8cff88}
+.chip.py{border-color:#4fd18b88}.chip.sql{border-color:#ffb14d88}.chip.java,.chip.cs,.chip.cpp{border-color:#ff5fa288}
+.chip.sh,.chip.yml,.chip.dockerfile{border-color:#a05aff88}
+.kacheln{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.kat{background:var(--bg2);border:1px solid var(--linie);border-radius:10px;padding:16px;cursor:pointer;position:relative;overflow:hidden}
+.kat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--verlauf)}
+.kat:hover{border-color:var(--lila)}
+.kat b{display:block;font-size:17px}.kat span{color:var(--grau);font-size:14px}
+.zeile{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 18px}
+.pfad{color:var(--grau);font-size:13.5px}
+.beschr{max-width:80ch;font-size:16.5px;color:#d6d6de}
+.beschr code,.karte code{background:var(--bg3);padding:1px 5px;border-radius:4px;font-size:.88em}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin:24px 0 0;border-bottom:1px solid var(--linie)}
+.tab{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:8px 12px;color:var(--grau);font-size:14px}
+.tab.an{color:var(--ink);border-bottom-color:var(--lila)}
+.code{position:relative;background:#09090c;border:1px solid var(--linie);border-top:0;border-radius:0 0 10px 10px}
+.code pre{margin:0;overflow:auto;padding:14px 0;font-size:13.5px;line-height:1.6;max-height:70vh}
+.code .z{display:block;padding:0 16px 0 0;white-space:pre}
+.code .z::before{content:attr(data-n);display:inline-block;width:3.6em;padding-right:1em;text-align:right;color:#4a4a55;user-select:none}
+.kopie{position:absolute;right:10px;top:10px;font-size:13px;padding:5px 10px;z-index:1}
+.hinweis{color:var(--grau);padding:18px}
+.k-c{color:#7d7d8c;font-style:italic}.k-s{color:#ff8fbf}.k-k{color:#b98cff}.k-n{color:#ffb14d}
+.nav2{display:flex;justify-content:space-between;gap:12px;margin-top:22px;flex-wrap:wrap}
+.nav2 button{max-width:48%;overflow:hidden;text-overflow:ellipsis}
+.leer{color:var(--grau);margin-top:30px}
+mark{background:#a05aff44;color:inherit;border-radius:3px}
+.tasten{color:var(--grau);font-size:13px;margin-top:34px}
+.tasten kbd{border:1px solid var(--linie);border-bottom-width:2px;border-radius:4px;padding:0 5px;font-size:12px;background:var(--bg2)}
+@media(max-width:820px){
+  #menu{display:inline-block}
+  main{grid-template-columns:1fr}
+  nav{position:fixed;top:58px;left:0;bottom:0;width:min(320px,85vw);z-index:5;transform:translateX(-105%);transition:transform .2s}
+  body.nav-offen nav{transform:none}
+  .zahl{display:none}
+  .marke{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body>
+<header>
+  <button id="menu" aria-label="Kategorien">☰</button>
+  <div class="marke" id="heim">Stuff<span>To</span>Resuse</div>
+  <input id="suche" type="search" placeholder="Suchen: Titel, Beschreibung, Sprache …  ( / )" autocomplete="off" aria-label="Suchen">
+  <button id="zufall" title="Zufälliges Snippet (r)">Zufall</button>
+  <div class="zahl" id="zahl"></div>
+</header>
+<main>
+  <nav id="nav" aria-label="Kategorien"></nav>
+  <section id="inhalt"></section>
+</main>
+<script>
+{
+const D=/*DATEN*/null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+const alle=[];
+D.kat.forEach((k,ki)=>{k.id=k.ordner||('k'+ki);k.subs.forEach(s=>{s.id=k.id+'/'+s.name;s.items.forEach(i=>{i.k=k;i.s=s;alle.push(i)})})});
+const nachPfad=Object.fromEntries(alle.map(i=>[i.p,i]));
+$('#zahl').textContent=alle.length+' Snippets · Stand '+D.stand;
+
+// Navigation
+$('#nav').innerHTML=D.kat.map(k=>`<div class="k" data-k="${esc(k.id)}"><div class="kn" data-go="#k=${esc(k.id)}">${esc(k.name)} <small>${k.subs.reduce((n,s)=>n+s.items.length,0)}</small></div><div class="subs">${k.subs.map(s=>`<div class="sn" data-go="#s=${esc(s.id)}">${esc(s.name)} <small>${s.items.length}</small></div>`).join('')}</div></div>`).join('');
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;document.body.classList.remove('nav-offen')}});
+$('#menu').onclick=()=>document.body.classList.toggle('nav-offen');
+$('#heim').onclick=()=>{location.hash='';};
+$('#zufall').onclick=zufall;
+function zufall(){location.hash='#p='+alle[Math.floor(Math.random()*alle.length)].p}
+
+function karten(items,q){return items.length?`<div class="raster">${items.map(i=>`<div class="karte" data-go="#p=${esc(i.p)}" tabindex="0"><div class="ort">${esc(i.k.name)} › ${esc(i.s.name)}</div><b>${hl(md(i.t),q)}</b><div class="chips">${i.l.map(l=>`<span class="chip ${esc(l)}">${esc(l)}</span>`).join('')}</div><p>${hl(md(i.d),q)}</p></div>`).join('')}</div>`:'<p class="leer">Nichts gefunden.</p>'}
+function hl(h,q){if(!q)return h;const w=q.split(/\s+/).filter(x=>x.length>1).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));return w.length?h.replace(new RegExp('(?![^<]*>)('+w.join('|')+')','gi'),'<mark>$1</mark>'):h}
+function markNav(kid,sid){document.querySelectorAll('nav .aktiv').forEach(e=>e.classList.remove('aktiv'));document.querySelectorAll('nav .k').forEach(e=>e.classList.toggle('offen',e.dataset.k===kid));if(sid){const e=[...document.querySelectorAll('nav .sn')].find(e=>e.dataset.go==='#s='+sid);e&&e.classList.add('aktiv');e&&e.scrollIntoView({block:'nearest'})}else if(kid){const e=document.querySelector(`nav .k[data-k="${CSS.escape(kid)}"] .kn`);e&&e.classList.add('aktiv')}}
+
+function start(){markNav();$('#inhalt').innerHTML=`<h1>Nachschlagewerk</h1><p class="unter">${alle.length} geprüfte Snippets in ${D.kat.length} Bereichen. Bereich wählen, suchen oder einfach auf <b>Zufall</b> drücken.</p>
+<div class="kacheln">${D.kat.map(k=>`<div class="kat" data-go="#k=${esc(k.id)}" tabindex="0"><b>${esc(k.name)}</b><span>${k.subs.reduce((n,s)=>n+s.items.length,0)} Snippets · ${k.subs.length} Themen</span></div>`).join('')}</div>
+<h2>Zum Reinschnuppern</h2>${karten(stichprobe(6))}
+<p class="tasten"><kbd>/</kbd> suchen · <kbd>r</kbd> Zufall · <kbd>←</kbd> <kbd>→</kbd> voriges/nächstes Snippet · <kbd>Esc</kbd> zurück</p>`}
+function stichprobe(n){const a=[...alle];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)}
+function kategorie(id){const k=D.kat.find(k=>k.id===id);if(!k)return start();markNav(k.id);$('#inhalt').innerHTML=`<h1>${esc(k.name)}</h1><p class="unter">${k.subs.length} Themen · Ordner <span class="mono">${esc(k.ordner)}/</span></p>`+k.subs.map(s=>`<h2><a href="#s=${esc(s.id)}" style="text-decoration:none">${esc(s.name)}</a> <small style="color:var(--grau);font-weight:400">${s.items.length}</small></h2>${karten(s.items)}`).join('')}
+function thema(id){let k,s;D.kat.forEach(kk=>kk.subs.forEach(ss=>{if(ss.id===id){k=kk;s=ss}}));if(!s)return start();markNav(k.id,s.id);$('#inhalt').innerHTML=`<div class="pfad"><a href="#k=${esc(k.id)}">${esc(k.name)}</a> ›</div><h1>${esc(s.name)}</h1><p class="unter">${s.items.length} Snippets</p>${karten(s.items)}`}
+function suche(q){markNav();const w=q.toLowerCase().split(/\s+/).filter(Boolean);const r=alle.filter(i=>{const t=(i.t+' '+i.d+' '+i.l.join(' ')+' '+i.p).toLowerCase();return w.every(x=>t.includes(x))});$('#inhalt').innerHTML=`<h1>Suche</h1><p class="unter">${r.length} Treffer für „${esc(q)}“</p>${karten(r,q)}`}
+
+// Hervorhebung, absichtlich schlicht
+const KW='abstract and as async await begin break case catch class const constraint continue create declare def default delete do drop elif else end enum except export extends false final finally for from function go if implements import in insert interface into is lambda let new not null of on or package pass primary private protected public raise references return returning select self set static struct super switch table then this throw throws trigger true try type typeof update using values var void when where while with yield'.split(' ');
+const KWR=new RegExp('^(?:'+KW.join('|')+')$','i');
+function farbe(code,ext){
+  const hash=/^(py|sh|yml|yaml|conf|toml|dockerfile|env|ini|nix|gd|rb)$/.test(ext), dd=/^(sql|lua)$/.test(ext), slash=!hash;
+  const teile=[];
+  if(slash)teile.push('\\/\\*[\\s\\S]*?\\*\\/','\\/\\/[^\\n]*');
+  if(hash)teile.push('#[^\\n]*');
+  if(dd)teile.push('--[^\\n]*');
+  if(ext==='py')teile.push('"""[\\s\\S]*?"""',"'''[\\s\\S]*?'''");
+  if(/^(html|svg|xml|md|vue)$/.test(ext))teile.push('<!--[\\s\\S]*?-->');
+  teile.push('"(?:\\\\.|[^"\\\\\\n])*"',"'(?:\\\\.|[^'\\\\\\n])*'",'`(?:\\\\.|[^`\\\\])*`','\\b\\d+(?:\\.\\d+)?\\b','\\b[A-Za-z_]+\\b');
+  if(/^(md|txt|csv)$/.test(ext))return esc(code);
+  const re=new RegExp(teile.join('|'),'g');let o='',last=0,m;
+  while((m=re.exec(code))){const t=m[0];o+=esc(code.slice(last,m.index));last=m.index+t.length;
+    const c=t[0];
+    if(c==='/'&&(t[1]==='*'||t[1]==='/')||c==='#'||t.startsWith('--')||t.startsWith('<!--')||((t.startsWith('"""')||t.startsWith("'''"))))o+=`<span class="${t.startsWith('"""')||t.startsWith("'''")?'k-s':'k-c'}">${esc(t)}</span>`;
+    else if(c==='"'||c==="'"||c==='`')o+=`<span class="k-s">${esc(t)}</span>`;
+    else if(/\d/.test(c))o+=`<span class="k-n">${t}</span>`;
+    else if(KWR.test(t))o+=`<span class="k-k">${t}</span>`;
+    else o+=t;}
+  return o+esc(code.slice(last));
+}
+function zeilen(h){return h.split('\n').map((z,i)=>`<span class="z" data-n="${i+1}">${z||' '}</span>`).join('')}
+
+let aktDatei=0;
+function snippet(p){const i=nachPfad[p];if(!i)return start();markNav(i.k.id,i.s.id);const fs=D.dateien[p]||[];
+  const liste=i.s.items, idx=liste.indexOf(i), vor=liste[idx-1], nach=liste[idx+1];
+  $('#inhalt').innerHTML=`<div class="pfad"><a href="#k=${esc(i.k.id)}">${esc(i.k.name)}</a> › <a href="#s=${esc(i.s.id)}">${esc(i.s.name)}</a></div>
+  <h1>${md(i.t)}</h1>
+  <div class="zeile"><span class="pfad mono">${esc(i.p)}/</span><div class="chips">${i.l.map(l=>`<span class="chip ${esc(l)}">${esc(l)}</span>`).join('')}</div></div>
+  <p class="beschr">${md(i.d)}</p>
+  ${fs.length?`<div class="tabs" role="tablist">${fs.map((f,n)=>`<button class="tab" role="tab" data-f="${n}">${esc(f.n)}</button>`).join('')}</div><div class="code" id="code"></div>`:'<p class="leer">Keine Dateien gefunden.</p>'}
+  <div class="nav2">${vor?`<button data-go="#p=${esc(vor.p)}">← ${esc(vor.t)}</button>`:'<span></span>'}${nach?`<button data-go="#p=${esc(nach.p)}">${esc(nach.t)} →</button>`:''}</div>`;
+  document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>zeige(fs,+b.dataset.f));
+  if(fs.length)zeige(fs,0);$('#inhalt').scrollTop=0}
+function zeige(fs,n){aktDatei=n;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('an',+b.dataset.f===n));const f=fs[n];const ext=(f.n.includes('.')?f.n.split('.').pop():f.n).toLowerCase();
+  $('#code').innerHTML=f.c!=null?`<button class="kopie" id="kopie">Kopieren</button><pre>${zeilen(farbe(f.c,ext))}</pre>`:`<div class="hinweis">${esc(f.x)}</div>`;
+  const k=$('#kopie');if(k)k.onclick=async()=>{try{await navigator.clipboard.writeText(f.c);k.textContent='Kopiert'}catch{k.textContent='Ging nicht'}setTimeout(()=>k.textContent='Kopieren',1500)}}
+
+let tipp;
+$('#suche').addEventListener('input',e=>{clearTimeout(tipp);const q=e.target.value.trim();tipp=setTimeout(()=>{history.replaceState(null,'',q?'#q='+encodeURIComponent(q):'#');route()},150)});
+function route(){const h=decodeURIComponent(location.hash.slice(1));const [art,...r]=h.split('=');const w=r.join('=');
+  if(art==='p')snippet(w);else if(art==='s')thema(w);else if(art==='k')kategorie(w);else if(art==='q'&&w){if($('#suche').value!==w)$('#suche').value=w;suche(w)}else start()}
+addEventListener('hashchange',route);
+addEventListener('keydown',e=>{if(e.target.matches('input'))return e.key==='Escape'&&e.target.blur();
+  if(e.key==='/'){e.preventDefault();$('#suche').focus()}else if(e.key==='r')zufall();
+  else if(e.key==='Escape')history.back();
+  else if(e.key==='Enter'&&e.target.dataset.go)location.hash=e.target.dataset.go;
+  else if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&location.hash.startsWith('#p=')){const b=[...document.querySelectorAll('.nav2 button')];const t=e.key==='ArrowLeft'?b.find(x=>x.textContent.startsWith('←')):b.find(x=>x.textContent.endsWith('→'));t&&t.click()}});
+route();
+}
+</script>
+</body></html>
