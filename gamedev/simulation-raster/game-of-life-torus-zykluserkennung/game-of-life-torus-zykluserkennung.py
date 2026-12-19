@@ -9,7 +9,7 @@ Ablauf:    1. Startfeld als Tupel von Tupeln aus bool anlegen (unveränderlich, 
            3. Regel anwenden und das Ergebnis als NEUES Feld bauen.
            4. Jedes Feld mit seiner Generationsnummer in einem dict merken.
            5. Taucht ein Feld wieder auf, wiederholt sich ab hier alles: abbrechen und die Generation nennen.
-Herkunft:  -games-: GameOfLife/GameOfLife.java (Java; hier nach Python übertragen).
+Herkunft:  eigenes Projekt (privat): GameOfLife/GameOfLife.java (Java; hier nach Python übertragen).
            Abweichung: dict vom Feld auf die Generation statt Vergleich mit der ganzen Historie.
 Braucht:   nichts (Standardbibliothek). Geprüft mit Python 3.13.
 Starten:   python3 game-of-life-torus-zykluserkennung.py          (Prüfungen und Ergebnis)

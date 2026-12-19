@@ -8,7 +8,7 @@
  *            3. Login danach: dieselbe Meldung wie bei falschem Passwort.
  *            4. Job (nachts): View users_pending_pseudonymization lesen, für jede id
  *               SELECT pseudonymize_user(id), Fehler pro Konto fangen und weitermachen.
- * Herkunft:  monorepo/backend/xxx: src/modules/core/admin/tasks/pseudonymization.task.ts, schema_v4.sql;
+ * Herkunft:  eigenes Projekt (privat)/backend/xxx: src/modules/core/admin/tasks/pseudonymization.task.ts, schema_v4.sql;
  *            YourBrand: backend/src/modules/core/admin/tasks/pseudonymization.task.ts,
  *            backend/src/modules/core/auth/auth.service.ts (deleteAccount, Login)
  * Braucht:   PostgreSQL 16, npm-Paket pg 8. Im Original NestJS: die Job-Methode trägt @Cron('0 2 * * *')

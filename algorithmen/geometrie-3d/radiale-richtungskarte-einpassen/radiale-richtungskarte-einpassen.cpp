@@ -10,7 +10,7 @@
  *               füllen, glätten (Hülle nur absenkend).
  *            3. Nachschlagen bilinear: θ am Pol geklemmt, φ über die Naht.
  *            4. Einpassen: voll = Wand * Rand / Inhalt; Faktor = min(voll, Median * (voll / Median)^warp).
- * Herkunft:  kev-ct: src/ct/brain-build.ts (TypeScript, hier nach C++ übertragen; Hüllen-Karte konservativ)
+ * Herkunft:  eigenes Projekt (privat): src/ct/brain-build.ts (TypeScript, hier nach C++ übertragen; Hüllen-Karte konservativ)
  * Braucht:   nichts (C++17 wegen std::hypot mit drei Argumenten; geprüft mit g++ 16).
  * Starten:   g++ -std=c++17 -Wall -Wextra radiale-richtungskarte-einpassen.cpp -o /tmp/demo && /tmp/demo
  * Geprüft:   ja, am 2026-12-02 mit g++ -std=c++17 -Wall -Wextra (ohne Warnung) und Ausführen; Ausgabe

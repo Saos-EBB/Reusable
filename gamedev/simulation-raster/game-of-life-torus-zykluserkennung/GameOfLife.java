@@ -9,7 +9,7 @@
  *            3. Regel anwenden und das Ergebnis in ein NEUES Feld schreiben.
  *            4. Jedes Feld unter einem Schlüssel mit seiner Generationsnummer merken.
  *            5. Taucht ein Schlüssel wieder auf, wiederholt sich ab hier alles: abbrechen und die Generation nennen.
- * Herkunft:  -games-: GameOfLife/GameOfLife.java
+ * Herkunft:  eigenes Projekt (privat): GameOfLife/GameOfLife.java
  *            Abweichung: Das Original vergleicht jedes neue Feld Zelle für Zelle mit allen bisherigen
  *            (Aufwand Generationen × Fläche je Schritt). Hier steht eine HashMap vom Feld auf die Generation.
  * Braucht:   nichts (JDK 17+).

@@ -11,7 +11,7 @@ Ablauf:    1. Schleife: Menü ausgeben, eine Zeile lesen.
            5. Ein try/catch um den ganzen Befehl: ein Fehler in einem Menüpunkt beendet nicht das Programm.
 Herkunft:  java-learning: ausbildung-uebungen/src/main/java/PM/Main.java (Menüschleife, switch als Ausdruck
            für Gender), first-steps-in-java/src/BibFixed.java (Zweige liefern Text zurück);
-           firststepsinjava: calc/calc/CalculatorApp.java (Befehlswörter, try/catch um den Befehl,
+           eigenes Projekt (privat): calc/calc/CalculatorApp.java (Befehlswörter, try/catch um den Befehl,
            continue im default)
 Braucht:   Java 17+; geprüft mit dem JDK der Prüfumgebung
 Starten:   java MenuDispatcher.java               (Selbsttest mit vorgegebenen Eingaben)

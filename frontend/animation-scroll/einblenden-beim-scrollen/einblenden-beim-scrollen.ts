@@ -7,7 +7,7 @@
  * Ablauf:    1. revealOnScroll(root) legt einen Observer an und beobachtet root's `.reveal`-Elemente.
  *            2. Beim ersten Sichtbarwerden: Klasse `is-visible` setzen, Element abmelden.
  *            3. Die zurückgegebene Funktion trennt den Observer (disconnect).
- * Herkunft:  monorepo/frontend/b2b-cv: lib/site/useReveal.ts; kevdev-casual: src/ui.ts
+ * Herkunft:  eigenes Projekt (privat)/frontend/b2b-cv: lib/site/useReveal.ts; eigenes Projekt (privat): src/ui.ts
  * Braucht:   nichts zur Laufzeit; geprüft mit tsc 6.0.2.
  * Starten:   npx tsc --target es2022 --module es2022 --outDir build einblenden-beim-scrollen.ts
  *            (--outDir, weil im Ordner schon eine handgeschriebene .js gleichen Namens liegt),

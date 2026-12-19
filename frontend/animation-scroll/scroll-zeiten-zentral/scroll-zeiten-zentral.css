@@ -7,7 +7,7 @@
  * Ablauf:    1. Timing-Tokens im :root definieren (Dauer und Kurve zusammen).
  *            2. Selektoren benutzen nur `var(--…)`, nie eine eigene Zahl.
  *            3. Ein Token pro Bedeutung, nicht pro Element: Alle Hover-Übergänge teilen sich eins.
- * Herkunft:  kev.dev: src/style.css (:root, --transition-hover, --edge-nav-fade)
+ * Herkunft:  eigenes Projekt (privat): src/style.css (:root, --transition-hover, --edge-nav-fade)
  * Braucht:   nichts.
  * Starten:   in eine Seite einbinden: <link rel="stylesheet" href="scroll-zeiten-zentral.css">
  * Geprüft:   ja, am 2026-11-15 mit Playwright (headless Chromium): Elemente übernehmen die

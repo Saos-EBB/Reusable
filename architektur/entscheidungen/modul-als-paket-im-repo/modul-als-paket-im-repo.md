@@ -8,8 +8,8 @@ Ablauf:    1. packages/<name>/ mit package.json (main/exports → src/index.ts, 
            3. Das Paket kennt keine Pfade, kein Consent, kein DOM der Seite: alles kommt als Option herein.
            4. Die Seite importiert per relativem Pfad und bündelt ihre Eigenheiten in einer Adapter-Datei.
            5. Derselbe Ordnerinhalt liegt zusätzlich als eigenes Repo.
-Herkunft:  kev.dev: packages/face-dots/package.json, packages/face-dots/src/index.ts,
-           src/projects/face-dots-site.ts; faceDots: package.json
+Herkunft:  eigenes Projekt (privat): packages/face-dots/package.json, packages/face-dots/src/index.ts,
+           src/projects/face-dots-site.ts; eigenes Projekt (privat): package.json
 Braucht:   einen Bundler, der TypeScript-Quellen direkt verarbeitet (im Original vite)
 Starten:   node modul-als-paket-im-repo.ts   (Beispiel daneben: Paket und Adapter in einer Datei)
 Geprüft:   nein, die package.json unten und der Import über einen Bundler sind nicht ausgeführt. Das Beispiel

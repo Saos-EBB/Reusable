@@ -10,8 +10,8 @@
  *               ANDEREN Ordnern entfernt.
  *            4. update(): aktuellen Stand lesen, Patch einmischen, updatedAt setzen, speichern.
  *            5. list(): Temp-Dateien (führender Punkt) überspringen, kaputte Dateien melden statt abbrechen.
- * Herkunft:  instantJobbot: storage/json-store.ts, lib/slugify.ts (jobBasename), lib/normalize.ts;
- *            monorepo/tools/scrape-to-mail: storage/json-store.ts, storage/index.ts
+ * Herkunft:  eigenes Projekt (privat): storage/json-store.ts, lib/slugify.ts (jobBasename), lib/normalize.ts;
+ *            eigenes Projekt (privat)/tools/scrape-to-mail: storage/json-store.ts, storage/index.ts
  * Braucht:   nichts (node:fs/promises, node:crypto), geprüft mit Node 22
  * Starten:   node json-datei-store.ts
  * Geprüft:   ja, am 2026-11-15 mit node json-datei-store.ts und tsc --noEmit --strict

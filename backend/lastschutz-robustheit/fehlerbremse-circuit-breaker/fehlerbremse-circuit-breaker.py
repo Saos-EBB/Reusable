@@ -9,7 +9,7 @@ Ablauf:    1. failure_brake(fn, max_failures) gibt eine Funktion mit derselben S
            3. Erfolg setzt den Zähler auf 0, ein Fehler erhöht ihn und wird unverändert weitergereicht.
 Grenzen:   Bewusst minimal, kein voller Circuit Breaker: kein Half-Open, kein Zurücksetzen über Zeit.
            Die Bremse gilt für einen Lauf; neuer Lauf = neue Instanz = zurückgesetzt.
-Herkunft:  instantJobbot: lib/find-email.ts (mitFehlerBremse); hier nach Python übertragen
+Herkunft:  eigenes Projekt (privat): lib/find-email.ts (mitFehlerBremse); hier nach Python übertragen
 Braucht:   nichts (Python 3.12+ wegen der Typ-Parameter-Syntax)
 Starten:   python fehlerbremse-circuit-breaker.py
 Geprüft:   ja, am 2026-11-15 mit python3 fehlerbremse-circuit-breaker.py (Python 3.13)

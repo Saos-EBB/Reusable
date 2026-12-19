@@ -15,7 +15,7 @@
 #            4. App starten und die Adresse NUR als Umgebungsvariable mitgeben; riskante
 #               Dev-Schalter dabei ausdrücklich abschalten. Nichts in .env schreiben.
 #            5. Warten, bis die App lokal antwortet, dann die Adresse ausgeben.
-# Herkunft:  shop00: demo.sh (dort mit ./dev.sh up als Backend-Start und Next.js-Produktionsbuild)
+# Herkunft:  eigenes Projekt (privat): demo.sh (dort mit ./dev.sh up als Backend-Start und Next.js-Produktionsbuild)
 # Braucht:   bash, cloudflared (Pfad über CLOUDFLARED=…), curl, setsid, pkill; für selftest python3.
 # Starten:   als demo.sh in die Projektwurzel legen, APP_CMD anpassen, dann ./demo.sh
 # Geprüft:   ja, am 2026-11-15 mit `bash demo-per-cloudflare-quick-tunnel.sh selftest` (Attrappe statt

@@ -6,7 +6,7 @@ Wozu:      Langer, von Hand editierbarer Text (hier: ein Brief zu einem Datensat
 Ablauf:    1. Datensatz liegt als {name}_{id8}.json, der Brief als {name}_{id8}.md in einem Nachbarordner.
            2. Gefunden wird nur über das id-Präfix am Dateinamen, der lesbare Teil ist Dekoration.
            3. Alle Aufrufer gehen über das Storage-Interface, niemand baut den Pfad selbst.
-Herkunft:  instantJobbot: docs/adr/0001-anschreiben-storage.md, lib/anschreiben-datei.ts, storage/json-store.ts,
+Herkunft:  eigenes Projekt (privat): docs/adr/0001-anschreiben-storage.md, lib/anschreiben-datei.ts, storage/json-store.ts,
            Stil der Entscheidungseinträge: docs/architecture.md
 Braucht:   nichts
 Starten:   node adr-brief-als-eigene-datei.ts   (Beispiel daneben)

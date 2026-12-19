@@ -6,7 +6,7 @@
  *            2. enqueue -> hinten anhängen; dequeue -> vorn entfernen (beides O(1) auf einer verketteten Liste).
  *            3. dequeue(n) prüft ZUERST, ob n Elemente da sind, und entnimmt erst dann (alles oder nichts).
  *            4. Leere Queue ist ein Fehler mit eigener, klarer Ausnahme.
- * Herkunft:  custom-datastructures: datastructures/MyQueue.java (dort um die eigene MyDoubleLinkedList gebaut;
+ * Herkunft:  eigenes Projekt (privat): datastructures/MyQueue.java (dort um die eigene MyDoubleLinkedList gebaut;
  *            die eigene Liste steht hier im Nachschlagewerk unter datenstrukturen/verkettete-liste)
  * Braucht:   nichts (geprüft mit OpenJDK 21)
  * Starten:   java LinkedQueue.java

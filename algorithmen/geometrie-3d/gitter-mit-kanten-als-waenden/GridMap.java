@@ -7,7 +7,7 @@
  *            2. Alle Wände liegen in EINEM Set<Edge>.
  *            3. neighbor(): Nachbarfeld über das Delta der Richtung (im enum), leer am Kartenrand.
  *            4. move(): Nachbar holen, Kante nachschlagen, Ergebnis als sealed interface (Moved | Blocked).
- * Herkunft:  monorepo: games/text-adventure/newPke/logik/map/grid.ts, logik/map/types.ts (TypeScript; dort sind
+ * Herkunft:  eigenes Projekt (privat): games/text-adventure/newPke/logik/map/grid.ts, logik/map/types.ts (TypeScript; dort sind
  *            Felder Strings "x,y" mit Template-Literal-Typen, in Java übernehmen records diese Rolle)
  * Braucht:   Java 21 (records, sealed interfaces, Pattern Matching im switch)
  * Starten:   java GridMap.java

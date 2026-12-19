@@ -17,7 +17,7 @@
  *            4. Lokale Schriftdatei: new FontFace(name, arrayBuffer).load(), dann document.fonts.add().
  *               Nichts wird hochgeladen.
  *            5. Zustand in localStorage (best effort), damit ein Neuladen das Experiment behält.
- * Herkunft:  kev-less: src/dev/font-tool.ts (dort zusätzlich Galerie aus einem lokalen Ordner per
+ * Herkunft:  eigenes Projekt (privat): src/dev/font-tool.ts (dort zusätzlich Galerie aus einem lokalen Ordner per
  *            import.meta.glob, Google-Fonts nach Name, Grundgröße, A+/A−)
  * Braucht:   nichts. Im Projekt nur im Dev-Server laden, z. B. mit Vite:
  *              if (import.meta.env.DEV) import("./dev-schriftwerkzeug-shadow-dom").then((m) => m.mountFontTool());

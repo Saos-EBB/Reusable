@@ -30,7 +30,7 @@ Ablauf:    1. asstr: Beweis in Text wandeln (Liste/Tupel → mit Leerzeichen ver
            Grenze: Ein einziges echtes Fenster reicht. Ein langer, zum Großteil erfundener Beweis, der 16
            Zeichen aus der Quelle enthält, gilt als geerdet (unten als bekannte Grenze geprüft). Wer strenger
            sein will, verlangt einen Anteil getroffener Fenster; das Original tut das nicht.
-Herkunft:  Saos' eigener Code, ARTEXLight (Commit 681b447): bin/al-report (asstr, norm, grounded_norm,
+Herkunft:  Eigener Code, ARTEXLight (Commit 681b447): bin/al-report (asstr, norm, grounded_norm,
            verdacht_flag "beweis_nicht_in_evidence", Sortierung), bin/al-improve (grade: PASS nur mit
            geerdetem Fund, sonst HALLUC), AGENTS.md Abschnitt "LLM-Backend", Absatz zur Groundedness. Konzept
            ursprünglich aus einer Analyse von ARTEX (BaaRai, AGPL-3.0), nur Idee; kein Code und keine

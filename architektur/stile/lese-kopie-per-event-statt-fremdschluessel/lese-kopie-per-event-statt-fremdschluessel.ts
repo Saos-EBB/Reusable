@@ -12,7 +12,7 @@
  *            3. Alle Hörer sind idempotent (Upsert oder Delete): eine doppelte Zustellung ändert nichts.
  *            4. Lesen: LEFT JOIN auf die Kopie (fehlt sie, zeigt das Modul "Unbekannt"), Sperre per GESPERRT,
  *               das bis selbst prüft (läuft eine Sperre ab, kommt kein Event).
- * Herkunft:  Saos' eigener Code, myWebLib: module/chat/src/index.ts und module/chat/sql/001.sql (personen,
+ * Herkunft:  Eigener Code, myWebLib: module/chat/src/index.ts und module/chat/sql/001.sql (personen,
  *            sperren, bilder; Hörer unter events.hoert), module/board/src/index.ts (autoren, Hörer
  *            profil.geaendert, AKTIV_GESPERRT), module/matching/src/index.ts (kandidaten, GESPERRT_SQL),
  *            module/profil/src/index.ts (sendet profil.geaendert); Idee aus Saos' S4-Skelett (Vorlage "kiez").

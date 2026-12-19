@@ -9,8 +9,8 @@ Ablauf:    1. Farbcodes als Konstanten; `paint(text, farbe)` hängt IMMER ein RE
            4. Rahmen: Breite aus der längsten sichtbaren Zeile berechnen, dann oben/Zeilen/unten ausgeben.
            5. Tabelle/Spielbrett: jede Zelle erst einfärben, dann auf feste sichtbare Breite bringen.
            6. Farben abschalten, wenn die Ausgabe kein Terminal ist oder NO_COLOR gesetzt ist.
-Herkunft:  pkemn: src/UI/Art.java (Textblöcke, color-switch); -games-: MasterMind/MasterMind.java (print, color,
-           Farbkonstanten); firststepsinjava: calc/calc/CalculatorApp.java (printResult)
+Herkunft:  eigenes Projekt (privat): src/UI/Art.java (Textblöcke, color-switch); eigenes Projekt (privat): MasterMind/MasterMind.java (print, color,
+           Farbkonstanten); eigenes Projekt (privat): calc/calc/CalculatorApp.java (printResult)
 Braucht:   Java 17 (Textblöcke ab 15, switch-Ausdruck ab 14); geprüft mit dem javac/java der Prüfumgebung
 Starten:   java AnsiTerminalOutput.java
 Geprüft:   ja, am 2026-11-16 mit `java AnsiTerminalOutput.java` (Demo mit Prüfungen; in einer Pipe, also der Zweig

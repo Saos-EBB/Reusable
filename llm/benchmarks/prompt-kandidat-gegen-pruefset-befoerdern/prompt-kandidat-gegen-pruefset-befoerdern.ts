@@ -14,7 +14,7 @@
  *            4. In einer Transaktion Kandidat und aktive Version FOR UPDATE sperren und prüfen, dass
  *               beide noch so stehen wie gemessen. Strikt besser → alt 'abgeloest', neu 'aktiv';
  *               gleich gut oder schlechter → Kandidat 'abgelehnt'. Ergebnis in treffer/geprueft.
- * Herkunft:  Saos' eigener Code, myWebLib: module/automation/src/labels.ts (satzFuerId, korrigiere,
+ * Herkunft:  Eigener Code, myWebLib: module/automation/src/labels.ts (satzFuerId, korrigiere,
  *            beispiele), src/bench.ts (bench), src/lauf.ts (mitKontext); Port-/Kernel-Anbindung,
  *            Audit-Log und Zod-Prüfung weggelassen. Neu gegenüber dem Original: die aktive Version
  *            wird beim Umschalten mitgesperrt und mit der gemessenen verglichen.

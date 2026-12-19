@@ -7,7 +7,7 @@
 # Ablauf:    1. Profil (Shell-Datei mit CHECK_*-Variablen) mit `set -a` sourcen: alles wird exportiert.
 #            2. Auswertung starten (lasttest-als-bestanden-check.js im selben Ordner).
 #            3. Deren Exit-Code durchreichen.
-# Herkunft:  loadtest: lt (Kommando check), targets/yourbrand/target.sh (CHECK_*-Werte)
+# Herkunft:  eigenes Projekt (privat): lt (Kommando check), targets/yourbrand/target.sh (CHECK_*-Werte)
 # Braucht:   bash, node ≥ 22.
 # Starten:   ./lasttest-als-bestanden-check.sh
 #            Die Demo startet einen eigenen Testserver auf 127.0.0.1 und prüft nur diesen.

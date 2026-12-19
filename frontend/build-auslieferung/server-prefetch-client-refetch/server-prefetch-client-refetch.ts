@@ -12,7 +12,7 @@ Ablauf:    1. `serverGet` fängt jeden Fehler ab und gibt null zurück. Die Seit
            3. Kommt null zurück, klärt ein zweiter, billiger Abruf, ob das Backend lebt. Nur dann ist es ein 404.
            4. `FirstFetchGate` merkt sich, welche Abfrage der Server geliefert hat, und lässt genau einen
               identischen Abruf im Browser aus.
-Herkunft:  shop00: frontend/lib/server-api.ts, frontend/app/(app)/shop/[id]/page.tsx,
+Herkunft:  eigenes Projekt (privat): frontend/lib/server-api.ts, frontend/app/(app)/shop/[id]/page.tsx,
            frontend/app/(app)/shop/ShopView.tsx
 Braucht:   nichts (Node 22)
 Starten:   node server-prefetch-client-refetch.ts

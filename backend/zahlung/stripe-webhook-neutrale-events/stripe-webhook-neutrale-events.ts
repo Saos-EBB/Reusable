@@ -13,7 +13,7 @@
  *            3. Empfänger über `metadata.kind` suchen und aufrufen.
  *            4. Antwort: 200 bei Erfolg UND bei "geht uns nichts an". Wirft der Empfänger -> 500, Stripe stellt
  *               später erneut zu (deshalb müssen Empfänger Duplikate vertragen).
- * Herkunft:  shop00: backend/src/modules/core/payment/payment-events.ts, payment-webhook.controller.ts,
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/payment/payment-events.ts, payment-webhook.controller.ts,
  *            backend/src/main.ts (rawBody: true), payment-events.spec.ts;
  *            YourBrand: backend/src/modules/core/payment/payment-events.ts, payment.controller.ts, payment.service.ts
  * Braucht:   nichts für die Demo (Node 22, node:http, node:crypto). Im Original: stripe, NestJS, @nestjs/throttler.

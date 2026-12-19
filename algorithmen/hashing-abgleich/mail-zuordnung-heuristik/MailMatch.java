@@ -11,7 +11,7 @@
  *               (b) sonst Domain: genau ein Kandidat oder Betreff trennt -> zugeordnet;
  *               (c) Domain passt, aber mehrere Kandidaten -> als Kandidatenliste an den Menschen.
  *            5. Nur Lücken füllen, vorhandene Werte nie überschreiben.
- * Herkunft:  instantJobbot: lib/mail-match.ts, test/mail-match.test.ts (TypeScript, hier nach Java übertragen)
+ * Herkunft:  eigenes Projekt (privat): lib/mail-match.ts, test/mail-match.test.ts (TypeScript, hier nach Java übertragen)
  * Braucht:   Java 17+ (records; geprüft mit OpenJDK 21)
  * Starten:   java MailMatch.java
  * Geprüft:   ja, am 2026-11-15 mit java MailMatch.java

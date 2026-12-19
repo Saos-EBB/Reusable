@@ -9,7 +9,7 @@
  *               neu verbunden.
  *            4. Nach erfolgreichem Verbinden: Abstand zurück auf 1 s, alle Abos erneut senden, Ping starten.
  *            5. `stop()` löscht `wanted`, den Wartetimer und schließt den Socket.
- * Herkunft:  YourBrand.0.1: frontend/src/live.ts, frontend/src/live.test.ts
+ * Herkunft:  eigenes Projekt (privat): frontend/src/live.ts, frontend/src/live.test.ts
  * Braucht:   nichts (Browser oder Node 22, beide haben `WebSocket` eingebaut).
  * Starten:   node websocket-reconnect-backoff.ts
  * Geprüft:   ja, am 2026-11-15 mit `node websocket-reconnect-backoff.ts` (Node 22.23, Fake-Socket und

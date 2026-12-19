@@ -14,7 +14,7 @@
  *            4. selectSections() trennt den Text an <h2> und wirft Abschnitte weg, deren Überschrift
  *               auf ein Muster aus `hide` passt. Text vor dem ersten <h2> bleibt immer.
  *            5. Optional ein Hinweis je Sprache hinter dem Text ("Übersetzung, maßgeblich ist …").
- * Herkunft:  myWebLib: webLab/vite-plugins/legal-markup.ts (aus kev-me: vite.config.ts)
+ * Herkunft:  myWebLib: webLab/vite-plugins/legal-markup.ts (aus eigenes Projekt (privat): vite.config.ts)
  * Braucht:   vite (geprüft mit 8.x). Gehört zu mehrsprachige-rechtsseiten.ts und .html.
  * Starten:   als vite.config.ts neben mehrsprachige-rechtsseiten.html (als index.html), Beispieltexte
  *            stehen unten; `npx vite build`, dann dist/index.html ansehen.

@@ -15,7 +15,7 @@
 #            4. Last-Loop: Worker i nimmt Token (i % AVAILABLE, nur erfolgreich geholte). Fehlgeschlagene Logins
 #               bleiben Lücken im Pool; ihre Zahl steht beim Start. Kein Login im Loop.
 #            5. Auswertung: Statuscodes zählen, Assertions.
-# Herkunft:  loadtest: engine/prefetch-tokens.sh, engine/loadtest.sh, engine/run-loadtest.sh,
+# Herkunft:  eigenes Projekt (privat): engine/prefetch-tokens.sh, engine/loadtest.sh, engine/run-loadtest.sh,
 #            engine/generate-users-csv.sh
 # Braucht:   bash 5, curl, python3 (nur für den eingebauten Demo-Server). Geprüft mit bash 5.2,
 #            curl 8, python 3.13.

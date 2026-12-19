@@ -9,7 +9,7 @@
  *            2. Durchgang 1: alle exakten Treffer zählen und in beiden Kopien als verbraucht markieren.
  *            3. Durchgang 2: für jede übrige Tipp-Stelle die erste noch freie Code-Stelle mit
  *               derselben Zahl suchen, weiß zählen, Code-Stelle markieren, Suche abbrechen.
- * Herkunft:  -games-: MasterMind/MasterMind.java (evaluate), Beschreibung MasterMind/README_MasterMind.md, dort Java
+ * Herkunft:  eigenes Projekt (privat): MasterMind/MasterMind.java (evaluate), Beschreibung MasterMind/README_MasterMind.md, dort Java
  * Braucht:   nichts (C++20, g++ 13)
  * Starten:   g++ -std=c++20 -Wall -Wextra -o mastermind mastermind-bewertung.cpp && ./mastermind
  * Geprüft:   ja, am 2026-11-15 mit g++ -std=c++20 -Wall -Wextra und Ausführen der Demo

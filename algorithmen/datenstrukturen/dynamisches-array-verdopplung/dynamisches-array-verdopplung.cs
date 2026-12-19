@@ -6,7 +6,7 @@
  *            2. Add: ist das Array voll, neues mit doppelter Länge anlegen und umkopieren.
  *            3. Insert: Elemente dahinter von hinten nach vorn nach rechts schieben.
  *            4. RemoveAt: Elemente dahinter von vorn nach hinten nach links schieben.
- * Herkunft:  rpn-calculator: RPNRechner/MyList.java (Java, hier nach C# übertragen)
+ * Herkunft:  eigenes Projekt (privat): RPNRechner/MyList.java (Java, hier nach C# übertragen)
  * Braucht:   .NET 8 (Top-Level-Statements)
  * Starten:   in einem Konsolenprojekt (dotnet new console) als Program.cs ablegen, dann dotnet run
  * Geprüft:   nein, kein dotnet in der Prüfumgebung

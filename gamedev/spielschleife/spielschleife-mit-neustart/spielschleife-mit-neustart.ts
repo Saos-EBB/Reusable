@@ -10,7 +10,7 @@
  *               b) Partie spielen (innere Schleife: bis jemand gewonnen hat ODER die Runden aufgebraucht sind).
  *               c) Zustand der Partie zurücksetzen, auch wenn die Partie mit einem Fehler endete.
  *               d) Fragen, ob es weitergeht.
- * Herkunft:  pkemn: src/Logik/GameEngine.java, src/Main.java; -games-: MasterMind/MasterMind.java (main)
+ * Herkunft:  eigenes Projekt (privat): src/Logik/GameEngine.java, src/Main.java; eigenes Projekt (privat): MasterMind/MasterMind.java (main)
  *            (Java; hier nach TypeScript übertragen). Anders als im Original spielt die Partie mit KOPIEN der Figuren
  *            aus dem Datenbestand, statt die Bestandsobjekte nach dem Kampf zu heilen.
  * Braucht:   nichts. Geprüft mit node v22.

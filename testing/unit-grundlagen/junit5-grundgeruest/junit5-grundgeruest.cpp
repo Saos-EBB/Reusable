@@ -8,7 +8,7 @@
  *            2. Pro Verhalten eine Testfunktion: vorbereiten, ausführen, zusichern.
  *            3. Ein kleiner Läufer ruft alle Tests auf, fängt Fehlschläge und zählt.
  *            4. Randfälle ausdrücklich: leere Queue, nicht vorhandener Eintrag, Groß-/Kleinschreibung.
- * Herkunft:  custom-datastructures: datastructures/MyQueueTest.java
+ * Herkunft:  eigenes Projekt (privat): datastructures/MyQueueTest.java
  *            java-learning: ausbildung-uebungen/src/test/java/PM/PMTest.java (dort Java/JUnit 5)
  * Braucht:   nichts (g++ 13, C++20, nur Standardbibliothek)
  * Starten:   g++ -std=c++20 -Wall -Wextra junit5-grundgeruest.cpp -o grundgeruest && ./grundgeruest

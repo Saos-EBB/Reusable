@@ -7,7 +7,7 @@
  *            2. Klick: navigator.clipboard.writeText(text).
  *            3. Erfolg: Beschriftung auf „Kopiert“, nach 2 Sekunden zurück auf die gemerkte.
  *            4. Fehler oder keine Clipboard-API: die Adresse im Dokument markieren, Hinweis „Strg+C“.
- * Herkunft:  cv: js/main.js (setupCopyButton); kevdev-casual: src/ui.ts (Rückfall auf Markieren)
+ * Herkunft:  eigenes Projekt (privat): js/main.js (setupCopyButton); eigenes Projekt (privat): src/ui.ts (Rückfall auf Markieren)
  * Braucht:   nichts (Browser). Erwartet im HTML z. B.:
  *              <span id="mail">name@example.com</span>
  *              <button data-copy-from="#mail">Adresse kopieren</button>

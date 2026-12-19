@@ -7,7 +7,7 @@
   Ablauf:    1. `.game-screen` ist der Platz des Spiels. In dieser Demo zeigt ein Stellvertreter die gehaltenen Tasten an.
              2. `.pad-overlay` liegt darüber: links der Lauf-Stick, rechts der Aktions-Stick, dazu ESC, Vollbild, Enter.
              3. Das Skript hängt Pointer-Ereignisse an die Elemente mit `data-stick` und `data-key`.
-  Herkunft:  monorepo/frontend/b2b-cv: lib/easter/DoomEgg.tsx
+  Herkunft:  eigenes Projekt (privat)/frontend/b2b-cv: lib/easter/DoomEgg.tsx
   Braucht:   touch-joystick-ueber-emulator.css und die aus touch-joystick-ueber-emulator.ts gebaute .js im selben Ordner.
   Starten:   tsc --target es2022 --module es2022 --lib es2022,dom --strict touch-joystick-ueber-emulator.ts
              python3 -m http.server 8000   und http://localhost:8000/touch-joystick-ueber-emulator.html öffnen

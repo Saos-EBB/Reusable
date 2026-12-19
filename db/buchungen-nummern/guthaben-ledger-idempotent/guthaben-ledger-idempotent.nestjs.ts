@@ -13,7 +13,7 @@
 *            Grenze: Ein wiederverwendeter Idempotency-Key mit ANDEREM Inhalt (anderer Betrag/User) wird hier
  *            nicht erkannt, die zweite Buchung gilt still als 'schon gebucht'. Die Django-Fassung wirft dafür
  *            IdempotencyConflict; wer das braucht, vergleicht bei Konflikt user_id, amount und type.
- * Herkunft:  monorepo/backend/xxx: src/modules/(intern)/coin.service.ts, migrations/027_coin_idempotency_key.sql
+ * Herkunft:  eigenes Projekt (privat)/backend/xxx: src/modules/(intern)/coin.service.ts, migrations/027_coin_idempotency_key.sql
  *            YourBrand: backend/src/modules/(intern)/coin.service.ts
  * Braucht:   PostgreSQL 16, npm-Paket pg 8 (im Original TypeORM: dataSource.transaction + manager.query,
  *            das SQL ist dasselbe). Hier ohne NestJS-Dekoratoren, damit die Datei allein läuft.

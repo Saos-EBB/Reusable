@@ -9,7 +9,7 @@
  *            3. Erfolg setzt den Zähler auf 0, ein Fehler erhöht ihn und wird unverändert weitergeworfen.
  * Grenzen:   Bewusst minimal, kein voller Circuit Breaker: kein Half-Open, kein Zurücksetzen über Zeit.
  *            Die Bremse gilt für einen Lauf; neuer Lauf = neue Instanz = zurückgesetzt.
- * Herkunft:  instantJobbot: lib/find-email.ts (mitFehlerBremse); hier nach Java übertragen
+ * Herkunft:  eigenes Projekt (privat): lib/find-email.ts (mitFehlerBremse); hier nach Java übertragen
  * Braucht:   Java 17, nur Standardbibliothek
  * Starten:   java -ea FailureBrake.java
  * Geprüft:   ja, am 2026-11-15 mit java -ea FailureBrake.java

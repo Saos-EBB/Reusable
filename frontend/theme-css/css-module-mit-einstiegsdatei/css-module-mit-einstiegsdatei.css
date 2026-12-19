@@ -9,7 +9,7 @@
              3. Jede HTML-Seite: <link rel="stylesheet" href="css/main.css"> und <body class="home|contact|…">.
              4. Seitenregeln beginnen mit der Body-Klasse (body.contact main { … }).
              5. Große Stylesheets, die nur eine Seite braucht, bekommen ein eigenes <link> NACH main.css.
-  Herkunft:  SAOS.ME: CSS/styleo.css, CSS/base.css, CSS/fonts.css, CSS/layout.css
+  Herkunft:  eigenes Projekt (privat): CSS/styleo.css, CSS/base.css, CSS/fonts.css, CSS/layout.css
   Braucht:   nichts (reines CSS, läuft ohne Build)
   Starten:   Im echten Projekt liegt jeder Abschnitt unten in seiner eigenen Datei. Zum Ausprobieren diese
              eine Datei einbinden: <link rel="stylesheet" href="css-module-mit-einstiegsdatei.css">

@@ -24,7 +24,7 @@ Ablauf:    1. Fence-Zeilen (```…) und alles, was nicht mit "{" beginnt (Prosa,
            der strikte Parser fängt falsche Kandidaten ab. Eine abgeschnittene Zeile wird als vollständiges
            Objekt gerettet, ihr fehlen aber Felder: dafür `pflicht` setzen. Kein allgemeiner JSON5-Parser
            (keine Kommentare, einfachen Quotes, Kommas vor "}").
-Herkunft:  Saos' eigener Code: ARTEXLight, lib/common.sh (al_extract_json mit eingebettetem Python, Stand
+Herkunft:  Eigener Code: ARTEXLight, lib/common.sh (al_extract_json mit eingebettetem Python, Stand
            681b447). Hier als eigenständiges Modul: Fences/Pflichtschlüssel/konfigurierbare Anker neu,
            Dedupe mit sort_keys statt in Original-Reihenfolge, Escape-Variante auch kombiniert mit Abschluss.
 Braucht:   nichts (Standardbibliothek), Python ≥ 3.9

@@ -8,7 +8,7 @@
  *            3. Jeder Thread arbeitet nur auf seinem Kontext.
  *            4. main zeigt währenddessen den Fortschritt (liest nur die Atomics).
  *            5. Erst nach join() liest main die Messwerte aller Kontexte und wertet aus.
- * Herkunft:  loadtest: engine/cpp/src/main.cpp, engine/cpp/src/worker.hpp (dort C++ mit std::thread)
+ * Herkunft:  eigenes Projekt (privat): engine/cpp/src/main.cpp, engine/cpp/src/worker.hpp (dort C++ mit std::thread)
  * Braucht:   nichts (geprüft mit dem installierten JDK, Einzeldatei-Start)
  * Starten:   java ThreadsWithoutLocks.java
  * Geprüft:   ja, am 2026-11-15 mit java ThreadsWithoutLocks.java

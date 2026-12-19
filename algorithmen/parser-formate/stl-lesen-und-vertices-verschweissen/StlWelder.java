@@ -9,7 +9,7 @@
  *            3. Dreiecke lesen, Normalen überspringen.
  *            4. Bounding-Box bestimmen, zentrieren, einheitlich skalieren, optional z spiegeln.
  *            5. Ecken auf ein Raster runden und über eine HashMap auf Indizes abbilden.
- * Herkunft:  Renderder: .idea/html5canvasAnimations/2model/stl2model.js, dort JavaScript (Node)
+ * Herkunft:  eigenes Projekt (privat): .idea/html5canvasAnimations/2model/stl2model.js, dort JavaScript (Node)
  * Braucht:   nichts (Java 21, nur Standardbibliothek)
  * Starten:   java StlWelder.java [datei.stl]
  * Geprüft:   ja, am 2026-11-15 mit java StlWelder.java

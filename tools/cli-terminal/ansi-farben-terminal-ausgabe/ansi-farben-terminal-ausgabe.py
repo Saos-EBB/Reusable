@@ -9,8 +9,8 @@ Ablauf:    1. Farbcodes als Konstanten; `paint(text, farbe)` hängt IMMER ein RE
            4. Rahmen: Breite aus der längsten sichtbaren Zeile berechnen.
            5. Tabelle/Spielbrett: jede Zelle einfärben und auf feste sichtbare Breite bringen.
            6. Farben abschalten, wenn die Ausgabe kein Terminal ist oder NO_COLOR gesetzt ist.
-Herkunft:  pkemn: src/UI/Art.java; -games-: MasterMind/MasterMind.java (print, color);
-           firststepsinjava: calc/calc/CalculatorApp.java (printResult) – aus Java übertragen
+Herkunft:  eigenes Projekt (privat): src/UI/Art.java; eigenes Projekt (privat): MasterMind/MasterMind.java (print, color);
+           eigenes Projekt (privat): calc/calc/CalculatorApp.java (printResult) – aus Java übertragen
 Braucht:   nichts (Python 3.13)
 Starten:   python3 ansi-farben-terminal-ausgabe.py
 Geprüft:   ja, am 2026-11-16 mit `python3 ansi-farben-terminal-ausgabe.py` (in einer Pipe und mit FORCE_COLOR=1)

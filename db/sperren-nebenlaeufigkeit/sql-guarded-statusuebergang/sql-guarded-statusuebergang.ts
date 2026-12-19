@@ -7,7 +7,7 @@
  *            2. In einer Transaktion: UPDATE ... WHERE id = $1 AND status = $erwartet RETURNING.
  *            3. Keine Zeile zurück -> Conflict werfen (Rollback). Sonst Event schreiben und committen.
  *            4. Cron und Fristen: dasselbe UPDATE, aber "keine Zeile" heißt einfach "nichts zu tun".
- * Herkunft:  shop00: backend/src/modules/core/shop/shop-orders-admin.service.ts (decide), shop-follow-up.service.ts,
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-orders-admin.service.ts (decide), shop-follow-up.service.ts,
  *            YourBrand: backend/src/modules/(intern)/(intern) (claimExpiredMoveDeadline)
  * Braucht:   PostgreSQL (geprüft mit 16), Node 22, npm-Paket pg 8 (+ @types/pg für tsc).
  * Starten:   npm i pg && createdb ref_demo && PGDATABASE=ref_demo node sql-guarded-statusuebergang.ts

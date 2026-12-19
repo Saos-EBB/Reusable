@@ -23,7 +23,7 @@ Ablauf:    1. Belege sammelt Code (im Projekt: Proben je Ziel und Klasse; in der
            (llm/ausgabe-pruefung/jsonl-zeilen-reparieren-kleine-modelle). Gegenmodell, wenn das Modell doch
            handeln soll: llm/agenten-tools/tool-calling-agent-loop-mit-bestaetigung. Ausführlicher Client mit
            SSE und Tool-Calls: llm/provider/openai-kompatibler-sse-client.
-Herkunft:  Saos' eigener Code, ARTEXLight: bin/al-probe (Belege deterministisch), bin/al-check (ein Aufruf je
+Herkunft:  Eigener Code, ARTEXLight: bin/al-probe (Belege deterministisch), bin/al-check (ein Aufruf je
            Happen, Prompt je Klasse), lib/common.sh (al_llm_analyse: Body mit enable_thinking false; al_analyse),
            prompts/check-cors.txt (Aufbau des Klassen-Prompts, hier neu und gekürzt auf Deutsch), README.md
            ("Kern-Entscheidung: das Modell analysiert nur, es steuert nicht"). Dort Temperatur 0.2 und

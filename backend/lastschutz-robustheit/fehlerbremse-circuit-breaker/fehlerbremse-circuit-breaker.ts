@@ -10,7 +10,7 @@
  * Grenzen:   Bewusst minimal, kein voller Circuit Breaker: kein Half-Open, kein Zurücksetzen über Zeit.
  *            Die Bremse gilt für einen Lauf; neuer Lauf = neue Instanz = zurückgesetzt. Für einen Dienst,
  *            der dauerhaft läuft, braucht es zusätzlich eine Abkühlzeit.
- * Herkunft:  instantJobbot: lib/find-email.ts (mitFehlerBremse)
+ * Herkunft:  eigenes Projekt (privat): lib/find-email.ts (mitFehlerBremse)
  * Braucht:   nichts (Node 22)
  * Starten:   node fehlerbremse-circuit-breaker.ts
  * Geprüft:   ja, am 2026-11-15 mit node fehlerbremse-circuit-breaker.ts (Node 22.23)

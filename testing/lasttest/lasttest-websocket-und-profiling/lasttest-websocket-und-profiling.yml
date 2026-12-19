@@ -10,8 +10,8 @@
 #               Profiler-Image benutzt und nicht neu gebaut wird.
 #            4. `cap_add: SYS_PTRACE` erlaubt py-spy, in den laufenden Prozess zu schauen.
 #            5. Unter Last profilieren: docker compose exec backend py-spy record -d 30 -o /tmp/profil.svg --pid 1
-# Herkunft:  YourBrand.0.1: loadtest/docker-compose.lb.yml, loadtest/docker-compose.pgtune.yml,
-#            loadtest/docker-compose.pyspy.yml, loadtest/Dockerfile.pyspy, loadtest/nginx-lb.conf
+# Herkunft:  eigenes Projekt (privat): eigenes Projekt (privat)/docker-compose.lb.yml, eigenes Projekt (privat)/docker-compose.pgtune.yml,
+#            eigenes Projekt (privat)/docker-compose.pyspy.yml, eigenes Projekt (privat)/Dockerfile.pyspy, eigenes Projekt (privat)/nginx-lb.conf
 # Braucht:   Docker Compose ≥ 2.24 (für `!reset`; geprüft mit v5.6.1), eine docker-compose.yml mit den
 #            Diensten `backend` (mit build-Abschnitt) und `db`, eine nginx-Konfiguration ./loadtest/nginx-lb.conf.
 # Starten:   docker build -t app-backend-pyspy -f loadtest/Dockerfile.pyspy loadtest      (einmal, siehe unten)

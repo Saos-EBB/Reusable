@@ -7,7 +7,7 @@ Ablauf:    1. Knoten mit value und next; die Liste merkt sich nur head und size.
            2. Anhängen: die ganze Kette bis zum letzten Knoten ablaufen (O(n)).
            3. Einfügen/Entfernen an idx: bis zum VORGÄNGER (idx - 1) laufen, nur er hat den Zeiger zum Umhängen.
            4. Hinten entfernen: den vorletzten Knoten suchen.
-Herkunft:  firststepsinjava: LinkedList/src/MyLinkedList.java, LinkedList/src/Node.java (Java)
+Herkunft:  eigenes Projekt (privat): LinkedList/src/MyLinkedList.java, LinkedList/src/Node.java (Java)
 Braucht:   nichts (geprüft mit Python 3.13)
 Starten:   python3 verkettete-liste.einfach.py
 Geprüft:   ja, am 2026-11-15 mit python3 verkettete-liste.einfach.py

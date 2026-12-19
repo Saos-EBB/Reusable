@@ -9,7 +9,7 @@
  *            2. useConfirm() liefert `ask(options)`: neues Promise, resolve merken, Frage setzen.
  *            3. <ConfirmScreen> zeigt die Frage: Fokus auf „Abbrechen“, Bestätigen erst nach 900 ms aktiv.
  *            4. Klick oder Esc ruft finish(ok): Promise auflösen, Frage löschen.
- * Herkunft:  shop00: frontend/components/shop/admin/Confirm.tsx, Nutzung in
+ * Herkunft:  eigenes Projekt (privat): frontend/components/shop/admin/Confirm.tsx, Nutzung in
  *            frontend/components/shop/admin/ProductImages.tsx
  * Braucht:   react 19 (geprüft mit 19.x); Klassen aus confirm-dialog-als-hook.css.
  * Starten:   <ConfirmProvider><App /></ConfirmProvider>, dann in einer Komponente:

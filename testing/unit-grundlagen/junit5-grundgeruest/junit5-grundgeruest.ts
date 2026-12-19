@@ -8,7 +8,7 @@
  *            2. Pro Verhalten ein `test(...)`: vorbereiten, ausführen, zusichern.
  *            3. Normalfälle: Größe nach Einfügen, Reihenfolge beim Entnehmen, mehrere entnehmen.
  *            4. Randfälle ausdrücklich: leere Queue, null, nicht vorhandener Eintrag, Groß-/Kleinschreibung.
- * Herkunft:  custom-datastructures: datastructures/MyQueueTest.java
+ * Herkunft:  eigenes Projekt (privat): datastructures/MyQueueTest.java
  *            java-learning: ausbildung-uebungen/src/test/java/PM/PMTest.java (dort Java/JUnit 5)
  * Braucht:   nichts (Node 22, eingebautes node:test und node:assert/strict)
  * Starten:   node --test junit5-grundgeruest.ts

@@ -5,7 +5,7 @@
  * Ablauf:    1. Lenis-Grundregeln (sonst liefert die Bibliothek sie in lenis/dist/lenis.css).
  *            2. Szene: genau bildschirmhoch, Karten im Endzustand gelayoutet.
  *            3. Overlay über allem, mit eigenem Scrollbereich.
- * Herkunft:  kev.dev: src/style.css
+ * Herkunft:  eigenes Projekt (privat): src/style.css
  * Braucht:   nichts.
  * Starten:   siehe lenis-gsap-scrolltrigger.html.
  * Geprüft:   ja, am 2026-11-15 mit Playwright (headless Chromium) über die HTML-Seite.

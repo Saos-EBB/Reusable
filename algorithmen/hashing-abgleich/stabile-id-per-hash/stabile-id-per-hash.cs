@@ -8,7 +8,7 @@
  *               Kleinschreibung, Interpunktion und Leerraum zu EINEM Leerzeichen.
  *            3. Die Felder mit eindeutigen Feldgrenzen serialisieren (JSON-Array) und mit SHA-256 hashen.
  *            4. Den Hex-Wert auf 16 Zeichen (64 Bit) kürzen.
- * Herkunft:  instantJobbot: lib/hash.ts, test/hash.test.ts (TypeScript, hier nach C# übertragen)
+ * Herkunft:  eigenes Projekt (privat): lib/hash.ts, test/hash.test.ts (TypeScript, hier nach C# übertragen)
  * Braucht:   .NET 8 (SHA256.HashData, Convert.ToHexString)
  * Starten:   in einem Konsolenprojekt (dotnet new console) als Program.cs ablegen, dann dotnet run
  * Geprüft:   nein, kein dotnet in der Prüfumgebung. Die beiden festgeschriebenen IDs am Ende der Demo stammen

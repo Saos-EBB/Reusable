@@ -12,7 +12,7 @@
 #            4. Das Frontend bekommt die öffentlichen Adressen beim BUILD (args), nicht zur Laufzeit.
 #            5. Caddy ist als einziger Dienst nach außen offen, holt das Zertifikat selbst und verteilt
 #               nach Pfad (siehe gleichnamige .conf = Caddyfile).
-# Herkunft:  shop00: deploy/compose.yml, deploy/.env.example, docs/deploy.md
+# Herkunft:  eigenes Projekt (privat): deploy/compose.yml, deploy/.env.example, docs/deploy.md
 # Braucht:   Docker Compose v2.23 oder neuer (`configs.content`), Images postgres:16-alpine, redis:7-alpine, caddy:2-alpine; eigene Dockerfiles
 #            in ../backend und ../frontend; daneben `Caddyfile` und `.env`
 # Starten:   docker compose -f compose.yml --env-file .env up -d --build

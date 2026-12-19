@@ -7,7 +7,7 @@
  *            3. Einfügen/Entfernen in der Mitte: Knoten suchen (vom näheren Ende aus), dann vier bzw. zwei
  *               Zeiger umhängen.
  *            4. Ränder gesondert behandeln: leere Liste, Index 0, Index size, letztes Element.
- * Herkunft:  custom-datastructures: datastructures/MyDoubleLinkedList.java, datastructures/Node.java
+ * Herkunft:  eigenes Projekt (privat): datastructures/MyDoubleLinkedList.java, datastructures/Node.java
  * Braucht:   nichts (geprüft mit OpenJDK 21)
  * Starten:   java DoublyLinkedList.java
  * Geprüft:   ja, am 2026-11-15 mit java DoublyLinkedList.java

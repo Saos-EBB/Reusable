@@ -5,7 +5,7 @@ Wozu:      Macht die einzelnen Buchstaben per Transform verschiebbar und liefert
 Ablauf:    1. `.letter` ist inline-block, sonst wirkt `transform` auf Inline-Elemente nicht.
            2. `.shake` läuft als kurze Keyframe-Animation auf dem ganzen Schriftzug.
            3. `.returning` blendet den Rückweg in die Ruhelage weich über.
-Herkunft:  SAOS.ME: JavaScript/SaosAnimation.js (Schütteln vor dem Bruch); kev.dev: src/contact/contact-physics.ts (Transform statt position:fixed)
+Herkunft:  eigenes Projekt (privat): JavaScript/SaosAnimation.js (Schütteln vor dem Bruch); eigenes Projekt (privat): src/contact/contact-physics.ts (Transform statt position:fixed)
 Braucht:   buchstaben-physik.html, buchstaben-physik.ts
 Starten:   wird von buchstaben-physik.html eingebunden.
 Geprüft:   ja, am 2026-11-15 zusammen mit der HTML-Datei in Playwright (Chromium headless)

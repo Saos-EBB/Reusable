@@ -7,7 +7,7 @@
  *            2. Enqueue -> AddLast; Dequeue -> vorn lesen und entfernen (beides O(1)).
  *            3. Dequeue(n) prüft ZUERST, ob n Elemente da sind, und entnimmt erst dann (alles oder nichts).
  *            4. Leere Queue wirft InvalidOperationException mit klarer Meldung.
- * Herkunft:  custom-datastructures: datastructures/MyQueue.java (Java, dort um die eigene Liste gebaut; die eigene
+ * Herkunft:  eigenes Projekt (privat): datastructures/MyQueue.java (Java, dort um die eigene Liste gebaut; die eigene
  *            Liste steht im Nachschlagewerk unter datenstrukturen/verkettete-liste)
  * Braucht:   .NET 8 (Top-Level-Statements)
  * Starten:   in einem Konsolenprojekt (dotnet new console) als Program.cs ablegen, dann dotnet run

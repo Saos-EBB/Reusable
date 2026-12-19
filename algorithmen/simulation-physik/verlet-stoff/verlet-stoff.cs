@@ -11,7 +11,7 @@
  *            3. Genau EIN Knoten wird pro Schritt zu einem Zielpunkt gezogen (Zeiger oder Skript).
  *            4. Constraints: für jede Gitterkante den Abstand in Richtung Ruhelänge korrigieren,
  *               mehrmals pro Schritt. Erst dadurch folgen die Nachbarn.
- * Herkunft:  kev.dev: src/hero/cloth.ts (update, satisfyConstraints, buildGrid), dort TypeScript.
+ * Herkunft:  eigenes Projekt (privat): src/hero/cloth.ts (update, satisfyConstraints, buildGrid), dort TypeScript.
  *            Canvas, Zeiger-Bedienung, Drift und geskriptete Züge stehen in verlet-stoff.ts daneben.
  * Braucht:   .NET 8 (Konsolenprojekt, Datei als Program.cs)
  * Starten:   dotnet new console -o demo && cp verlet-stoff.cs demo/Program.cs && dotnet run --project demo

@@ -8,7 +8,7 @@
  *            3. Er weist über die Properties zu; deren set-Zweig trimmt, prüft per Regex und wirft
  *               eine eigene Ausnahme.
  *            4. Optionale Angaben: Vorgabewert (Gender.Other) bzw. nullable Typ (DateOnly?).
- * Herkunft:  personalmanagement: PersonalManagement/Person.java, Address.java, Gender.java
+ * Herkunft:  eigenes Projekt (privat): PersonalManagement/Person.java, Address.java, Gender.java
  * Braucht:   .NET 8 (C# 12)
  * Starten:   dotnet new console -o demo && cp konstruktor-verkettung-und-pruefende-setter.cs demo/Program.cs && dotnet run --project demo
  * Geprüft:   nein, kein dotnet in der Prüfumgebung

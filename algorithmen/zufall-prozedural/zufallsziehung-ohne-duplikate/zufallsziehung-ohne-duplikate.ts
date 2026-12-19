@@ -12,7 +12,7 @@
  *            Darauf aufgebaut: Bingo-Karte (je Spalte ein eigener Zahlenbereich, Mitte frei) und
  *            "irgendein Index außer diesem" (indexExcept, ganz ohne Wiederholen).
  * Herkunft:  java-learning: first-steps-in-java/src/Lotto.java (createNumbers),
- *            first-steps-in-java/src/Bingo.java (createCard, verifyCard); pkemn: src/Logik/GameEngine.java
+ *            first-steps-in-java/src/Bingo.java (createCard, verifyCard); eigenes Projekt (privat): src/Logik/GameEngine.java
  *            (rollIdxExcept); dort Java
  * Braucht:   nichts (geprüft mit Node 22, tsc 6)
  * Starten:   node zufallsziehung-ohne-duplikate.ts

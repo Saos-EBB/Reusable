@@ -7,7 +7,7 @@
 #            2. Node einrichten, Abhängigkeiten exakt nach Lockfile installieren (`npm ci`).
 #            3. `npm run verify` mit Schaltern, die Außenwirkung verhindern (hier: Mail nur simulieren).
 #            4. `npm audit`: bekannte Lücken ab Stufe "high" lassen den Lauf scheitern.
-# Herkunft:  JobScout: .github/workflows/verify.yml
+# Herkunft:  eigenes Projekt (privat): .github/workflows/verify.yml
 # Braucht:   GitHub Actions; im Repo ein package.json-Skript
 #            "verify": "npm run typecheck && npm run lint && npm test"
 # Starten:   als `.github/workflows/verify.yml` ins Repo legen; läuft bei Push auf main und bei Pull Requests.

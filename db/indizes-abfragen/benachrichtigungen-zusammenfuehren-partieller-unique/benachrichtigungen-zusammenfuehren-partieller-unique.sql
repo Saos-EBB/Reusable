@@ -16,7 +16,7 @@
 --            5. Ungelesen-Zähler direkt aus der DB (count … WHERE gelesen IS NULL), nicht im Client mitzählen.
 --            6. Aufräum-Job löscht über aktualisiert (eigener Index), nicht über erstellt: eine Zeile,
 --               die gerade hochgezählt wurde, bleibt.
--- Herkunft:  Saos' eigener Code, myWebLib: module/benachrichtigungen/sql/001.sql (Tabelle, Index
+-- Herkunft:  Eigener Code, myWebLib: module/benachrichtigungen/sql/001.sql (Tabelle, Index
 --            benachrichtigungen_offen) und module/benachrichtigungen/src/index.ts (QUELLEN, Upsert,
 --            Job alte-loeschen). Dazu hier: Spalten anzahl und ereignisse (im Original zählt nichts mit,
 --            ein doppelt zugestelltes Event ändert dort nur daten und aktualisiert).

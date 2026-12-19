@@ -10,7 +10,7 @@ Ablauf:    1. Text klein schreiben und in Sätze zerlegen (Satzzeichen, Zeilenum
            4. Sonst: nur wenn ein Kontextwort im Satz steht, die Jahreszahl herausziehen
               (Bereich "3-5" zuerst, untere Zahl zählt) und mit der Schwelle vergleichen.
            5. Kein Satz hat getroffen -> nicht disqualifiziert (im Zweifel durchlassen).
-Herkunft:  instantJobbot: lib/experience-regex.ts, config/experience-rules.json (TypeScript-Original)
+Herkunft:  eigenes Projekt (privat): lib/experience-regex.ts, config/experience-rules.json (TypeScript-Original)
 Braucht:   nichts (geprüft mit Python 3.13).
 Starten:   python3 regex-filter-satzbasiert.py
 Geprüft:   ja, am 2026-11-15 mit python3 regex-filter-satzbasiert.py

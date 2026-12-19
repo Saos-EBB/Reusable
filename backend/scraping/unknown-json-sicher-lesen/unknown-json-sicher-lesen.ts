@@ -10,7 +10,7 @@
  *            3. Am Ziel den Typ mit `asString` / `asNumber` / `asArray` feststellen (falscher Typ -> `undefined` bzw. []).
  *            4. Für "Feld A, sonst Feld B" `firstText(...)` nehmen: erster nicht-leerer String.
  *            5. Erst das fertige, eigene Objekt hat einen festen Typ; Pflichtfelder dort einmal prüfen.
- * Herkunft:  JobScout: lib/json-read.ts, test/json-read.test.ts, Nutzung in scrapers/*.ts
+ * Herkunft:  eigenes Projekt (privat): lib/json-read.ts, test/json-read.test.ts, Nutzung in scrapers/*.ts
  * Braucht:   nichts (geprüft mit Node 22)
  * Starten:   node unknown-json-sicher-lesen.ts
  * Geprüft:   ja, am 2026-11-15 mit node unknown-json-sicher-lesen.ts und tsc --noEmit --strict

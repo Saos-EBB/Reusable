@@ -7,7 +7,7 @@ Ablauf:    1. Nachbarliste je Eckpunkt aus den Dreiecken.
            2. Saat: Eckpunkte mit einem Nachbarn anderer Region (Abstand 0).
            3. Multi-source BFS, nur in der eigenen Region, nur bis `width` Kanten.
            4. Entlang der negativen Normale eindrücken: Tiefe * cos²(d / (width + 1) * π/2).
-Herkunft:  kev-ct: src/ct/brain-build.ts (TypeScript mit three.js, hier nach Python übertragen)
+Herkunft:  eigenes Projekt (privat): src/ct/brain-build.ts (TypeScript mit three.js, hier nach Python übertragen)
 Braucht:   nichts (Python 3.11+)
 Starten:   python3 rillen-an-regionsgrenzen-mesh-bfs.py
 Geprüft:   ja, am 2026-12-02 mit python3 rillen-an-regionsgrenzen-mesh-bfs.py (Python 3.14); Ausgabe gleich

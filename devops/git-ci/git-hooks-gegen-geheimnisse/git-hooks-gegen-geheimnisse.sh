@@ -13,7 +13,7 @@
 #            5. Alle Fehler sammeln, am Ende einmal mit Status 1 abbrechen.
 #            commit-msg:
 #            1. Kommentarzeilen entfernen. 2. Form von Abbindern/Adressen prüfen. 3. Sammeln, abbrechen.
-# Herkunft:  JobScout: .githooks/pre-commit, .githooks/commit-msg (dort zwei Dateien; hier eine Datei,
+# Herkunft:  eigenes Projekt (privat): .githooks/pre-commit, .githooks/commit-msg (dort zwei Dateien; hier eine Datei,
 #            die am Namen erkennt, als welcher Hook sie aufgerufen wurde)
 # Braucht:   git (geprüft mit 2.43), POSIX-sh, grep
 # Starten:   sh git-hooks-gegen-geheimnisse.sh install   (im Ziel-Repo: legt .githooks/ an und setzt

@@ -9,7 +9,7 @@
  *            3. MergeGroups: Plan ausführen. Abhängige Dateien (hier: ein Anhang je Datensatz) über übergebene
  *               Operationen retten, dann den zusammengeführten Datensatz unter dem alten Datum SPEICHERN, erst danach
  *               die alten Stände löschen. Schlägt das Speichern fehl, ist noch nichts gelöscht.
- * Herkunft:  instantJobbot: lib/duplicates.ts, test/duplicates.test.ts (TypeScript, hier nach C# übertragen)
+ * Herkunft:  eigenes Projekt (privat): lib/duplicates.ts, test/duplicates.test.ts (TypeScript, hier nach C# übertragen)
  * Braucht:   .NET 8 (records, Top-Level-Statements, nullable aktiviert)
  * Starten:   in einem Konsolenprojekt (dotnet new console) als Program.cs ablegen, dann dotnet run
  * Geprüft:   ja, am 2026-11-25 mit dotnet 8 (dotnet new console, Program.cs ersetzt, dotnet run)

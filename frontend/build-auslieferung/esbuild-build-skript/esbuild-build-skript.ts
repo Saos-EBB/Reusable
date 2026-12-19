@@ -9,7 +9,7 @@
  *            3. Server-Route `/app.js`: liest das Bundle von der Platte und schickt es als JavaScript.
  *            4. UI und Server teilen sich Antwort-TYPEN per `import type`; esbuild entfernt diese
  *               Importe restlos, Server-Code landet nicht im Bundle.
- * Herkunft:  instantJobbot: scripts/build-ui.ts, scripts/ui-server.ts (Routen / und /app.js),
+ * Herkunft:  eigenes Projekt (privat): scripts/build-ui.ts, scripts/ui-server.ts (Routen / und /app.js),
  *            ui/hooks/run-status-poll.ts (Kommentar zu import type)
  * Braucht:   esbuild 0.28, react 19, react-dom 19 im Projekt (`npm i esbuild react react-dom`),
  *            Node 22 (führt .ts direkt aus), `"type": "module"` in package.json (Top-Level-await).

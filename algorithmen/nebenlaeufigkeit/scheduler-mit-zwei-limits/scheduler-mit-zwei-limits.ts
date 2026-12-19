@@ -11,8 +11,8 @@
  *            4. release (immer im finally) gibt frei und weckt ALLE Wartenden; jede prüft erneut.
  *            5. Promise.allSettled sammelt Erfolge und Fehler; ein Fehler stoppt die anderen nicht.
  *            6. Erst danach wird sequenziell dedupliziert und gespeichert.
- * Herkunft:  instantJobbot: lib/scrape-runner.ts, test/scrape-runner.test.ts;
- *            monorepo/tools/scrape-to-mail: lib/scrape-runner.ts, findings/TIMING-FINDINGS.md
+ * Herkunft:  eigenes Projekt (privat): lib/scrape-runner.ts, test/scrape-runner.test.ts;
+ *            eigenes Projekt (privat)/tools/scrape-to-mail: lib/scrape-runner.ts, findings/TIMING-FINDINGS.md
  * Braucht:   nichts (geprüft mit node v22, tsc 6)
  * Starten:   node scheduler-mit-zwei-limits.ts
  * Geprüft:   ja, am 2026-11-15 mit node scheduler-mit-zwei-limits.ts und tsc --noEmit --strict --module esnext

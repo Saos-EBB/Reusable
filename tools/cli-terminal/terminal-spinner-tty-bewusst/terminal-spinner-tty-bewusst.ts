@@ -11,8 +11,8 @@ Ablauf:    1. Beim Erzeugen prüfen: ist die Ausgabe ein Terminal (`isTTY`)?
               Sammel-Fortschritt schreibt höchstens eine normale Zeile pro Sekunde.
            4. Abschluss (`succeed`/`fail`/`stop`): Timer stoppen, Spinnerzeile löschen, dann die
               Abschlusszeile mit Zeilenende schreiben. Alles idempotent.
-Herkunft:  instantJobbot: lib/progress.ts, test/progress.test.ts (inhaltsgleich in
-           monorepo/tools/scrape-to-mail: lib/progress.ts)
+Herkunft:  eigenes Projekt (privat): lib/progress.ts, test/progress.test.ts (inhaltsgleich in
+           eigenes Projekt (privat)/tools/scrape-to-mail: lib/progress.ts)
 Braucht:   Node >= 22.18 (führt .ts direkt aus), sonst nichts
 Starten:   node terminal-spinner-tty-bewusst.ts          (im Terminal sieht man die Animation)
 Geprüft:   ja, am 2026-11-16 mit `node terminal-spinner-tty-bewusst.ts` (in einer Pipe; der TTY-Zweig läuft

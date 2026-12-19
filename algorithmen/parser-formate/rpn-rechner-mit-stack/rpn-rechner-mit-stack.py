@@ -8,7 +8,7 @@ Ablauf:    1. Eingabe an Leerzeichen in Token zerlegen.
            3. Token ist ein Befehl -> prüfen, ob genug Werte auf dem Stack liegen (Stelligkeit).
            4. Operanden nur ANSEHEN, Ergebnis berechnen; bei einem Fehler bleibt der Stack unverändert.
            5. Erst bei Erfolg die Operanden entfernen und das Ergebnis ablegen.
-Herkunft:  rpn-calculator: RPNRechner/TaschenRechnerV42Adv.java (Beschreibung: RPNRechner/README.md), dort Java
+Herkunft:  eigenes Projekt (privat): RPNRechner/TaschenRechnerV42Adv.java (Beschreibung: RPNRechner/README.md), dort Java
 Braucht:   nichts (Python 3.13, nur Standardbibliothek)
 Starten:   python3 rpn-rechner-mit-stack.py        (Demo)   oder   python3 rpn-rechner-mit-stack.py -i   (interaktiv)
 Geprüft:   ja, am 2026-11-15 mit python3 rpn-rechner-mit-stack.py

@@ -15,7 +15,7 @@ Ablauf:    1. Jedes Teil bekommt ein leeres Object3D als Anker (dort, wo der Pun
            5. Liegt der Punkt hinter der Kamera (z > 1 nach project), wird die Beschriftung versteckt.
            6. Punktwolken haben keinen festen Anker: `nearestPoint` nimmt von einigen Kandidaten
               den kameranächsten, damit der Punkt auf der sichtbaren Seite sitzt.
-Herkunft:  myWebLib: clients/kern/scene.ts + scene.css (Callout); kev-ct: src/ct/brain.ts (anchor);
+Herkunft:  myWebLib: clients/kern/scene.ts + scene.css (Callout); eigenes Projekt (privat): src/ct/brain.ts (anchor);
            kev-active: src/contact/skull/skull-scene.ts (toScreen)
 Braucht:   three (geprüft mit 0.170.0); Bundler wie Vite oder eine Import-Map für "three"
 Starten:   npx tsc --target es2022 --module es2022 --moduleResolution bundler --skipLibCheck three-teil-beschriften-per-project.ts

@@ -19,8 +19,8 @@
 #            5. mktemp -d und sofort danach trap … EXIT.
 #            6. case-Dispatch über den Unterbefehl; abgeben mit exec.
 #            7. Hauptteil nur ausführen, wenn die Datei gestartet und nicht gesourct wurde.
-# Herkunft:  loadtest: lt, engine/login-capacity.sh, engine/prefetch-tokens.sh, engine/lib/target.sh;
-#            instantJobbot: scripts/llama-server.sh
+# Herkunft:  eigenes Projekt (privat): lt, engine/login-capacity.sh, engine/prefetch-tokens.sh, engine/lib/target.sh;
+#            eigenes Projekt (privat): scripts/llama-server.sh
 # Braucht:   bash ≥ 4, coreutils, sed
 # Starten:   bash bash-skript-grundgeruest.sh selftest
 # Geprüft:   ja, am 2026-11-15 mit `bash bash-skript-grundgeruest.sh selftest` (bash 5.2)

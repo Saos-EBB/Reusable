@@ -8,7 +8,7 @@
 #            2. Kein Fenster         -> Befehl starten, vom Aufrufer abgelöst.
 #            3. Fokus woanders       -> zum zuletzt benutzten Fenster der App.
 #            4. Fokus schon auf App  -> zum nächsten Fenster der App (im Kreis).
-# Herkunft:  hyperland-tiles-: bin/saos-app
+# Herkunft:  eigenes Projekt (privat): bin/saos-app
 # Braucht:   bash, jq, Hyprland (hyprctl). Der Dispatch-Aufruf unten ist die Lua-Schreibweise
 #            ab Hyprland 0.56; ältere Versionen: `hyprctl dispatch focuswindow address:0x...`.
 # Starten:   app-starten-oder-hinspringen.sh '^firefox$' firefox

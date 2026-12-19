@@ -14,7 +14,7 @@
  *            5. Header sichtbar: ganz oben ODER Richtung hoch.
  *               Footer sichtbar: ganz unten ODER (Richtung hoch UND nicht ganz oben).
  *            6. Das Ergebnis landet nur als Klasse `is-visible` an den Leisten; die Bewegung macht das CSS.
- * Herkunft:  kev.dev: src/scroll/edge-nav.ts (initDirectionalNav), src/style.css
+ * Herkunft:  eigenes Projekt (privat): src/scroll/edge-nav.ts (initDirectionalNav), src/style.css
  * Braucht:   nichts. Geprüft mit Node 22, TypeScript 6. Das Original hängt am Scroll-Ereignis der
  *            Smooth-Scroll-Bibliothek lenis (lenis.scroll / lenis.limit); hier reicht window.scrollY.
  *            Gehört zu rand-leisten-mobil-mit-hysterese.html und .css.

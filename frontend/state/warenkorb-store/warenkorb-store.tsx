@@ -8,7 +8,7 @@
  *               konstante leere Liste zurück.
  *            3. QuantityStepper ist eine reine Eingabe (value/onChange/max), der Store klemmt zusätzlich.
  *            4. AddToCart merkt sich lokal, dass gerade hinzugefügt wurde, und zeigt das an.
- * Herkunft:  shop00: frontend/components/shop/Cart.tsx (QuantityStepper, AddToCart),
+ * Herkunft:  eigenes Projekt (privat): frontend/components/shop/Cart.tsx (QuantityStepper, AddToCart),
  *            frontend/lib/store/shopCartStore.ts (useCartItems)
  * Braucht:   react 19, react-dom 19, zustand 5; warenkorb-store.ts im selben Ordner; esbuild für die Demo
  * Starten:   npx esbuild warenkorb-store.tsx --bundle --jsx=automatic --define:import.meta.main=false --outfile=demo.js

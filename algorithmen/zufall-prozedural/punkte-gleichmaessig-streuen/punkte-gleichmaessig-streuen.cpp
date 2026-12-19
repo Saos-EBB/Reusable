@@ -11,7 +11,7 @@
  *            4. Im Gitter (Zellgröße = Abstand) die 27 Nachbarzellen absuchen: liegt schon ein Punkt
  *               näher als spacing auf derselben Seite der Fläche, wird der Wurf verworfen.
  *            5. Sonst behalten und ins Gitter eintragen. Ende bei Obergrenze der Punkte oder der Würfe.
- * Herkunft:  kev.dev: src/ct/dots.ts (mulberry, scatter), Nutzung src/ct/skull.ts
+ * Herkunft:  eigenes Projekt (privat): src/ct/dots.ts (mulberry, scatter), Nutzung src/ct/skull.ts
  *            (dort TypeScript mit interpolierten Vertex-Normalen; hier genügt die Dreiecks-Normale)
  * Braucht:   nichts außer der Standardbibliothek (geprüft mit g++ 13, C++20)
  * Starten:   g++ -std=c++20 -Wall -Wextra punkte-gleichmaessig-streuen.cpp -o scatter && ./scatter

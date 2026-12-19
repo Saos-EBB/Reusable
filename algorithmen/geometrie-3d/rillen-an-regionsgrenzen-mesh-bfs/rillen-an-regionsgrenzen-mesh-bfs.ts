@@ -12,7 +12,7 @@
  *            4. Eckpunkte mit Abstand <= width entlang der negativen Normale eindrücken:
  *               Tiefe * cos²(d / (width + 1) * π/2). Am Rand voll, nach innen weich auslaufend, ohne Knick.
  *            5. Der Abstand bleibt als Wert je Eckpunkt erhalten (z. B. für Fugen ohne Punkte oder hellere Kanten).
- * Herkunft:  kev-ct: src/ct/brain-build.ts (seams; dort auf three.js-BufferGeometry, hier flache Zahlenfelder)
+ * Herkunft:  eigenes Projekt (privat): src/ct/brain-build.ts (seams; dort auf three.js-BufferGeometry, hier flache Zahlenfelder)
  * Braucht:   nichts (Node 22). Kein three.js, läuft auch im Worker.
  * Starten:   node rillen-an-regionsgrenzen-mesh-bfs.ts
  * Geprüft:   ja, am 2026-12-02 mit node rillen-an-regionsgrenzen-mesh-bfs.ts und tsc --noEmit --strict;

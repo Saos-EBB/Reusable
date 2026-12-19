@@ -9,7 +9,7 @@
              2. Knöpfe mit data-set-theme rufen setTheme() und bekommen aria-pressed.
              3. Modul: Farben einmal per getComputedStyle lesen und zeichnen; bei 'themechange' erneut.
              4. Module hängen über data-module am Markup; eine kleine Tabelle ordnet Name und init zu.
-  Herkunft:  cv: js/main.js, js/modules/wireframe.js (readColors), docs/architecture.md (Abschnitt Datenfluss)
+  Herkunft:  eigenes Projekt (privat): js/main.js, js/modules/wireframe.js (readColors), docs/architecture.md (Abschnitt Datenfluss)
   Braucht:   nichts; Seite: theme-ohne-flackern.vanilla.html (dort steht das Inline-Script, das beim Laden
              das gespeicherte Theme setzt)
   Starten:   theme-ohne-flackern.vanilla.html im Browser öffnen

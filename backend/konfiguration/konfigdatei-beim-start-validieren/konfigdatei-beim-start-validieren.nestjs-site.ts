@@ -11,7 +11,7 @@
  *            5. ALLE Fehler in einer Meldung werfen; Ergebnis im Modul merken.
  *            6. main: `bootstrap().catch(err => { console.error(err); process.exit(1) })`.
  *            7. Dateien aus dem Konfig-Ordner (Logo, Favicon) nur ausliefern, wenn die Konfig sie nennt.
- * Herkunft:  shop00: backend/src/common/site/site-config.ts, site.controller.ts, site-config.spec.ts,
+ * Herkunft:  eigenes Projekt (privat): backend/src/common/site/site-config.ts, site.controller.ts, site-config.spec.ts,
  *            backend/src/main.ts, site/site.json
  * Braucht:   class-validator 0.15, class-transformer 0.5, reflect-metadata.
  *            Decorators: tsc mit experimentalDecorators + emitDecoratorMetadata.

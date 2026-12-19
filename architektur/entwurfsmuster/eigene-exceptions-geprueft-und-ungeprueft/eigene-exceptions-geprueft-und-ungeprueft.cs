@@ -8,8 +8,8 @@
  *            2. Beim Fangen: spezielle catch-Blöcke vor allgemeinen (falsche Reihenfolge ist ein Compilerfehler).
  *            3. Beim Umverpacken die Ursache als innerException mitgeben; beim Weiterwerfen "throw;".
  *            4. Erwartbare Fälle über TryX statt über Ausnahmen.
- * Herkunft:  personalmanagement: PersonalManagement/InvalidPersonNameException.java;
- *            firststepsinjava: calc/calc/NegativeNumberError.java, Calculator.java, CalculatorApp.java
+ * Herkunft:  eigenes Projekt (privat): PersonalManagement/InvalidPersonNameException.java;
+ *            eigenes Projekt (privat): calc/calc/NegativeNumberError.java, Calculator.java, CalculatorApp.java
  *            (Java-Originale, hier übertragen)
  * Braucht:   .NET 8 oder neuer (C# 12), nur Basisbibliothek
  * Starten:   dotnet new console -o exc && cp eigene-exceptions-geprueft-und-ungeprueft.cs exc/Program.cs

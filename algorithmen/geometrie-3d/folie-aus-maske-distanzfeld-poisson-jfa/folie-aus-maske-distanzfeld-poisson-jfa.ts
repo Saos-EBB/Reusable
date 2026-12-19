@@ -12,7 +12,7 @@
  *               N/2, N/4 … 1, je Schritt die 8 Nachbarn im Abstand des Schritts fragen. O(n log n), fast exakt.
  *            4. Falten: jedes Pixel liest Rauschen AN SEINEM Randpunkt. Damit ist der Wert entlang der Linie
  *               Rand → innen konstant, und es entstehen Streifen, die senkrecht von der Naht weglaufen.
- * Herkunft:  kev-legacy: src/intro/balloon-field.worker.ts (Aufruf: src/intro/balloon-loader.ts, dort im
+ * Herkunft:  eigenes Projekt (privat): src/intro/balloon-field.worker.ts (Aufruf: src/intro/balloon-loader.ts, dort im
  *            Web Worker und mit einer Glyphenmaske je Buchstabe aus einem Canvas)
  * Braucht:   nichts (Node 22). Keine DOM-Abhängigkeit: läuft unverändert in einem Web Worker.
  * Starten:   node folie-aus-maske-distanzfeld-poisson-jfa.ts

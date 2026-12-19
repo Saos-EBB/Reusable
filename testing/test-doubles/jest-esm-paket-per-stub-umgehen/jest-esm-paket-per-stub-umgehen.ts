@@ -15,7 +15,7 @@
  *                 const processor = new InvoiceProcessor(fakeMailer);
  *                 await processor.process({ data: { orderId: 'o1' } } as Job);
  *               Kein Nest-Testmodul, keine Queue, kein Redis.
- * Herkunft:  shop00: backend/test/stubs/nestjs-bullmq.ts, backend/package.json (Block "jest")
+ * Herkunft:  eigenes Projekt (privat): backend/test/stubs/nestjs-bullmq.ts, backend/package.json (Block "jest")
  * Braucht:   jest, ts-jest, typescript (geprüft mit jest 30, ts-jest 29, typescript 5.9)
  * Starten:   keine eigene Ausführung; die Datei wird von Jest anstelle des Pakets geladen (`npx jest`).
  * Geprüft:   ja, am 2026-11-16 in einem Temp-Projekt: Processor mit @Processor/@InjectQueue/@OnWorkerEvent,

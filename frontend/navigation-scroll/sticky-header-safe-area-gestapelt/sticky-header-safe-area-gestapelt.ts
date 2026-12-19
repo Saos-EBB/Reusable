@@ -9,7 +9,7 @@
  *            2. `.filter-bar { top: var(--header-total, <Rechnung>) }` greift automatisch.
  *            3. Pills: ein Klick-Handler am Container, `aria-pressed` wandert, Karten ohne passende
  *               Kategorie bekommen `hidden`.
- * Herkunft:  shop00: frontend/app/(app)/layout.tsx, frontend/app/(app)/shop/ShopView.tsx
+ * Herkunft:  eigenes Projekt (privat): frontend/app/(app)/layout.tsx, frontend/app/(app)/shop/ShopView.tsx
  *            (dort stehen die Höhen fest im Klassennamen; das Messen ist die Ergänzung dieses Beispiels)
  * Braucht:   nichts. Geprüft mit TypeScript 6. Gehört zu sticky-header-safe-area-gestapelt.html und .css.
  * Starten:   npx tsc --target es2022 --module es2022 sticky-header-safe-area-gestapelt.ts

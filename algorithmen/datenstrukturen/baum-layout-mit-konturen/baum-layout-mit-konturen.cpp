@@ -10,7 +10,7 @@
  *            3. Elternknoten mittig über erstes und letztes Kind, alles darauf verschieben.
  *            4. Eigenen Knoten samt Beschriftung in seine Zeile der Kontur eintragen.
  *            5. Zweiter Durchlauf: relative x zu absoluten Koordinaten, y = Tiefe * Zeilenhöhe.
- * Herkunft:  kev-me: pages/me/journey-tree/layout-desktop.ts (TypeScript, hier nach C++ übertragen)
+ * Herkunft:  eigenes Projekt (privat): pages/me/journey-tree/layout-desktop.ts (TypeScript, hier nach C++ übertragen)
  * Braucht:   nichts (C++17; geprüft mit g++ 16).
  * Starten:   g++ -std=c++17 -Wall -Wextra baum-layout-mit-konturen.cpp -o /tmp/demo && /tmp/demo
  * Geprüft:   ja, am 2026-12-02 mit g++ -std=c++17 -Wall -Wextra (ohne Warnung) und Ausführen; Ausgabe

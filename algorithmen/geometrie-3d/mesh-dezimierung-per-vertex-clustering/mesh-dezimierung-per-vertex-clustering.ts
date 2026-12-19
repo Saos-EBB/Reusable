@@ -8,7 +8,7 @@
  *            3. Jede Ecke ihrer Zelle zuordnen; Stellvertreter der Zelle = Mittel aller Ecken darin.
  *            4. Dreiecke neu aufbauen; wo zwei oder drei Ecken in derselben Zelle liegen, entfällt das Dreieck.
  *            5. Ergebnis ist ein indiziertes Netz (positions + indices), auf Wunsch wieder als STL.
- * Herkunft:  Renderder: .idea/html5canvasAnimations/cutInHalf.js (JavaScript mit Buffer; siehe die .js-Fassung)
+ * Herkunft:  eigenes Projekt (privat): .idea/html5canvasAnimations/cutInHalf.js (JavaScript mit Buffer; siehe die .js-Fassung)
  * Braucht:   nichts (geprüft mit node v22, tsc 6)
  * Starten:   node mesh-dezimierung-per-vertex-clustering.ts
  * Geprüft:   ja, am 2026-11-15 mit node mesh-dezimierung-per-vertex-clustering.ts und tsc --noEmit --strict

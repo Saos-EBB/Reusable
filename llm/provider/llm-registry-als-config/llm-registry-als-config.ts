@@ -14,7 +14,7 @@
  *            5. Schlüssel aus der Umgebung holen (Name aus der Registry); ohne envVar ist es
  *               ein lokaler Dienst ohne Schlüssel.
  *            6. Den Adapter bauen, der zum Protokoll des Eintrags gehört.
- * Herkunft:  JobScout: llm/registry.ts, llm/factory.ts, llm/provider.ts
+ * Herkunft:  eigenes Projekt (privat): llm/registry.ts, llm/factory.ts, llm/provider.ts
  * Braucht:   nichts; Node 22. Im Projekt prüft zod die Registry, hier eine Handprüfung, damit
  *            die Datei für sich steht.
  * Starten:   node llm-registry-als-config.ts

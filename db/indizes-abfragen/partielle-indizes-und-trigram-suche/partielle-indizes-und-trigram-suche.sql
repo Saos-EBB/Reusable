@@ -8,9 +8,9 @@
 --            2. Partieller Unique-Index für Eindeutigkeit, die nur für einen Teil der Zeilen gilt.
 --            3. Extension pg_trgm + GIN-Index mit gin_trgm_ops für Teilstring-Suche.
 --            4. Mit EXPLAIN prüfen, dass die Abfrage den Index nimmt.
--- Herkunft:  shop00: backend/migrations/007_shop.sql (idx_shop_products_*, idx_shop_orders_held,
+-- Herkunft:  eigenes Projekt (privat): backend/migrations/007_shop.sql (idx_shop_products_*, idx_shop_orders_held,
 --            idx_shop_cases_open, uq_shop_invoices_order, idx_shop_products_title_trgm);
---            monorepo/backend/xxx: migrations/027_coin_idempotency_key.sql
+--            eigenes Projekt (privat)/backend/xxx: migrations/027_coin_idempotency_key.sql
 -- Braucht:   PostgreSQL mit Extension pg_trgm (contrib), geprüft mit 16
 -- Starten:   createdb ref_idx && psql -v ON_ERROR_STOP=1 -d ref_idx -f partielle-indizes-und-trigram-suche.sql   (nur Schema, ohne Daten zu löschen)
 --            Demo mit Prüfungen: partielle-indizes-und-trigram-suche.demo.sql (löscht Daten, nur Wegwerf-DB, siehe dort)

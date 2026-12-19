@@ -13,7 +13,7 @@ Ablauf:    1. setup(): Secret erzeugen, als UNBESTÄTIGTES Gerät speichern, otp
               dass er NEUER ist als der zuletzt benutzte. Das Merken geschieht als bedingtes UPDATE.
            4. Ohne Handy: use_backup_code() prüft und entfernt den Code im selben UPDATE.
            5. Abschalten nur mit Passwort + Code, und für Rollen ab Moderator gar nicht.
-Herkunft:  YourBrand.0.1: backend/accounts/totp.py, backend/accounts/migrations/0002_totpdevice.py,
+Herkunft:  eigenes Projekt (privat): backend/accounts/totp.py, backend/accounts/migrations/0002_totpdevice.py,
            backend/accounts/auth.py (require_role verlangt bestätigtes Gerät), backend/tests/test_totp.py
 Braucht:   Django 6.1, pyotp 2.11, psycopg 3, PostgreSQL 16 (ArrayField und array_remove; geprüft mit Python 3.13).
 Starten:   createdb ref_totp_demo && DEMO_DB=ref_totp_demo python totp-2fa-mit-backup-codes.py

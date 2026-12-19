@@ -12,8 +12,8 @@
  *            4. Bei Problem: nächster Versuch, höchstens `tries` Mal.
  *            5. Danach: Notlösung (leere Halle) statt Endlosschleife, und das Problem melden.
  * Herkunft:  AoeGrinder: src/mapgen/grid.ts (flood, steps, check), src/mapgen/genZone.ts (generate, GEN.tries);
- *            textAdventure: PainInTextForm/logik/map/gen.ts, grid.ts, types.ts (Wände als Kanten);
- *            horror: src/horror/horror-maze.ts (gewundener Gang)
+ *            eigenes Projekt (privat): PainInTextForm/logik/map/gen.ts, grid.ts, types.ts (Wände als Kanten);
+ *            eigenes Projekt (privat): src/eigenes Projekt (privat)/horror-maze.ts (gewundener Gang)
  * Braucht:   nichts (geprüft mit Node 22, tsc 6).
  * Starten:   node karten-wuerfeln-pruefen-wiederholen.ts
  * Geprüft:   ja, am 2026-11-15 mit node karten-wuerfeln-pruefen-wiederholen.ts und tsc --noEmit --strict;

@@ -10,7 +10,7 @@
  *            2. `makeHeightOnlyResizeFilter()` liefert eine Funktion, die im Resize-Handler sagt:
  *               „Touch-Gerät und nur die Höhe hat sich geändert“ = Adressleiste, kein echtes Resize.
  *            3. Der Resize-Handler bricht in diesem Fall ab und spart den teuren Neuaufbau.
- * Herkunft:  kev.dev: src/viewport.ts; auch monorepo/frontend/kev-dev: src/viewport.ts
+ * Herkunft:  eigenes Projekt (privat): src/viewport.ts; auch eigenes Projekt (privat)/frontend/eigenes Projekt (privat): src/viewport.ts
  * Braucht:   nichts zur Laufzeit; TypeScript zum Übersetzen. CSS-Seite: mobile-viewport-hoehe.css
  * Starten:   npx tsc --target es2022 mobile-viewport-hoehe.ts
  *            und die erzeugte mobile-viewport-hoehe.js per <script> in eine Seite einbinden, die auch

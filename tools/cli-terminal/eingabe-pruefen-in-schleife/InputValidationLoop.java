@@ -10,7 +10,7 @@ Ablauf:    1. Eine allgemeine Schleife `ask(frage, pruefer)`: Zeile lesen, trimm
            4. Je Eingabeart eine kurze Methode, die nur ihren Prüfer an `ask` übergibt
               (Menüziffer von-bis, Name, nur Ziffern, Datum, ja/nein).
            5. Eingabeende (Strg+D, leere Pipe) ist kein Tippfehler: Ausnahme statt Endlosschleife.
-Herkunft:  pkemn: src/UI/Menu.java (inputToIntOnetoThree, inputToString, inputToBoolean);
+Herkunft:  eigenes Projekt (privat): src/UI/Menu.java (inputToIntOnetoThree, inputToString, inputToBoolean);
            java-learning: ausbildung-uebungen/src/main/java/PM/Main.java (keineSonderzeichen, nurZahlen,
            kuchenTag, getValidNameInput)
 Braucht:   Java 17+ (Records, Textblöcke); geprüft mit dem JDK der Prüfumgebung

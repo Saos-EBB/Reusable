@@ -7,7 +7,7 @@ Ablauf:    1. Feld v(x, y) auswerten (Perlin-Rauschen mit Seed, leicht in sich v
            2. Steigung |∇v| per Vorwärtsdifferenzen mit kleinem Schritt h.
            3. Abstand ≈ v / max(|∇v|, min_slope) (Untergrenze gegen Kleckse in flachen Mulden).
            4. Linienstärke = exp(-(Abstand / Breite)²).
-Herkunft:  kev-ct: src/ct/brain-build.ts (TypeScript, 3D-Rauschen; hier 2D und nach Python übertragen)
+Herkunft:  eigenes Projekt (privat): src/ct/brain-build.ts (TypeScript, 3D-Rauschen; hier 2D und nach Python übertragen)
 Braucht:   nichts (Python 3.11+)
 Starten:   python3 gleich-breite-linien-aus-rauschfeld.py
 Geprüft:   ja, am 2026-12-02 mit python3 gleich-breite-linien-aus-rauschfeld.py (Python 3.14); Ausgabe gleich

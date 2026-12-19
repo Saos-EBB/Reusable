@@ -10,7 +10,7 @@
  *               Erst dann wird der Zähler gezeigt.
  *            3. useHeaderHeightVar(ref): ResizeObserver schreibt `--header-total` ans <html>.
  *            4. <FilterBar>: Pills mit `aria-pressed`; der Zustand gehört der Elternkomponente.
- * Herkunft:  shop00: frontend/app/(app)/layout.tsx, frontend/app/(app)/shop/ShopView.tsx
+ * Herkunft:  eigenes Projekt (privat): frontend/app/(app)/layout.tsx, frontend/app/(app)/shop/ShopView.tsx
  * Braucht:   react 19 (geprüft mit 19.x); Klassen aus sticky-header-safe-area-gestapelt.css.
  *            Das Original nutzt Tailwind (`sticky top-[calc(env(safe-area-inset-top,0px)+7.25rem)]`).
  * Starten:   In ein React-Projekt legen und einbinden, z. B.

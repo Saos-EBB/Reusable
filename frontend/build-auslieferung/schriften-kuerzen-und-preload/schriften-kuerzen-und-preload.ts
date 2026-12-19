@@ -16,7 +16,7 @@
  *               fällt der Block weg. Bereiche mit Wildcard (U+4??) und Blöcke ohne range bleiben.
  *            4. fontPreload (transformIndexHtml, "post") sucht im fertigen Bundle die Dateien zu den
  *               Mustern und setzt die Tags hinter </title>. Im Dev-Server gibt es kein Bundle: nichts.
- * Herkunft:  myWebLib: webLab/vite-plugins/font-faces.ts (aus kev-me: vite.config.ts)
+ * Herkunft:  myWebLib: webLab/vite-plugins/font-faces.ts (aus eigenes Projekt (privat): vite.config.ts)
  * Braucht:   vite (geprüft mit 8.x), Node >= 20; Schriften z. B. als @fontsource/noto-sans-jp.
  * Starten:   in vite.config.ts einbinden (Beispiel unten), dann `npx vite build`.
  * Geprüft:   ja, am 2026-12-02 mit vite 8 und @fontsource/noto-sans-jp (400): Seite mit "我" und

@@ -18,7 +18,7 @@
  *               Lücke überqueren). Beobachtet wird pointerover am Dokument, nicht pointerout am Knoten.
  *            4. Escape schließt und fokussiert den Knoten, wenn der Fokus in Karte oder Knoten war;
  *               pointerdown woanders schließt; ein Wechsel Hover ↔ Touch schließt ebenfalls.
- * Herkunft:  kev-me: pages/me/journey-tree/card.ts, render.ts (Ereignisse), journey-tree.css (.jcard)
+ * Herkunft:  eigenes Projekt (privat): pages/me/journey-tree/card.ts, render.ts (Ereignisse), journey-tree.css (.jcard)
  * Braucht:   nichts. Gehört zu info-karte-tooltip-dialog-sprechblase.css und .html.
  * Starten:   npx tsc --target es2022 --module es2022 --lib es2022,dom,dom.iterable info-karte-tooltip-dialog-sprechblase.ts,
  *            dann die .html über einen lokalen Server öffnen.

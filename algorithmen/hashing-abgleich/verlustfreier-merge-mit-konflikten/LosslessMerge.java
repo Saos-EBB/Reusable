@@ -10,7 +10,7 @@
  *            3. Treffer: Feld für Feld zusammenführen. Leer + Wert = Wert. Gleich = bleibt. Verschieden = Konflikt
  *               melden, bestehender Wert bleibt. Listen werden vereinigt.
  *            4. Ergebnis: neuer Bestand, Konfliktliste, Zähler. Der alte Bestand wird nicht verändert.
- * Herkunft:  JobScout: profile/merge.ts, test/merge.test.ts (TypeScript, hier nach Java übertragen)
+ * Herkunft:  eigenes Projekt (privat): profile/merge.ts, test/merge.test.ts (TypeScript, hier nach Java übertragen)
  * Braucht:   Java 17+ (records; geprüft mit OpenJDK 21)
  * Starten:   java LosslessMerge.java
  * Geprüft:   ja, am 2026-11-15 mit java LosslessMerge.java

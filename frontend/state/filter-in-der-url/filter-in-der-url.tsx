@@ -11,7 +11,7 @@
  *               router.replace(url, { scroll: false }).
  *            4. Ein Effekt lädt bei jeder Änderung der Query; ein cancelled-Flag verwirft überholte Antworten.
  *            5. "Lädt" ist kein eigener State, sondern der Vergleich loadedQuery !== query.
- * Herkunft:  shop00: frontend/app/(app)/shop/ShopView.tsx, frontend/app/(app)/shop/page.tsx
+ * Herkunft:  eigenes Projekt (privat): frontend/app/(app)/shop/ShopView.tsx, frontend/app/(app)/shop/page.tsx
  * Braucht:   next 16 (next/navigation), react 19
  * Starten:   als app/products/ProductList.tsx in ein Next-Projekt legen und aus page.tsx einbinden.
  * Geprüft:   nein, nur Typen geprüft am 2026-11-15 mit

@@ -7,7 +7,7 @@
              2. [data-theme='parchment'] setzt dieselben Namen neu.
              3. Komponenten benutzen nur var(--…). Ein fester Farbwert in einer Komponente ist ein Fehler,
                 weil er den Wechsel nicht mitmacht.
-  Herkunft:  cv: css/styles.css
+  Herkunft:  eigenes Projekt (privat): css/styles.css
   Braucht:   nichts
   Starten:   wird von theme-ohne-flackern.vanilla.html eingebunden
   Geprüft:   ja, am 2026-11-16 mit Playwright (headless Chromium) zusammen mit der HTML-Seite

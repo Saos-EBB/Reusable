@@ -6,7 +6,7 @@
  *            2. Push: bei vollem Array verdoppeln, dann hinten anfügen.
  *            3. Pop: Zähler herunterzählen und den Wert zurückgeben (nichts verschieben).
  *            4. Peek(i): von oben zählen, also Index Count - 1 - i.
- * Herkunft:  rpn-calculator: RPNRechner/MyStack.java (Java, hier nach C# übertragen)
+ * Herkunft:  eigenes Projekt (privat): RPNRechner/MyStack.java (Java, hier nach C# übertragen)
  * Braucht:   .NET 8 (Top-Level-Statements)
  * Starten:   in einem Konsolenprojekt (dotnet new console) als Program.cs ablegen, dann dotnet run
  * Geprüft:   nein, kein dotnet in der Prüfumgebung

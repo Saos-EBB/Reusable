@@ -10,7 +10,7 @@
  *            3. GET /auth/me → { user } oder 401; das Frontend räumt bei 401 seinen gemerkten User weg.
  *            4. POST /auth/logout löscht das Cookie mit DENSELBEN Optionen wie beim Setzen.
  *            5. Öffentliche Routen mit Extras für Eingeloggte: ungültiges Token zählt wie "kein Login".
- * Herkunft:  shop00: backend/src/common/auth/session-cookie.ts, backend/src/modules/auth/auth.controller.ts,
+ * Herkunft:  eigenes Projekt (privat): backend/src/common/auth/session-cookie.ts, backend/src/modules/auth/auth.controller.ts,
  *            backend/src/common/guards/jwt-verify.helper.ts, jwt.guard.ts, optional-jwt.guard.ts,
  *            backend/src/modules/shop-alerts/shop-alerts.gateway.ts, session-cookie.spec.ts, docs/deploy.md
  * Braucht:   nichts (node:http, node:crypto; geprüft mit Node 22.23). Im Projekt: express (res.cookie) und

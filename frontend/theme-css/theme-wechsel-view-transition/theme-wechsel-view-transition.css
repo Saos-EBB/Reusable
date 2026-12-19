@@ -7,7 +7,7 @@
              2. Standard-Animation der View Transition abschalten: sonst blendet der Browser altes und
                 neues Bild zusätzlich 250 ms ineinander.
              3. Klicks durch die laufende Transition hindurchlassen.
-  Herkunft:  kev.dev: src/theme/theme.css
+  Herkunft:  eigenes Projekt (privat): src/theme/theme.css
   Braucht:   nichts
   Starten:   <link rel="stylesheet" href="theme-wechsel-view-transition.css"> in einer Seite mit
              <html data-theme="light"> und <button class="theme-toggle">Theme</button>

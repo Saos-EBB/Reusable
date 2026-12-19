@@ -11,7 +11,7 @@
  *               Test: einen Fake übergeben.
  *            5. Ändernde Tools (start_run) tragen kind 'change' und laufen erst nach Bestätigung, siehe
  *               llm/agenten-tools/tool-calling-agent-loop-mit-bestaetigung (runAgent, executePending).
- * Herkunft:  instantJobbot: lib/chat/tools.ts, scripts/routes/chat.ts
+ * Herkunft:  eigenes Projekt (privat): lib/chat/tools.ts, scripts/routes/chat.ts
  * Braucht:   nichts (Node 22); im echten Einsatz den laufenden eigenen HTTP-Server
  * Starten:   node chat-tools-ueber-eigene-http-api.ts
  * Geprüft:   ja, am 2026-11-15 mit node chat-tools-ueber-eigene-http-api.ts

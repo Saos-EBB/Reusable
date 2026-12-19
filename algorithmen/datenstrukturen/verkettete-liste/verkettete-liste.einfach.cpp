@@ -8,7 +8,7 @@
  *            3. Einfügen/Entfernen an idx: den ZEIGER finden, der auf den Knoten idx zeigt (head oder das next
  *               des Vorgängers), und diesen umhängen.
  *            4. Hinten entfernen ist damit nur ein Sonderfall von "entfernen an idx".
- * Herkunft:  firststepsinjava: LinkedList/src/MyLinkedList.java, LinkedList/src/Node.java (Java)
+ * Herkunft:  eigenes Projekt (privat): LinkedList/src/MyLinkedList.java, LinkedList/src/Node.java (Java)
  * Braucht:   nichts (geprüft mit g++ 13, -std=c++20)
  * Starten:   g++ -std=c++20 -Wall -Wextra verkettete-liste.einfach.cpp -o demo && ./demo
  * Geprüft:   ja, am 2026-11-15 mit g++ -std=c++20 -Wall -Wextra ... && ./demo

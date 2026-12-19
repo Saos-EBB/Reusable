@@ -6,7 +6,7 @@
 --            3. "Höchstens eine Zeile mit Eigenschaft X" als partieller Unique-Index.
 --            4. "Höchstens eine offene Anfrage pro Paar" als EXCLUDE-Constraint mit WHERE.
 --            5. Sortiertes Paar (a < b), damit (1,2) und (2,1) dieselbe Zeile sind.
--- Herkunft:  shop00: backend/migrations/007_shop.sql, 012_requests.sql,
+-- Herkunft:  eigenes Projekt (privat): backend/migrations/007_shop.sql, 012_requests.sql,
 --            YourBrand: backend/migrations/001_baseline.sql, 007_shop.sql
 -- Braucht:   PostgreSQL (geprüft mit 16). Keine Erweiterung: EXCLUDE mit reinem "=" läuft über btree.
 -- Starten:   createdb ref_demo && psql -v ON_ERROR_STOP=1 -d ref_demo -f check-constraints-als-geschaeftsregeln.sql

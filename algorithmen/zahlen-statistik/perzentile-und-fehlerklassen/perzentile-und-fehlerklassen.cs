@@ -10,7 +10,7 @@
  *            3. Perzentil p: Element bei Index n * p / 100 (ganzzahlig), geklemmt auf n - 1. Leere Liste -> 0.
  *            4. Mittelwert: Summe / n, kaufmännisch auf ganze ms gerundet. Leere Liste -> 0.
  *            5. Fehlerquote = Fehler / alle Requests. 4xx zählen NICHT als Fehler.
- * Herkunft:  loadtest: engine/dashboard/lib/aggregator.js, engine/cpp/src/summary.cpp, engine/login-capacity.sh
+ * Herkunft:  eigenes Projekt (privat): engine/dashboard/lib/aggregator.js, engine/cpp/src/summary.cpp, engine/login-capacity.sh
  * Braucht:   .NET 6 oder neuer.
  * Starten:   in einem Konsolenprojekt (dotnet new console) als Program.cs ablegen, dann: dotnet run
  * Geprüft:   nein, kein dotnet in der Prüfumgebung

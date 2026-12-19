@@ -3,7 +3,7 @@
 #
 # Wozu:      Shell-Pipelines (wie ARTEXLight) holen die Modellantwort per curl/jq und brauchen danach nur
 #            "Antwortdatei rein, saubere JSONL-Datei raus". Die Logik steht im Python-Modul daneben.
-# Herkunft:  Saos' eigener Code: ARTEXLight, lib/common.sh (al_extract_json <infile> <outfile>)
+# Herkunft:  Eigener Code: ARTEXLight, lib/common.sh (al_extract_json <infile> <outfile>)
 # Braucht:   bash, python3 ≥ 3.9
 # Starten:   ./jsonl-zeilen-reparieren-kleine-modelle.sh antwort.txt funde.jsonl [--pflicht titel,beweis]
 #            Exit 0, wenn mindestens ein Fund gerettet wurde, sonst 1 (wie [ -s "$ansout" ] im Original).

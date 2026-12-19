@@ -9,7 +9,7 @@
  *            2. Jede Zeile über eine Fabrikmethode (Item.parse) in ein Objekt verwandeln.
  *            3. DASSELBE Objekt in zwei Maps eintragen: nach Nummer und nach vereinheitlichtem Namen.
  *            4. Nachschlagen über den passenden Schlüssel; "nicht gefunden" ist ein leeres Optional.
- * Herkunft:  pkemn: src/Persistierung/PokemonData.java (Namenssuche: src/UI/Menu.java, pokeChoice)
+ * Herkunft:  eigenes Projekt (privat): src/Persistierung/PokemonData.java (Namenssuche: src/UI/Menu.java, pokeChoice)
  * Braucht:   nichts (Java 21, nur Standardbibliothek)
  * Starten:   java FileIndex.java
  * Geprüft:   ja, am 2026-11-15 mit java FileIndex.java

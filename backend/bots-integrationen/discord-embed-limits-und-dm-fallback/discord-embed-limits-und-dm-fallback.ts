@@ -9,7 +9,7 @@
  *            2. Embed bauen, Zeichen zählen; ist es zu groß, auf Kurzfassung mit Link zurückfallen.
  *            3. Embeds in Nachrichten packen: höchstens 10 Stück UND höchstens 6000 Zeichen je Nachricht.
  *            4. Per DM senden; nur den Fehler "DMs geschlossen" (Code 50007) abfangen, alles andere weiterwerfen.
- * Herkunft:  monorepo: tools/discord-bot/src/commands/patchnotes/format.ts, deliver.ts
+ * Herkunft:  eigenes Projekt (privat): tools/discord-bot/src/commands/patchnotes/format.ts, deliver.ts
  * Braucht:   Für die Demo nichts. Im Bot: discord.js 14 (die Embed-Objekte hier haben die Form von APIEmbed
  *            und können direkt als `{ embeds: [...] }` gesendet werden).
  * Starten:   node discord-embed-limits-und-dm-fallback.ts

@@ -9,7 +9,7 @@
  *            3. describe macht daraus Text; der switch ist vollständig, der Compiler prüft das.
  *            4. usableQueries filtert beim Lauf: fehlerhafte Einträge fallen mit Warnung heraus.
  *            5. Beim Speichern dieselbe Prüfung streng anwenden: irgendein Problem → nichts schreiben.
- * Herkunft:  instantJobbot: lib/query-schema.ts, lib/config-store.ts (validateSources); hier nach Java übertragen
+ * Herkunft:  eigenes Projekt (privat): lib/query-schema.ts, lib/config-store.ts (validateSources); hier nach Java übertragen
  * Braucht:   Java 21 (sealed interface, Record-Muster im switch)
  * Starten:   java -ea QuerySchema.java
  * Geprüft:   ja, am 2026-11-15 mit java -ea QuerySchema.java

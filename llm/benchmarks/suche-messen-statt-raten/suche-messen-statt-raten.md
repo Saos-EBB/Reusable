@@ -12,7 +12,7 @@ Ablauf:    1. Fragenset: ~50 echte Fragen, wie man sie wirklich stellt (Umgangss
            4. Teure Kennzahl: echte Antworten erzeugen und von einem Richter bewerten lassen, der NICHT weiß,
               welche Variante welche Antwort schrieb (gemischte Reihenfolge, anonyme Labels).
            5. Erst dann Test anfassen, einmal. Liegt Test deutlich unter Dev, wurde auf Dev überangepasst.
-Herkunft:  LocalAI: system/bench/retrieval_eval.py, retrieval_sweep.py, answer_eval.py; Fragenset privat
+Herkunft:  eigenes Projekt (privat): system/bench/retrieval_eval.py, retrieval_sweep.py, answer_eval.py; Fragenset privat
            (reports/retrieval/, nicht im Git - es enthält echte Projektfragen)
 Braucht:   Python, das Such-Modul; für Schritt 4 das Modell und einen Richter (Mensch oder starkes LLM)
 Starten:   python bench/retrieval_sweep.py fragen.json --split dev; python bench/answer_eval.py fragen.json --out antworten.json

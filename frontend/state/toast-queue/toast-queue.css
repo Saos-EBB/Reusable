@@ -6,7 +6,7 @@
  * Ablauf:    1. .toasts ist ein fest positionierter Flex-Stapel ohne eigene Fläche.
  *            2. .toast ist eine Karte mit fester Breite, die auf schmalen Bildschirmen schrumpft.
  *            3. Ein Media-Query verlegt den Stapel am Desktop nach unten.
- * Herkunft:  YourBrand.0.1: frontend/src/components/layout/Toasts.tsx (dort als Tailwind-Klassen)
+ * Herkunft:  eigenes Projekt (privat): frontend/src/components/layout/Toasts.tsx (dort als Tailwind-Klassen)
  * Braucht:   nichts
  * Starten:   wird von toast-queue.html eingebunden
  * Geprüft:   ja, am 2026-11-16 mit Playwright (headless Chromium): Lage bei 400 px und 1200 px Breite

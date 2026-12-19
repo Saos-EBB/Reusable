@@ -10,7 +10,7 @@
 #            4. Im Log NUR in den neuen Zeilen auf die Bestätigung warten, höchstens WAIT_SECONDS.
 #            5. Daten und Konfiguration mit tar packen (Caches und Programmdateien ausschließen).
 #            6. Rotation: alle Archive bis auf die neuesten KEEP löschen.
-# Herkunft:  pvtMine: backup.sh
+# Herkunft:  eigenes Projekt (privat): backup.sh
 # Braucht:   bash, tmux (geprüft mit 3.4), GNU tar, GNU coreutils (readlink -f, xargs -r).
 # Starten:   ./backup-mit-save-off-und-rotation.sh               (immer sichern)
 #            ./backup-mit-save-off-und-rotation.sh --if-running  (nur wenn der Server läuft; für Timer/cron)

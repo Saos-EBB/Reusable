@@ -7,7 +7,7 @@ Ablauf:    1. Daten (Persistierung): Modelle, Enums, Einlesen, Ablage. Kennt nie
            2. Logik: Spielablauf und Berechnung. Kennt die Daten, aber keine konkrete Oberfläche.
            3. Oberfläche (UI): Eingabe, Menüs, Ausgabe. Kennt Logik und Daten.
            4. Der Einstiegspunkt baut die Teile zusammen.
-Herkunft:  pkemn: README.md („Architecture Overview“), src/Logik/GameEngine.java,
+Herkunft:  eigenes Projekt (privat): README.md („Architecture Overview“), src/Logik/GameEngine.java,
            src/Logik/BattleLogic.java, src/Logik/DmgCalc.java, src/UI/Menu.java,
            src/Persistierung/PokemonData.java
 Braucht:   nichts

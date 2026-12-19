@@ -8,8 +8,8 @@
  *               Für erwartbare Fälle, auf die der Aufrufer sinnvoll antworten kann.
  *            3. Beim Fangen: spezielle catch-Blöcke vor allgemeinen.
  *            4. Beim Umverpacken die Ursache (cause) mitgeben, sonst geht der ursprüngliche Stacktrace verloren.
- * Herkunft:  personalmanagement: PersonalManagement/InvalidPersonNameException.java, ItemNotFoundException.java;
- *            firststepsinjava: calc/calc/NegativeNumberError.java, Calculator.java, CalculatorApp.java;
+ * Herkunft:  eigenes Projekt (privat): PersonalManagement/InvalidPersonNameException.java, ItemNotFoundException.java;
+ *            eigenes Projekt (privat): calc/calc/NegativeNumberError.java, Calculator.java, CalculatorApp.java;
  *            java-learning: ausbildung-uebungen/src/main/java/PM/Main.java (printStackTrace)
  * Braucht:   Java 17 oder neuer (geprüft mit OpenJDK 21), sonst nichts
  * Starten:   java CustomExceptions.java

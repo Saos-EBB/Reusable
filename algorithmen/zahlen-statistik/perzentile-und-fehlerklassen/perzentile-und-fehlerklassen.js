@@ -11,7 +11,7 @@
  *            3. Perzentil p: Element bei Index floor(n * p / 100), geklemmt auf n - 1. Leere Liste -> 0.
  *            4. Mittelwert: Summe / n, kaufmännisch auf ganze ms gerundet. Leere Liste -> 0.
  *            5. Fehlerquote = Fehler / alle Requests. 4xx zählen NICHT als Fehler.
- * Herkunft:  loadtest: engine/dashboard/lib/aggregator.js, engine/cpp/src/summary.cpp, engine/cpp/src/summary.hpp,
+ * Herkunft:  eigenes Projekt (privat): engine/dashboard/lib/aggregator.js, engine/cpp/src/summary.cpp, engine/cpp/src/summary.hpp,
  *            engine/login-capacity.sh (aggregate_step), engine/cpp/check.js (p95 mit anderer Formel)
  * Braucht:   nichts (geprüft mit Node 22).
  * Starten:   node perzentile-und-fehlerklassen.js

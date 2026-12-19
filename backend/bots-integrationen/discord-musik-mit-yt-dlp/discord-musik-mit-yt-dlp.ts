@@ -9,7 +9,7 @@
  *            3. Titel starten = Kindprozess starten, stdout an den Player geben.
  *            4. Meldet der Player "Idle" (Stream zu Ende), kommt der nächste Titel aus der Queue.
  *            5. skip = Kindprozess beenden (der Rest folgt aus 4.), stop = Queue leeren, beenden, Kanal verlassen.
- * Herkunft:  monorepo: tools/discord-bot/src/commands/music/play.ts, state.ts, skip.ts, stop.ts, add.ts
+ * Herkunft:  eigenes Projekt (privat): tools/discord-bot/src/commands/music/play.ts, state.ts, skip.ts, stop.ts, add.ts
  * Braucht:   Für die Demo nichts. Im Bot: discord.js 14, @discordjs/voice 0.19, sodium-native (Sprachverschlüsselung),
  *            dazu im PATH: yt-dlp, ffmpeg (kodiert nach Opus) und deno (JS-Laufzeit für den YouTube-Extractor
  *            von yt-dlp; fehlt sie, startet der Stream und bleibt dann stehen).

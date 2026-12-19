@@ -10,7 +10,7 @@
  *               füllen, glätten (Hülle nur absenkend).
  *            3. Nachschlagen bilinear: θ am Pol geklemmt, φ über die Naht.
  *            4. Einpassen: voll = Wand * Rand / Inhalt; Faktor = min(voll, Median * (voll / Median)^warp).
- * Herkunft:  kev-ct: src/ct/brain-build.ts (TypeScript, hier nach C# übertragen; Hüllen-Karte konservativ)
+ * Herkunft:  eigenes Projekt (privat): src/ct/brain-build.ts (TypeScript, hier nach C# übertragen; Hüllen-Karte konservativ)
  * Braucht:   .NET 6 oder neuer, keine Pakete
  * Starten:   in einem Konsolenprojekt (dotnet new console) als Program.cs ablegen, dann dotnet run
  * Geprüft:   nein, kein .NET auf der Prüfmaschine; nur gelesen (am 2026-12-02). Erwartete Ausgabe wie die

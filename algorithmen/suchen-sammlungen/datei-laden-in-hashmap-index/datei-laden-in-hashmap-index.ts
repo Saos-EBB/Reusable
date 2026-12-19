@@ -9,7 +9,7 @@
  *            2. Jede Zeile über eine Fabrikfunktion (parseItem) in ein Objekt verwandeln.
  *            3. DASSELBE Objekt in zwei Maps eintragen: nach Nummer und nach vereinheitlichtem Namen.
  *            4. Nachschlagen über den passenden Schlüssel; "nicht gefunden" ist undefined.
- * Herkunft:  pkemn: src/Persistierung/PokemonData.java (Namenssuche: src/UI/Menu.java, pokeChoice), dort Java
+ * Herkunft:  eigenes Projekt (privat): src/Persistierung/PokemonData.java (Namenssuche: src/UI/Menu.java, pokeChoice), dort Java
  * Braucht:   nichts (Node 22, nur eingebaute Module; für tsc die Typen aus @types/node)
  * Starten:   node datei-laden-in-hashmap-index.ts
  * Geprüft:   ja, am 2026-11-15 mit tsc --noEmit --strict --types node (@types/node 22) und node datei-laden-in-hashmap-index.ts

@@ -8,7 +8,7 @@
  *            2. Steigung |∇v| per Vorwärtsdifferenzen mit kleinem Schritt h.
  *            3. Abstand ≈ v / max(|∇v|, minSlope) (Untergrenze gegen Kleckse in flachen Mulden).
  *            4. Linienstärke = exp(-(Abstand / Breite)²).
- * Herkunft:  kev-ct: src/ct/brain-build.ts (TypeScript, 3D-Rauschen; hier 2D und nach C++ übertragen)
+ * Herkunft:  eigenes Projekt (privat): src/ct/brain-build.ts (TypeScript, 3D-Rauschen; hier 2D und nach C++ übertragen)
  * Braucht:   nichts (C++17; geprüft mit g++ 16).
  * Starten:   g++ -std=c++17 -Wall -Wextra gleich-breite-linien-aus-rauschfeld.cpp -o /tmp/demo && /tmp/demo
  * Geprüft:   ja, am 2026-12-02 mit g++ -std=c++17 -Wall -Wextra (ohne Warnung) und Ausführen; Ausgabe

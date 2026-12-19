@@ -10,7 +10,7 @@
  *               von Hand gezogene.
  *            4. Drag and Drop sortiert im Array um (obere/untere Hälfte des Ziels = davor/dahinter).
  *            5. Ein Klick-Listener auf der Liste bedient alle Zeilen (Ereignis-Delegation).
- * Herkunft:  SAOS.ME: JavaScript/jQuery/ToDo.js (Zeilen 1-60, 145-260, 465-532; dort mit jQuery)
+ * Herkunft:  eigenes Projekt (privat): JavaScript/jQuery/ToDo.js (Zeilen 1-60, 145-260, 465-532; dort mit jQuery)
  * Braucht:   nichts (reines DOM statt jQuery). Gehört zu localstorage-todo-liste.html.
  * Starten:   localstorage-todo-liste.html im Browser öffnen
  * Geprüft:   ja, am 2026-11-15 mit Playwright (headless Chromium): anlegen, Priorität, Sortieren, Filtern,

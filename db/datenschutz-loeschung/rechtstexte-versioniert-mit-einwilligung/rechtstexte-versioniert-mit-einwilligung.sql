@@ -22,7 +22,7 @@
 --            Art oder Tabelle. Keine Aufbewahrungsfrist. Die Einwilligung gilt der neuesten Version der
 --            STANDARDSPRACHE, nicht der Sprache, die der User gelesen hat. Die Funktionen sind SECURITY DEFINER;
 --            die Rechte (REVOKE/GRANT) stehen am Ende als Muster.
--- Herkunft:  yb-java: mod-legal/src/main/resources/db/legal/001.sql, 002.sql,
+-- Herkunft:  YourBrand.Java: mod-legal/src/main/resources/db/legal/001.sql, 002.sql,
 --            mod-legal/src/main/java/yb/mod/legal/LegalImport.java (Import dort in Java, hier als SQL-Funktion),
 --            docs/decisions.md (2026-12-05 legal; Art.-9-Port und offene Frage Widerruf)
 -- Braucht:   PostgreSQL 11+ (sha256()), geprüft mit 17

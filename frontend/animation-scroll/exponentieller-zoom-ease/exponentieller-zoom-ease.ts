@@ -13,7 +13,7 @@
  *               x(t) = endX * e(t), y(t) = endY * e(t). Scale, x und y teilen sich also
  *               eine einzige Ease, und der Zielpunkt bleibt während des ganzen Zooms auf Kurs.
  *            4. endX/endY so wählen, dass die Mitte des Ziels am Ende in der Viewport-Mitte liegt.
- * Herkunft:  kev.dev: src/scroll/transition.ts
+ * Herkunft:  eigenes Projekt (privat): src/scroll/transition.ts
  * Braucht:   nichts (reine Rechnung, Node >= 22). Im Original treibt GSAP den Tween:
  *            gsap.to(el, { x: endX, y: endY, scale: S, ease: expEase(S) })
  * Starten:   node exponentieller-zoom-ease.ts

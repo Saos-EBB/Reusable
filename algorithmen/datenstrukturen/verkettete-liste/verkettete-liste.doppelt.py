@@ -7,7 +7,7 @@ Ablauf:    1. Knoten mit value, prev, next; die Liste merkt sich head, tail und 
            2. Anhängen: neuen Knoten hinter tail hängen, tail weiterrücken.
            3. Einfügen/Entfernen in der Mitte: Knoten vom näheren Ende aus suchen, Zeiger umhängen.
            4. Ränder gesondert behandeln: leere Liste, Index 0, Index size, letztes Element.
-Herkunft:  custom-datastructures: datastructures/MyDoubleLinkedList.java, datastructures/Node.java (Java)
+Herkunft:  eigenes Projekt (privat): datastructures/MyDoubleLinkedList.java, datastructures/Node.java (Java)
 Braucht:   nichts (geprüft mit Python 3.13)
 Starten:   python3 verkettete-liste.doppelt.py
 Geprüft:   ja, am 2026-11-15 mit python3 verkettete-liste.doppelt.py

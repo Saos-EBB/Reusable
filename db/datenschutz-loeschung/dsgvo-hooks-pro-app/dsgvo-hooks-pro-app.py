@@ -13,7 +13,7 @@ Ablauf:    1. Jede App liefert PrivacyHooks: Listen EXPORTED / NOT_EXPORTED / HA
               (Zeile und IDs bleiben, Personendaten weg). Scheitert ein Konto, laufen die anderen weiter.
            5. Abdeckungstest: jede Tabelle mit Fremdschlüssel auf users steht genau einmal in den
               Export-Listen und genau einmal in HANDLED.
-Herkunft:  YourBrand.0.1: backend/privacy/services.py, backend/*/privacy_hooks.py,
+Herkunft:  eigenes Projekt (privat): backend/privacy/services.py, backend/*/privacy_hooks.py,
            backend/tests/test_privacy_coverage.py (dort Django: Module per importlib, Modelle über _meta)
 Braucht:   nichts (Standardbibliothek, sqlite3), geprüft mit Python 3.13. Das Original ist Django;
            hier steht dasselbe Muster ohne Framework, die "Apps" sind Objekte in einer Datei.

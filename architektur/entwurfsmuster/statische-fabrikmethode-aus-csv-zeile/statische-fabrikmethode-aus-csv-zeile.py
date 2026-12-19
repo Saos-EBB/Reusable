@@ -7,7 +7,7 @@ Ablauf:    1. Monster.parse(line) zerlegt die Zeile am Trennzeichen.
            2. Spaltenzahl prüfen, jedes Feld trimmen und umwandeln.
            3. cls(...) aufrufen; abgeleitete Werte (hp_max) setzt __post_init__.
            4. Fehler als eigene Ausnahme mit der fehlerhaften Zeile melden.
-Herkunft:  pkemn: src/Persistierung/Pokemon.java, src/Persistierung/Attack.java (dort read(csvLine))
+Herkunft:  eigenes Projekt (privat): src/Persistierung/Pokemon.java, src/Persistierung/Attack.java (dort read(csvLine))
 Braucht:   nichts (geprüft mit Python 3.13)
 Starten:   python3 statische-fabrikmethode-aus-csv-zeile.py
 Geprüft:   ja, am 2026-11-15 mit python3 statische-fabrikmethode-aus-csv-zeile.py

@@ -10,7 +10,7 @@
  *               ein Element, für verschwundene IDs wird es entfernt. Vorhandene Elemente bleiben unangetastet.
  *            4. Beim Anlegen eines Elements startet SEIN Timer (5 s), der dismiss(id) ruft; beim Entfernen wird er gelöscht.
  *            5. Ein Link wird nur gesetzt, wenn safeHref() ihn als relativ oder http(s) anerkennt.
- * Herkunft:  YourBrand.0.1: frontend/src/store/toast.ts, frontend/src/components/layout/Toasts.tsx;
+ * Herkunft:  eigenes Projekt (privat): frontend/src/store/toast.ts, frontend/src/components/layout/Toasts.tsx;
  *            YourBrand: frontend/lib/store/toastStore.ts, frontend/components/ui/ToastNotification.tsx
  * Braucht:   nichts (TypeScript 6 zum Übersetzen); Seite: toast-queue.html, toast-queue.css
  * Starten:   npx tsc --target es2022 --module es2022 toast-queue.ts, dann toast-queue.html im Browser öffnen

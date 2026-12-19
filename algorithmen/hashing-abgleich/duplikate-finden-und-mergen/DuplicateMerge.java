@@ -9,7 +9,7 @@
  *            3. mergeGroups: Plan ausführen. Abhängige Dateien (hier: ein Anhang je Datensatz) über übergebene
  *               Operationen retten, dann den zusammengeführten Datensatz unter dem alten Datum SPEICHERN, erst danach
  *               die alten Stände löschen. Schlägt das Speichern fehl, ist noch nichts gelöscht.
- * Herkunft:  instantJobbot: lib/duplicates.ts, test/duplicates.test.ts (TypeScript, hier nach Java übertragen)
+ * Herkunft:  eigenes Projekt (privat): lib/duplicates.ts, test/duplicates.test.ts (TypeScript, hier nach Java übertragen)
  * Braucht:   Java 17+ (records; geprüft mit OpenJDK 21)
  * Starten:   java DuplicateMerge.java
  * Geprüft:   ja, am 2026-11-15 mit java DuplicateMerge.java; Reihenfolge speichern-dann-löschen und Fehlerfall am 2026-11-25

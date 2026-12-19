@@ -11,7 +11,7 @@
 --               darf beliebig oft laufen; die Demo selbst legt ihr Schema `fk_demo` neu an und räumt es am Ende auf,
 --               sodass auch die ganze Datei beliebig oft läuft).
 --            3. Prüfung: die View ist danach leer.
--- Herkunft:  YourBrand: backend/migrations/014_fk_missing_indexes.sql; YourBrand.0.1: backend/tests/test_fk_indexes.py
+-- Herkunft:  YourBrand: backend/migrations/014_fk_missing_indexes.sql; eigenes Projekt (privat): backend/tests/test_fk_indexes.py
 -- Braucht:   PostgreSQL (geprüft mit 16), keine Erweiterungen
 -- Starten:   createdb ref_28_testing_fk_sql && psql -v ON_ERROR_STOP=1 -d ref_28_testing_fk_sql -f test-fk-braucht-index.sql; dropdb ref_28_testing_fk_sql
 -- Geprüft:   ja, am 2026-11-16 mit dem Befehl oben; am 2026-11-25 die Datei zweimal hintereinander (Postgres 16)

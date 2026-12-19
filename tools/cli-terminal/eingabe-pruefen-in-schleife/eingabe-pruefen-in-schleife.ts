@@ -9,7 +9,7 @@ Ablauf:    1. Zeilenquelle: readline-Interface als asynchroner Iterator (eine Ze
            3. Der Prüfer liefert `{ ok: true, value }` oder `{ ok: false, error }` (Typ `Parsed<T>`).
            4. Fehler -> Hinweis ausgeben, erneut fragen. Sonst Wert zurückgeben.
            5. Eingabeende (Strg+D, leere Pipe) -> Fehler werfen statt endlos zu fragen.
-Herkunft:  pkemn: src/UI/Menu.java; java-learning: ausbildung-uebungen/src/main/java/PM/Main.java
+Herkunft:  eigenes Projekt (privat): src/UI/Menu.java; java-learning: ausbildung-uebungen/src/main/java/PM/Main.java
            (aus Java übertragen)
 Braucht:   Node >= 22.18 (führt .ts direkt aus), sonst nichts
 Starten:   node eingabe-pruefen-in-schleife.ts               (Selbsttest mit vorgegebenen Eingaben)

@@ -8,7 +8,7 @@
  *            2. `version` + `migrate`: Ein alter Eintrag (damals mit Token) wird verworfen.
  *            3. fetchApi schickt `credentials: 'include'`; ein 401 leert den Store.
  *            4. Das Layout fragt einmal je angemeldetem Nutzer /auth/me ab.
- * Herkunft:  shop00: frontend/lib/store/authStore.ts, frontend/lib/api.ts, frontend/app/(app)/layout.tsx
+ * Herkunft:  eigenes Projekt (privat): frontend/lib/store/authStore.ts, frontend/lib/api.ts, frontend/app/(app)/layout.tsx
  * Braucht:   react 19.2, zustand 5 (damit geprüft). Fassung ohne Bibliotheken: die .ts-Datei daneben.
  * Starten:   In ein React-Projekt legen und <Demo /> rendern; das Backend muss /api/v1/auth/login,
  *            /auth/me und /auth/logout anbieten und das Cookie setzen.

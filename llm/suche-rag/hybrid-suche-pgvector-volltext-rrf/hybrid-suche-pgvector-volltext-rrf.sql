@@ -6,7 +6,7 @@
 --            2. dokument: Besitzer, Freigabe, Status. Nur `fertig` ist durchsuchbar.
 --            3. chunk: Text, Embedding (NULL bis ein Job es nachträgt), tsvector als generierte Spalte.
 --            4. HNSW-Index (Kosinus) auf embedding, GIN-Index auf tsv.
--- Herkunft:  myWebLib (Saos' eigener Code): module/wissen/sql/001.sql. Gekürzt: ohne quelle/upload_id und ohne
+-- Herkunft:  myWebLib (Eigener Code): module/wissen/sql/001.sql. Gekürzt: ohne quelle/upload_id und ohne
 --            GRANT an die Modul-Rolle (im Original: GRANT USAGE ON SCHEMA public TO wissen und die Tabellenrechte).
 -- Braucht:   PostgreSQL 16 oder neuer mit pgvector >= 0.8, vorher hybrid-suche-pgvector-volltext-rrf.superuser.sql
 -- Starten:   psql -v ON_ERROR_STOP=1 -d <db> -c 'SET search_path = <schema>, public' -f hybrid-suche-pgvector-volltext-rrf.sql

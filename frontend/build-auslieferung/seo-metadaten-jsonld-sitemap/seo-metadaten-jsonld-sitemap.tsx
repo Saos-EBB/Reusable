@@ -10,7 +10,7 @@ Ablauf:    1. app/layout.tsx: `metadataBase` setzen, damit relative URLs in den 
            3. Dieselbe Seite gibt ein <script type="application/ld+json"> mit schema.org-Product aus.
            4. app/about/layout.tsx: Metadaten für eine Seite, die selbst "use client" ist.
            5. app/sitemap.ts und app/robots.ts: Next macht daraus /sitemap.xml und /robots.txt.
-Herkunft:  shop00: frontend/app/layout.tsx, frontend/app/(app)/shop/[id]/page.tsx,
+Herkunft:  eigenes Projekt (privat): frontend/app/layout.tsx, frontend/app/(app)/shop/[id]/page.tsx,
            frontend/app/(app)/about/layout.tsx, frontend/app/sitemap.ts, frontend/app/robots.ts,
            frontend/lib/server-api.ts; b2b-cv: app/layout.tsx (Titel-Template; laut Inventur, nicht gegengelesen)
 Braucht:   next 16, react 19

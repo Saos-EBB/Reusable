@@ -12,9 +12,9 @@
  *            4. Die Modell-Strategie lässt das Modell nur Einzelkriterien mit Ja/Nein/Unsicher
  *               beantworten; die Abbildung auf die Entscheidung macht Code (map_judgment).
  *            5. Ungültige Antwort oder Fehler -> Uncertain (Prüfstapel), nie Ablehnung.
- * Herkunft:  instantJobbot: lib/filter-decide.ts, lib/filter-types.ts, lib/filter-regex.ts,
+ * Herkunft:  eigenes Projekt (privat): lib/filter-decide.ts, lib/filter-types.ts, lib/filter-regex.ts,
  *            lib/filter-nimble.ts, lib/filter-judgment.ts, lib/title-filter.ts;
- *            monorepo/tools/scrape-to-mail: lib/filter-decide.ts, lib/filter-llm.ts
+ *            eigenes Projekt (privat)/tools/scrape-to-mail: lib/filter-decide.ts, lib/filter-llm.ts
  * Braucht:   nichts (geprüft mit g++ 13, -std=c++20). Das Modell ist hier eine eingesetzte Funktion.
  * Starten:   g++ -std=c++20 -Wall -Wextra strategie-mit-vorgelagerten-gates.cpp -o /tmp/filter && /tmp/filter
  * Geprüft:   ja, am 2026-11-15 mit g++ -std=c++20 -Wall -Wextra ... && ./filter

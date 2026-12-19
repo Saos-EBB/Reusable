@@ -8,7 +8,7 @@ Ablauf:    1. Billige Prüfungen: Status passt? Bestand reicht? (noch kein Geld 
            2. Externer Aufruf mit Idempotency-Key. Fehler: Status bleibt, Fehler-Event schreiben, 502.
            3. Eine DB-Transaktion: guarded UPDATE + Event + Bestandsabzug.
            4. Nach dem Commit: Folge-Job einreihen (Rechnung). Scheitert das, nur loggen.
-Herkunft:  shop00: backend/src/modules/core/shop/shop-orders-admin.service.ts (decide),
+Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-orders-admin.service.ts (decide),
            shop-fulfillment.service.ts, shop-intake.service.ts (autoApprove), shop-invoice.service.ts (enqueue)
 Braucht:   im Original PostgreSQL, stripe, BullMQ; das Beispiel daneben braucht nichts
 Starten:   node externer-aufruf-und-transaktion-reihenfolge.ts   (Beispiel daneben)

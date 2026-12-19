@@ -12,7 +12,7 @@
  *            4. Bounding-Box bestimmen, Modell zentrieren und auf SIZE skalieren, optional z spiegeln.
  *            5. Ecken runden und über einen Schlüssel auf Indizes abbilden.
  *            6. Als "export default { vs, fs }" schreiben. Ordner-Modus: kaputte Datei melden, weitermachen.
- * Herkunft:  Renderder: .idea/html5canvasAnimations/2model/stl2model.js (Schwesterskript obj2model.js)
+ * Herkunft:  eigenes Projekt (privat): .idea/html5canvasAnimations/2model/stl2model.js (Schwesterskript obj2model.js)
  * Braucht:   Node 22, nur node:fs / node:path / node:os
  * Starten:   node stl-lesen-und-vertices-verschweissen.js                      (Demo im Temp-Ordner)
  *            node stl-lesen-und-vertices-verschweissen.js <stl-oder-ordner> <ausgabeordner>

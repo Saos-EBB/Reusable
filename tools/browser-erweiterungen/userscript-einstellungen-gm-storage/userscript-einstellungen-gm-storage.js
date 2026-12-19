@@ -21,7 +21,7 @@ Ablauf:    1. DEFAULTS beschreibt alle Einstellungen samt Standardwert.
            4. Fortschritt (viele kleine Einträge) liegt als EIN JSON-Text unter einem Schlüssel.
            5. Ein einziger keydown-Listener verteilt über eine Tabelle Taste -> Einstellung.
            6. Countdown mit Abbruch per Esc; Timer UND Listener werden an allen Ausgängen aufgeräumt.
-Herkunft:  AniScript: AniScriptV1.0.0.js (Abschnitte Settings, Watch-Progress, Skip-Hotkeys, Countdown)
+Herkunft:  eigenes Projekt (privat): AniScriptV1.0.0.js (Abschnitte Settings, Watch-Progress, Skip-Hotkeys, Countdown)
 Braucht:   Userscript-Manager im Browser. Demo: Playwright-Chromium mit nachgebauten GM-Funktionen.
 Starten:   Im Userscript-Manager „Neues Skript“ anlegen und diese Datei einfügen; https://example.com/ öffnen.
            Tasten: X/C = Zähler vor, Alt+X/Alt+C = zurück, N = Countdown starten, Esc = Countdown abbrechen.

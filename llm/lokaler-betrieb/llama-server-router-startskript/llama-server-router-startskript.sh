@@ -12,7 +12,7 @@
 #               Laufzeitverzeichnis schreiben ($XDG_RUNTIME_DIR, sonst ~/.cache/llama-router, Rechte 700).
 #            5. llama-server per exec mit --models-preset, --models-max, --sleep-idle-seconds
 #               starten.
-# Herkunft:  instantJobbot: scripts/llama-server.sh, config/llama-models.ini
+# Herkunft:  eigenes Projekt (privat): scripts/llama-server.sh, config/llama-models.ini
 # Braucht:   llama.cpp (llama-server mit Router-Modus), node (nur zum Lesen der JSON-Datei),
 #            die Preset-Datei llama-server-router-startskript.conf im selben Ordner
 # Starten:   ./llama-server-router-startskript.sh

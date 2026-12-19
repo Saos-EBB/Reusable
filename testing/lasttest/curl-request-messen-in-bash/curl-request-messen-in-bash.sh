@@ -9,7 +9,7 @@
 #            3. Dauer = Differenz zweier Millisekunden-Zeitstempel.
 #            4. Pfad normalisieren (IDs → :id, Query weg), CSV-Zeile anhängen.
 #            5. Nur 5xx und 000 (keine Verbindung) kommen zusätzlich ins Fehlerlog.
-# Herkunft:  loadtest: engine/lib/requests.sh (do_request, normalize_path, log_error_if_needed, jwt_sub)
+# Herkunft:  eigenes Projekt (privat): engine/lib/requests.sh (do_request, normalize_path, log_error_if_needed, jwt_sub)
 # Braucht:   bash ≥ 4, curl, GNU date (für %3N), base64; für die Demo node (lokaler Testserver).
 # Starten:   ./curl-request-messen-in-bash.sh
 #            Die Demo startet einen eigenen Server auf 127.0.0.1 und misst nur diesen.

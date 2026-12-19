@@ -8,8 +8,8 @@
  *            3. Bei jedem Scroll-Ereignis die Position mit der zuletzt gemerkten vergleichen:
  *               größer = nach unten = verstecken, kleiner = nach oben = zeigen.
  *            4. Sonderfälle: fast ganz oben immer zeigen; Bewegungen unter einer Schwelle ignorieren.
- * Herkunft:  SAOS.ME: JavaScript/Header.js (dort JavaScript, ohne Schwelle und ohne Fokus-Regel);
- *            auch monorepo/frontend/saos-me: JavaScript/Header.js
+ * Herkunft:  eigenes Projekt (privat): JavaScript/Header.js (dort JavaScript, ohne Schwelle und ohne Fokus-Regel);
+ *            auch eigenes Projekt (privat)/frontend/saos-me: JavaScript/Header.js
  * Braucht:   nichts zur Laufzeit; TypeScript zum Übersetzen. Gehört zu header-ausblenden-beim-scrollen.html
  * Starten:   npx tsc --target es2022 header-ausblenden-beim-scrollen.ts
  *            erzeugt header-ausblenden-beim-scrollen.js, das die HTML-Datei einbindet. Dann die HTML öffnen.

@@ -13,7 +13,7 @@
  *            3. Stop: `process.kill(-pid, 'SIGTERM')`. Die negative PID meint die ganze Gruppe.
  *            4. Nach einer Schonfrist prüfen, ob die Gruppe noch lebt (`process.kill(-pid, 0)`), und dann
  *               SIGKILL schicken.
- * Herkunft:  loadtest: engine/dashboard/lib/runner.js (gleiches Muster in capacityRunner.js, rateRunner.js;
+ * Herkunft:  eigenes Projekt (privat): engine/dashboard/lib/runner.js (gleiches Muster in capacityRunner.js, rateRunner.js;
  *            resetRunner.js: zwei Schritte nacheinander, ohne Gruppe)
  * Braucht:   Linux/macOS (Prozessgruppen gibt es unter Windows so nicht), Node 22
  * Starten:   node prozessgruppe-starten-und-stoppen.js

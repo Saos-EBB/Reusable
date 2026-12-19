@@ -10,7 +10,7 @@
  *            4. pointerup: Position speichern. Wurde gezogen, wird der folgende Klick ignoriert.
  *            5. resize und Öffnen/Schließen: Position erneut klemmen (das Panel ist größer als der Knopf).
  *            6. evaluate(): Text → Token → rekursiver Abstieg (Summe → Produkt → Faktor) → Zahl oder null.
- * Herkunft:  shop00: frontend/components/shop/admin/PocketCalculator.tsx, frontend/lib/calc.ts
+ * Herkunft:  eigenes Projekt (privat): frontend/components/shop/admin/PocketCalculator.tsx, frontend/lib/calc.ts
  * Braucht:   nichts. Geprüft mit Node 22 und TypeScript 6. Gehört zu verschiebbares-schwebefenster.html und .css.
  * Starten:   npx tsc --target es2022 --module es2022 verschiebbares-schwebefenster.ts
  *            (erzeugt die .js neben der HTML-Datei), dann `python3 -m http.server` und

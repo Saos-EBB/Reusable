@@ -12,7 +12,7 @@ Ablauf:    1. Alle <projekte>/<ordner>/<session>.jsonl auflisten, je Datei nur s
               gemerkte Position -> bis Dateiende, unvollständige letzte Zeile beim nächsten Mal nochmal.
            4. Zustand sortieren, in state.json.tmp schreiben, per rename austauschen.
            5. Alles in setInterval; ein Fehler in einem Durchlauf beendet den Daemon nicht.
-Herkunft:  hyperland-tiles-: agent-tile/agentd/agentd.ts, agent-tile/docs/cc-format.md (Dateiformate)
+Herkunft:  eigenes Projekt (privat): agent-tile/agentd/agentd.ts, agent-tile/docs/cc-format.md (Dateiformate)
 Braucht:   Node >= 22.18 (führt .ts direkt aus), sonst nichts
 Starten:   node claude-code-hooks-zu-jsonl.ts                     (Selbsttest in einem Temp-Ordner)
            PROJECTS_DIR=~/.claude/projects node claude-code-hooks-zu-jsonl.ts --daemon

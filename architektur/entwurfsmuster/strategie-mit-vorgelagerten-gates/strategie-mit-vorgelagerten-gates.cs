@@ -11,9 +11,9 @@
  *            4. Die Modell-Strategie lässt das Modell nur Einzelkriterien mit Ja/Nein/Unsicher
  *               beantworten; die Abbildung auf die Entscheidung macht Code (MapJudgment).
  *            5. Ungültige Antwort oder Fehler -> Uncertain (Prüfstapel), nie Ablehnung.
- * Herkunft:  instantJobbot: lib/filter-decide.ts, lib/filter-types.ts, lib/filter-regex.ts,
+ * Herkunft:  eigenes Projekt (privat): lib/filter-decide.ts, lib/filter-types.ts, lib/filter-regex.ts,
  *            lib/filter-nimble.ts, lib/filter-judgment.ts, lib/title-filter.ts;
- *            monorepo/tools/scrape-to-mail: lib/filter-decide.ts, lib/filter-llm.ts
+ *            eigenes Projekt (privat)/tools/scrape-to-mail: lib/filter-decide.ts, lib/filter-llm.ts
  * Braucht:   .NET 8 (C# 12). Das Modell ist hier eine eingesetzte Funktion.
  * Starten:   dotnet new console -o demo && cp strategie-mit-vorgelagerten-gates.cs demo/Program.cs && dotnet run --project demo
  * Geprüft:   nein, kein dotnet in der Prüfumgebung

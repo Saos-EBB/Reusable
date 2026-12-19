@@ -6,7 +6,7 @@
  *            2. push_back: ist der Block voll, neuen mit doppelter Länge anlegen, umkopieren, alten freigeben.
  *            3. insert: Elemente dahinter von hinten nach vorn nach rechts schieben.
  *            4. erase: Elemente dahinter von vorn nach hinten nach links schieben.
- * Herkunft:  rpn-calculator: RPNRechner/MyList.java (Java, hier nach C++ übertragen)
+ * Herkunft:  eigenes Projekt (privat): RPNRechner/MyList.java (Java, hier nach C++ übertragen)
  * Braucht:   nichts (geprüft mit g++ 13, -std=c++20)
  * Starten:   g++ -std=c++20 -Wall -Wextra dynamisches-array-verdopplung.cpp -o demo && ./demo
  * Geprüft:   ja, am 2026-11-15 mit g++ -std=c++20 -Wall -Wextra ... && ./demo

@@ -16,7 +16,7 @@
  *               Signatur ES256 (DER) über authenticatorData || sha256(clientDataJSON).
  *            4. Schalter für Fehlerfälle: `uv = false` (Gerät ohne PIN/Fingerabdruck), anderer Origin als Parameter.
  *            Die Tests unten schicken die Antworten durch verifyRegistrationResponse und verifyAuthenticationResponse.
- * Herkunft:  Saos' eigener Code: myWebLib packages/kernel/src/konto/test-authenticator.ts (Authenticator, CBOR),
+ * Herkunft:  Eigener Code: myWebLib packages/kernel/src/konto/test-authenticator.ts (Authenticator, CBOR),
  *            passkeys.ts und konto.test.ts (Aufruf der Prüfung, Fehlerfälle). Hier um den Origin bei der Anmeldung und
  *            eine Längenprüfung im CBOR-Encoder ergänzt. Formate nach W3C WebAuthn Level 2, CBOR nach RFC 8949,
  *            COSE-Key nach RFC 8152. Nur zum Prüfen: @simplewebauthn/server 14.1.0 (MIT) als devDependency.

@@ -12,7 +12,7 @@
  *               UPDATE (WHERE status = 'held'). Externer Fehler: Bestellung bleibt, Fehler einmal ins Protokoll.
  *            4. alertOverdueCases(): UPDATE … SET last_alert_at = now() WHERE <Intervall je Priorität
  *               abgelaufen> RETURNING. Das UPDATE ist die Drossel.
- * Herkunft:  shop00: backend/src/modules/core/shop/shop-follow-up.service.ts (+ .spec.ts);
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-follow-up.service.ts (+ .spec.ts);
  *            YourBrand: backend/src/modules/core/shop/shop-follow-up.service.ts
  * Braucht:   pg 8.x (npm i pg), PostgreSQL 13+. Im Original löst @nestjs/schedule den Lauf aus
  *            (@Cron(EVERY_MINUTE)); hier reicht setInterval, siehe Ende der Datei.

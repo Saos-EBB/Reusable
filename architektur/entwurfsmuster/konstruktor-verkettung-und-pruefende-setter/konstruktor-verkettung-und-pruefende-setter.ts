@@ -7,7 +7,7 @@
  *            2. Der Konstruktor weist den Namen über die Setter zu.
  *            3. Die Setter (set firstName) trimmen, prüfen per Regex und werfen einen eigenen Fehler.
  *            4. Optionale Angaben bekommen Vorgabewerte ('other') statt undefined.
- * Herkunft:  personalmanagement: PersonalManagement/Person.java, Address.java, Gender.java
+ * Herkunft:  eigenes Projekt (privat): PersonalManagement/Person.java, Address.java, Gender.java
  * Braucht:   nichts (geprüft mit Node 22, tsc 6)
  * Starten:   node konstruktor-verkettung-und-pruefende-setter.ts
  * Geprüft:   ja, am 2026-11-15 mit node konstruktor-verkettung-und-pruefende-setter.ts und tsc --noEmit --strict

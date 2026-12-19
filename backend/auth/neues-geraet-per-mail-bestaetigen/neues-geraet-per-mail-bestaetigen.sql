@@ -19,7 +19,7 @@
 --            Grenzen: Wer Mailkonto UND Passwort hat, kommt rein. Jeder Login ohne Cookie legt ein Gerät an:
 --            unbestätigte Geräte per Job nach 7 Tagen löschen, dazu ein Konto-Rate-Limit (siehe
 --            login-limit-ohne-aussperren). touch_session ohne Cache: Sperre wirkt beim nächsten Request.
--- Herkunft:  yb-java: mod-auth/src/main/resources/db/auth/001.sql, 002.sql, 003.sql (start_session);
+-- Herkunft:  YourBrand.Java: mod-auth/src/main/resources/db/auth/001.sql, 002.sql, 003.sql (start_session);
 --            mod-auth/src/main/java/yb/mod/auth/Login.java, SessionResolver.java, Cookies.java; docs/decisions.md
 --            ("auth Login: Review-Fixes", "Gerät pro User"). Dort als Java-Statements, hier als Funktionen.
 -- Braucht:   PostgreSQL 13 oder neuer (gen_random_uuid), geprüft mit 17

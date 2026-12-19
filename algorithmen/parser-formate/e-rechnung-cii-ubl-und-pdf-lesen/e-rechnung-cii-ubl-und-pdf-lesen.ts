@@ -14,7 +14,7 @@
  *               oder "2025-03-15") als YYYY-MM-DD.
  *            5. Plausi liefert kurze Grund-Codes (leer = plausibel): fehlt_<feld>, ungueltig_<feld>,
  *               summe_stimmt_nicht (netto + USt ≠ brutto), datum_in_zukunft, uid_format.
- * Herkunft:  Saos' eigener Code, myWebLib module/belege/src/xml.ts (felderAusXml, cii, ubl, Parser-Optionen),
+ * Herkunft:  Eigener Code, myWebLib module/belege/src/xml.ts (felderAusXml, cii, ubl, Parser-Optionen),
  *            pdf.ts (lesePdf, nur der Anhang-Teil), geld.ts (dezimalZuCent), plausi.ts (plausi, uidGueltig,
  *            normalisiereUid; dort mit zod, hier ohne), Testideen aus belege.test.ts. Abhängigkeiten:
  *            fast-xml-parser (NaturalIntelligence, MIT), pdfjs-dist (Mozilla, Apache-2.0), für die Demo pdf-lib

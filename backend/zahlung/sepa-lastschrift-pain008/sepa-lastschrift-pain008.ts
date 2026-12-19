@@ -14,7 +14,7 @@
  *               fast-xml-parser XMLBuilder.
  *            4. Datei speichern (im Original: Tabelle lastschrift_lauf, UNIQUE(beitrag_id) gegen Doppeleinzug),
  *               bei der Bank einreichen. Der Beitrag bleibt offen, bis das Geld per Kontoauszug ankommt.
- * Herkunft:  Saos' eigener Code: myWebLib module/mitglieder/src/sepa.ts (Funktionen), sepa.test.ts und
+ * Herkunft:  Eigener Code: myWebLib module/mitglieder/src/sepa.ts (Funktionen), sepa.test.ts und
  *            lastschrift.test.ts (Vektoren), module/mitglieder/src/index.ts (lastschriftLauf: FRST nur für den
  *            ersten Posten je Mandat), docs/kernel/module/mitglieder-sepa.md (Prüfliste). Eigenbau nach dem
  *            ISO-20022-Schema. Testvektoren: Beispiel-IBANs DE89…/AT61… aus SWIFT IBAN Registry / ECBS,

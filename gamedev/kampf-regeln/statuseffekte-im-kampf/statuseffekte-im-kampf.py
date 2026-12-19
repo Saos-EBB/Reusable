@@ -10,7 +10,7 @@ Ablauf:    1. Auslösen (try_apply): nur wenn das Ziel noch keinen Status hat un
            3. Am Rundenende (end_of_round): Dauerschaden als Bruchteil der Maximal-KP, Dauer herunterzählen,
               bei 0 aufheben.
            4. Zurückschrecken ist ein Status mit Dauer 1, der nur wirkt, wenn das Ziel in dieser Runde noch nicht dran war.
-Herkunft:  pkemn: src/Logik/BattleLogic.java (turn, applyEnd, StatusHit), src/Persistierung/Effect.java,
+Herkunft:  eigenes Projekt (privat): src/Logik/BattleLogic.java (turn, applyEnd, StatusHit), src/Persistierung/Effect.java,
            src/Logik/DmgCalc.java (burn, poison) (dort Java)
 Braucht:   nichts (geprüft mit Python 3.13).
 Starten:   python3 statuseffekte-im-kampf.py

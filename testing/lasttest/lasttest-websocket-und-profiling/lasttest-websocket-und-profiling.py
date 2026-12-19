@@ -11,7 +11,7 @@ Ablauf:    Sendetakt:  1. Startzeit merken.  2. In einer Schleife ausrechnen, wi
            Störlast:   1. CPU-Zeit aller Prozesse aus /proc lesen.  2. Warten.  3. Noch einmal lesen.
                        4. Differenz je Prozess; „eigene" Prozesse (Stack im Container, Messwerkzeuge)
                           abziehen.  5. Rest als Prozent der ganzen Maschine ausgeben.
-Herkunft:  YourBrand.0.1: loadtest/ws-push.py, loadtest/host-noise.py, loadtest/ws-sessions.py
+Herkunft:  eigenes Projekt (privat): eigenes Projekt (privat)/ws-push.py, eigenes Projekt (privat)/host-noise.py, eigenes Projekt (privat)/ws-sessions.py
 Braucht:   Python ≥ 3.10, Linux (/proc). Keine Pakete. Geprüft mit Python 3.13.
 Starten:   python3 lasttest-websocket-und-profiling.py            (Demo mit Assertions)
            python3 lasttest-websocket-und-profiling.py noise 3    (Störlast über 3 s: "<prozent> <größte Fremde>")

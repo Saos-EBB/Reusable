@@ -12,7 +12,7 @@
  *               Widget-Code nachgeladen und in den Host gebaut.
  *            5. Der Host wird nur BEWEGT: ins Overlay hinein und, bevor anderer Inhalt kommt, zurück in
  *               einen versteckten Container. Er wird nie gelöscht, also läuft das Widget weiter.
- * Herkunft:  kev.dev: src/projects/facet-overlay.ts
+ * Herkunft:  eigenes Projekt (privat): src/projects/facet-overlay.ts
  * Braucht:   nichts. Geprüft mit TypeScript 6.
  * Starten:   npx tsc --target es2022 --module es2022 geteiltes-overlay-lazy-widgets.ts
  *            Eine Seite daneben legen, die nur das Skript lädt (`?demo` schaltet die Demo am Dateiende ein):

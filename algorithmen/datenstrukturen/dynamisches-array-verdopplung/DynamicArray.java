@@ -6,7 +6,7 @@
  *            2. add: wenn size == Kapazität, erst grow() (neues Array mit doppelter Länge, alles umkopieren).
  *            3. Einfügen an Index: Elemente dahinter von HINTEN nach vorn um eins nach rechts schieben.
  *            4. Entfernen an Index: Elemente dahinter von VORN nach hinten um eins nach links schieben.
- * Herkunft:  rpn-calculator: RPNRechner/MyList.java
+ * Herkunft:  eigenes Projekt (privat): RPNRechner/MyList.java
  * Braucht:   nichts (geprüft mit OpenJDK 21)
  * Starten:   java DynamicArray.java
  * Geprüft:   ja, am 2026-11-15 mit java DynamicArray.java

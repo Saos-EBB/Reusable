@@ -8,7 +8,7 @@
  *            3. Unter 700 px: keine SVG, die Knöpfe fallen in die Liste zurück, eingerückt nach --depth,
  *               mit sichtbaren Kantenzielen und den Details direkt darunter.
  *            4. Teil 2: .pz-canvas schneidet ab, .pz-stage wird per transform verschoben/skaliert.
- * Herkunft:  kev-me: pages/me/graph.css; kev-less: src/engineering/ (Zoom-Rahmen)
+ * Herkunft:  eigenes Projekt (privat): pages/me/graph.css; eigenes Projekt (privat): src/engineering/ (Zoom-Rahmen)
  * Braucht:   nichts. Gehört zu geschichteter-graph-ohne-bibliothek.ts.
  * Starten:   siehe .ts.
  * Geprüft:   ja, am 2026-12-02 mit Playwright, siehe .ts.

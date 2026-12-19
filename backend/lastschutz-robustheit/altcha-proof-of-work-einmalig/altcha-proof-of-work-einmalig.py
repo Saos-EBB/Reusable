@@ -11,7 +11,7 @@ Ablauf:    1. GET /challenge: Server erzeugt eine Aufgabe mit Ablaufzeit, signie
            4. Server merkt die Signatur im Cache: `cache.add(key, 1, ttl)`. add legt nur an, wenn der
               Schlüssel fehlt, und sagt, ob er neu war. False = schon benutzt = ablehnen.
            5. Etablierte Konten (bestätigte Mail + Alter des Kontos, oder 2FA) überspringen die Aufgabe.
-Herkunft:  YourBrand.0.1: backend/accounts/altcha.py, backend/tests/test_bot_protection.py,
+Herkunft:  eigenes Projekt (privat): backend/accounts/altcha.py, backend/tests/test_bot_protection.py,
            backend/conftest.py (kleine Aufgaben im Test)
 Braucht:   altcha 2.3 (Python), Django 6.1 (nur für den Cache; Produktion: Redis-Cache, damit alle
            Prozesse dieselbe Merkliste sehen). Im Browser das ALTCHA-Widget.

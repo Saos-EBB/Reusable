@@ -13,7 +13,7 @@ Ablauf:    1. Alle /dev/input/event* öffnen und nach Namensteil bzw. Fähigkeit
               mit `read_loop()` in eine Queue.
            5. Ausstieg: Esc 5 Sekunden halten. SIGTERM/SIGINT werden zu SystemExit, damit das
               `finally` auch bei `kill <pid>` läuft.
-Herkunft:  oskalizer: oskalizer.py (select-Variante, Gerätesuche, Ausstieg);
+Herkunft:  eigenes Projekt (privat): oskalizer.py (select-Variante, Gerätesuche, Ausstieg);
            kid-input-guard: guard.py (Thread+Queue-Variante)
 Braucht:   Linux, python-evdev (`pip install evdev`), Leserecht auf /dev/input/* (Gruppe `input`).
            Die Zeichenfläche (im Original pygame im Vollbild) ist hier weggelassen: An der mit

@@ -9,7 +9,7 @@
 #            2. Jeder Request schreibt "OK|FAIL,dauer_ms" in seine eigene Datei.
 #            3. Nach der Stufe auf alle Jobs warten, mit awk zu Versuchen/Erfolgen/avg/p95/max verdichten.
 #            4. Rate erhöhen, bis MAX_RATE erreicht ist oder die Erfolgsquote unter die Schwelle fällt.
-# Herkunft:  loadtest: engine/login-capacity.sh
+# Herkunft:  eigenes Projekt (privat): engine/login-capacity.sh
 # Braucht:   bash ≥ 4, curl, awk, GNU date (%3N); für die Demo node (lokaler Testserver).
 # Starten:   ./raten-rampe-in-bash.sh
 #            Ohne TARGET_URL startet das Skript einen eigenen Server auf 127.0.0.1 und misst nur diesen.

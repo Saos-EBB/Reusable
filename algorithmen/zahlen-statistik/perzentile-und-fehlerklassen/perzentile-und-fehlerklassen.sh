@@ -9,7 +9,7 @@
 #               (5xx, 000 = keine Verbindung/Timeout, nicht-numerisch).
 #            3. Perzentil p: Element bei Index int(n * p / 100), geklemmt auf n - 1. Keine Zeilen -> 0.
 #            4. Mittelwert kaufmännisch gerundet; Fehlerquote = Fehler / alle (4xx zählen nicht).
-# Herkunft:  loadtest: engine/login-capacity.sh (aggregate_step), awk-Block in loadtest.sh; Gegenstücke
+# Herkunft:  eigenes Projekt (privat): engine/login-capacity.sh (aggregate_step), awk-Block in loadtest.sh; Gegenstücke
 #            engine/dashboard/lib/aggregator.js und engine/cpp/src/summary.cpp
 # Braucht:   bash, sort, awk (nur POSIX-awk; geprüft mit bash 5 und mawk 1.3.4).
 # Starten:   bash perzentile-und-fehlerklassen.sh                  (Demo mit Prüfung)

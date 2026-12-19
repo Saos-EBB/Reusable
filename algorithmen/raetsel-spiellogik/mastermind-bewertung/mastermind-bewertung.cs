@@ -9,7 +9,7 @@
  *            2. Durchgang 1: alle exakten Treffer zählen und in beiden Kopien als verbraucht markieren.
  *            3. Durchgang 2: für jede übrige Tipp-Stelle die erste noch freie Code-Stelle mit
  *               derselben Zahl suchen, weiß zählen, Code-Stelle markieren, Suche abbrechen.
- * Herkunft:  -games-: MasterMind/MasterMind.java (evaluate), Beschreibung MasterMind/README_MasterMind.md, dort Java
+ * Herkunft:  eigenes Projekt (privat): MasterMind/MasterMind.java (evaluate), Beschreibung MasterMind/README_MasterMind.md, dort Java
  * Braucht:   .NET 8 (Konsolenprojekt, Datei als Program.cs)
  * Starten:   dotnet new console -o demo && cp mastermind-bewertung.cs demo/Program.cs && dotnet run --project demo
  * Geprüft:   nein, kein dotnet in der Prüfumgebung

@@ -10,7 +10,7 @@
  *               Ziehen, Position ins Fenster klemmen, beim Loslassen speichern.
  *            3. wasDragged() unterdrückt den Klick, der nach dem Loslassen noch kommt.
  *            4. Ein Effekt klemmt die Position bei resize und bei jedem Öffnen/Schließen neu.
- * Herkunft:  shop00: frontend/components/shop/admin/PocketCalculator.tsx
+ * Herkunft:  eigenes Projekt (privat): frontend/components/shop/admin/PocketCalculator.tsx
  * Braucht:   react 19 (geprüft mit 19.3.1); Klassen aus verschiebbares-schwebefenster.css. Die
  *            Rechenfunktion wird als Prop übergeben: `evaluate` und `formatResult` aus
  *            verschiebbares-schwebefenster.ts (Parser ohne eval) passen.

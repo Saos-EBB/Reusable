@@ -11,7 +11,7 @@
  *            4. onStateChange meldet den Zustand: Knopf und Tänzer richten sich NUR danach.
  *            5. Weitere Klicks: playVideo() / pauseVideo() auf demselben Player.
  *            6. Tänzer: idle -> waking -> move -> turn -> move … und bei Stopp sleeping -> idle.
- * Herkunft:  kev.dev: src/music/youtube.ts, src/music/dancer.ts, src/music/music.css;
+ * Herkunft:  eigenes Projekt (privat): src/music/youtube.ts, src/music/dancer.ts, src/music/music.css;
  *            origin-Parameter und Herkunftsprüfung: src/contact/skull/skull-more.ts
  * Braucht:   YouTube IFrame API (extern, https://www.youtube.com/iframe_api), youtube-iframe-api-player.css
  * Starten:   npx tsc --target es2022 --module es2022 youtube-iframe-api-player.ts

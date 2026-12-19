@@ -8,7 +8,7 @@
  *            3. Jeder Thread arbeitet nur auf seinem Kontext.
  *            4. Main zeigt währenddessen den Fortschritt (liest nur die beiden Werte).
  *            5. Erst nach Join() liest Main die Messwerte aller Kontexte und wertet aus.
- * Herkunft:  loadtest: engine/cpp/src/main.cpp, engine/cpp/src/worker.hpp (dort C++ mit std::thread)
+ * Herkunft:  eigenes Projekt (privat): engine/cpp/src/main.cpp, engine/cpp/src/worker.hpp (dort C++ mit std::thread)
  * Braucht:   .NET 8 oder neuer, sonst nichts
  * Starten:   in einem leeren Ordner `dotnet new console`, Datei als Program.cs ablegen, `dotnet run`
  * Geprüft:   nein, kein dotnet in der Prüfumgebung

@@ -16,7 +16,7 @@
  *               nichts), DANN `capture`, dann Status `approved`. Bestand fehlt -> `held` (out_of_stock), kein capture.
  *               Scheitert das capture, wird der Bestand zurückgebucht.
  *            4. Ablehnen oder Frist abgelaufen: `cancel`, dann Status `rejected` bzw. `expired`.
- * Herkunft:  shop00: backend/src/modules/core/payment/payment-gateway.provider.ts,
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/payment/payment-gateway.provider.ts,
  *            backend/src/modules/core/shop/shop-checkout.service.ts, shop-intake.service.ts,
  *            shop-orders-admin.service.ts (decide), backend/migrations/007_shop.sql (Ablauf im Kopf);
  *            YourBrand: backend/src/modules/core/payment/payment-gateway.provider.ts (gleicher Aufbau)

@@ -10,7 +10,7 @@
  *            3. Treffer: Feld für Feld zusammenführen. Leer + Wert = Wert. Gleich = bleibt. Verschieden = Konflikt
  *               melden, bestehender Wert bleibt. Listen werden vereinigt.
  *            4. Ergebnis: neuer Bestand, Konfliktliste, Zähler. Der alte Bestand wird nicht verändert.
- * Herkunft:  JobScout: profile/merge.ts, test/merge.test.ts
+ * Herkunft:  eigenes Projekt (privat): profile/merge.ts, test/merge.test.ts
  * Braucht:   node:crypto für randomUUID (geprüft mit node v22, tsc 6)
  * Starten:   node verlustfreier-merge-mit-konflikten.ts
  * Geprüft:   ja, am 2026-11-15 mit node verlustfreier-merge-mit-konflikten.ts und tsc --noEmit --strict

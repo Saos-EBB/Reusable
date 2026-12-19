@@ -8,7 +8,7 @@ Ablauf:    1. Klasse erbt von unittest.TestCase, setUp() legt das Objekt vor JED
            2. Pro Verhalten eine Methode test_*: vorbereiten, ausführen, zusichern.
            3. Normalfälle: Größe nach Einfügen, Reihenfolge beim Entnehmen, mehrere entnehmen.
            4. Randfälle ausdrücklich: leere Queue, None, nicht vorhandener Eintrag, Groß-/Kleinschreibung.
-Herkunft:  custom-datastructures: datastructures/MyQueueTest.java
+Herkunft:  eigenes Projekt (privat): datastructures/MyQueueTest.java
            java-learning: ausbildung-uebungen/src/test/java/PM/PMTest.java (dort Java/JUnit 5)
 Braucht:   nichts (Python 3.13, nur Standardbibliothek)
 Starten:   python junit5-grundgeruest.py -v

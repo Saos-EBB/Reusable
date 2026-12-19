@@ -5,7 +5,7 @@
   Ablauf:    1. Jeder Öffner trägt `data-open-entry="<id>"`.
              2. Das Sheet steht einmal leer im Markup (`hidden`); das Skript füllt `.sheet-body` pro Eintrag.
              3. `role="dialog"` + `aria-modal`: Screenreader behandeln den Rest der Seite als verdeckt.
-  Herkunft:  kev.dev: src/projects/project-sheet.ts, src/projects/project-sheet.css
+  Herkunft:  eigenes Projekt (privat): src/projects/project-sheet.ts, src/projects/project-sheet.css
   Braucht:   mobil-sheet-zurueck-geste.css und die aus mobil-sheet-zurueck-geste.ts erzeugte .js:
              npx tsc --target es2022 --module es2022 mobil-sheet-zurueck-geste.ts
   Starten:   nach dem Übersetzen `python3 -m http.server` im Ordner, dann

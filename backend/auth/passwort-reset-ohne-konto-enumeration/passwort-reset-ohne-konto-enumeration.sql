@@ -16,7 +16,7 @@
 --            Grenzen: Die Vorprüfung ist nur eine Bremse, kein Ersatz für das atomare UPDATE. Das Token steht in der
 --            URL: Proxy-Logs sehen es (kurz gültig, einmalig, GET zeigt nur das Formular, Cache-Control: no-store).
 --            Rate-Limit pro IP vor Schritt 2 gehört in die Anwendung (yb-java: 10 pro IP/64 und 10 min).
--- Herkunft:  yb-java: mod-auth/src/main/java/yb/mod/auth/Reset.java, Tokens.java,
+-- Herkunft:  YourBrand.Java: mod-auth/src/main/java/yb/mod/auth/Reset.java, Tokens.java,
 --            mod-auth/src/main/resources/db/auth/001.sql, 002.sql, 003.sql; docs/decisions.md ("/reset/confirm
 --            ist kein Verstärker", "Ein erfolgreicher Reset vergisst alle Geräte"). Dort als Java-Statements,
 --            hier als Funktion zusammengefasst.

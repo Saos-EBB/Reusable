@@ -14,7 +14,7 @@
  *            4. Schon angewandte Versionen: Datei fehlt oder SHA-256 weicht ab → Abbruch, Start scheitert.
  *            5. Neue Dateien: jede in eigener Transaktion mit SET LOCAL search_path = <modul>, Eintrag in
  *               migrator.migrations in derselben Transaktion. Fehler → Rollback, nichts eingetragen.
- * Herkunft:  yb-java: kernel/src/main/java/yb/kernel/db/Migrator.java, ModulePasswords.java, Ident.java,
+ * Herkunft:  YourBrand.Java: kernel/src/main/java/yb/kernel/db/Migrator.java, ModulePasswords.java, Ident.java,
  *            kernel/src/test/java/yb/kernel/db/MigratorTest.java; docs/decisions.md („Login-Rolle und Pool pro
  *            Modul statt SET ROLE“, „Modul-Passwörter per HMAC“, „Migrationsdateien heißen nur NNN.sql“,
  *            „Advisory-Lock beim Migrieren“). Kernel-eigene GRANTs (Jobs, Settings) weggelassen.

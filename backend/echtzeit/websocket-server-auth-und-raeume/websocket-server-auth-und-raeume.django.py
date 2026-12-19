@@ -15,7 +15,7 @@ Ablauf:    1. ASGI-Einstieg: HTTP → Django, WebSocket → Origin-Prüfung → 
               gesperrtes Konto), wird der Socket geschlossen statt zugestellt. Bei Themen prüft `deliver`
               auch das Leserecht neu; ist es weg, verlässt der Socket die Gruppe.
            6. disconnect: Gruppen verlassen, höchstens DISCARD_SLOTS gleichzeitig.
-Herkunft:  YourBrand.0.1: backend/chat/consumers.py, backend/config/asgi.py,
+Herkunft:  eigenes Projekt (privat): backend/chat/consumers.py, backend/config/asgi.py,
            backend/tests/asgi_helpers.py, backend/tests/test_chat_live.py, backend/tests/test_ws_disconnect.py
 Braucht:   Django 6.1, channels 4.3 (Produktion zusätzlich channels-redis und uvicorn). Die Demo nimmt den
            InMemoryChannelLayer und eine SQLite-Datei im Temp-Ordner.

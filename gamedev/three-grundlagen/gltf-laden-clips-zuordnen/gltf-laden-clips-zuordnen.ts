@@ -12,8 +12,8 @@
  *            5. play(name): Spielname -> Modellname, weich überblenden; einmalige Clips halten am Ende an.
  *            6. Fehlt der Clip, ersetzt Code die Bewegung (hüpfen, umkippen) und merkt trotzdem eine Dauer.
  *            7. Ausrüstung an einen Knochen hängen (Knochenname wie GLTFLoader ihn liefert).
- * Herkunft:  horror: src/horror/horror-combat.ts (Loader, play, spawn, Waffe an Knochen), src/horror/horror-bestiary.ts
- *            (Tabelle), src/horror/horror-textures.ts (lose Texturen)
+ * Herkunft:  eigenes Projekt (privat): src/eigenes Projekt (privat)/horror-combat.ts (Loader, play, spawn, Waffe an Knochen), src/eigenes Projekt (privat)/horror-bestiary.ts
+ *            (Tabelle), src/eigenes Projekt (privat)/horror-textures.ts (lose Texturen)
  * Braucht:   three 0.170 (npm i three @types/three), esbuild zum Bündeln. Geprüft mit TypeScript 6, Chromium (Playwright).
  *            Fremde Modelle haben Lizenzen: Quelle und Lizenz je Datei in einer NOTICE-Datei neben den Modellen festhalten.
  * Starten:   npx esbuild gltf-laden-clips-zuordnen.ts --bundle --format=esm --outfile=gltf-laden-clips-zuordnen.js

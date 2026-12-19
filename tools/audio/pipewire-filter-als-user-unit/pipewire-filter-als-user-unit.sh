@@ -10,7 +10,7 @@
 #            4. Warten, bis das virtuelle Gerät existiert, es zur Standardausgabe machen.
 #            5. Lautstärke am Filter regeln, echtes Gerät auf 100 % (sonst zwei Regler hintereinander).
 #            6. Zustand (an/aus) in ~/.local/state merken; `restore` beim Login stellt ihn wieder her.
-# Herkunft:  hyperland-tiles-: bin/saos-bassboost, bin/saos-vol-tile (nur die Aufrufstellen)
+# Herkunft:  eigenes Projekt (privat): bin/saos-bassboost, bin/saos-vol-tile (nur die Aufrufstellen)
 # Braucht:   pipewire (mit pipewire-pulse), pactl, jq, systemd als User-Instanz
 # Starten:   ./pipewire-filter-als-user-unit.sh on|off|toggle|status|restore|target <sink>|config
 #            Autostart z. B. in der Sitzung:  pipewire-filter-als-user-unit.sh restore

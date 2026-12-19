@@ -13,7 +13,7 @@
  *               ('object') wird nur nach dieser Klammer gesucht, damit "siehe [1]: {…}" das Objekt liefert.
  *            4. JSON.parse; bei Fehler mit einem Ausschnitt der Antwort werfen.
  *            5. Felder selbst prüfen: Das Schema im Prompt ist nur eine Bitte, keine Garantie.
- * Herkunft:  JobScout: llm/provider.ts (extrahiereJson, systemMitSchema)
+ * Herkunft:  eigenes Projekt (privat): llm/provider.ts (extrahiereJson, systemMitSchema)
  * Braucht:   beliebiger LLM-Anbieter; hier OpenAI-kompatibles /v1/chat/completions; Node 22
  * Starten:   node json-aus-llm-antwort.fences.ts
  * Geprüft:   ja, am 2026-11-16 mit node json-aus-llm-antwort.fences.ts (und tsc --noEmit --strict)

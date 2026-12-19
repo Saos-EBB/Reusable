@@ -10,7 +10,7 @@ Ablauf:    1. INSERT der Journalzeile mit ON CONFLICT (idempotency_key) DO NOTHI
            4. Kam keine id zurück: Schlüssel bekannt. Erste Buchung laden; weicht ihr Inhalt ab, ist das
               ein eigener Fehler (Schlüssel wiederverwendet), sonst erste Buchung als Duplikat zurückgeben.
            5. Prüffunktion vergleicht Saldo und Journalsumme.
-Herkunft:  YourBrand.0.1: backend/coins/services.py (book, balance_mismatches), backend/coins/models.py
+Herkunft:  eigenes Projekt (privat): backend/coins/services.py (book, balance_mismatches), backend/coins/models.py
 Braucht:   PostgreSQL 16, psycopg 3. Im Original Django: `with transaction.atomic(), connection.cursor()`;
            hier dieselben Statements direkt mit psycopg, damit die Datei ohne Django-Projekt läuft.
 Starten:   pip install "psycopg[binary]" && PGDATABASE=ref_ledger python guthaben-ledger-idempotent.django.py

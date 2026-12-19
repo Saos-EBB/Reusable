@@ -8,7 +8,7 @@
  *            3. Token ist ein Befehl -> prüfen, ob genug Werte auf dem Stack liegen (Stelligkeit).
  *            4. Operanden nur ANSEHEN, Ergebnis berechnen; bei einem Fehler bleibt der Stack unverändert.
  *            5. Erst bei Erfolg die Operanden entfernen und das Ergebnis ablegen.
- * Herkunft:  rpn-calculator: RPNRechner/TaschenRechnerV42Adv.java (Beschreibung: RPNRechner/README.md), dort Java
+ * Herkunft:  eigenes Projekt (privat): RPNRechner/TaschenRechnerV42Adv.java (Beschreibung: RPNRechner/README.md), dort Java
  * Braucht:   nichts (C++20, g++ 13)
  * Starten:   g++ -std=c++20 -Wall -Wextra -o rpn rpn-rechner-mit-stack.cpp && ./rpn
  * Geprüft:   ja, am 2026-11-15 mit g++ -std=c++20 -Wall -Wextra und Ausführen der Demo

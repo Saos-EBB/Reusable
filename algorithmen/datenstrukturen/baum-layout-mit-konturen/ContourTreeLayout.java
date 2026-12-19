@@ -10,7 +10,7 @@
  *            3. Elternknoten mittig über erstes und letztes Kind, alles darauf verschieben.
  *            4. Eigenen Knoten samt Beschriftung in seine Zeile der Kontur eintragen.
  *            5. Zweiter Durchlauf: relative x zu absoluten Koordinaten, y = Tiefe * Zeilenhöhe.
- * Herkunft:  kev-me: pages/me/journey-tree/layout-desktop.ts (TypeScript, hier nach Java übertragen)
+ * Herkunft:  eigenes Projekt (privat): pages/me/journey-tree/layout-desktop.ts (TypeScript, hier nach Java übertragen)
  * Braucht:   Java 17+ (records; geprüft mit OpenJDK 25)
  * Starten:   java ContourTreeLayout.java
  * Geprüft:   ja, am 2026-12-02 mit java ContourTreeLayout.java (OpenJDK 25); Ausgabe zeichengleich mit der

@@ -7,7 +7,7 @@
  *            2. Zusammenfassung als <dl>: links das Etikett, rechts der Wert.
  *            3. Knöpfe: am Handy untereinander mit „Bestätigen“ oben (column-reverse), ab 640 px nebeneinander.
  *            4. Der gesperrte Bestätigen-Knopf ist blass, bis er scharf ist.
- * Herkunft:  shop00: frontend/components/shop/admin/Confirm.tsx (dort Tailwind-Klassen)
+ * Herkunft:  eigenes Projekt (privat): frontend/components/shop/admin/Confirm.tsx (dort Tailwind-Klassen)
  * Braucht:   nichts. Gehört zu confirm-dialog-als-hook.html, .ts und .tsx.
  * Starten:   siehe .html.
  * Geprüft:   ja, am 2026-11-15 mit Playwright 1.63 (headless Chromium), siehe .ts und .tsx.

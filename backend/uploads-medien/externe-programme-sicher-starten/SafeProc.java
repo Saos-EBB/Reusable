@@ -30,7 +30,7 @@
  *                   Kein Speicherlimit: dafür prlimit (RLIMIT_AS) oder cgroups (systemd MemoryMax) im Betrieb.
  *                   Eine Datei, die ffmpeg jedes Mal abstürzen lässt, ist ein ewiger Retry: Versuche zählen und
  *                   ab dem vierten ablehnen. Arbeitsordner pro Job anlegen und danach rekursiv löschen.
- * Herkunft:  yb-java: mod-media/src/main/java/yb/mod/media/Proc.java, MediaTranscoder.java (photo, video,
+ * Herkunft:  YourBrand.Java: mod-media/src/main/java/yb/mod/media/Proc.java, MediaTranscoder.java (photo, video,
  *            ffmpegBase, outputOptions), docs/decisions.md (2026-12-06 media Transkodierung)
  * Braucht:   JDK 25, ein Unix mit sh, sleep, env, head. Für "medien" zusätzlich vips und ffmpeg/ffprobe.
  * Starten:   java -ea SafeProc.java          (Prozess-Demo)

@@ -9,8 +9,8 @@
  *            3. `.is-hidden` verschiebt den Header um seine eigene Höhe nach oben; eine Transition
  *               macht daraus eine Bewegung.
  *            4. Steckt der Tastaturfokus im Header, bleibt er sichtbar, egal was die Klasse sagt.
- * Herkunft:  SAOS.ME: CSS/layout.css (header), CSS/base.css (`--header-height`), CSS/animations.css
- *            (`.hide-mobile`); auch monorepo/frontend/saos-me
+ * Herkunft:  eigenes Projekt (privat): CSS/layout.css (header), CSS/base.css (`--header-height`), CSS/animations.css
+ *            (`.hide-mobile`); auch eigenes Projekt (privat)/frontend/saos-me
  * Braucht:   nichts. Gehört zu header-ausblenden-beim-scrollen.html und .ts
  * Starten:   header-ausblenden-beim-scrollen.html im Browser öffnen (siehe dort).
  * Geprüft:   ja, am 2026-11-15 mit Playwright/Chromium über die HTML-Datei.

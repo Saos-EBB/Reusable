@@ -17,8 +17,8 @@
  *               affiner Abbildung (`affineFromTriangles`, ctx.transform + Clip) auf die aktuelle Lage
  *               seiner drei Knoten gezeichnet. Der Clip wächst je Dreieck um 4 % (GROW_FRACTION) um
  *               seinen Schwerpunkt, sonst blitzen an den gemeinsamen Kanten feine Nahtlinien durch.
- * Herkunft:  kev.dev: src/hero/cloth.ts, src/hero/cloth-drift.ts, src/hero/cloth-pulls.ts, src/colors.ts;
- *            Text-Textur: kev-less: src/hero/cloth.ts (drawTriangle, buildWarpCells), pages/lessAdhd/main.ts
+ * Herkunft:  eigenes Projekt (privat): src/hero/cloth.ts, src/hero/cloth-drift.ts, src/hero/cloth-pulls.ts, src/colors.ts;
+ *            Text-Textur: eigenes Projekt (privat): src/hero/cloth.ts (drawTriangle, buildWarpCells), pages/lessAdhd/main.ts
  *            (paintNameTexture). Weggelassen: Verlauf, Glanz und Leuchten der Schrift, Leuchtfleck,
  *            Sonderwerte für Handys.
  * Braucht:   Browser mit Canvas; zum Übersetzen tsc 6 (oder esbuild). Die Selbstprüfung läuft mit Node 22.

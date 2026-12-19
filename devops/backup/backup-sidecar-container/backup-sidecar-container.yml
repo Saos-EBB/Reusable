@@ -7,7 +7,7 @@
 #            2. `backup` startet danach mit dem Skript als entrypoint (ersetzt den Postgres-Start des Images).
 #            3. Das Skript schläft bis BACKUP_TIME, sichert DB und Uploads verschlüsselt (age) nach
 #               BACKUP_HOST_DIR (außerhalb des Projektordners), löscht Altes.
-# Herkunft:  shop00: deploy/compose.yml (Dienst backup), deploy/backup.sh
+# Herkunft:  eigenes Projekt (privat): deploy/compose.yml (Dienst backup), deploy/backup.sh
 # Braucht:   Docker Compose v2, Image postgres:16-alpine, daneben backup-sidecar-container.sh; beim Start
 #            installiert der Container `age` per apk (braucht Netz; sonst ein eigenes Image mit age bauen).
 # Starten:   sudo install -d -m 700 /srv/backups/app

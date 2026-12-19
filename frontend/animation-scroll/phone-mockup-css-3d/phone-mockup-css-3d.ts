@@ -19,7 +19,7 @@ Ablauf:    1. Bühne mit perspective; das Gehäuse (`.rig`) mit transform-style:
            6. Eine Variable, die alle Kinder erben (--wave für das Leuchten), nur alle 12 Frames und grob
               gerundet schreiben: jede Änderung stylt das ganze Handy neu.
            7. Der rAF läuft nur, solange die Bühne sichtbar ist (IntersectionObserver).
-Herkunft:  kev-less: src/projects/scroll-phone.ts (phoneStage, runPhone), src/projects/scroll-phone.css
+Herkunft:  eigenes Projekt (privat): src/projects/scroll-phone.ts (phoneStage, runPhone), src/projects/scroll-phone.css
 Braucht:   nichts (Browser)
 Starten:   npx tsc --target es2022 --module es2022 phone-mockup-css-3d.ts
            HTML daneben mit <script type="module" src="phone-mockup-css-3d.js"></script>, im Browser öffnen.

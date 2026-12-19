@@ -9,7 +9,7 @@ Ablauf:    1. Schema pro Adapter: Liste von QueryField (key, required).
            3. describe_problem macht daraus Text (match auf den Typ).
            4. usable_queries filtert beim Lauf: fehlerhafte Einträge fallen mit Warnung heraus.
            5. Beim Speichern dieselbe Prüfung streng anwenden: irgendein Problem → nichts schreiben.
-Herkunft:  instantJobbot: lib/query-schema.ts, lib/config-store.ts (validateSources); hier nach Python übertragen
+Herkunft:  eigenes Projekt (privat): lib/query-schema.ts, lib/config-store.ts (validateSources); hier nach Python übertragen
 Braucht:   nichts (Python 3.10+ wegen match)
 Starten:   python query-schema-pruefung-an-der-grenze.py
 Geprüft:   ja, am 2026-11-15 mit python3 query-schema-pruefung-an-der-grenze.py (Python 3.13)

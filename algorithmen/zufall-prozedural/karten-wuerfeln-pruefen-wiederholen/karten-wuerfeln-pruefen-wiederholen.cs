@@ -9,7 +9,7 @@
  *            3. Prüfen: BFS ab dem Start. Erreichte Felder = alle Bodenfelder? Fernstes Feld weit genug weg?
  *            4. Bei Problem: nächster Versuch, höchstens Tries Mal.
  *            5. Danach: Notlösung (leere Halle) statt Endlosschleife, und das Problem melden.
- * Herkunft:  AoeGrinder: src/mapgen/grid.ts, src/mapgen/genZone.ts; textAdventure: PainInTextForm/logik/map/gen.ts
+ * Herkunft:  AoeGrinder: src/mapgen/grid.ts, src/mapgen/genZone.ts; eigenes Projekt (privat): PainInTextForm/logik/map/gen.ts
  *            (TypeScript-Originale)
  * Braucht:   .NET 6 oder neuer.
  * Starten:   in einem Konsolenprojekt (dotnet new console) als Program.cs ablegen, dann: dotnet run

@@ -8,7 +8,7 @@ Ablauf:    1. Python hat nur ein __init__. Die "kurzen Konstruktoren" aus Java w
            3. Die Property-Setter trimmen, prüfen per Regex und werfen eine eigene Ausnahme.
            4. Braucht man wirklich einen zweiten Weg mit anderer Eingabe, ist das eine @classmethod
               (hier from_full_name), die am Ende wieder __init__ aufruft.
-Herkunft:  personalmanagement: PersonalManagement/Person.java, Address.java, Gender.java
+Herkunft:  eigenes Projekt (privat): PersonalManagement/Person.java, Address.java, Gender.java
 Braucht:   nichts (geprüft mit Python 3.13)
 Starten:   python3 konstruktor-verkettung-und-pruefende-setter.py
 Geprüft:   ja, am 2026-11-15 mit python3 konstruktor-verkettung-und-pruefende-setter.py

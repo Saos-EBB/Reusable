@@ -8,7 +8,7 @@
  *            2. `setOpen()` setzt bzw. ENTFERNT `data-open` und schreibt `aria-expanded`.
  *            3. Geschlossen wird außerdem bei: Klick auf einen Link, Escape, Wechsel der Adresse,
  *               Verbreitern des Fensters über die Handy-Grenze.
- * Herkunft:  monorepo/frontend/b2b-cv: lib/site/SiteChrome.tsx (dort mit React-State)
+ * Herkunft:  eigenes Projekt (privat)/frontend/b2b-cv: lib/site/SiteChrome.tsx (dort mit React-State)
  * Braucht:   nichts zur Laufzeit; TypeScript zum Übersetzen. Gehört zu burger-menue-data-attribut.html
  * Starten:   npx tsc --target es2022 burger-menue-data-attribut.ts
  *            erzeugt burger-menue-data-attribut.js, das die HTML-Datei einbindet. Dann die HTML öffnen.

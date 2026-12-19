@@ -8,7 +8,7 @@
  *               und ist `display: none`.
  *            3. `.site-nav[data-open]` zeigt sie. Das Attribut gibt es oder es fehlt, einen Wert braucht es nicht.
  *            4. Der Haupt-Knopf (.cta) liegt NICHT in der Navigation und klappt deshalb nie weg.
- * Herkunft:  monorepo/frontend/b2b-cv: lib/site/SiteChrome.tsx (dort als inline <style>)
+ * Herkunft:  eigenes Projekt (privat)/frontend/b2b-cv: lib/site/SiteChrome.tsx (dort als inline <style>)
  * Braucht:   nichts. Gehört zu burger-menue-data-attribut.html / .ts / .tsx
  * Starten:   burger-menue-data-attribut.html im Browser öffnen (siehe dort) und das Fenster schmal ziehen.
  * Geprüft:   ja, am 2026-11-15 mit Playwright/Chromium über die HTML-Datei bei 390 px und 1200 px Breite.

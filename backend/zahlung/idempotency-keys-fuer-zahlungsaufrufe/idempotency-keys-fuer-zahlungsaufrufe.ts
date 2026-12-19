@@ -14,7 +14,7 @@
  *               - Zweite, echte Erstattung: der Stand hat sich geändert -> neuer Schlüssel -> geht durch.
  *            3. Der Schlüssel ist ein Pflichtparameter der Gateway-Schnittstelle. Der Aufrufer (Fachlogik) bildet
  *               ihn, die Stripe-Anbindung reicht ihn nur durch.
- * Herkunft:  shop00: backend/src/modules/core/shop/shop-orders-admin.service.ts (approve, reject),
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-orders-admin.service.ts (approve, reject),
  *            shop-refund.service.ts (refund), shop-follow-up.service.ts (expireHeld),
  *            backend/src/modules/core/payment/payment-gateway.provider.ts
  * Braucht:   nichts (Node 22). Im Original stripe: `stripe.refunds.create(params, { idempotencyKey })`.

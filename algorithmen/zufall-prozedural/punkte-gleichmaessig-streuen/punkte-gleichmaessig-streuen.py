@@ -11,7 +11,7 @@ Ablauf:    1. Fläche jedes Dreiecks ausrechnen und aufsummieren (kumulierte Fl�
            4. Im Gitter (Zellgröße = Abstand) die 27 Nachbarzellen absuchen: liegt schon ein Punkt
               näher als spacing auf derselben Seite der Fläche, wird der Wurf verworfen.
            5. Sonst behalten und ins Gitter eintragen. Ende bei Obergrenze der Punkte oder der Würfe.
-Herkunft:  kev.dev: src/ct/dots.ts (mulberry, scatter), Nutzung src/ct/skull.ts
+Herkunft:  eigenes Projekt (privat): src/ct/dots.ts (mulberry, scatter), Nutzung src/ct/skull.ts
            (dort TypeScript mit interpolierten Vertex-Normalen; hier genügt die Dreiecks-Normale)
 Braucht:   nichts (geprüft mit Python 3.13). Für große Meshes wäre numpy/scipy (cKDTree) schneller.
 Starten:   python3 punkte-gleichmaessig-streuen.py

@@ -11,7 +11,7 @@
  *            3. Schrittdeckel je Versuch, dann neuer Versuch; nach allen Versuchen ein klarer Fehler.
  *            4. Pfad ausschneiden, Gegenstände je 3 bis 7 Ecken nach dem vorigen (gedeckelt).
  *            5. Nischen: Wandstück neben einer Pfadzelle öffnen, wenn dahinter eine ungenutzte Zelle liegt.
- * Herkunft:  kev-legacy: src/games/horror/horror-maze.ts (TypeScript, hier nach C# übertragen)
+ * Herkunft:  eigenes Projekt (privat): src/games/eigenes Projekt (privat)/horror-maze.ts (TypeScript, hier nach C# übertragen)
  * Braucht:   .NET 6 oder neuer, keine Pakete
  * Starten:   in einem Konsolenprojekt (dotnet new console) als Program.cs ablegen, dann dotnet run
  * Geprüft:   nein, kein .NET auf der Prüfmaschine; nur gelesen (am 2026-12-02). Gleicher Seed (2024), mulberry32

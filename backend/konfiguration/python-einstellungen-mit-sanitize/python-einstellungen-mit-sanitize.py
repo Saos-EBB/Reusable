@@ -13,7 +13,7 @@ Ablauf:    1. CONFIG-Block: Konstanten oben in der Datei (Werkseinstellung).
               Unbrauchbares (None) überspringen. Ein kaputter Wert kostet nur diesen einen Wert.
            5. Speichern: Temp-Datei schreiben, dann umbenennen (atomar).
            6. Datei löschen = zurück auf die Werkseinstellung.
-Herkunft:  monorepo: tools/oskalizer/oskalizer.py (Config), tools/oskalizer/devpanel.py (sanitize, Panel)
+Herkunft:  eigenes Projekt (privat): tools/eigenes Projekt (privat)/oskalizer.py (Config), tools/eigenes Projekt (privat)/devpanel.py (sanitize, Panel)
 Braucht:   nichts (Standardbibliothek, Python 3.10+)
 Starten:   python python-einstellungen-mit-sanitize.py
 Geprüft:   ja, am 2026-11-15 mit python3 python-einstellungen-mit-sanitize.py (Python 3.13)

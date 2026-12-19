@@ -13,7 +13,7 @@
  *               wäre für jeden mit Log-Zugriff nutzbar.
  *            4. `defaultTransport(config)`: die EINE Stelle, die zwischen den Adaptern wählt.
  *            5. `dispatch()`: feste Folge Nachricht bauen -> zustellen -> Status weiterdrehen -> loggen.
- * Herkunft:  instantJobbot: mail/transport.ts, lib/versand.ts, mail/gmail.ts (gmailTransport),
+ * Herkunft:  eigenes Projekt (privat): mail/transport.ts, lib/versand.ts, mail/gmail.ts (gmailTransport),
  *            test/transport.test.ts, test/versand.test.ts; myWebLib: skeletons/s4-community/backend/src/common/
  *            mail/mail.service.ts (logMailer: online weder Adresse noch Link)
  * Braucht:   nichts. Geprüft mit Node 22.

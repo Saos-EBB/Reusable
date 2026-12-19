@@ -10,7 +10,7 @@
  *            2. Ist die Liste leer: fertig, leere Liste.
  *            3. `docker stats --format '{{json .}}' --no-stream <namen...>` aufrufen.
  *            4. Die Ausgabe zeilenweise parsen: ein JSON-Objekt pro Zeile, kein Array.
- * Herkunft:  loadtest: engine/dashboard/lib/dockerStats.js
+ * Herkunft:  eigenes Projekt (privat): engine/dashboard/lib/dockerStats.js
  * Braucht:   docker CLI mit laufendem Daemon; Node 22 (node:child_process)
  * Starten:   node docker-stats-abfragen.js            (Demo mit Attrappen-CLI, braucht kein Docker)
  *            node docker-stats-abfragen.js api redis  (echte Abfrage nach Namensteilen)

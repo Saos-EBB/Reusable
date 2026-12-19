@@ -9,7 +9,7 @@
  *            3. blur setzt touched[feld]; angezeigt wird ein Fehler nur, wenn touched UND Fehler.
  *            4. „Weiter“ setzt alle Felder des Schritts auf touched und geht nur ohne Fehler weiter.
  *            5. Letzter Schritt: saveAll() ruft Foto → Interessen → Profil nacheinander auf.
- * Herkunft:  YourBrand: frontend/app/(onboarding)/onboarding/page.tsx; shop00: frontend/app/(app)/shop/checkout/page.tsx
+ * Herkunft:  YourBrand: frontend/app/(onboarding)/onboarding/page.tsx; eigenes Projekt (privat): frontend/app/(app)/shop/checkout/page.tsx
  * Braucht:   nichts. Geprüft mit Node 22 und TypeScript 6. Gehört zu onboarding-wizard-formular.html und .css.
  * Starten:   npx tsc --target es2022 --module es2022 onboarding-wizard-formular.ts
  *            (erzeugt onboarding-wizard-formular.js neben der HTML-Datei), dann die HTML-Datei über

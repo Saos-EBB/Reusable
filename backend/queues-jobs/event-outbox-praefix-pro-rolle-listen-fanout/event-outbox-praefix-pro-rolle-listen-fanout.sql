@@ -16,7 +16,7 @@
 --            Grenzen: Zustellung mindestens einmal (Handler müssen idempotent sein, event_id hilft). Reihenfolge
 --            nur innerhalb eines Verteiler-Stapels nach id, nicht über Hörer hinweg. Superuser und der Eigentümer
 --            umgehen die Prüfung (direkter INSERT); Module dürfen darum keine dieser Rollen sein.
--- Herkunft:  Saos' eigener Code, myWebLib: packages/kernel/db/kernel/002.sql (kernel.outbox, kernel.sende_event),
+-- Herkunft:  Eigener Code, myWebLib: packages/kernel/db/kernel/002.sql (kernel.outbox, kernel.sende_event),
 --            packages/kernel/src/queue.ts (Verteiler mit LISTEN, 5-s-Polling, pg-boss-Queues ev.<hoerer>.<event>,
 --            Dead-Letter kernel.tot). Hier eigene kleine Fassung mit einfacher Jobtabelle statt pg-boss (MIT).
 --            Abgrenzung: backend/mail-dokumente/mail-outbox-skip-locked (eine Outbox, ein Empfänger: SMTP),

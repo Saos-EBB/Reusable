@@ -10,7 +10,7 @@
 //            4. Verbindungen halten. Jedes Ereignis trägt die Sendezeit des Servers; Zustellzeit =
 //               Empfangszeit minus Sendezeit.
 //            5. Nach der Haltezeit eine JSON-Zeile mit p50/p95/p99, Abbrüchen und Close-Codes ausgeben.
-// Herkunft:  YourBrand.0.1: loadtest/ws-hold.js, loadtest/ws-push.py (fester Sendetakt), loadtest/ws-ramp.sh
+// Herkunft:  eigenes Projekt (privat): eigenes Projekt (privat)/ws-hold.js, eigenes Projekt (privat)/ws-push.py (fester Sendetakt), eigenes Projekt (privat)/ws-ramp.sh
 // Braucht:   Node ≥ 22 (globales WebSocket; Cookie über die nicht standardisierte Option `headers`).
 //            Geprüft mit node v22. Keine npm-Pakete.
 // Starten:   node lasttest-websocket-und-profiling.js                       (Demo mit Assertions)

@@ -12,7 +12,7 @@
  *            4. Body-Ende bestimmen: 1xx außer 101 sind Zwischenantworten (100 Continue) -> überspringen und
  *               die echte Antwort dahinter prüfen; 101/204/304 haben keinen Body -> fertig; chunked -> Chunks ablaufen;
  *               Content-Length -> Bytes zählen; sonst endet der Body erst mit dem Verbindungsende.
- * Herkunft:  loadtest: engine/cpp/src/worker.cpp (parse_response, lower_trim)
+ * Herkunft:  eigenes Projekt (privat): engine/cpp/src/worker.cpp (parse_response, lower_trim)
  * Braucht:   nichts (C++20, g++ 13)
  * Starten:   g++ -std=c++20 -Wall -Wextra -o parser http-antwort-parser-inkrementell.cpp && ./parser
  * Geprüft:   ja, am 2026-11-15 mit g++ -std=c++20 -Wall -Wextra und Ausführen der Demo

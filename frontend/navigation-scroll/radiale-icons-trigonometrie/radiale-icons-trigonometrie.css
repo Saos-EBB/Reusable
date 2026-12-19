@@ -8,7 +8,7 @@
  *            2. Geschlossen: Icons liegen unsichtbar unter dem Knopf (`visibility: hidden`).
  *            3. Offen (`.radial[data-open]`): jedes Icon wird um `--dx`/`--dy` verschoben; eine
  *               Transition macht daraus das Auffächern.
- * Herkunft:  SAOS.ME: CSS/animations.css (Social-Kreis); Rechnung: JavaScript/SocialButton.js
+ * Herkunft:  eigenes Projekt (privat): CSS/animations.css (Social-Kreis); Rechnung: JavaScript/SocialButton.js
  * Braucht:   nichts. Gehört zu radiale-icons-trigonometrie.html und .ts
  * Starten:   radiale-icons-trigonometrie.html im Browser öffnen (siehe dort).
  * Geprüft:   ja, am 2026-11-15 mit Playwright/Chromium über die HTML-Datei.

@@ -19,7 +19,7 @@ Ablauf:    1. Eine Canvas malt jeden Frame: Hintergrund, blasses Wort, darüber 
            6. Escape oder Leertaste = Notausgang, falls das Laden hängt.
            7. Wort und Schrift sind nicht vom Laden der Webfont abhängig: erst mit dem, was da ist,
               nach document.fonts.ready neu vermessen.
-Herkunft:  kev-less: src/intro/saos-intro.ts (mountSaosLoader, SHARDS). Dort fallen die Scherben per GSAP;
+Herkunft:  eigenes Projekt (privat): src/intro/saos-intro.ts (mountSaosLoader, SHARDS). Dort fallen die Scherben per GSAP;
            hier mit element.animate, damit das Beispiel ohne Bibliothek läuft.
 Braucht:   nichts (Browser)
 Starten:   npx tsc --target es2022 --module es2022 ladebildschirm-fluessigkeit-scherben.ts

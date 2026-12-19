@@ -7,7 +7,7 @@ Wozu:      Geschäftsregeln sollen ohne Datenbank und ohne Framework testbar und
 Ablauf:    1. <thema>.ts: Typen, Standardwerte, reine Funktion (Fakten rein, Ergebnis raus).
            2. <thema>.service.ts: liest Einstellungen, sammelt Fakten per SQL, ruft die Funktion.
            3. <thema>.spec.ts: testet die Funktion direkt mit schlichten Objekten.
-Herkunft:  shop00: backend/src/modules/core/shop/shop-risk.ts + shop-risk.service.ts + shop-risk.spec.ts,
+Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-risk.ts + shop-risk.service.ts + shop-risk.spec.ts,
            shop-fulfillment.ts (progressError), shop-checkout.service.ts (validateCart),
            docs/architecture.md („Tests“), CLAUDE.md; YourBrand: backend/src/modules/core/shop/
            shop-risk.ts, shop-fulfillment.ts, shop-invoice.ts (+ spec)

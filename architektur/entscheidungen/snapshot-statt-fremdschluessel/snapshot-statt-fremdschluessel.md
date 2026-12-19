@@ -7,7 +7,7 @@ Ablauf:    1. Beim Kauf Titel, SKU, Preis und MwSt-Satz in die Bestellposition k
            2. Käuferdaten in die Bestellung, Verkäuferdaten in die Rechnung kopieren.
            3. Fremdschlüssel bleiben als lose Verweise; pro FK die Löschregel bewusst wählen:
               CASCADE für Kinder, SET NULL für Akteure und Katalog, RESTRICT für Belege.
-Herkunft:  shop00: backend/migrations/007_shop.sql, backend/src/modules/core/shop/shop-checkout.service.ts,
+Herkunft:  eigenes Projekt (privat): backend/migrations/007_shop.sql, backend/src/modules/core/shop/shop-checkout.service.ts,
            backend/docs/shop.md
 Braucht:   PostgreSQL (geprüft mit 16)
 Starten:   psql -v ON_ERROR_STOP=1 -d <leere_datenbank> -f snapshot-statt-fremdschluessel.sql   (Beispiel daneben)

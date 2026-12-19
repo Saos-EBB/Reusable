@@ -13,8 +13,8 @@
  *            3. MixSeed(teile...) macht per FNV-1a-Hash aus Text und Zahlen einen neuen Seed.
  *            4. SeedFromUrl liest ?seed=<n>; ohne gültigen Wert 0 = "kein fester Seed, selbst würfeln".
  *            5. Der Generator wird an alle Methoden durchgereicht, die Zufall brauchen.
- * Herkunft:  AoeGrinder: src/mapgen/rng.ts, tests/rng.test.ts; textAdventure: PainInTextForm/test/seed.ts;
- *            kev.dev: src/ct/dots.ts (mulberry); dort TypeScript
+ * Herkunft:  AoeGrinder: src/mapgen/rng.ts, tests/rng.test.ts; eigenes Projekt (privat): PainInTextForm/test/seed.ts;
+ *            eigenes Projekt (privat): src/ct/dots.ts (mulberry); dort TypeScript
  * Braucht:   .NET 6 oder neuer, keine Pakete
  * Starten:   in einem Konsolenprojekt (dotnet new console) als Program.cs ablegen, dann dotnet run
  * Geprüft:   nein, kein dotnet in der Prüfumgebung (erwartete Ausgabe wie in den anderen Fassungen, erste

@@ -13,7 +13,7 @@
  *            5. Sprungziele bekommen scroll-margin in Höhe der Leiste, sonst landen sie darunter.
  *            6. Schmal: Mitte und Copyright fallen weg, lange Labels werden zu kurzen, ganz schmal nur
  *               noch das Zeichen der Marke.
- * Herkunft:  kev.dev: pages/me/index.html (header/footer .me-bar), pages/me/base.css (.me-bar …).
+ * Herkunft:  eigenes Projekt (privat): pages/me/index.html (header/footer .me-bar), pages/me/base.css (.me-bar …).
  *            Dort sind die Leisten `fixed` und blenden sich in der Seitenmitte aus (pages/me/bars.ts,
  *            vgl. rand-leisten-header-footer); hier die klassische, immer sichtbare Form mit `sticky`.
  * Braucht:   nichts. Gehört zu kopf-und-fussleiste-klebend.html

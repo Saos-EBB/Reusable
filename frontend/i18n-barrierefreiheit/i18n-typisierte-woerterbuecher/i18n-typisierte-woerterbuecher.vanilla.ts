@@ -11,7 +11,7 @@
  *            4. Lange Texte stehen neben ihrer Sektion und werden mit `pick({ de, en })` gewählt.
  *            5. `setLang()` speichert und lädt neu. Für die wenigen Stellen, die ohne Neuladen wechseln
  *               sollen, gibt es `switchLang()` + `live()`.
- * Herkunft:  kev.dev: src/i18n/index.ts, src/i18n/ui.ts, src/i18n/switcher.ts
+ * Herkunft:  eigenes Projekt (privat): src/i18n/index.ts, src/i18n/ui.ts, src/i18n/switcher.ts
  * Braucht:   nichts (Browser; die Demo läuft in Node 22).
  * Starten:   node i18n-typisierte-woerterbuecher.vanilla.ts
  * Geprüft:   ja, am 2026-11-15 mit `node i18n-typisierte-woerterbuecher.vanilla.ts` (Node 22.23) und

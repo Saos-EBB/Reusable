@@ -6,7 +6,7 @@
  * Ablauf:    1. Einträge als Blöcke mit Abstand.
  *            2. `will-change` kündigt dem Browser an, dass sich transform und opacity ändern.
  *            3. Ohne Script oder unter reduzierter Bewegung bleibt es eine flache Liste.
- * Herkunft:  kev.dev: src/style.css (.ptease)
+ * Herkunft:  eigenes Projekt (privat): src/style.css (.ptease)
  * Braucht:   nichts.
  * Starten:   scroll-rad-liste.html öffnen (bindet diese Datei ein).
  * Geprüft:   ja, am 2026-11-15 mit Playwright (headless Chromium) über scroll-rad-liste.html.

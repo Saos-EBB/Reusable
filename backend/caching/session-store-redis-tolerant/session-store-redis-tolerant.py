@@ -10,7 +10,7 @@ Ablauf:    1. Eigene SessionStore-Klasse erbt von cached_db.SessionStore.
            3. Der Wrapper fängt Fehler bei set, delete und "key in cache" ab und loggt nur.
            4. Alles andere reicht __getattr__ unverändert an den echten Cache durch.
            5. Settings: SESSION_ENGINE = "<modul mit der Klasse SessionStore>".
-Herkunft:  YourBrand.0.1: backend/config/sessions.py, backend/config/settings.py (SESSION_ENGINE)
+Herkunft:  eigenes Projekt (privat): backend/config/sessions.py, backend/config/settings.py (SESSION_ENGINE)
 Braucht:   Django 6.1, redis-py 8.1 (pip install django redis). Kein laufendes Redis: Die Demo zeigt gerade
            den Ausfall und richtet den Cache auf einen toten Port.
 Starten:   python session-store-redis-tolerant.py

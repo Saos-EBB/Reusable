@@ -8,7 +8,7 @@ Ablauf:    1. Der Kern bietet eine Anmeldefunktion (register…) und eine Regist
            2. Beim Start: Ordner local/ auflisten, jede .ts (ohne Tests) sortiert dynamisch importieren.
            3. Jedes Modul ruft beim Import die Anmeldefunktion auf (Seiteneffekt).
            4. Fehlt der Ordner, passiert nichts.
-Herkunft:  instantJobbot: scripts/routes/local-modules.ts, scripts/routes/auto.ts (registerAutoModus),
+Herkunft:  eigenes Projekt (privat): scripts/routes/local-modules.ts, scripts/routes/auto.ts (registerAutoModus),
            test/local-modules.test.ts
 Braucht:   eine Laufzeit, die .ts direkt lädt (Node 22 oder tsx)
 Starten:   node lokale-zusatzmodule-per-seiteneffekt.ts   (Beispiel daneben)

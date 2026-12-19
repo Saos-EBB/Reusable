@@ -11,7 +11,7 @@ Ablauf:    1. Jede .dcm-Datei lesen: Elemente (Gruppe, Element, Länge, Wert) du
            5. Optional nur die größte zusammenhängende Struktur behalten (Flutfüllung, 6 Nachbarn).
            6. Marching Tetrahedra: jede Gitterzelle in 6 Tetraeder teilen, pro Tetraeder die Schnittfläche bilden.
            7. Binäres STL schreiben; Schwelle und Verkleinerung stehen im Dateinamen.
-Herkunft:  Renderder: .idea/html5canvasAnimations/2model/dcm2stl.py
+Herkunft:  eigenes Projekt (privat): .idea/html5canvasAnimations/2model/dcm2stl.py
 Braucht:   nichts (geprüft mit Python 3.13)
 Starten:   python3 ct-serie-zu-oberflaeche.py                       (Demo: erzeugt eine künstliche Serie)
            python3 ct-serie-zu-oberflaeche.py <dicom-ordner> <ausgabe-ordner> [HU-Schwelle] [Verkleinerung]

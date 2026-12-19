@@ -6,7 +6,7 @@
 --            2. AFTER INSERT OR UPDATE OF rating OR DELETE auf reviews ruft die Triggerfunktion.
 --            3. Die Funktion rechnet avg und count für das betroffene Produkt neu und schreibt beides.
 --            4. Die Anwendung speichert Bewertungen per Upsert (eine pro Käufer und Produkt).
--- Herkunft:  shop00: backend/migrations/007_shop.sql (shop_refresh_rating),
+-- Herkunft:  eigenes Projekt (privat): backend/migrations/007_shop.sql (shop_refresh_rating),
 --            Upsert in backend/src/modules/core/shop/shop.service.ts
 -- Braucht:   PostgreSQL (geprüft mit 16), sonst nichts.
 -- Starten:   createdb ref_demo && psql -v ON_ERROR_STOP=1 -d ref_demo -f denormalisierter-aggregatwert-per-trigger.sql

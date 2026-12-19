@@ -9,8 +9,8 @@
  *            3. Entwurf: rohe MIME-Nachricht mit nodemailers MailComposer bauen (kann multipart mit
  *               Anhängen), per IMAP `APPEND` nach "[Gmail]/Drafts" mit Flag \Draft.
  *            4. `withImapClient` kapselt connect/logout; logout im finally.
- * Herkunft:  instantJobbot: mail/gmail.ts (requireGmailCredentials, withImapClient, buildRawMessage,
- *            gmailTransport, composeFollowUp); einfaches Senden mit Anhang auch in oskalizer: web/api/_mail.js
+ * Herkunft:  eigenes Projekt (privat): mail/gmail.ts (requireGmailCredentials, withImapClient, buildRawMessage,
+ *            gmailTransport, composeFollowUp); einfaches Senden mit Anhang auch in eigenes Projekt (privat): web/api/_mail.js
  * Braucht:   nodemailer 10, imapflow 2 (npm i nodemailer imapflow; für tsc zusätzlich @types/nodemailer).
  *            Gmail-Konto mit 2-Faktor-Anmeldung und einem App-Passwort (Google-Konto > Sicherheit >
  *            App-Passwörter); das normale Passwort funktioniert nicht. Env: GMAIL_USER, GMAIL_APP_PASSWORD.

@@ -9,7 +9,7 @@ Ablauf:    1. find_duplicates: Schlüssel für jeden Datensatz NEU berechnen (ni
            3. merge_groups: Plan ausführen. Abhängige Dateien (hier: ein Anhang je Datensatz) über übergebene
               Funktionen retten, dann den zusammengeführten Datensatz unter dem alten Datum SPEICHERN, erst danach
               die alten Stände löschen. Schlägt das Speichern fehl, ist noch nichts gelöscht.
-Herkunft:  instantJobbot: lib/duplicates.ts, test/duplicates.test.ts (TypeScript, hier nach Python übertragen)
+Herkunft:  eigenes Projekt (privat): lib/duplicates.ts, test/duplicates.test.ts (TypeScript, hier nach Python übertragen)
 Braucht:   nichts (geprüft mit Python 3.13)
 Starten:   python3 duplikate-finden-und-mergen.py
 Geprüft:   ja, am 2026-11-15 mit python3 duplikate-finden-und-mergen.py; Reihenfolge speichern-dann-löschen und

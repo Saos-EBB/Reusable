@@ -7,7 +7,7 @@
  * Ablauf:    1. Jede Raw-Query mit RETURNING durch rowsOf() schicken.
  *            2. rowsOf erkennt das Tupel daran, dass das erste Element selbst ein Array ist.
  *            3. Danach wie gewohnt: const [row] = rowsOf(...); if (!row) -> Konflikt.
- * Herkunft:  shop00: backend/src/modules/core/shop/shop-invoice.processor.ts (rowsOf),
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-invoice.processor.ts (rowsOf),
  *            shop-follow-up.service.ts, shop-orders-admin.service.ts, shop-images.service.ts
  * Braucht:   PostgreSQL 16, typeorm 0.3.28, pg 8, reflect-metadata
  * Starten:   npm i typeorm pg reflect-metadata && SNIPPET_DEMO=1 PGHOST=/var/run/postgresql PGDATABASE=ref_typeorm node typeorm-raw-query-returning-form.ts

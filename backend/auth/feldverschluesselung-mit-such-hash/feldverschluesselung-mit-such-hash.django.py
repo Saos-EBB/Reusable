@@ -14,7 +14,7 @@ Ablauf:    1. Schlüssel aus der Umgebung lesen: FIELD_KEYS="1:<b64>,2:<b64>", F
               Feld selbst wirft bei jedem Filter außer isnull.
            5. Rotation: neuen Schlüssel in FIELD_KEYS aufnehmen, FIELD_KEY_CURRENT umstellen, alle Zeilen neu
               verschlüsseln, deren erstes Byte nicht die aktuelle ID ist; danach den alten Schlüssel entfernen.
-Herkunft:  YourBrand.0.1: backend/config/crypto.py, backend/accounts/management/commands/reencrypt_fields.py,
+Herkunft:  eigenes Projekt (privat): backend/config/crypto.py, backend/accounts/management/commands/reencrypt_fields.py,
            backend/accounts/backends.py, backend/tests/test_crypto.py, backend/tests/test_encrypted_columns.py
 Braucht:   Django 6.1, cryptography 50, psycopg 3, PostgreSQL 16 (wegen get_byte() in der Rotation).
 Starten:   createdb ref_crypto_demo && DEMO_DB=ref_crypto_demo python feldverschluesselung-mit-such-hash.django.py

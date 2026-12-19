@@ -8,7 +8,7 @@
  *            2. Bei null die DB fragen und das Ergebnis cachen: den Wert oder eben den Sentinel, beides mit TTL.
  *            3. Schreiben: erst DB, dann den Cache-Eintrag LÖSCHEN (nicht setzen).
  *            4. Redis ist nur Cache: Jeder Redis-Fehler führt zum direkten Weg über die DB.
- * Herkunft:  shop00: backend/src/modules/core/system-settings/system-settings.service.ts,
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/system-settings/system-settings.service.ts,
  *            backend/src/common/guards/jwt-verify.helper.ts, backend/src/common/redis/redis.module.ts
  *            YourBrand: backend/src/modules/core/system-settings/system-settings.service.ts,
  *            backend/src/common/redis/redis-fail-open.ts

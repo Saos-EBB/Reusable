@@ -8,7 +8,7 @@
  * Ablauf:    1. Nur unter Linux weitermachen, sonst still zurückkehren.
  *            2. `notify-send` mit `execFile` und Argument-Array starten (keine Shell).
  *            3. Jeden Fehler schlucken: Die Meldung ist Beiwerk, der Lauf darf daran nie scheitern.
- * Herkunft:  instantJobbot: lib/desktop-notify.ts
+ * Herkunft:  eigenes Projekt (privat): lib/desktop-notify.ts
  * Braucht:   Node >= 22.18 (führt .ts direkt aus); zur Laufzeit libnotify (`notify-send`) und
  *            einen laufenden Benachrichtigungsdienst (mako, dunst, GNOME, KDE ...).
  * Starten:   node desktop-benachrichtigung-vom-server.ts

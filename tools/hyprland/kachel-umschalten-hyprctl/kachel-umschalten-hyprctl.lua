@@ -9,7 +9,7 @@ Ablauf:    1. Grundregel auf die Klasse: schwebend, angepinnt, Größe, Position
            2. Feinere Regel auf Klasse + Titel überschreibt einzelne Werte (kleinere Kachel).
            3. Eigene Klasse für Fenster an derselben Stelle, die das Skript NICHT schließen soll.
            4. Sonderregel für Blitz-Fenster: ohne Animation, ohne Fokus.
-Herkunft:  hyperland-tiles-: hypr/tile-rules.lua, README.md
+Herkunft:  eigenes Projekt (privat): hypr/tile-rules.lua, README.md
 Braucht:   Hyprland >= 0.56 mit Lua-Konfiguration (die globale Tabelle `hl` stellt Hyprland).
 Starten:   In ~/.config/hypr/hyprland.lua einfügen oder dort per
            dofile(os.getenv("HOME") .. "/.config/hypr/kachel-umschalten-hyprctl.lua") laden.

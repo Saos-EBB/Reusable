@@ -5,7 +5,7 @@
  * Ablauf:    1. `.nav` klebt oben.
  *            2. `.nav-link.is-active` bekommt Farbe und Unterstrich.
  *            3. Sektionen: Mindesthöhe und `scroll-margin-top` in Höhe der Navigation.
- * Herkunft:  cv: js/main.js (setupNavActive); die Styles sind für das Beispiel neu geschrieben.
+ * Herkunft:  eigenes Projekt (privat): js/main.js (setupNavActive); die Styles sind für das Beispiel neu geschrieben.
  * Braucht:   nichts. Gehört zu scrollspy-aktiver-nav-link.html und .js.
  * Starten:   siehe .html.
  * Geprüft:   ja, am 2026-11-15 mit Playwright 1.63 (headless Chromium), siehe .js.

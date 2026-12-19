@@ -12,7 +12,7 @@ Ablauf:    1. Serverordner = Ordner des Skripts (Symlinks aufgelöst).
            4. URL mit aktueller IP und SHA1 in server.properties eintragen (nur diese Zeilen ändern).
            5. Java in einer abgekoppelten tmux-Sitzung starten.
            newworld: nur bei gestopptem Server und nur, wenn es den Namen noch nicht gibt.
-Herkunft:  pvtMine: pvtMine.sh, newworld.sh (dort Bash mit eingebettetem Python)
+Herkunft:  eigenes Projekt (privat): pvtMine.sh, newworld.sh (dort Bash mit eingebettetem Python)
 Braucht:   Python 3.13 (nur Standardbibliothek), tmux, java, pgrep
 Starten:   python3 minecraft-server-start-in-tmux.py                 (Server starten)
            python3 minecraft-server-start-in-tmux.py newworld <name> [seed]

@@ -9,7 +9,7 @@ Ablauf:    1. Foto als Bitmap laden (EXIF-Drehung beachten) und auf höchstens 1
            4. Alpha = Summe der Konfidenzen für Haare, Haut, Accessoires, mit weicher Kante.
            5. Zuschneiden auf Haare + Gesicht + Accessoires, unten etwas Hals dazu.
            6. Helligkeit des Ausschnitts auf den eigenen Tonwertumfang strecken und auf einen Farbverlauf abbilden.
-Herkunft:  faceDots: src/process.ts; Einbindung in kev.dev: src/projects/face-dots-site.ts
+Herkunft:  eigenes Projekt (privat): src/process.ts; Einbindung in eigenes Projekt (privat): src/projects/face-dots-site.ts
 Braucht:   @mediapipe/tasks-vision (geprüft gegen die Typen von 1.2.3), Modell selfie_multiclass_256x256.tflite
 Starten:   In einem Vite-Projekt importieren und `photoToHead(file, { … })` aufrufen. Die drei Pfade:
              import wasmLoaderPath from "../node_modules/@mediapipe/tasks-vision/wasm/vision_wasm_internal.js?url";

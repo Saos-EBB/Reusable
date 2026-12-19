@@ -11,7 +11,7 @@
 --            3. Fehlmenge > 0 (jemand war zwischen 1 und 2 schneller) wird protokolliert, nicht geworfen.
 --            Besser (siehe .ts): Schritt 1 in DIESELBE Transaktion wie Capture und Abzug legen und vorher
 --            sortiert sperren (lock_rows unten). Dann kommt der Engpass gar nicht erst zustande.
--- Herkunft:  shop00: backend/src/modules/core/shop/shop-fulfillment.service.ts (checkAvailability, takeStock);
+-- Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-fulfillment.service.ts (checkAvailability, takeStock);
 --            myWebLib: skeletons/s3-shop/backend/src/modules/core/shop/shop-fulfillment.service.ts (Sperre vor der Prüfung)
 -- Braucht:   PostgreSQL (geprüft mit 16), sonst nichts.
 -- Starten:   createdb ref_demo && psql -v ON_ERROR_STOP=1 -d ref_demo -f bestand-abziehen-mit-cte-und-sperre.sql

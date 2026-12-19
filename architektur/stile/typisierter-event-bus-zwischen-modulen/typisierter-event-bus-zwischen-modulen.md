@@ -8,7 +8,7 @@ Ablauf:    1. Event-Namen als Konstanten (AppEvents) und Typ-Tabelle Name -> Pay
            2. TypedEventBus.emit<K>(event, payload) legt sich um den Event-Emitter des Frameworks.
            3. Fachmodule injizieren nur den Bus und rufen emit().
            4. Das WebSocket-Gateway hört mit @OnEvent zu und schickt an Socket-Räume.
-Herkunft:  shop00: backend/src/modules/shared/events/app-events.ts, modules/core/shop/
+Herkunft:  eigenes Projekt (privat): backend/src/modules/shared/events/app-events.ts, modules/core/shop/
            shop-alert.service.ts, modules/shop-alerts/shop-alerts.gateway.ts; YourBrand: backend/src/
            modules/shared/events/app-events.ts, modules/core/chat/chat.gateway.ts,
            modules/(intern)/(intern), backend/docs/architecture.md

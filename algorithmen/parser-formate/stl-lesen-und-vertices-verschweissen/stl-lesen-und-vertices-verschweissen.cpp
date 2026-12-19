@@ -9,7 +9,7 @@
  *            3. Dreiecke lesen, Normalen überspringen.
  *            4. Bounding-Box bestimmen, zentrieren, einheitlich skalieren, optional z spiegeln.
  *            5. Ecken auf ein Raster runden und über eine Map auf Indizes abbilden.
- * Herkunft:  Renderder: .idea/html5canvasAnimations/2model/stl2model.js, dort JavaScript (Node)
+ * Herkunft:  eigenes Projekt (privat): .idea/html5canvasAnimations/2model/stl2model.js, dort JavaScript (Node)
  * Braucht:   nichts (C++20, g++ 13)
  * Starten:   g++ -std=c++20 -Wall -Wextra -o stl stl-lesen-und-vertices-verschweissen.cpp && ./stl [datei.stl]
  * Geprüft:   ja, am 2026-11-15 mit g++ -std=c++20 -Wall -Wextra und Ausführen der Demo

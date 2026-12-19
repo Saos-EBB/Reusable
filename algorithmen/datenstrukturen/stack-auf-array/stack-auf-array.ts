@@ -6,7 +6,7 @@
  *            2. push/pop arbeiten nur am Ende, beides O(1). Das JS-Array wächst von selbst (intern Verdopplung,
  *               von Hand gezeigt in ../dynamisches-array-verdopplung).
  *            3. peek(i): von oben zählen, also Index length - 1 - i.
- * Herkunft:  rpn-calculator: RPNRechner/MyStack.java (Java, hier nach TypeScript übertragen)
+ * Herkunft:  eigenes Projekt (privat): RPNRechner/MyStack.java (Java, hier nach TypeScript übertragen)
  * Braucht:   nichts (geprüft mit node v22, tsc 6)
  * Starten:   node stack-auf-array.ts
  * Geprüft:   ja, am 2026-11-15 mit node stack-auf-array.ts und tsc --noEmit --strict

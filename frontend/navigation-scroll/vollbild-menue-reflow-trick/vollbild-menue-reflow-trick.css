@@ -8,7 +8,7 @@
  *            2. `.menu-item`: Ausgangszustand + Transition fürs Hereinkommen.
  *            3. `.menu-item.open`: Zielzustand, pro Eintrag um 50 ms gestaffelt (--i aus dem Markup).
  *            4. `.menu-item.closing`: gleiche Werte wie der Ausgang, aber eigene Kurve und Dauer.
- * Herkunft:  SAOS.ME: CSS/animations.css (#saosBtn.open, #navItems, .nav-item, .nav-item.open/.closing)
+ * Herkunft:  eigenes Projekt (privat): CSS/animations.css (#saosBtn.open, #navItems, .nav-item, .nav-item.open/.closing)
  * Braucht:   nichts. Gehört zu vollbild-menue-reflow-trick.html und .js.
  * Starten:   siehe .html.
  * Geprüft:   ja, am 2026-11-15 mit Playwright 1.63 (headless Chromium), siehe .js.

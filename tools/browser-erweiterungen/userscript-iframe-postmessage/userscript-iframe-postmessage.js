@@ -22,7 +22,7 @@ Ablauf:    1. `@match` mit Wildcard für alle URLs (siehe Metablock oben; der St
            4. Top-Frame: auf `message` hören, Absender prüfen (Marke + ev.source ist eines der eigenen iframes).
            5. iframe: warten, bis ein <video> existiert (MutationObserver mit Zeitlimit), dann Ereignisse des
               Videos als Nachrichten an window.top schicken – mit dem Origin der bekannten Seite als Ziel.
-Herkunft:  AniScript: AniScriptV1.0.0.js (Kopfkommentar mit den Erkenntnissen, Frame-Erkennung, früher Ausstieg,
+Herkunft:  eigenes Projekt (privat): AniScriptV1.0.0.js (Kopfkommentar mit den Erkenntnissen, Frame-Erkennung, früher Ausstieg,
            message-Listener im Top-Frame, Video finden per MutationObserver)
 Braucht:   Userscript-Manager, der auch in Sub-iframes injiziert (laut Quelle: ScriptCat ja; Tampermonkey 5.5.0
            unter Brave nicht). Die Erweiterung braucht Zugriff auf ALLE Websites, weil die iframe-Domain wechselt.

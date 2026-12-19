@@ -13,7 +13,7 @@
  *            5. Richtig: Modus in localStorage merken und Klasse `secret-mode` an <html> setzen.
  * Herkunft:  YourBrand: frontend/components/nav/HiddenShortcut.tsx, frontend/components/HiddenEntryOverlay.tsx,
  *            frontend/lib/store/hiddenStore.ts, frontend/hooks/useHiddenZone.ts;
- *            b2b-cv: lib/easter/useEasterEgg.ts (Zeremonie); SAOS.ME: JavaScript/Header.js (Halten-Geste, Z. 15-41)
+ *            b2b-cv: lib/easter/useEasterEgg.ts (Zeremonie); eigenes Projekt (privat): JavaScript/Header.js (Halten-Geste, Z. 15-41)
  * Braucht:   nichts. Geprüft mit TypeScript 6. Gehört zu easter-egg-modus.html und .css.
  * Starten:   npx tsc --target es2022 --module es2022 easter-egg-modus.ts
  *            dann `python3 -m http.server` und http://localhost:8000/easter-egg-modus.html

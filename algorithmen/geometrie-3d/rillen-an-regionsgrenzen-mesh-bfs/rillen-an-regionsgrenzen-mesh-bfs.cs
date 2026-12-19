@@ -8,7 +8,7 @@
  *            2. Saat: Eckpunkte mit einem Nachbarn anderer Region (Abstand 0).
  *            3. Multi-source BFS, nur in der eigenen Region, nur bis `width` Kanten.
  *            4. Entlang der negativen Normale eindrücken: Tiefe * cos²(d / (width + 1) * π/2).
- * Herkunft:  kev-ct: src/ct/brain-build.ts (TypeScript mit three.js, hier nach C# übertragen)
+ * Herkunft:  eigenes Projekt (privat): src/ct/brain-build.ts (TypeScript mit three.js, hier nach C# übertragen)
  * Braucht:   .NET 6 oder neuer, keine Pakete
  * Starten:   in einem Konsolenprojekt (dotnet new console) als Program.cs ablegen, dann dotnet run
  * Geprüft:   nein, kein .NET auf der Prüfmaschine; nur gelesen (am 2026-12-02). Erwartete letzte Zeilen wie

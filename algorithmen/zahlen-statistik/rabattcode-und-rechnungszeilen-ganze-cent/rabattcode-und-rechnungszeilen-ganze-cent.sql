@@ -8,7 +8,7 @@
 --            3. Bestellung mit rabattcode_id und dem Code als Text (Schnappschuss) anlegen, COMMIT.
 --            Die Sperre auf der Code-Zeile sorgt dafür, dass zwei gleichzeitige Bestellungen nicht beide die
 --            letzte freie Nutzung bekommen.
--- Herkunft:  Saos' eigener Code: myWebLib module/bestellung/sql/001.sql (Tabelle rabattcodes) und
+-- Herkunft:  Eigener Code: myWebLib module/bestellung/sql/001.sql (Tabelle rabattcodes) und
 --            module/bestellung/src/index.ts (Nachschlagen mit FOR UPDATE, Zählen ohne 'verfallen').
 --            Die Tabelle bestellungen ist hier auf die Spalten gekürzt, die für den Rabatt zählen.
 -- Braucht:   PostgreSQL 13+ (gen_random_uuid ohne Erweiterung), geprüft mit 16.16

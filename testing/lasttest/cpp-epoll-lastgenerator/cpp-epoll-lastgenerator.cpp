@@ -13,7 +13,7 @@
  *               als Sample verbuchen; Verbindung wird wieder frei.
  *            5. Alle 100 ms Zeitüberschreitungen prüfen (zählen als Status 0, in Logs „000").
  *            6. Nach der Lastphase: Drain mit Zeitlimit; was dann noch offen ist, zählt als 0.
- * Herkunft:  loadtest: engine/cpp/src/worker.cpp, engine/cpp/src/worker.hpp
+ * Herkunft:  eigenes Projekt (privat): engine/cpp/src/worker.cpp, engine/cpp/src/worker.hpp
  * Braucht:   Linux (epoll), g++ 13 mit -std=c++20, pthread. Keine Bibliotheken.
  * Starten:   g++ -std=c++20 -O2 -Wall -Wextra -pthread cpp-epoll-lastgenerator.cpp -o loadgen && ./loadgen
  *            Die Demo startet im selben Prozess einen kleinen HTTP-Server auf 127.0.0.1 und

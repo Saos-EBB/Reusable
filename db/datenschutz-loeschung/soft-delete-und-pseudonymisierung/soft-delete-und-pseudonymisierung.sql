@@ -7,7 +7,7 @@
 --            3. Ein nächtlicher Job ruft für jedes pseudonymize_user(id) auf (Stufe 2): Tokens löschen,
 --               Identitätsfelder leeren, sensible Daten löschen, Einwilligungs-Logs auf einen
 --               System-User umhängen.
--- Herkunft:  monorepo/backend/xxx: schema_v4.sql (pseudonymize_user, users_pending_pseudonymization);
+-- Herkunft:  eigenes Projekt (privat)/backend/xxx: schema_v4.sql (pseudonymize_user, users_pending_pseudonymization);
 --            YourBrand: backend/migrations/001_baseline.sql
 -- Braucht:   PostgreSQL 13+ (gen_random_uuid), geprüft mit 16
 -- Starten:   createdb ref_gdpr && psql -v ON_ERROR_STOP=1 -d ref_gdpr -f soft-delete-und-pseudonymisierung.sql   (nur Schema, ohne Daten zu löschen)

@@ -10,7 +10,7 @@
  *            4. Jede Stufe hat ihre eigene Fehlerbehandlung: Quelle weg = Abbruch, ein Eintrag misslingt = weiter.
  *            5. Das teure Analyse-Ergebnis wird pro „quelle:url“ in einer Map gecacht.
  *            6. Hilfetext und Fehlermeldung leiten die Liste der Quellen aus der Map ab.
- * Herkunft:  monorepo/tools/discord-bot: src/commands/patchnotes/index.ts, registry.ts, types.ts, cache.ts,
+ * Herkunft:  eigenes Projekt (privat)/tools/discord-bot: src/commands/patchnotes/index.ts, registry.ts, types.ts, cache.ts,
  *            sources/steam.ts (Fabrik), sources/lol.ts, sources/wow.ts (einzeln geschriebene Quellen)
  * Braucht:   nichts außer Node 22 (fetch eingebaut). Im Original zusätzlich discord.js und cheerio.
  * Starten:   node quellen-pipeline-mit-source-fabrik.ts

@@ -6,7 +6,7 @@
  * Ablauf:    1. mousedown/touchstart startet einen Timer und setzt eine CSS-Klasse (Puls-Animation).
  *            2. mouseup, mouseleave, touchend, touchcancel brechen ab: Timer löschen, Klasse entfernen.
  *            3. Läuft der Timer durch, wird die Klasse entfernt und die Aktion ausgeführt.
- * Herkunft:  SAOS.ME: JavaScript/Header.js (Halten auf dem Logo), CSS/animations.css
+ * Herkunft:  eigenes Projekt (privat): JavaScript/Header.js (Halten auf dem Logo), CSS/animations.css
  * Braucht:   nichts (Browser). Gehört zu gedrueckt-halten-ausloeser.html und .css.
  * Starten:   gedrueckt-halten-ausloeser.html im Browser öffnen, den Schriftzug 3 Sekunden halten.
  * Geprüft:   ja, am 2026-11-15 mit Playwright (Playwright 1.63, headless Chromium): kurz drücken löst nichts aus,

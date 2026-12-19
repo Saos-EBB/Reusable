@@ -10,7 +10,7 @@
  *            3. Am Rundenende (EndOfRound): Dauerschaden als Bruchteil der Maximal-KP, Dauer herunterzählen,
  *               bei 0 aufheben.
  *            4. Zurückschrecken ist ein Status mit Dauer 1, der nur wirkt, wenn das Ziel in dieser Runde noch nicht dran war.
- * Herkunft:  pkemn: src/Logik/BattleLogic.java (turn, applyEnd, StatusHit), src/Persistierung/Effect.java,
+ * Herkunft:  eigenes Projekt (privat): src/Logik/BattleLogic.java (turn, applyEnd, StatusHit), src/Persistierung/Effect.java,
  *            src/Logik/DmgCalc.java (burn, poison) (dort Java)
  * Braucht:   .NET 8 oder neuer (C# 12), keine Pakete.
  * Starten:   dotnet new console -o status && cp statuseffekte-im-kampf.cs status/Program.cs && dotnet run --project status

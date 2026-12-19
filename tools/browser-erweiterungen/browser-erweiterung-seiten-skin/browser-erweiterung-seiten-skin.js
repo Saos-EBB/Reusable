@@ -11,7 +11,7 @@ Ablauf:    1. manifest.json (unten) meldet zwei Content-Scripts an: CSS bei docu
            4. Sind sie da: eigene Farbskalen setzen, aber nur wenn sie abweichen (kein unnötiges Neuzeichnen).
            5. Erweiterung ungepackt laden: chrome://extensions -> Entwicklermodus -> „Entpackte Erweiterung laden“,
               oder beim Start:  chromium --user-data-dir=/pfad/eigenes-profil --load-extension=/pfad/ordner --app=https://example.com/
-Herkunft:  hyperland-tiles-: apps/windy-skin/manifest.json, apps/windy-skin/farben.js, apps/windy-skin/saos.css,
+Herkunft:  eigenes Projekt (privat): apps/windy-skin/manifest.json, apps/windy-skin/farben.js, apps/windy-skin/saos.css,
            bin/saos-windy
 Braucht:   Chromium/Brave ab Version 111 ("world": "MAIN" im Manifest). Geprüft mit Playwright-Chromium.
 Starten:   Ordner mit drei Dateien anlegen: manifest.json (Inhalt siehe unten), diese Datei, die CSS-Datei.

@@ -9,7 +9,7 @@
  *            3. Dreiecke lesen, Normalen überspringen.
  *            4. Bounding-Box bestimmen, zentrieren, einheitlich skalieren, optional z spiegeln.
  *            5. Ecken auf ein Raster runden und über ein Dictionary auf Indizes abbilden.
- * Herkunft:  Renderder: .idea/html5canvasAnimations/2model/stl2model.js, dort JavaScript (Node)
+ * Herkunft:  eigenes Projekt (privat): .idea/html5canvasAnimations/2model/stl2model.js, dort JavaScript (Node)
  * Braucht:   .NET 8 (Konsolenprojekt, Datei als Program.cs)
  * Starten:   dotnet new console -o demo && cp stl-lesen-und-vertices-verschweissen.cs demo/Program.cs && dotnet run --project demo
  * Geprüft:   nein, kein dotnet in der Prüfumgebung

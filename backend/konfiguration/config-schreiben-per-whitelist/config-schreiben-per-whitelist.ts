@@ -11,7 +11,7 @@
  *            4. Schreiben: alte Fassung nach `<datei>.bak` kopieren, neue in eine Temp-Datei schreiben,
  *               dann umbenennen (atomar: Leser sehen die alte oder die neue Datei, nie eine halbe).
  *            5. Wiederherstellen: .bak zurückkopieren und die .bak löschen.
- * Herkunft:  instantJobbot: lib/config-store.ts, scripts/routes/config.ts, test/config-store.test.ts
+ * Herkunft:  eigenes Projekt (privat): lib/config-store.ts, scripts/routes/config.ts, test/config-store.test.ts
  * Braucht:   nichts (node:fs/promises, Node 22)
  * Starten:   node config-schreiben-per-whitelist.ts
  * Geprüft:   ja, am 2026-11-15 mit node config-schreiben-per-whitelist.ts (Node 22.23)

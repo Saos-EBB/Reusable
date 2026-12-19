@@ -7,7 +7,7 @@
  *            2. Anhängen: die ganze Kette bis zum letzten Knoten ablaufen (O(n)).
  *            3. Einfügen/Entfernen an idx: bis zum VORGÄNGER (idx - 1) laufen, nur er hat den Zeiger zum Umhängen.
  *            4. Hinten entfernen: den vorletzten Knoten suchen.
- * Herkunft:  firststepsinjava: LinkedList/src/MyLinkedList.java, LinkedList/src/Node.java (Java)
+ * Herkunft:  eigenes Projekt (privat): LinkedList/src/MyLinkedList.java, LinkedList/src/Node.java (Java)
  * Braucht:   nichts (geprüft mit node v22, tsc 6)
  * Starten:   node verkettete-liste.einfach.ts
  * Geprüft:   ja, am 2026-11-15 mit node verkettete-liste.einfach.ts und tsc --noEmit --strict

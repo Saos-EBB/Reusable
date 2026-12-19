@@ -6,7 +6,7 @@ Wozu:      Oberfläche einer fremden Seite umfärben, ohne ihren Code anzufassen
 Ablauf:    1. Die Theme-Variablen der Seite überschreiben (billigster Hebel: ein Block, wirkt überall).
            2. Was die Seite fest verdrahtet hat, gezielt überschreiben.
            3. Elemente ausblenden, die nicht gebraucht werden.
-Herkunft:  hyperland-tiles-: apps/windy-skin/saos.css (Anfang), apps/windy-skin/manifest.json
+Herkunft:  eigenes Projekt (privat): apps/windy-skin/saos.css (Anfang), apps/windy-skin/manifest.json
 Braucht:   Chromium/Brave, geladen über das Manifest mit "run_at": "document_start"
 Starten:   siehe browser-erweiterung-seiten-skin.js (Schritt 5)
 Geprüft:   ja, am 2026-11-16: als Teil der entpackten Erweiterung in Playwright-Chromium gegen eine lokale

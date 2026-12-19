@@ -11,7 +11,7 @@
 #            4. Sonst das Terminal neu starten, vom Aufrufer abgelöst.
 #            5. Lage und Größe stehen NICHT hier, sondern als Fensterregel in der Hyprland-Konfig
 #               (kachel-umschalten-hyprctl.lua): Die Klasse ist die Schnittstelle zwischen beiden.
-# Herkunft:  hyperland-tiles-: bin/saos-tile, README.md
+# Herkunft:  eigenes Projekt (privat): bin/saos-tile, README.md
 # Braucht:   bash, jq, Hyprland, kitty (jedes Terminal mit einstellbarer Klasse und Titel geht).
 # Starten:   kachel-umschalten-hyprctl.sh net        (z. B. als on-click in Waybar)
 #            bash kachel-umschalten-hyprctl.sh --selftest

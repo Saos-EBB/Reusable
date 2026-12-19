@@ -9,7 +9,7 @@
  *            3. Der Zweite greift nur an, wenn er noch lebt.
  *            4. Ist jemand besiegt, endet die Runde sofort.
  *            5. Sonst Rundenende: Dauerschaden (Brand), Zurückschrecken löschen.
- * Herkunft:  pkemn: src/Logik/BattleLogic.java, src/Logik/DmgCalc.java, src/Persistierung/Effect.java (dort Java)
+ * Herkunft:  eigenes Projekt (privat): src/Logik/BattleLogic.java, src/Logik/DmgCalc.java, src/Persistierung/Effect.java (dort Java)
  * Braucht:   .NET 8 oder neuer (C# 12), keine Pakete.
  * Starten:   dotnet new console -o battle && cp rundenbasiertes-kampfsystem.cs battle/Program.cs && dotnet run --project battle
  * Geprüft:   nein, kein dotnet in der Prüfumgebung (Logik und Demo-Werte entsprechen den ausgeführten Fassungen in

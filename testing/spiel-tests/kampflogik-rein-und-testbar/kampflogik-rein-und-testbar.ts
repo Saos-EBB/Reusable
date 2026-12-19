@@ -12,7 +12,7 @@
  *               Generator mit Seed hinein (`seeded(42)`) und spielen Aktionen per `reduce` durch.
  *            5. Der Held wird beim Start aus dem Preset KOPIERT, damit Schaden im Run das Preset
  *               für den nächsten Run nicht verändert.
- * Herkunft:  textAdventure: PainInTextForm/logik/combat.ts, PainInTextForm/test/combat.test.ts,
+ * Herkunft:  eigenes Projekt (privat): PainInTextForm/logik/combat.ts, PainInTextForm/test/combat.test.ts,
  *            PainInTextForm/test/run.test.ts (Anfang), PainInTextForm/test/seed.ts, docs/architecture.md
  * Braucht:   nichts außer Node (geprüft mit Node 22, node:test)
  * Starten:   node --test kampflogik-rein-und-testbar.ts

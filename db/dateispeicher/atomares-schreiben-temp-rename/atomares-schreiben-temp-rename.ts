@@ -8,8 +8,8 @@
  *            3. rename(temp, ziel): ersetzt das Ziel in einem Schritt.
  *            4. restore(): .bak zurückkopieren und das Backup löschen.
  *            5. Listings überspringen Dateien mit führendem Punkt (liegengebliebene Temp-Dateien).
- * Herkunft:  instantJobbot: storage/json-store.ts (save), lib/config-store.ts (writeConfig/restoreConfig);
- *            JobScout: profile/store.ts; monorepo/tools/scrape-to-mail: storage/json-store.ts
+ * Herkunft:  eigenes Projekt (privat): storage/json-store.ts (save), lib/config-store.ts (writeConfig/restoreConfig);
+ *            eigenes Projekt (privat): profile/store.ts; eigenes Projekt (privat)/tools/scrape-to-mail: storage/json-store.ts
  * Braucht:   nichts (node:fs/promises, node:crypto), geprüft mit Node 22
  * Starten:   node atomares-schreiben-temp-rename.ts
  * Geprüft:   ja, am 2026-11-15 mit node atomares-schreiben-temp-rename.ts und tsc --noEmit --strict

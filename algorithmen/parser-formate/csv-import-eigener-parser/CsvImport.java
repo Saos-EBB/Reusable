@@ -11,7 +11,7 @@
  *            4. Doppelte Schlüssel innerhalb der Datei melden.
  *            5. importProducts: zählen, was neu und was geändert würde. Bei Fehlern oder Probelauf hier enden.
  *            6. Sonst alles schreiben; vorhandene Artikel bekommen nur die Spalten, die in der Datei standen.
- * Herkunft:  shop00: backend/src/modules/core/shop/shop-csv.ts, shop-admin.service.ts (dort TypeScript);
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-csv.ts, shop-admin.service.ts (dort TypeScript);
  *            YourBrand: backend/src/modules/core/shop/shop-csv.ts
  * Braucht:   nichts (geprüft mit Java 21)
  * Starten:   java CsvImport.java

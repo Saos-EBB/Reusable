@@ -10,7 +10,7 @@
  *            3. Wirft es RateLimitedError: Merker setzen, alle weiteren Details überspringen.
  *            4. Jedes Ergebnis (mit oder ohne Details) in einen Batcher geben, der feste Blöcke meldet.
  *            5. Am Ende flush(), damit der letzte, unvollständige Block nicht verloren geht.
- * Herkunft:  instantJobbot: lib/scrape-detail.ts, lib/grid-batch.ts, test/scrape-detail.test.ts
+ * Herkunft:  eigenes Projekt (privat): lib/scrape-detail.ts, lib/grid-batch.ts, test/scrape-detail.test.ts
  * Braucht:   nichts
  * Starten:   node detail-phase-mit-rate-limit-abbruch.ts
  * Geprüft:   ja, am 2026-11-15 mit node detail-phase-mit-rate-limit-abbruch.ts (Node 22.23) und tsc --noEmit --strict

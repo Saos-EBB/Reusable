@@ -12,7 +12,7 @@
  *            4. Einpassen je Punkt: voll = Wand(d) * Rand / Inhalt(d). Nicht voll verzerren, sonst blasen sich
  *               Lücken im Inhalt zu Beulen auf: gemeinsamer Median-Faktor plus ein Teil (warp) des Rests,
  *               und nie über `voll` hinaus.
- * Herkunft:  kev-ct: src/ct/brain-build.ts (radius, kitRadius, makeFit; dort ein prozedurales Modell in den
+ * Herkunft:  eigenes Projekt (privat): src/ct/brain-build.ts (radius, kitRadius, makeFit; dort ein prozedurales Modell in den
  *            Hohlraum eines Scans, dessen Karte offline erzeugt wurde. Hier werden beide Karten gleich gebaut.)
  * Braucht:   nichts (Node 22)
  * Starten:   node radiale-richtungskarte-einpassen.ts

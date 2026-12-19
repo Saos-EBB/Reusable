@@ -11,7 +11,7 @@
  *            4. Zitierte Vorgänger-Mail abschneiden, Text kappen, Modell fragen.
  *            5. Urteil → in den Cache schreiben (temp-Datei + rename). Kein Urteil → null,
  *               NICHT cachen: der nächste Lauf versucht es erneut.
- * Herkunft:  instantJobbot: lib/reply-kind-jev.ts, lib/nimble-client.ts
+ * Herkunft:  eigenes Projekt (privat): lib/reply-kind-jev.ts, lib/nimble-client.ts
  * Braucht:   node:fs/promises; ein Klassifizierer hinter einem OpenAI-kompatiblen Server; Node 22
  * Starten:   node klassifizierer-urteile-cachen.ts
  * Geprüft:   ja, am 2026-11-16 mit node klassifizierer-urteile-cachen.ts (und tsc --noEmit --strict)

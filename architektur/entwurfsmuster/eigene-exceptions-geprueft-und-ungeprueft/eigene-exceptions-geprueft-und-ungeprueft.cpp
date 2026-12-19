@@ -8,8 +8,8 @@
  *            2. Per const-Referenz fangen, spezielle catch-Blöcke vor allgemeinen.
  *            3. Beim Umverpacken std::throw_with_nested, damit die Ursache erhalten bleibt.
  *            4. Für erwartbare Fälle ein Rückgabewert, den man prüfen muss ([[nodiscard]] + optional).
- * Herkunft:  personalmanagement: PersonalManagement/InvalidPersonNameException.java;
- *            firststepsinjava: calc/calc/NegativeNumberError.java, Calculator.java, CalculatorApp.java
+ * Herkunft:  eigenes Projekt (privat): PersonalManagement/InvalidPersonNameException.java;
+ *            eigenes Projekt (privat): calc/calc/NegativeNumberError.java, Calculator.java, CalculatorApp.java
  *            (Java-Originale, hier übertragen)
  * Braucht:   C++20-Compiler (geprüft mit g++ 13), nur Standardbibliothek
  * Starten:   g++ -std=c++20 -Wall -Wextra eigene-exceptions-geprueft-und-ungeprueft.cpp -o exc && ./exc

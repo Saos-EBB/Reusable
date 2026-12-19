@@ -7,7 +7,7 @@
  *            2. searchNearby: ST_DWithin mit Radius in Metern, Entfernung in km zurückgeben (nie den Punkt selbst).
  *            3. searchCities: ILIKE mit escapter Eingabe, größte Stadt zuerst.
  *            4. backfillLocations: ein UPDATE ... FROM für alle Profile ohne Punkt.
- * Herkunft:  xxx (monorepo/backend): src/modules/core/profile/profile.service.ts, src/modules/core/cities/city.service.ts,
+ * Herkunft:  xxx (eigenes Projekt (privat)/backend): src/modules/core/profile/profile.service.ts, src/modules/core/cities/city.service.ts,
  *            src/database/seeds/backfill-profile-locations.ts
  * Braucht:   PostgreSQL mit PostGIS 3, Node 22, npm-Paket pg 8 (+ @types/pg, @types/node für tsc).
  * Starten:   npm i pg && createdb ref_demo && PGDATABASE=ref_demo node postgis-umkreissuche.umkreis.ts

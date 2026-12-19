@@ -9,7 +9,7 @@ Ablauf:    1. Schleife: Menü ausgeben, eine Zeile lesen.
            4. Eine Wahl beendet die Schleife; unbekannte Wahl -> Hinweis und weiter.
            5. try/catch um den ganzen Befehl: ein Fehler in einem Menüpunkt beendet nicht das Programm.
 Herkunft:  java-learning: ausbildung-uebungen/src/main/java/PM/Main.java, first-steps-in-java/src/BibFixed.java;
-           firststepsinjava: calc/calc/CalculatorApp.java (aus Java übertragen)
+           eigenes Projekt (privat): calc/calc/CalculatorApp.java (aus Java übertragen)
 Braucht:   .NET 8 (switch-Ausdrücke ab C# 8)
 Starten:   dotnet new console -o menue && cp konsolenmenue-befehlsverteiler.cs menue/Program.cs && dotnet run --project menue
            (mit Argument `--interaktiv` selbst tippen)

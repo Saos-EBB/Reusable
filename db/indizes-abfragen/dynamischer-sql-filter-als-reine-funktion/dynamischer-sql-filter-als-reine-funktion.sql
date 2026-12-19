@@ -6,7 +6,7 @@
 --            2. Gesamtzahl: dieselbe WHERE-Klausel, count(*)::int.
 --            3. Facetten: über alle aktiven Zeilen, ohne die Filter.
 --            4. Zählung pro Gruppe in einer Abfrage (GROUP BY).
--- Herkunft:  shop00: backend/src/modules/core/shop/shop.service.ts, shop-orders-admin.service.ts
+-- Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop.service.ts, shop-orders-admin.service.ts
 -- Braucht:   PostgreSQL (geprüft mit 16)
 -- Starten:   createdb ref_filter && psql -v ON_ERROR_STOP=1 -d ref_filter -f dynamischer-sql-filter-als-reine-funktion.sql   (nur Schema, ohne Daten zu löschen)
 --            Demo mit Prüfungen: dynamischer-sql-filter-als-reine-funktion.demo.sql (löscht Daten, nur Wegwerf-DB, siehe dort)

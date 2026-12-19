@@ -12,7 +12,7 @@
  *            4. Ein Mund: Rufe während eines laufenden Lauts werden verworfen (`busyUntil`), sonst redet die Figur
  *               über sich selbst. Atmen (`voice` direkt) darf das umgehen.
  *            5. Rezepte (Ächzen, Jammern, Stöhnen, Keuchen, Seufzen) sind nur Parameter-Sätze.
- * Herkunft:  kev-legacy: src/games/fatty/fatty.ts (voice, speak und die Rezepte)
+ * Herkunft:  eigenes Projekt (privat): src/games/fatty/fatty.ts (voice, speak und die Rezepte)
  * Braucht:   nichts (Browser mit WebAudio). Bausteine für Geräusche: Eintrag gamedev/audio/webaudio-synth-sounds.
  * Starten:   tsc --target es2022 --module es2022 --lib es2022,dom --strict formant-stimme-webaudio.ts
  *            und die erzeugte .js mit <script type="module" src="formant-stimme-webaudio.js"> in eine Seite einbinden.

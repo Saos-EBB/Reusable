@@ -6,7 +6,7 @@
  * Ablauf:    1. Gemeinsame Grundregel für input, select, textarea.
  *            2. .budget-btn.active markiert die gewählte Stufe (vom Skript gesetzt).
  *            3. select.has-value (vom Skript nach der Auswahl gesetzt) hebt die Platzhalterfarbe auf.
- * Herkunft:  SAOS.ME: CSS/form.css
+ * Herkunft:  eigenes Projekt (privat): CSS/form.css
  * Braucht:   nichts. Gehört zu kontaktformular-formspree.html und .js.
  * Starten:   kontaktformular-formspree.html im Browser öffnen.
  * Geprüft:   ja, am 2026-11-15 mit Playwright 1.63 (headless Chromium), siehe .html.

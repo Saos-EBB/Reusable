@@ -10,7 +10,7 @@
              4. Trägt <html> ein data-radius (eigene Rundung z. B. je Mandant), gilt der Block nicht;
                 dann kommen die Radien aus Variablen.
   Herkunft:  YourBrand: frontend/app/globals.css (Block „Desktop: angular design“ und data-radius-Regeln);
-             YourBrand.0.1: frontend/src/index.css (gleicher Block ohne !important)
+             eigenes Projekt (privat): frontend/src/index.css (gleicher Block ohne !important)
   Braucht:   nichts. Im Original Tailwind v4; hier sind die paar Utility-Klassen von Hand nachgebaut
              (Abschnitt 1), damit die Datei ohne Tailwind läuft.
   Starten:   <link rel="stylesheet" href="desktop-eckig-mobil-rund.css">, dann z. B.

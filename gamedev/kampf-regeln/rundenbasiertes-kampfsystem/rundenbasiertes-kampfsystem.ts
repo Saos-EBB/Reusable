@@ -9,7 +9,7 @@
  *            3. Der Zweite greift nur an, wenn er noch lebt.
  *            4. Ist jemand besiegt, endet die Runde sofort.
  *            5. Sonst Rundenende: Dauerschaden (Brand), Zurückschrecken löschen.
- * Herkunft:  pkemn: src/Logik/BattleLogic.java, src/Logik/DmgCalc.java, src/Persistierung/Effect.java (dort Java)
+ * Herkunft:  eigenes Projekt (privat): src/Logik/BattleLogic.java, src/Logik/DmgCalc.java, src/Persistierung/Effect.java (dort Java)
  * Braucht:   nichts (geprüft mit Node 22 und TypeScript 6).
  * Starten:   node rundenbasiertes-kampfsystem.ts
  * Geprüft:   ja, am 2026-11-16 mit node rundenbasiertes-kampfsystem.ts und tsc --noEmit --strict

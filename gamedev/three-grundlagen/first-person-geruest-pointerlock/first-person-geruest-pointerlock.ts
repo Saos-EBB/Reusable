@@ -10,7 +10,7 @@
  *            5. Verliert die Seite den Pointer Lock (Esc, Tab-Wechsel), ist das das Signal für die Pause.
  *            6. rAF-Loop: dt deckeln, bewegen mit Kollision je Achse, Kamera setzen, rendern.
  *            7. Bei Resize Puffergröße und Seitenverhältnis der Kamera anpassen.
- * Herkunft:  horror: src/horror/horror.ts (Abschnitte Renderer/Resize, Input/Pointer Lock, Loop)
+ * Herkunft:  eigenes Projekt (privat): src/eigenes Projekt (privat)/horror.ts (Abschnitte Renderer/Resize, Input/Pointer Lock, Loop)
  * Braucht:   three 0.170 (npm i three @types/three), esbuild zum Bündeln. Geprüft mit TypeScript 6, Chromium (Playwright).
  * Starten:   npx esbuild first-person-geruest-pointerlock.ts --bundle --format=esm --outfile=first-person-geruest-pointerlock.js
  *            dann in einer HTML-Seite: <script type="module" src="first-person-geruest-pointerlock.js"></script>

@@ -11,8 +11,8 @@
 #               zufällige Aktionen des Profils ausführen und je eine CSV schreiben.
 #            5. Laufdaten (Tokens, Logs) liegen getrennt pro Ziel in data/<ziel>/.
 #            6. Am Ende alle CSVs mit awk je Endpunkt zusammenfassen.
-# Herkunft:  loadtest: lt, engine/lib/target.sh, targets/shop/target.sh, targets/shop/actions.sh,
-#            README.md; YourBrand: backend/scripts/loadtest/README.md (drei Modi, Tokens vorab)
+# Herkunft:  eigenes Projekt (privat): lt, engine/lib/target.sh, targets/shop/target.sh, targets/shop/actions.sh,
+#            README.md; YourBrand: backend/scripts/eigenes Projekt (privat)/README.md (drei Modi, Tokens vorab)
 # Braucht:   bash ≥ 4.4, curl, awk, GNU date; für die Demo node (lokaler Testserver).
 # Starten:   ./lasttest-engine-und-zielprofile.sh
 #            Die Demo legt alles in einem Temp-Ordner an, startet einen Testserver auf 127.0.0.1

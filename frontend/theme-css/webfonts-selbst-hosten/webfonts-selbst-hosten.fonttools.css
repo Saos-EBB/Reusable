@@ -8,7 +8,7 @@
              2. Variable Font: eine Datei, font-weight als Bereich.
              3. Logo-Schrift: Subset mit genau den Zeichen des Logos, font-display: block.
              4. Rollen als Variablen; die Logo-Rolle hat die Textschrift als Ersatz dahinter.
-  Herkunft:  monorepo/frontend/b2b-cv: app/fonts.css, app/globals.css; YourBrand.0.1: frontend/src/index.css
+  Herkunft:  eigenes Projekt (privat)/frontend/b2b-cv: app/fonts.css, app/globals.css; eigenes Projekt (privat): frontend/src/index.css
              (Variable Font mit font-weight: 200 800)
   Braucht:   die .woff2-Dateien unter fonts/ neben dieser CSS-Datei (Namen sind Platzhalter; erzeugt z. B.
              mit webfonts-selbst-hosten.fonttools.py)

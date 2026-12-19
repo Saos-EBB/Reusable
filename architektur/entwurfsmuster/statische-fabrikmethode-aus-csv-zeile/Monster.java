@@ -7,7 +7,7 @@
  *            2. Spaltenzahl prüfen, jedes Feld trimmen und umwandeln.
  *            3. Den (privaten) Konstruktor aufrufen; abgeleitete Werte (hpMax) setzt der Konstruktor.
  *            4. Fehler als eigene Ausnahme mit der fehlerhaften Zeile melden.
- * Herkunft:  pkemn: src/Persistierung/Pokemon.java, src/Persistierung/Attack.java (dort read(csvLine))
+ * Herkunft:  eigenes Projekt (privat): src/Persistierung/Pokemon.java, src/Persistierung/Attack.java (dort read(csvLine))
  * Braucht:   nichts (geprüft mit Java 21)
  * Starten:   javac -d /tmp/out Monster.java && java -cp /tmp/out Monster
  * Geprüft:   ja, am 2026-11-15 mit javac -d <tmp> Monster.java && java -cp <tmp> Monster

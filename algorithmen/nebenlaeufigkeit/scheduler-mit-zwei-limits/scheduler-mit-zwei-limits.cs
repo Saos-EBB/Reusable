@@ -10,7 +10,7 @@
  *            4. Release (immer im finally) gibt frei und weckt ALLE Wartenden; jede prüft erneut.
  *            5. Jede Aufgabe fängt ihren Fehler selbst und liefert ein Outcome; ein Fehler stoppt die anderen nicht.
  *            6. Erst danach wird der Reihe nach dedupliziert.
- * Herkunft:  instantJobbot: lib/scrape-runner.ts; monorepo/tools/scrape-to-mail: lib/scrape-runner.ts
+ * Herkunft:  eigenes Projekt (privat): lib/scrape-runner.ts; eigenes Projekt (privat)/tools/scrape-to-mail: lib/scrape-runner.ts
  *            (dort TypeScript mit Promises)
  * Braucht:   .NET 8 oder neuer, sonst nichts
  * Starten:   in einem leeren Ordner `dotnet new console`, Datei als Program.cs ablegen, `dotnet run`

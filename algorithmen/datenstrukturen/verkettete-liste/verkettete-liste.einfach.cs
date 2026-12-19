@@ -7,7 +7,7 @@
  *            2. Anhängen: die ganze Kette bis zum letzten Knoten ablaufen (O(n)).
  *            3. Einfügen/Entfernen an idx: bis zum VORGÄNGER (idx - 1) laufen, nur er hat den Zeiger zum Umhängen.
  *            4. Hinten entfernen: den vorletzten Knoten suchen.
- * Herkunft:  firststepsinjava: LinkedList/src/MyLinkedList.java, LinkedList/src/Node.java (Java)
+ * Herkunft:  eigenes Projekt (privat): LinkedList/src/MyLinkedList.java, LinkedList/src/Node.java (Java)
  * Braucht:   .NET 8 (Top-Level-Statements, nullable aktiviert)
  * Starten:   in einem Konsolenprojekt (dotnet new console) als Program.cs ablegen, dann dotnet run
  * Geprüft:   nein, kein dotnet in der Prüfumgebung

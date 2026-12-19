@@ -11,7 +11,7 @@ Ablauf:    1. Jede Änderung von außen (Pose, Farbe, Größe) setzt `dirty` und
            4. Nur bei Bewegung wird der nächste Frame bestellt. Steht alles, schläft die Schleife.
            5. Ein ResizeObserver passt Renderer und Kamera an und stößt ebenfalls neu an.
            6. dt ist auf 1/20 s gedeckelt: der erste Frame nach langer Pause springt nicht.
-Herkunft:  kev-ct: src/ct/ct-scene.ts (requestRender, frame), src/ct/brain.ts (tick mit Rückgabe "bewegt sich")
+Herkunft:  eigenes Projekt (privat): src/ct/ct-scene.ts (requestRender, frame), src/ct/brain.ts (tick mit Rückgabe "bewegt sich")
 Braucht:   three (geprüft mit 0.170.0); Bundler wie Vite oder eine Import-Map für "three"
 Starten:   npx tsc --target es2022 --module es2022 --moduleResolution bundler --skipLibCheck three-nur-bei-aenderung-rendern.ts
            HTML daneben mit <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>

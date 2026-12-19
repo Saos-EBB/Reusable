@@ -9,7 +9,7 @@
  *            2. Prüfen: Wort nur Buchstaben/Leerzeichen/Bindestrich, Typ aus fester Liste, Größe begrenzt.
  *            3. Dateinamen aus dem geprüften Wort bauen.
  *            4. Mail mit Anhang verschicken (Empfänger steht fest in der Umgebung, nie im Formular).
- * Herkunft:  oskalizer: web/api/_mail.js, web/api/senden.js, web/api/neu.js
+ * Herkunft:  eigenes Projekt (privat): web/api/_mail.js, web/api/senden.js, web/api/neu.js
  * Braucht:   Node 22. Für echten Versand: nodemailer und die Umgebungsvariablen MAIL_USER,
  *            MAIL_APP_PASSWORD, MAIL_TO. Die Demo verschickt nichts.
  * Starten:   node audio-aufnahme-mediarecorder.mailfunktion.js      (Demo mit Attrappe statt Mailversand)

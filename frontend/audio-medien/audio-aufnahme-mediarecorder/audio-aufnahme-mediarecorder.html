@@ -7,7 +7,7 @@
   Ablauf:    1. „Aufnehmen“ fragt nach dem Mikrofon und startet; der Knopf zählt die Sekunden mit.
              2. Nach 15 Sekunden oder einem zweiten Klick endet die Aufnahme, der Player erscheint.
              3. „Senden“ schickt Wort, MIME-Typ und Base64-Daten per POST an /api/send.
-  Herkunft:  oskalizer: web/public/index.html; YourBrand.0.1: frontend/src/pages/profile/AudioRecorder.tsx
+  Herkunft:  eigenes Projekt (privat): web/public/index.html; eigenes Projekt (privat): frontend/src/pages/profile/AudioRecorder.tsx
   Braucht:   audio-aufnahme-mediarecorder.js (aus der .ts-Datei erzeugt); für „Senden“ die Funktion aus
              audio-aufnahme-mediarecorder.mailfunktion.js unter /api/send. https oder localhost.
   Starten:   npx tsc --target es2022 --module es2022 audio-aufnahme-mediarecorder.ts

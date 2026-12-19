@@ -9,7 +9,7 @@
  *            2. Roster hält seine Personenliste privat; Create() mit optionalem Parameter.
  *            3. Suche liefert Person? (null = nicht gefunden), Löschen liefert, ob etwas entfernt wurde.
  *            4. Nach außen geht die Liste nur als schreibgeschützte Sicht.
- * Herkunft:  personalmanagement: PersonalManagement/PM.java, PM_Appl.java;
+ * Herkunft:  eigenes Projekt (privat): PersonalManagement/PM.java, PM_Appl.java;
  *            Bedienschicht: java-learning: ausbildung-uebungen/src/main/java/PM/Main.java
  * Braucht:   .NET 8 (C# 12)
  * Starten:   dotnet new console -o demo && cp verwaltung-crud-mit-register.cs demo/Program.cs && dotnet run --project demo

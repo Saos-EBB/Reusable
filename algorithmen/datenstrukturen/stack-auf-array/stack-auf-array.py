@@ -6,7 +6,7 @@ Ablauf:    1. Werte liegen in einer list; das oberste Element steht am Ende.
            2. push/pop arbeiten nur am Ende, beides O(1). Die list wächst von selbst (intern Überallokation,
               von Hand gezeigt in ../dynamisches-array-verdopplung).
            3. peek(i): von oben zählen, also Index len - 1 - i.
-Herkunft:  rpn-calculator: RPNRechner/MyStack.java (Java, hier nach Python übertragen)
+Herkunft:  eigenes Projekt (privat): RPNRechner/MyStack.java (Java, hier nach Python übertragen)
 Braucht:   nichts (geprüft mit Python 3.13)
 Starten:   python3 stack-auf-array.py
 Geprüft:   ja, am 2026-11-15 mit python3 stack-auf-array.py

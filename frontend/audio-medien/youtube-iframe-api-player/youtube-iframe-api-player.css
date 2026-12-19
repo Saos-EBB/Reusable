@@ -7,7 +7,7 @@
  * Ablauf:    1. .music-mount schiebt das iframe aus dem Bild.
  *            2. .dancer.idle: Figur liegt grau am Boden.
  *            3. .waking: steht auf. .m-*: je eine Dauerschleife. .turn: Übergang. .sleeping: legt sich hin.
- * Herkunft:  kev.dev: src/music/music.css
+ * Herkunft:  eigenes Projekt (privat): src/music/music.css
  * Braucht:   nichts.
  * Starten:   per <link rel="stylesheet"> in der Seite einbinden, siehe Kopf der .ts-Datei.
  * Geprüft:   ja, am 2026-11-15 mit Playwright (Chromium headless): Mount liegt außerhalb des Sichtfelds und

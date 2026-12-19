@@ -12,7 +12,7 @@
  *            4. Body-Ende bestimmen: 1xx außer 101 sind Zwischenantworten (100 Continue) -> überspringen und
  *               die echte Antwort dahinter prüfen; 101/204/304 haben keinen Body -> fertig; chunked -> Chunks ablaufen;
  *               Content-Length -> Bytes zählen; sonst endet der Body erst mit dem Verbindungsende.
- * Herkunft:  loadtest: engine/cpp/src/worker.cpp (parse_response), dort C++
+ * Herkunft:  eigenes Projekt (privat): engine/cpp/src/worker.cpp (parse_response), dort C++
  * Braucht:   .NET 8 (Konsolenprojekt, Datei als Program.cs)
  * Starten:   dotnet new console -o demo && cp http-antwort-parser-inkrementell.cs demo/Program.cs && dotnet run --project demo
  * Geprüft:   nein, kein dotnet in der Prüfumgebung

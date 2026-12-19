@@ -9,7 +9,7 @@
 #               (Cursor nach oben links, Inhalt, Rest löschen). Kein clear -> kein Flackern.
 #            4. Schleife: zeichnen, dann `read -rsn1 -t N`: Taste auswerten ODER nach N Sekunden
 #               Timeout -> Daten neu holen und neu zeichnen.
-# Herkunft:  hyperland-tiles-: bin/saos-tile-lib (Bausteine), bin/saos-net-tile, bin/saos-bat-tile (Schleifen).
+# Herkunft:  eigenes Projekt (privat): bin/saos-tile-lib (Bausteine), bin/saos-net-tile, bin/saos-bat-tile (Schleifen).
 #            Dort liegt die Bibliothek in einer eigenen Datei und wird per `. pfad/lib` geladen; hier steht
 #            beides in einer Datei, der Bibliotheksteil endet an der markierten Stelle.
 # Braucht:   bash >= 4, ein Terminal mit Truecolor und UTF-8 (geprüft mit bash 5.2). Keine weiteren Programme.

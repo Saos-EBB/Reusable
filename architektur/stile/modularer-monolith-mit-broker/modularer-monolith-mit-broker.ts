@@ -11,7 +11,7 @@
  *            4. Der Shop ruft broker.payments().capture(...); der Webhook des Zahlungsmoduls ruft
  *               broker.dispatchPaymentEvent(kind, event).
  *            5. Ist ein Modul aus, wirft payments() ModuleUnavailableError bzw. dispatch liefert false.
- * Herkunft:  shop00: backend/src/modules/shared/broker/module-broker.ts,
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/shared/broker/module-broker.ts,
  *            modules/core/payment/payment-gateway.provider.ts, modules/core/shop/shop-payment-events.service.ts;
  *            YourBrand: backend/src/modules/shared/broker/module-broker.ts (dort als NestJS-Provider)
  * Braucht:   nichts (geprüft mit Node 22, tsc 6)

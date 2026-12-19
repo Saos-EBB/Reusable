@@ -11,7 +11,7 @@
  *               Objekt trauen) und abbrechen, wenn schon erledigt.
  *            4. Aktion ausführen, danach Status setzen.
  *            5. Schlüssel im `finally` entfernen, auch bei Fehler.
- * Herkunft:  instantJobbot: lib/versand.ts (imVersand, versende, versendeUngesperrt)
+ * Herkunft:  eigenes Projekt (privat): lib/versand.ts (imVersand, versende, versendeUngesperrt)
  * Braucht:   nichts. Geprüft mit Node 22.
  * Starten:   node doppelversand-sperre.ts
  * Geprüft:   ja, am 2026-11-15 mit `node doppelversand-sperre.ts` und `tsc --noEmit --strict`

@@ -5,7 +5,7 @@
  *            (aria-pressed), aktuelle Seite (aria-current) und "lädt" (aria-busy).
  * Ablauf:    1. Das Skript setzt Attribute, keine Klassen.
  *            2. Das CSS hängt sich an diese Attribute. Aussehen und Bedeutung können so nicht auseinanderlaufen.
- * Herkunft:  shop00: frontend/app/(app)/shop/ShopView.tsx (dort Tailwind-Klassen, hier auf das Nötige verkürzt)
+ * Herkunft:  eigenes Projekt (privat): frontend/app/(app)/shop/ShopView.tsx (dort Tailwind-Klassen, hier auf das Nötige verkürzt)
  * Braucht:   nichts
  * Starten:   wird von filter-in-der-url.html eingebunden
  * Geprüft:   ja, am 2026-11-15 mit Playwright (headless Chromium) zusammen mit der HTML-Datei

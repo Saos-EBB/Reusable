@@ -8,7 +8,7 @@ Ablauf:    1. Gewichte je Ziel bestimmen (je Key oder je Gruppe, Gruppenanteil g
            3. Sonst pro Slot: zu JEDEM Zähler sein Gewicht addieren, das Ziel mit dem größten Zähler
               gewinnt den Slot, sein Zähler wird um die GewichtsSUMME verringert.
            4. Den Plan (Liste von Indizes) zyklisch abarbeiten.
-Herkunft:  loadtest: engine/cpp/src/endpoints.cpp (apply_weights, build_schedule; C++-Original)
+Herkunft:  eigenes Projekt (privat): engine/cpp/src/endpoints.cpp (apply_weights, build_schedule; C++-Original)
 Braucht:   nichts (geprüft mit Python 3.13).
 Starten:   python3 smooth-weighted-round-robin.py
 Geprüft:   ja, am 2026-11-15 mit python3 smooth-weighted-round-robin.py

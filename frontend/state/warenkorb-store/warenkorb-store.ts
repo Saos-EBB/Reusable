@@ -9,7 +9,7 @@
  *            3. setQuantity() klemmt auf 1 .. min(Bestand, Obergrenze).
  *            4. visibleItems() gibt für fremde Körbe eine (immer dieselbe) leere Liste zurück.
  *            5. persist schreibt nach jeder Änderung; version + migrate fangen alte Formate ab.
- * Herkunft:  shop00: frontend/lib/store/shopCartStore.ts
+ * Herkunft:  eigenes Projekt (privat): frontend/lib/store/shopCartStore.ts
  * Braucht:   zustand 5 (zustand/vanilla, damit der Store auch ohne React läuft; siehe warenkorb-store.tsx)
  * Starten:   npm i zustand && node warenkorb-store.ts
  * Geprüft:   ja, am 2026-11-15 mit node warenkorb-store.ts (Node 22, zustand 5) und tsc --noEmit --strict

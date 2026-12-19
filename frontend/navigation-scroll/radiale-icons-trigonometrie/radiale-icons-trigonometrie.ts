@@ -8,8 +8,8 @@
  *            2. Versatz vom Mittelpunkt: `radius · cos(winkel)` nach rechts, `radius · sin(winkel)` nach unten.
  *            3. Der Radius hängt an der kürzeren Fensterseite, damit der Fächer auf jedem Gerät passt.
  *            4. Das Skript schreibt den Versatz als `--dx`/`--dy` an jedes Icon; bei Resize neu rechnen.
- * Herkunft:  SAOS.ME: JavaScript/SocialButton.js (`getSocialCirclePositions`, Resize-Handler);
- *            als reine Funktion: kev.dev: src/raygun/raygun-geometry.ts
+ * Herkunft:  eigenes Projekt (privat): JavaScript/SocialButton.js (`getSocialCirclePositions`, Resize-Handler);
+ *            als reine Funktion: eigenes Projekt (privat): src/raygun/raygun-geometry.ts
  * Braucht:   nichts zur Laufzeit; TypeScript zum Übersetzen. Gehört zu radiale-icons-trigonometrie.html
  * Starten:   Browser: npx tsc --target es2022 radiale-icons-trigonometrie.ts
  *                     erzeugt radiale-icons-trigonometrie.js, das die HTML-Datei einbindet.

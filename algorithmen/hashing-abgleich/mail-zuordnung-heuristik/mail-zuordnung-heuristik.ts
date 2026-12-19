@@ -11,7 +11,7 @@
  *               (b) sonst Domain: genau ein Kandidat oder Betreff trennt -> zugeordnet;
  *               (c) Domain passt, aber mehrere Kandidaten -> als Kandidatenliste an den Menschen.
  *            5. Nur Lücken füllen, vorhandene Werte nie überschreiben.
- * Herkunft:  instantJobbot: lib/mail-match.ts, test/mail-match.test.ts
+ * Herkunft:  eigenes Projekt (privat): lib/mail-match.ts, test/mail-match.test.ts
  * Braucht:   nichts (geprüft mit node v22, tsc 6)
  * Starten:   node mail-zuordnung-heuristik.ts
  * Geprüft:   ja, am 2026-11-15 mit node mail-zuordnung-heuristik.ts und tsc --noEmit --strict

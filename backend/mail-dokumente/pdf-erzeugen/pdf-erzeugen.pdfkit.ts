@@ -11,7 +11,7 @@
  *               noch auf die Seite passt.
  *            4. Fußzeile mit Seitenzahl zum Schluss auf alle Seiten setzen (braucht `bufferPages: true`).
  *            5. `doc.end()`.
- * Herkunft:  shop00: backend/src/modules/core/shop/shop-invoice-pdf.ts, shop-packing-slip-pdf.ts,
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-invoice-pdf.ts, shop-packing-slip-pdf.ts,
  *            shop-pdf-style.ts, shop-packing-slip.service.ts
  * Braucht:   pdfkit 0.20 (npm i pdfkit; für tsc zusätzlich @types/pdfkit)
  * Starten:   node pdf-erzeugen.pdfkit.ts          (mit einem Pfad als Argument speichert es das PDF)

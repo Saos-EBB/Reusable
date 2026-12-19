@@ -15,8 +15,8 @@
  *              3. Gefunden: Objekt per page.evaluate herausholen. Timeout: Diagnose ausgeben, dann werfen.
  *            Die Parser sind reine Funktionen (HTML bzw. Objekt rein, Daten raus) und werden gegen
  *            gespeicherte Beispielseiten getestet, nicht gegen das Netz.
- * Herkunft:  instantJobbot: scrapers/karriere-at.ts (extractVueState), scrapers/devjobs-at.ts,
- *            scrapers/jobs-at.ts; monorepo/tools/scrape-to-mail: scrapers/devjobs-at.ts
+ * Herkunft:  eigenes Projekt (privat): scrapers/karriere-at.ts (extractVueState), scrapers/devjobs-at.ts,
+ *            scrapers/jobs-at.ts; eigenes Projekt (privat)/tools/scrape-to-mail: scrapers/devjobs-at.ts
  * Braucht:   Weg A und B: nichts. Weg C: playwright 1.x mit Chromium; geprüft mit 1.63
  * Starten:   node eingebettete-seitendaten-statt-dom.ts   (Demo-Seiten kommen von localhost)
  * Geprüft:   ja, am 2026-11-15 mit node eingebettete-seitendaten-statt-dom.ts (Node 22.23, playwright 1.63,

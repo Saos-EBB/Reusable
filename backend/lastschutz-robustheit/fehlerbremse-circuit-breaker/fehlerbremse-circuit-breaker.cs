@@ -10,7 +10,7 @@
  * Grenzen:   Bewusst minimal, kein voller Circuit Breaker: kein Half-Open, kein Zurücksetzen über Zeit.
  *            Die Bremse gilt für einen Lauf; neuer Lauf = neue Instanz = zurückgesetzt.
  *            (Für mehr gibt es in .NET die Bibliothek Polly.)
- * Herkunft:  instantJobbot: lib/find-email.ts (mitFehlerBremse); hier nach C# übertragen
+ * Herkunft:  eigenes Projekt (privat): lib/find-email.ts (mitFehlerBremse); hier nach C# übertragen
  * Braucht:   .NET 8 (C# 12), keine Pakete
  * Starten:   In ein Konsolenprojekt legen (dotnet new console), als Program.cs, dann: dotnet run
  * Geprüft:   nein, kein dotnet in der Prüfumgebung

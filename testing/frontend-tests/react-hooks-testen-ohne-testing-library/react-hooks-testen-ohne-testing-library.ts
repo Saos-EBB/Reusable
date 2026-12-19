@@ -10,7 +10,7 @@
  *            3. flushAsync: einmal durch die Event-Schleife, damit fetch().then(setState) durch ist.
  *            4. FakeEventSource global einsetzen, im Test Nachrichten von Hand schicken, danach
  *               wieder entfernen.
- * Herkunft:  instantJobbot: test/render-hook.ts, Nutzung in test/hook-cc.test.ts
+ * Herkunft:  eigenes Projekt (privat): test/render-hook.ts, Nutzung in test/hook-cc.test.ts
  * Braucht:   react 19.3, react-test-renderer 19.3 (geprüft mit Node 22). Kein jsdom.
  * Starten:   node --test react-hooks-testen-ohne-testing-library.ts
  * Geprüft:   ja, am 2026-11-16 mit node --test react-hooks-testen-ohne-testing-library.ts

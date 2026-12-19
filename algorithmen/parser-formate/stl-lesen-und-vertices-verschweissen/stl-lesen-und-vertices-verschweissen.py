@@ -9,7 +9,7 @@ Ablauf:    1. Datei als bytes lesen (open(..., "rb"), nicht als Text).
            3. Dreiecke lesen, Normalen überspringen.
            4. Bounding-Box bestimmen, zentrieren, einheitlich skalieren, optional z spiegeln.
            5. Ecken auf ein Raster runden und über ein dict auf Indizes abbilden.
-Herkunft:  Renderder: .idea/html5canvasAnimations/2model/stl2model.js, dort JavaScript (Node)
+Herkunft:  eigenes Projekt (privat): .idea/html5canvasAnimations/2model/stl2model.js, dort JavaScript (Node)
 Braucht:   nichts (Python 3.13, nur Standardbibliothek)
 Starten:   python3 stl-lesen-und-vertices-verschweissen.py [datei.stl]
 Geprüft:   ja, am 2026-11-15 mit python3 stl-lesen-und-vertices-verschweissen.py

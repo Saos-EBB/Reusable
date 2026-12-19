@@ -10,7 +10,7 @@
  *            3. ModuleRoute: Gehört der Pfad zu einem abgeschalteten Modul, kommt die 404-Seite.
  *            4. Ein 401 irgendwo in der API ruft einen Handler, den der Einstieg setzt: Status auf `out`,
  *               Navigation zum Login.
- * Herkunft:  YourBrand.0.1: frontend/src/routes.tsx, src/components/RequireAuth.tsx,
+ * Herkunft:  eigenes Projekt (privat): frontend/src/routes.tsx, src/components/RequireAuth.tsx,
  *            src/components/ModuleRoute.tsx, src/tenant.ts, src/main.tsx
  * Braucht:   react 19.2, react-router 7, zustand 5 (damit geprüft).
  * Starten:   In ein React-Projekt legen und <Demo /> rendern. Der Server muss für jeden Pfad die

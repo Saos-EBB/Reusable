@@ -9,7 +9,7 @@
  *            3. Regel anwenden und das Ergebnis in ein NEUES Feld schreiben.
  *            4. Jedes Feld unter einem Schlüssel mit seiner Generationsnummer in einem Dictionary merken.
  *            5. Taucht ein Schlüssel wieder auf, wiederholt sich ab hier alles: abbrechen und die Generation nennen.
- * Herkunft:  -games-: GameOfLife/GameOfLife.java (Java; hier nach C# übertragen).
+ * Herkunft:  eigenes Projekt (privat): GameOfLife/GameOfLife.java (Java; hier nach C# übertragen).
  *            Abweichung: Dictionary vom Feld auf die Generation statt Vergleich mit der ganzen Historie.
  * Braucht:   .NET 8, C# 12.
  * Starten:   dotnet new console -o life && diese Datei als Program.cs hineinkopieren && dotnet run --project life

@@ -7,7 +7,7 @@
  * Ablauf:    1. Native Scrollbar verstecken (zwei Regeln, weil es zwei Browser-Familien gibt).
  *            2. `.scrollbar` ist eine fixe Spur am rechten Rand, `.scrollbar-thumb` der Daumen darin.
  *            3. Das Skript schreibt nur `transform: translateY(…)` auf den Daumen.
- * Herkunft:  kev.dev: src/style.css (`.scrollbar`, `.scrollbar-thumb`, Regeln zum Verstecken)
+ * Herkunft:  eigenes Projekt (privat): src/style.css (`.scrollbar`, `.scrollbar-thumb`, Regeln zum Verstecken)
  * Braucht:   nichts. Gehört zu eigener-scrollbalken.html und .ts
  * Starten:   eigener-scrollbalken.html im Browser öffnen (siehe dort).
  * Geprüft:   ja, am 2026-11-15 mit Playwright/Chromium über die HTML-Datei.

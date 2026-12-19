@@ -6,7 +6,7 @@
   Ablauf:    1. Stylesheet und Skript einbinden (Skript mit defer, es sucht die Elemente per id).
              2. Ein Klick ruft im Skript toastStore.show(); die Anzeige hängt die Meldung in #toasts ein.
              3. Jede Meldung verschwindet nach 5 s von selbst oder über ihren Schließen-Knopf.
-  Herkunft:  YourBrand.0.1: frontend/src/components/layout/Toasts.tsx (dort als React-Komponente)
+  Herkunft:  eigenes Projekt (privat): frontend/src/components/layout/Toasts.tsx (dort als React-Komponente)
   Braucht:   toast-queue.css, toast-queue.js (entsteht aus toast-queue.ts)
   Starten:   npx tsc --target es2022 --module es2022 toast-queue.ts, dann diese Datei im Browser öffnen
   Geprüft:   ja, am 2026-11-16 mit Playwright (headless Chromium), keine Konsolenfehler

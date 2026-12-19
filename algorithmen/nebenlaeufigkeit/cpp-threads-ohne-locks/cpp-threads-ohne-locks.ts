@@ -8,7 +8,7 @@
  *            3. Der Worker sammelt Messwerte in einem eigenen Array und erhöht den Zähler mit Atomics.add.
  *            4. Der Hauptthread zeigt Fortschritt (liest nur die Atomics).
  *            5. Am Ende schickt jeder Worker seine Messwerte in EINER Nachricht; erst dann wird ausgewertet.
- * Herkunft:  loadtest: engine/cpp/src/main.cpp, engine/cpp/src/worker.hpp (dort C++ mit std::thread)
+ * Herkunft:  eigenes Projekt (privat): engine/cpp/src/main.cpp, engine/cpp/src/worker.hpp (dort C++ mit std::thread)
  * Braucht:   node:worker_threads (geprüft mit node v22, tsc 6)
  * Starten:   node cpp-threads-ohne-locks.ts
  * Geprüft:   ja, am 2026-11-15 mit node cpp-threads-ohne-locks.ts und tsc --noEmit --strict --module esnext

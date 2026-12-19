@@ -16,7 +16,7 @@
  *               Das Längenpräfix trennt "a"+"bc" von "ab"+"c".
  *            6. Rotation: neuen Key mit neuer ID dazunehmen, CRYPTO_ACTIVE umstellen; alte Blobs bleiben lesbar und
  *               werden bei Gelegenheit neu verschlüsselt. Erst danach den alten Key entfernen.
- * Herkunft:  yb-java: kernel/src/main/java/yb/kernel/crypto/FieldCrypto.java, SearchHash.java, Crypto.java,
+ * Herkunft:  YourBrand.Java: kernel/src/main/java/yb/kernel/crypto/FieldCrypto.java, SearchHash.java, Crypto.java,
  *            mod-chat/src/main/java/yb/mod/chat/Uuid7.java, kernel/src/test/java/yb/kernel/crypto/CryptoTest.java,
  *            docs/decisions.md („Feldverschlüsselung: AES-256-GCM mit AAD und Key-ID-Byte“, chat „Id in Java“)
  * Braucht:   nichts (javax.crypto, java.security), geprüft mit JDK 25

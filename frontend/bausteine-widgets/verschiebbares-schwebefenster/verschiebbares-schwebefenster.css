@@ -5,7 +5,7 @@
  * Ablauf:    1. .calc ist position: fixed; left/bottom kommen als Inline-Stil vom Skript.
  *            2. touch-action: none auf den Ziehflächen, damit der Browser die Geste nicht als Scrollen nimmt.
  *            3. Tastenfeld als Raster mit vier Spalten.
- * Herkunft:  shop00: frontend/components/shop/admin/PocketCalculator.tsx (dort als Tailwind-Klassen)
+ * Herkunft:  eigenes Projekt (privat): frontend/components/shop/admin/PocketCalculator.tsx (dort als Tailwind-Klassen)
  * Braucht:   nichts. Gehört zu verschiebbares-schwebefenster.html und .ts.
  * Starten:   siehe verschiebbares-schwebefenster.html.
  * Geprüft:   ja, am 2026-11-15 mit Playwright 1.63 (headless Chromium), siehe .ts.

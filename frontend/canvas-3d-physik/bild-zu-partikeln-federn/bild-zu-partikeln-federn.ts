@@ -11,7 +11,7 @@ Ablauf:    1. Bild auf eine winzige Hilfs-Canvas zeichnen (eine Rasterzelle = ei
            4. Zeichnen pro Farbtopf: ein Pfad mit allen Kreisen dieses Topfs, ein `fill`.
            5. Bewegt sich nichts mehr und ist kein Zeiger da, wird kein weiterer Frame angefordert.
            6. `wake()` startet die Schleife wieder (Zeiger, neues Bild, Größenänderung).
-Herkunft:  faceDots: src/dots.ts (identisch in kev.dev: packages/face-dots/src/dots.ts)
+Herkunft:  eigenes Projekt (privat): src/dots.ts (identisch in eigenes Projekt (privat): packages/face-dots/src/dots.ts)
 Braucht:   nichts (Browser mit Canvas 2D, Pointer Events, ResizeObserver)
 Starten:   npx tsc --target es2022 --module es2022 bild-zu-partikeln-federn.ts
            Dann eine HTML-Datei daneben mit: <script type="module" src="bild-zu-partikeln-federn.js"></script>

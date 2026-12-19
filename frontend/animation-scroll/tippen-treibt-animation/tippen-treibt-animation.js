@@ -8,7 +8,7 @@
  *            2. Pro Frame: velocity *= Reibung, rotation += velocity, transform schreiben.
  *            3. Ist die Geschwindigkeit unter einer Schwelle, hält die Schleife an.
  *            4. Der nächste Tastendruck startet sie wieder.
- * Herkunft:  SAOS.ME: JavaScript/ContactVideo.js
+ * Herkunft:  eigenes Projekt (privat): JavaScript/ContactVideo.js
  * Braucht:   nichts (Browser).
  * Starten:   tippen-treibt-animation.html öffnen (bindet diese Datei ein).
  * Geprüft:   ja, am 2026-11-15 mit Playwright (headless Chromium) über tippen-treibt-animation.html.

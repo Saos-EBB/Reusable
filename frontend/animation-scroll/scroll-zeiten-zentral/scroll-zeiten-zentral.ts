@@ -12,7 +12,7 @@
  *               scroll-zeiten-zentral.css, weil CSS keine Werte aus einer .ts importieren kann.
  *            4. Kleine Helfer rechnen Einheiten um, damit die Umrechnung nicht in jedem
  *               Modul neu (und leicht anders) geschrieben wird.
- * Herkunft:  kev.dev: src/timings.ts (Grund laut Kopfkommentar dort: Zeiten an genau einer von
+ * Herkunft:  eigenes Projekt (privat): src/timings.ts (Grund laut Kopfkommentar dort: Zeiten an genau einer von
  *            zwei Stellen von Hand anpassen, nie in den Sektions-Modulen)
  * Braucht:   nichts (Node >= 22). Im Original lesen GSAP-Timelines diese Werte.
  * Starten:   node scroll-zeiten-zentral.ts

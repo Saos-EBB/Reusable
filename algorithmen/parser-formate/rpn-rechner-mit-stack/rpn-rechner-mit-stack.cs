@@ -8,7 +8,7 @@
  *            3. Token ist ein Befehl -> prüfen, ob genug Werte auf dem Stack liegen (Stelligkeit).
  *            4. Operanden nur ANSEHEN, Ergebnis berechnen; bei einem Fehler bleibt der Stack unverändert.
  *            5. Erst bei Erfolg die Operanden entfernen und das Ergebnis ablegen.
- * Herkunft:  rpn-calculator: RPNRechner/TaschenRechnerV42Adv.java (Beschreibung: RPNRechner/README.md), dort Java
+ * Herkunft:  eigenes Projekt (privat): RPNRechner/TaschenRechnerV42Adv.java (Beschreibung: RPNRechner/README.md), dort Java
  * Braucht:   .NET 8 (Konsolenprojekt, Datei als Program.cs)
  * Starten:   dotnet new console -o demo && cp rpn-rechner-mit-stack.cs demo/Program.cs && dotnet run --project demo
  * Geprüft:   nein, kein dotnet in der Prüfumgebung

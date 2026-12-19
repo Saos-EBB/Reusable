@@ -9,7 +9,7 @@ Ablauf:    1. Handler addieren Drehwinkel, Zoomfaktor und Schnitt-Schritte in ei
            2. Der rAF-Loop prüft pro Frame, ob etwas aufgelaufen ist.
            3. Wenn ja: einmal anwenden, `pending` zurücksetzen, neu zeichnen. Wenn nein: nichts tun.
            Dazu die Browser-Eigenheiten für Ziehen, Zoom, rechte Taste und Daumentasten (siehe Kommentare).
-Herkunft:  Renderder: .idea/html5canvasAnimations/renderer.js (Abschnitt Maussteuerung und frame())
+Herkunft:  eigenes Projekt (privat): .idea/html5canvasAnimations/renderer.js (Abschnitt Maussteuerung und frame())
 Braucht:   nichts (Browser)
 Starten:   Eine HTML-Datei daneben legen mit: <script src="eingaben-sammeln-einmal-pro-frame.js"></script>
            (am Ende von <body>) und im Browser öffnen. Die Demo baut ihre Canvas selbst.

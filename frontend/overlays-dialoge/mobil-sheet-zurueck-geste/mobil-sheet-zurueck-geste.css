@@ -5,7 +5,7 @@
  * Ablauf:    1. `.sheet` ist `position: fixed; inset: 0` mit eigenem `overflow-y: auto`.
  *            2. `html.sheet-open` sperrt den Scroll der Seite dahinter.
  *            3. Die Leiste mit „Zurück“ klebt oben im Sheet und hält Abstand zur Notch.
- * Herkunft:  kev.dev: src/projects/project-sheet.css
+ * Herkunft:  eigenes Projekt (privat): src/projects/project-sheet.css
  * Braucht:   nichts. Gehört zu mobil-sheet-zurueck-geste.html und .ts.
  * Starten:   siehe .html.
  * Geprüft:   ja, am 2026-11-16 mit Playwright 1.63 (headless Chromium), siehe .ts.

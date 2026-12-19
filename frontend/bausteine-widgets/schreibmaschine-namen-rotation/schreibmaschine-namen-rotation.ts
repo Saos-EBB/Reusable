@@ -8,7 +8,7 @@
  *            3. Halten (holdMs), dann rückwärts löschen (deleteMs je Zeichen).
  *            4. Kurze Pause (pauseMs), Index weiterschalten (modulo Listenlänge), wieder bei 2.
  *            5. Die zurückgegebene Funktion stoppt die Schleife und löscht den offenen Timer.
- * Herkunft:  kev.dev: src/hero/name-typewriter.ts, src/hero/hero-names.ts
+ * Herkunft:  eigenes Projekt (privat): src/hero/name-typewriter.ts, src/hero/hero-names.ts
  * Braucht:   nichts. Geprüft mit Node 22 (führt .ts direkt aus) und TypeScript 6.
  * Starten:   node schreibmaschine-namen-rotation.ts          (Demo ohne Browser, prüft die Zeichenfolge)
  *            Im Browser: npx tsc --target es2022 --module es2022 schreibmaschine-namen-rotation.ts,

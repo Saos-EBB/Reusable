@@ -7,7 +7,7 @@
  *            2. enqueue -> hinten anhängen; dequeue -> vorn entfernen.
  *            3. dequeueMany(n) prüft ZUERST, ob n Elemente da sind, und entnimmt erst dann (alles oder nichts).
  *            4. Leere Queue ist ein Fehler mit klarer Meldung.
- * Herkunft:  custom-datastructures: datastructures/MyQueue.java (Java, hier nach TypeScript übertragen)
+ * Herkunft:  eigenes Projekt (privat): datastructures/MyQueue.java (Java, hier nach TypeScript übertragen)
  * Braucht:   nichts (geprüft mit node v22, tsc 6)
  * Starten:   node queue-auf-verketteter-liste.ts
  * Geprüft:   ja, am 2026-11-15 mit node queue-auf-verketteter-liste.ts und tsc --noEmit --strict

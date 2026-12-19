@@ -10,7 +10,7 @@
  *            3. Neue Seite, beim Laden dieses Moduls: Flag lesen und sofort löschen. War es gesetzt,
  *               gleich eine volle Abdeckung einhängen.
  *            4. Nach `load` und zwei Frames die Abdeckung wegziehen und entfernen.
- * Herkunft:  kev.dev: src/i18n/soft-reload.ts
+ * Herkunft:  eigenes Projekt (privat): src/i18n/soft-reload.ts
  * Braucht:   nichts. Geprüft mit TypeScript 6.
  * Starten:   npx tsc --target es2022 --module es2022 neuladen-hinter-vorhang.ts
  *            Eine Seite daneben legen, die nur das Skript lädt (`?demo` schaltet die Demo am Dateiende ein):

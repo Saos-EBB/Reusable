@@ -1,5 +1,5 @@
 -- Tabellen zu sichtbarkeit-stufen-ohne-existenz-orakel.ts: Einträge mit Stufe und Ablauf, Autoren-Schnappschuss, Sperren.
--- Herkunft: myWebLib (Saos' eigener Code): module/board/sql/001.sql und 002.sql (beitraege, autoren, sperren).
+-- Herkunft: myWebLib (Eigener Code): module/board/sql/001.sql und 002.sql (beitraege, autoren, sperren).
 --           Im Original kennt ein Beitrag nur 'angemeldet' und 'oeffentlich'; 'privat' (nur der Autor) stammt hier
 --           aus der Profilstufe von module/profil (SICHTBARKEIT) und steht für Entwürfe oder Notizen an sich selbst.
 -- Einspielen: in ein eigenes Schema, die .ts-Datei liest diese Datei in ihren Tests ein.

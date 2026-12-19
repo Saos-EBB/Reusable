@@ -6,7 +6,7 @@
 # Ablauf:    1. Mail als einziges Argument prüfen.
 #            2. Passwort mit `read -rs` lesen (ohne Echo), zur Kontrolle zweimal.
 #            3. Kommando mit `ADMIN_PASSWORD=… befehl` starten: die Variable gilt nur für diesen einen Prozess.
-# Herkunft:  shop00: dev.sh (cmd_admin), docs/deploy.md (Schritt 7)
+# Herkunft:  eigenes Projekt (privat): dev.sh (cmd_admin), docs/deploy.md (Schritt 7)
 # Braucht:   bash >= 4, Node >= 22.18 für das Skript daneben (admin-cli-passwort-aus-umgebung.ts)
 # Starten:   ./admin-cli-passwort-aus-umgebung.sh admin@example.com
 #            Probelauf ohne Datenbank:  ADMIN_CLI_DRY_RUN=1 ./admin-cli-passwort-aus-umgebung.sh a@example.com

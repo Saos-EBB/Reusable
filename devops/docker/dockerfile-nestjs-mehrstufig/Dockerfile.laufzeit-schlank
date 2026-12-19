@@ -7,7 +7,7 @@
 #            2. Laufzeit-Stufe: frisches Basis-Image, `npm ci --omit=dev`, dist/ aus Stufe 1 holen.
 #            3. Verzeichnis für das Upload-Volume mit Besitzer `node` anlegen, auf USER node wechseln.
 #            4. Startbefehl: erst Migrationen, nur bei Erfolg der Server.
-# Herkunft:  shop00: backend/Dockerfile, backend/.dockerignore; Gegenbeispiel (ein einziges Dev-Image mit
+# Herkunft:  eigenes Projekt (privat): backend/Dockerfile, backend/.dockerignore; Gegenbeispiel (ein einziges Dev-Image mit
 #            `npm run start:dev`) xxx: Dockerfile
 # Braucht:   Docker mit BuildKit; im Projekt package.json + package-lock.json, ein Build nach dist/ und
 #            ein Migrations-Einstieg dist/cli/migrate.js. Daneben eine .dockerignore (siehe unten).

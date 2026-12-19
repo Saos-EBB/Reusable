@@ -9,7 +9,7 @@
  *            3. Der Zweite greift nur an, wenn er noch lebt.
  *            4. Ist jemand besiegt, endet die Runde sofort.
  *            5. Sonst Rundenende: Dauerschaden (Brand), Zurückschrecken löschen.
- * Herkunft:  pkemn: src/Logik/BattleLogic.java, src/Logik/DmgCalc.java, src/Persistierung/Effect.java
+ * Herkunft:  eigenes Projekt (privat): src/Logik/BattleLogic.java, src/Logik/DmgCalc.java, src/Persistierung/Effect.java
  * Braucht:   nichts (geprüft mit Java 21).
  * Starten:   java TurnBasedBattle.java
  * Geprüft:   ja, am 2026-11-16 mit java TurnBasedBattle.java

@@ -7,7 +7,7 @@
  *            2. Anhängen: neuen Knoten hinter tail hängen, tail weiterrücken.
  *            3. Einfügen/Entfernen in der Mitte: Knoten vom näheren Ende aus suchen, Zeiger umhängen.
  *            4. Ränder gesondert behandeln: leere Liste, Index 0, Index size, letztes Element.
- * Herkunft:  custom-datastructures: datastructures/MyDoubleLinkedList.java, datastructures/Node.java (Java)
+ * Herkunft:  eigenes Projekt (privat): datastructures/MyDoubleLinkedList.java, datastructures/Node.java (Java)
  * Braucht:   nichts (geprüft mit g++ 13, -std=c++20)
  * Starten:   g++ -std=c++20 -Wall -Wextra verkettete-liste.doppelt.cpp -o demo && ./demo
  * Geprüft:   ja, am 2026-11-15 mit g++ -std=c++20 -Wall -Wextra ... && ./demo

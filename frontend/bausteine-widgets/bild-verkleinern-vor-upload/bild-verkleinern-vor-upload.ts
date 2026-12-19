@@ -9,7 +9,7 @@
  *            3. Auf ein Canvas zeichnen.
  *            4. canvas.toBlob als WebP; liefert der Browser kein WebP, noch einmal als JPEG.
  *            5. Blob per FormData hochladen, danach das Datei-Feld leeren.
- * Herkunft:  shop00: frontend/lib/images.ts, frontend/components/shop/admin/ProductImages.tsx
+ * Herkunft:  eigenes Projekt (privat): frontend/lib/images.ts, frontend/components/shop/admin/ProductImages.tsx
  * Braucht:   nichts (Browser).
  * Starten:   npx tsc --target es2022 --module es2022 bild-verkleinern-vor-upload.ts
  *            Seite mit <body data-demo><script type="module" src="bild-verkleinern-vor-upload.js"></script>

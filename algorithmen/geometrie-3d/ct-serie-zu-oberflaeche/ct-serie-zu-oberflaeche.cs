@@ -9,7 +9,7 @@
  *               Tisch und Kopfstütze wegfallen.
  *            3. Marching Tetrahedra: jede Gitterzelle in 6 Tetraeder teilen, pro Tetraeder die Schnittfläche bilden.
  *            4. Binäres STL erzeugen (80 Byte Kopf, uint32 Anzahl, 50 Byte je Dreieck).
- * Herkunft:  Renderder: .idea/html5canvasAnimations/2model/dcm2stl.py (Python, hier nach C# übertragen)
+ * Herkunft:  eigenes Projekt (privat): .idea/html5canvasAnimations/2model/dcm2stl.py (Python, hier nach C# übertragen)
  * Braucht:   .NET 8 (Top-Level-Statements, record struct)
  * Starten:   in einem Konsolenprojekt (dotnet new console) als Program.cs ablegen, dann dotnet run
  * Geprüft:   nein, kein dotnet in der Prüfumgebung

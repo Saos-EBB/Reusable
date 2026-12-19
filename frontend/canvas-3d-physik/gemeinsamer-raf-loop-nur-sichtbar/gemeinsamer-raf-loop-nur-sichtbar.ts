@@ -8,7 +8,7 @@ Ablauf:    1. `watch(element, tick)` trägt die Zeichenfunktion ein.
            2. Ein IntersectionObserver pro Element pflegt dessen `visible`-Flag.
            3. Der Loop misst `dt` einmal pro Frame, deckelt es und ruft `tick(t, dt)` der sichtbaren Einträge.
            4. `watch` gibt eine Funktion zum Abmelden zurück.
-Herkunft:  kevdev-casual: src/util.ts
+Herkunft:  eigenes Projekt (privat): src/util.ts
 Braucht:   nichts (Browser)
 Starten:   npx tsc --target es2022 --module es2022 gemeinsamer-raf-loop-nur-sichtbar.ts
            Dann eine HTML-Datei daneben mit: <script type="module" src="gemeinsamer-raf-loop-nur-sichtbar.js?demo"></script>

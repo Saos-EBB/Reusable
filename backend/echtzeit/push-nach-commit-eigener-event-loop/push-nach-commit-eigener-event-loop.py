@@ -11,7 +11,7 @@ Ablauf:    1. push() hängt das Senden an transaction.on_commit: nach dem Commit
            3. Gesendet wird mit asyncio.run_coroutine_threadsafe auf diesem Loop; der Request wartet höchstens 1 s.
            4. Nach einem Fork (PID hat sich geändert) wird ein neuer Loop angelegt.
            5. Fehler und Timeout werden nur geloggt: Der Schreibvorgang war erfolgreich.
-Herkunft:  YourBrand.0.1: backend/chat/live.py, backend/tests/test_live_loop.py
+Herkunft:  eigenes Projekt (privat): backend/chat/live.py, backend/tests/test_live_loop.py
 Braucht:   Django 6.1, channels 4.3 (pip install django channels). Demo mit InMemoryChannelLayer und SQLite im
            Speicher; im Betrieb channels_redis.
 Starten:   python push-nach-commit-eigener-event-loop.py

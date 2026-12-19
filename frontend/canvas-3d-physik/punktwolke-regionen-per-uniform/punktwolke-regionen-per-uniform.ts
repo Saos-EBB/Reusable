@@ -13,7 +13,7 @@ Ablauf:    1. Jeder Punkt trägt seine Region als Vertex-Attribut (float, im Sha
               exponentiell hin und meldet, ob sich noch etwas bewegt (passt zu Render-auf-Anfrage).
            5. Die Uniform-Arrays sind dieselben Vector4/Vector3-Objekte, die tick() verändert: three lädt
               sie bei jedem Render neu hoch, ohne needsUpdate.
-Herkunft:  kev-ct: src/ct/brain.ts (VERT, setHighlight, setExplode, tick)
+Herkunft:  eigenes Projekt (privat): src/ct/brain.ts (VERT, setHighlight, setExplode, tick)
 Braucht:   three (geprüft mit 0.170.0); Bundler wie Vite oder eine Import-Map für "three"
 Starten:   npx tsc --target es2022 --module es2022 --moduleResolution bundler --skipLibCheck punktwolke-regionen-per-uniform.ts
            HTML daneben mit <script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>

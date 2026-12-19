@@ -9,7 +9,7 @@
  *            3. Regel anwenden und das Ergebnis in ein NEUES Feld schreiben.
  *            4. Jedes Feld unter einem Schlüssel mit seiner Generationsnummer merken.
  *            5. Taucht ein Schlüssel wieder auf, wiederholt sich ab hier alles: abbrechen und die Generation nennen.
- * Herkunft:  -games-: GameOfLife/GameOfLife.java (Java; hier nach TypeScript übertragen).
+ * Herkunft:  eigenes Projekt (privat): GameOfLife/GameOfLife.java (Java; hier nach TypeScript übertragen).
  *            Abweichung: Map vom Feld auf die Generation statt Vergleich mit der ganzen Historie.
  * Braucht:   nichts. Geprüft mit node v22.
  * Starten:   node game-of-life-torus-zykluserkennung.ts          (Prüfungen und Ergebnis)

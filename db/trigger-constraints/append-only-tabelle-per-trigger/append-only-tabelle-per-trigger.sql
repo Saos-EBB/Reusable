@@ -7,7 +7,7 @@
 --            3. Einzige Ausnahme: das UPDATE, das "ON DELETE SET NULL" beim Löschen eines Users auslöst
 --               (nur im Trigger-Kontext des Fremdschlüssels und nur, wenn der User nicht mehr existiert).
 --            4. Jeder Statuswechsel schreibt sein Event in derselben Transaktion wie das UPDATE der Bestellung.
--- Herkunft:  shop00: backend/migrations/007_shop.sql (shop_order_events),
+-- Herkunft:  eigenes Projekt (privat): backend/migrations/007_shop.sql (shop_order_events),
 --            YourBrand: backend/migrations/007_shop.sql
 -- Braucht:   PostgreSQL (geprüft mit 16), sonst nichts.
 -- Starten:   createdb ref_demo && psql -v ON_ERROR_STOP=1 -d ref_demo -f append-only-tabelle-per-trigger.sql

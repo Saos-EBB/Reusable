@@ -7,7 +7,7 @@
  *            2. Extern abbuchen mit Idempotency-Key. Fehler → Fehler-Event, Status bleibt.
  *            3. Transaktion: guarded UPDATE, Event, Bestandsabzug (wirft nicht, geht nie unter 0).
  *            4. Nach dem Commit den Job einreihen; ein Fehler dabei wird nur geloggt.
- * Herkunft:  shop00: backend/src/modules/core/shop/shop-orders-admin.service.ts (decide),
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-orders-admin.service.ts (decide),
  *            shop-fulfillment.service.ts, shop-intake.service.ts, shop-invoice.service.ts
  * Braucht:   nichts (Node 22). Zahlung, Datenbank und Queue sind hier kleine Fakes;
  *            im Original PostgreSQL, stripe, BullMQ.

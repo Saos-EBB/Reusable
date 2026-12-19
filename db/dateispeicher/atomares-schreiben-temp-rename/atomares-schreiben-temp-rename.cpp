@@ -6,7 +6,7 @@
  *            2. Inhalt in eine Temp-Datei mit Zufallssuffix im selben Verzeichnis schreiben und schließen.
  *            3. std::filesystem::rename(temp, ziel) ersetzt das Ziel in einem Schritt.
  *            4. restore_backup() kopiert .bak zurück und löscht es.
- * Herkunft:  instantJobbot: storage/json-store.ts, lib/config-store.ts; JobScout: profile/store.ts
+ * Herkunft:  eigenes Projekt (privat): storage/json-store.ts, lib/config-store.ts; eigenes Projekt (privat): profile/store.ts
  *            (dort TypeScript, hier nach C++ übertragen)
  * Braucht:   nichts (C++20, <filesystem>), geprüft mit g++ 13 unter Linux
  * Starten:   g++ -std=c++20 -Wall -Wextra atomares-schreiben-temp-rename.cpp -o atomic && ./atomic

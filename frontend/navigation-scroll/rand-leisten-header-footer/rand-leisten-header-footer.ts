@@ -10,8 +10,8 @@
  *            3. `render()` läuft bei jedem `scroll` und jedem `pointermove`.
  *            4. Verlässt der Zeiger das Fenster, wird seine Höhe vergessen.
  *            Das Ein- und Ausblenden selbst ist CSS.
- * Herkunft:  kev.dev: src/scroll/edge-nav.ts, src/timings.ts (`TIMINGS.edgeNav`); auch
- *            monorepo/frontend/kev-dev. Im Original kommt der Fortschritt aus dem `scroll`-Ereignis
+ * Herkunft:  eigenes Projekt (privat): src/scroll/edge-nav.ts, src/timings.ts (`TIMINGS.edgeNav`); auch
+ *            eigenes Projekt (privat)/frontend/kev-dev. Im Original kommt der Fortschritt aus dem `scroll`-Ereignis
  *            von Lenis; hier aus dem des Fensters.
  * Braucht:   nichts zur Laufzeit; TypeScript zum Übersetzen. Gehört zu rand-leisten-header-footer.html
  * Starten:   npx tsc --target es2022 rand-leisten-header-footer.ts

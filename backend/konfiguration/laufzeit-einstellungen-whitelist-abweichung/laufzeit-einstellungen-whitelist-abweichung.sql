@@ -2,7 +2,7 @@
 -- Teil von laufzeit-einstellungen-whitelist-abweichung (siehe Kopf der .ts-Datei).
 -- Nur Schema, keine Daten. Tabellen ohne Schema-Präfix: das Schema bestimmt search_path
 -- (im Original kernel.einstellungen und kernel.audit).
--- Herkunft:  myWebLib (Saos' eigener Code): packages/kernel/db/kernel/005.sql (Tabelle),
+-- Herkunft:  myWebLib (Eigener Code): packages/kernel/db/kernel/005.sql (Tabelle),
 --            packages/kernel/db/kernel/004.sql (audit, audit_log), hier verkürzt.
 
 CREATE TABLE einstellungen (

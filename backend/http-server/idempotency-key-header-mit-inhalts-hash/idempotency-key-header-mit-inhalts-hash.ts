@@ -21,7 +21,7 @@
  *               Scheitert das: 503 mit der Bestell-ID. Die Bestellung bleibt, derselbe Schlüssel setzt beim nächsten
  *               Versuch bei Schritt 5 fort, ohne eine zweite anzulegen.
  *            6. 201 mit ID und Zahlungs-URL, bei Erstaufruf und bei Wiederholung gleich.
- * Herkunft:  Saos' eigener Code, myWebLib: module/bestellung/src/index.ts (Route POST /api/bestellung/checkout,
+ * Herkunft:  Eigener Code, myWebLib: module/bestellung/src/index.ts (Route POST /api/bestellung/checkout,
  *            IDEM, finde, legeAn, Verloren, zahlungFuer), module/bestellung/src/rechnen.ts (fasseZusammen,
  *            normalisiereCode), module/bestellung/ui/seiten.tsx (holeSchluessel, bestelle),
  *            module/bestellung/sql/001.sql. Hier ohne Kernel (reiner node:http-Server) und ohne Versand, Rabattlogik,

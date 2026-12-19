@@ -8,7 +8,7 @@
  *            3. Jedes ToastItem startet beim Mount einen Timer (5 s), der dismiss(id) ruft, und löscht ihn beim Unmount.
  *            4. Außerhalb von React: useToasts.getState().show({ text: '…' }).
  *            5. Ein Link wird nur gesetzt, wenn safeHref() ihn als relativ oder http(s) anerkennt.
- * Herkunft:  YourBrand.0.1: frontend/src/store/toast.ts, frontend/src/components/layout/Toasts.tsx;
+ * Herkunft:  eigenes Projekt (privat): frontend/src/store/toast.ts, frontend/src/components/layout/Toasts.tsx;
  *            YourBrand: frontend/lib/store/toastStore.ts, frontend/components/ui/ToastNotification.tsx
  * Braucht:   react 19, zustand 5; Klassen aus toast-queue.css
  * Starten:   in ein React-Projekt legen, <Toasts /> ins Layout setzen (oder <ToastDemo /> rendern), toast-queue.css einbinden

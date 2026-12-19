@@ -10,7 +10,7 @@
  *            4. release (immer im finally) gibt frei und weckt mit notifyAll alle Wartenden.
  *            5. Jedes Future wird einzeln abgeholt; ein Fehler stoppt die anderen nicht.
  *            6. Erst danach wird der Reihe nach dedupliziert.
- * Herkunft:  instantJobbot: lib/scrape-runner.ts; monorepo/tools/scrape-to-mail: lib/scrape-runner.ts
+ * Herkunft:  eigenes Projekt (privat): lib/scrape-runner.ts; eigenes Projekt (privat)/tools/scrape-to-mail: lib/scrape-runner.ts
  *            (dort TypeScript mit Promises)
  * Braucht:   Java 21 oder neuer (virtuelle Threads), sonst nichts
  * Starten:   java TwoLimitScheduler.java

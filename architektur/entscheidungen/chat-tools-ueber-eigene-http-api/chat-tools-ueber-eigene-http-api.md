@@ -8,7 +8,7 @@ Ablauf:    1. Eine Funktion api(path, init) ist die einzige Verbindung der Tools
               Authorization-Header des chattenden Nutzers mitschickt; Tests übergeben einen Fake.
            3. Jedes Tool holt Daten über api() und verdichtet das Ergebnis, bevor das Modell es sieht.
            4. Ändernde Tools (kind 'change') laufen erst nach Bestätigung durch den Nutzer.
-Herkunft:  instantJobbot: lib/chat/tools.ts (Kopfkommentar, httpApi), scripts/routes/chat.ts (newSession)
+Herkunft:  eigenes Projekt (privat): lib/chat/tools.ts (Kopfkommentar, httpApi), scripts/routes/chat.ts (newSession)
 Braucht:   laufender eigener HTTP-Server
 Starten:   node chat-tools-ueber-eigene-http-api.ts   (Beispiel daneben)
 Geprüft:   ja, am 2026-11-15 mit node chat-tools-ueber-eigene-http-api.ts (das Beispiel; dieser Text ist Erklärung)

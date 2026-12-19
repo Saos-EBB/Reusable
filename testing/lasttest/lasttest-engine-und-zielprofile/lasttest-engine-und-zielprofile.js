@@ -12,7 +12,7 @@
 //            4. Zwischenstand an alle verbundenen Browser schicken (Server-Sent Events).
 //            5. Endet das Skript, ein letztes Mal lesen und das Endergebnis schicken.
 //            6. POST /api/stop beendet die ganze Prozessgruppe (Skript, Subshells, curl).
-// Herkunft:  YourBrand: backend/scripts/loadtest/dashboard/server.js, dashboard/lib/tailer.js,
+// Herkunft:  YourBrand: backend/scripts/eigenes Projekt (privat)/dashboard/server.js, dashboard/lib/tailer.js,
 //            dashboard/lib/aggregator.js, dashboard/lib/runner.js, dashboard/lib/dockerStats.js
 // Braucht:   node ≥ 18 (ohne Pakete), bash für das Lauf-Skript. Geprüft mit node v22.
 // Starten:   node lasttest-engine-und-zielprofile.js            (Demo mit Assertions, beendet sich selbst)

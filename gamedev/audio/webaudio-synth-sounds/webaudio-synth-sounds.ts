@@ -10,7 +10,7 @@
  *            5. Ein Mindestabstand je Art verwirft Sounds, die zu dicht aufeinander folgen.
  *            6. Für Richtung: Sound in einen kurzlebigen HRTF-Panner schicken statt direkt in `master`.
  *            7. Geräuschkulisse: braunes Rauschen durch einen Tiefpass, dessen Grenzfrequenz ein langsamer LFO bewegt.
- * Herkunft:  AoeGrinder: src/fx/sound.ts; horror: src/horror/horror-audio.ts
+ * Herkunft:  AoeGrinder: src/fx/sound.ts; eigenes Projekt (privat): src/eigenes Projekt (privat)/horror-audio.ts
  * Braucht:   nichts (Browser mit WebAudio). Geprüft mit TypeScript 6 und Chromium (Playwright).
  * Starten:   tsc --target es2022 --module es2022 --lib es2022,dom --strict webaudio-synth-sounds.ts
  *            und die erzeugte .js mit <script type="module" src="webaudio-synth-sounds.js"> in eine Seite einbinden.

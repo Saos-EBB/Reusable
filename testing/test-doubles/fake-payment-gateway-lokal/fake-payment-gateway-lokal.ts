@@ -13,7 +13,7 @@
  *            4. `createReservedCheckout` merkt sich die Sitzung im Speicher und gibt ein `fake_`-Secret zurück.
  *            5. Die Testkasse im Frontend ruft `/payment/fake/pay` → Fake verschickt `authorized` über
  *               den Broker. capture/cancel/refund protokollieren nur.
- * Herkunft:  shop00: backend/src/modules/core/payment/fake-payment.gateway.ts, fake-payment.controller.ts,
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/payment/fake-payment.gateway.ts, fake-payment.controller.ts,
  *            payment.module.ts, fake-payment.gateway.spec.ts, deploy/compose.yml (Zeilen um DEV_PAYMENTS);
  *            Ablauf per TTL, Währung im Ereignis und Abgleich beim Empfänger aus myWebLib:
  *            packages/payment/src/fake.ts, fake.test.ts, skeletons/s2-product/api/src/shop.service.ts (onPayment)

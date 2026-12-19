@@ -11,7 +11,7 @@
  *            3. fetch; Netzwerkfehler wird zu ApiError(0, 'network').
  *            4. Erfolg: Text lesen, nur bei Inhalt parsen. Fehler: `{error, detail}` lesen, Handler rufen,
  *               ApiError werfen.
- * Herkunft:  YourBrand.0.1: frontend/src/api.ts, frontend/src/main.tsx, frontend/src/api.test.ts
+ * Herkunft:  eigenes Projekt (privat): frontend/src/api.ts, frontend/src/main.tsx, frontend/src/api.test.ts
  * Braucht:   nichts (fetch im Browser oder Node 22). Die Demo ersetzt fetch und document durch Attrappen.
  * Starten:   node fetch-wrapper-cookie-csrf-fehlercodes.ts
  * Geprüft:   ja, am 2026-11-15 mit node fetch-wrapper-cookie-csrf-fehlercodes.ts (Node 22) und

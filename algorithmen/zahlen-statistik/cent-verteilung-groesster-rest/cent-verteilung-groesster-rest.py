@@ -8,7 +8,7 @@ Ablauf:    1. Jeden Anteil ganzzahlig ABRUNDEN: total * gewicht // summe.
            3. Die Rest-Cents einzeln an die Teile mit dem größten Divisionsrest geben; bei Gleichstand
               gewinnt der kleinere Index.
            4. Darauf aufbauend: MwSt aus Brutto herausrechnen, Netto als Differenz.
-Herkunft:  shop00: backend/src/modules/core/shop/shop-invoice.ts (TypeScript-Original)
+Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-invoice.ts (TypeScript-Original)
 Braucht:   nichts (geprüft mit Python 3.13).
 Starten:   python3 cent-verteilung-groesster-rest.py
 Geprüft:   ja, am 2026-11-15 mit python3 cent-verteilung-groesster-rest.py

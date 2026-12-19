@@ -12,7 +12,7 @@
  *            3. Den Text an den Rest vom letzten Mal hängen, an "\n" teilen; das letzte Stück ist die
  *               (vielleicht) unvollständige Zeile und bleibt als Rest für den nächsten Tick.
  *            4. Am Ende des Laufs noch einmal pollen (letzte Zeilen), dann alle fds schließen.
- * Herkunft:  loadtest: engine/dashboard/lib/tailer.js, errorTailer.js (eine Datei, die erst später entsteht),
+ * Herkunft:  eigenes Projekt (privat): engine/dashboard/lib/tailer.js, errorTailer.js (eine Datei, die erst später entsteht),
  *            liveState.js (Lebenszyklus: start, Tick, letzter Poll, close)
  * Braucht:   nichts außer node:fs (geprüft mit Node 22)
  * Starten:   node csv-tailer-inkrementell.js

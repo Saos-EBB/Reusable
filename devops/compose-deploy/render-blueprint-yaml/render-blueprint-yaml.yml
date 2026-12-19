@@ -8,7 +8,7 @@
 #               ab, die mit `sync: false` markiert sind.
 #            3. Jeder Push auf den Branch baut und startet neu. Änderungen an dieser Datei übernimmt
 #               Render beim nächsten Sync.
-# Herkunft:  monorepo/backend/xxx: render.yaml
+# Herkunft:  eigenes Projekt (privat)/backend/xxx: render.yaml
 # Braucht:   Konto bei Render; Node-Projekt mit `npm run build`, das nach dist/ baut
 # Starten:   kein lokaler Befehl. Die Datei muss im Repo `render.yaml` heißen (der Name hier folgt nur der
 #            Ablageregel des Nachschlagewerks).

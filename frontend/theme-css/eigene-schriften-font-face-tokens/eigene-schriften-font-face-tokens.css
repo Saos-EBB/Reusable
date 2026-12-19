@@ -10,7 +10,7 @@
              4. Regeln benutzen nur var(--font-…), nie einen Familiennamen.
              5. html { font-size: 62.5% } macht 1rem = 10px; body setzt die Lesegröße zurück auf 1.6rem.
              6. Große Überschriften wachsen mit clamp(min, vw-Wert, max) statt mit Media Queries.
-  Herkunft:  SAOS.ME: CSS/fonts.css, CSS/base.css
+  Herkunft:  eigenes Projekt (privat): CSS/fonts.css, CSS/base.css
   Braucht:   Schriftdateien unter fonts/ neben dieser CSS-Datei (Namen unten sind Platzhalter).
   Starten:   <link rel="stylesheet" href="eigene-schriften-font-face-tokens.css">, dann z. B.
              <h1 class="hero-title">Titel</h1><article class="card"><h2 class="card__title">…</h2></article>

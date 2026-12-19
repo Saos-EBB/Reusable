@@ -12,7 +12,7 @@
  *            3. close() ersetzt `cancelToken` durch ein neues `{}`. Damit sind alle laufenden
  *               Ketten auf einen Schlag ungültig, ohne dass close() sie kennen muss.
  *            4. close() räumt den sichtbaren Zustand selbst auf (Icons zurück, Canvas leer).
- * Herkunft:  SAOS.ME: JavaScript/SocialButton.js (TS-Port: kev.dev: src/raygun/raygun.ts)
+ * Herkunft:  eigenes Projekt (privat): JavaScript/SocialButton.js (TS-Port: eigenes Projekt (privat): src/raygun/raygun.ts)
  * Braucht:   nichts (Browser).
  * Starten:   in eine beliebige HTML-Seite einbinden: <script src="animations-sequenz-abbruch-token.js"></script>
  *            Die Datei baut Knopf, Icons und Canvas selbst und hängt sie an <body>.

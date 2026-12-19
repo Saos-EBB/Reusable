@@ -9,7 +9,7 @@
  *               `stop()` und das Promise `done` mit dem fertigen Blob.
  *            3. Beim Stopp werden die Tracks beendet (Mikrofon-Symbol im Tab geht aus).
  *            4. `blobToBase64()` wandelt den Blob für den JSON-Versand.
- * Herkunft:  YourBrand.0.1: frontend/src/lib/recorder.ts; oskalizer: web/public/index.html (Aufnahme, Base64)
+ * Herkunft:  eigenes Projekt (privat): frontend/src/lib/recorder.ts; eigenes Projekt (privat): web/public/index.html (Aufnahme, Base64)
  * Braucht:   nichts (Browser). getUserMedia gibt es nur auf https oder localhost.
  *            Gegenstück auf dem Server: audio-aufnahme-mediarecorder.mailfunktion.js
  * Starten:   npx tsc --target es2022 --module es2022 audio-aufnahme-mediarecorder.ts

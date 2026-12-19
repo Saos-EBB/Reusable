@@ -8,7 +8,7 @@
  *            3. Dateien nach ^\d{3}_.*\.sql$ filtern, sortieren, Fehlende der Reihe nach ausführen und eintragen.
  *            4. Verbindung schließen: der Session-Lock löst sich damit von selbst.
  *            5. Bei Fehler Exit-Code 1, damit `migrate && start` die Anwendung nicht halb startet.
- * Herkunft:  shop00: backend/src/cli/migrate.ts, backend/Dockerfile (CMD), Dev-Gegenstück dev.sh (migrate)
+ * Herkunft:  eigenes Projekt (privat): backend/src/cli/migrate.ts, backend/Dockerfile (CMD), Dev-Gegenstück dev.sh (migrate)
  * Braucht:   PostgreSQL (geprüft mit 16), Node 22, npm-Paket pg 8 (+ @types/pg, @types/node für tsc).
  * Starten:   npm i pg && createdb ref_demo && PGDATABASE=ref_demo node migrations-runner-sql-dateien.cli-lock.ts
  *            (ohne Argument läuft die Demo; mit Ordner als Argument spielt es diesen Ordner ein)

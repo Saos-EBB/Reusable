@@ -11,7 +11,7 @@
  *            3. Beim Laden der Seite: Steht ein Nutzer im Store, prüft GET /auth/me das Cookie.
  *            4. Gäste ohne Konto weisen sich für eine einzelne Bestellung mit einem Token aus dem
  *               Mail-Link aus, das als Header `X-Order-Token` mitgeht.
- * Herkunft:  shop00: frontend/lib/api.ts, frontend/lib/store/authStore.ts, frontend/app/(app)/layout.tsx,
+ * Herkunft:  eigenes Projekt (privat): frontend/lib/api.ts, frontend/lib/store/authStore.ts, frontend/app/(app)/layout.tsx,
  *            frontend/lib/shop.ts (orderTokenHeaders)
  * Braucht:   nichts. Im Browser muss die API same-site zum Frontend sein (gleiche registrierbare Domain),
  *            sonst schickt der Browser ein SameSite=Lax-Cookie bei fetch nicht mit.

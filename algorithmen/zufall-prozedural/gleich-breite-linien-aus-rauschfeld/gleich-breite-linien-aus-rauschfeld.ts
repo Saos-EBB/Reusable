@@ -11,7 +11,7 @@
  *            3. Abstand zur Nulllinie ≈ v / |∇v| (eine Newton-Stufe). Steigung nach unten begrenzen (minSlope),
  *               sonst explodiert der Quotient in flachen Mulden und es entstehen Kleckse.
  *            4. Linienstärke = exp(-(Abstand / Breite)²): 1 auf der Linie, weich auf 0 nach etwa `width`.
- * Herkunft:  kev-ct: src/ct/brain-build.ts (sulcus; dort 3D-Rauschen auf einer Kugel für Furchen eines Modells)
+ * Herkunft:  eigenes Projekt (privat): src/ct/brain-build.ts (sulcus; dort 3D-Rauschen auf einer Kugel für Furchen eines Modells)
  * Braucht:   nichts (Node 22). Gleiches Muster funktioniert im Fragment-Shader (Steigung dort per dFdx/dFdy).
  * Starten:   node gleich-breite-linien-aus-rauschfeld.ts
  * Geprüft:   ja, am 2026-12-02 mit node gleich-breite-linien-aus-rauschfeld.ts und tsc --noEmit --strict;

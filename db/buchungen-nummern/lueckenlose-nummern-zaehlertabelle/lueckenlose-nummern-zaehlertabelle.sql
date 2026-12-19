@@ -5,7 +5,7 @@
 --            2. Nummer holen per INSERT ... ON CONFLICT DO UPDATE SET last_no = last_no + 1 RETURNING.
 --            3. Im selben BEGIN ... COMMIT die Rechnung mit dieser Nummer speichern.
 --            4. Scheitert die Transaktion, rollt auch der Zähler zurück: keine Lücke.
--- Herkunft:  shop00: backend/migrations/007_shop.sql (shop_invoice_counters, shop_invoices), docs/rechnungen.md
+-- Herkunft:  eigenes Projekt (privat): backend/migrations/007_shop.sql (shop_invoice_counters, shop_invoices), docs/rechnungen.md
 --            YourBrand: backend/migrations/007_shop.sql
 -- Braucht:   PostgreSQL (geprüft mit 16)
 -- Starten:   createdb ref_numbers && psql -v ON_ERROR_STOP=1 -d ref_numbers -f lueckenlose-nummern-zaehlertabelle.sql   (nur Schema, ohne Daten zu löschen)

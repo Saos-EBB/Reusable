@@ -10,7 +10,7 @@
  *               b) Partie spielen (innere Schleife: bis jemand gewonnen hat ODER die Runden aufgebraucht sind).
  *               c) Zustand der Partie zurücksetzen, auch wenn die Partie mit einem Fehler endete.
  *               d) Fragen, ob es weitergeht.
- * Herkunft:  pkemn: src/Logik/GameEngine.java, src/Main.java; -games-: MasterMind/MasterMind.java (main)
+ * Herkunft:  eigenes Projekt (privat): src/Logik/GameEngine.java, src/Main.java; eigenes Projekt (privat): MasterMind/MasterMind.java (main)
  *            Anders als im Original: Die Partie spielt mit KOPIEN der Figuren aus dem Datenbestand. Das Original
  *            kämpft mit den Bestandsobjekten selbst und heilt sie danach; vergisst man das an einer Stelle, startet
  *            die nächste Partie mit Rest-Lebenspunkten. Eingabe und Zufall kommen von außen, damit man testen kann.

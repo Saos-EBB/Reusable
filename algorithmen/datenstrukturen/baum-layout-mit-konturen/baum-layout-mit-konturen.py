@@ -8,7 +8,7 @@ Ablauf:    1. Jeder Teilbaum kennt je Zeile, wie weit er links und rechts von se
            3. Elternknoten mittig über erstes und letztes Kind, alles darauf verschieben.
            4. Eigenen Knoten samt Beschriftung in seine Zeile der Kontur eintragen.
            5. Zweiter Durchlauf: relative x zu absoluten Koordinaten, y = Tiefe * Zeilenhöhe.
-Herkunft:  kev-me: pages/me/journey-tree/layout-desktop.ts (TypeScript, hier nach Python übertragen)
+Herkunft:  eigenes Projekt (privat): pages/me/journey-tree/layout-desktop.ts (TypeScript, hier nach Python übertragen)
 Braucht:   nichts (Python 3.11+)
 Starten:   python3 baum-layout-mit-konturen.py
 Geprüft:   ja, am 2026-12-02 mit python3 baum-layout-mit-konturen.py (Python 3.14); Ausgabe gleich der

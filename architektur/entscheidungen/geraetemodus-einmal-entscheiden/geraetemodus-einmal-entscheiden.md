@@ -7,8 +7,8 @@ Wozu:      Eine Seite mit schweren Desktop-Szenen (gepinnte Scroll-Abschnitte, 3
 Ablauf:    1. Eine Media-Query als Konstante, einmal beim Laden ausgewertet.
            2. Ergebnis als Klasse auf <html> setzen und nur die passende Fassung bauen (dynamischer Import).
            3. Auf "change" der Query die Seite neu laden.
-Herkunft:  kev.dev: src/viewport.ts (LITE_QUERY, LITE), src/main.ts;
-           kevdev-engineering: src/main.ts (Grenze 1200 px, desktop.ts gegen mobile/app.ts)
+Herkunft:  eigenes Projekt (privat): src/viewport.ts (LITE_QUERY, LITE), src/main.ts;
+           eigenes Projekt (privat): src/main.ts (Grenze 1200 px, desktop.ts gegen mobile/app.ts)
 Braucht:   nichts (Browser mit matchMedia)
 Starten:   node geraetemodus-einmal-entscheiden.ts   (Beispiel daneben, mit nachgebautem matchMedia)
 Geprüft:   ja, am 2026-11-15 mit node geraetemodus-einmal-entscheiden.ts (das Beispiel; dieser Text ist

@@ -7,7 +7,7 @@
  * Ablauf:    1. Klick auf einen Budget-Button: alle abwählen, diesen markieren, Wert ins versteckte Input.
  *            2. input-Ereignis der Textarea: Höhe auf 'auto', dann auf scrollHeight, gedeckelt bei 15 Zeilen.
  *            3. change-Ereignis des Selects: Klasse setzen, die die Platzhalterfarbe ablöst.
- * Herkunft:  SAOS.ME: JavaScript/Form.js
+ * Herkunft:  eigenes Projekt (privat): JavaScript/Form.js
  * Braucht:   nichts (Browser). Gehört zu kontaktformular-formspree.html und .css.
  * Starten:   kontaktformular-formspree.html im Browser öffnen.
  * Geprüft:   ja, am 2026-11-15 mit Playwright 1.63 (headless Chromium), siehe .html.

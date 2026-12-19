@@ -7,7 +7,7 @@
  *            2. Alle Wände liegen in EINEM Set<EdgeKey>.
  *            3. neighbor(): Nachbarfeld über eine Delta-Tabelle pro Richtung, null am Kartenrand.
  *            4. move(): Nachbar holen, Kante im Set nachschlagen, Ergebnis als Union { ok: true } | { ok: false }.
- * Herkunft:  monorepo: games/text-adventure/newPke/logik/map/types.ts, logik/map/grid.ts, daten/map/fixeMap.ts,
+ * Herkunft:  eigenes Projekt (privat): games/text-adventure/newPke/logik/map/types.ts, logik/map/grid.ts, daten/map/fixeMap.ts,
  *            test/map.test.ts
  * Braucht:   nichts (geprüft mit node v22, tsc 6)
  * Starten:   node gitter-mit-kanten-als-waenden.ts

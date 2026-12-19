@@ -8,7 +8,7 @@
  *            2. Saat: Eckpunkte mit einem Nachbarn anderer Region (Abstand 0).
  *            3. Multi-source BFS, nur in der eigenen Region, nur bis `width` Kanten.
  *            4. Entlang der negativen Normale eindrücken: Tiefe * cos²(d / (width + 1) * π/2).
- * Herkunft:  kev-ct: src/ct/brain-build.ts (TypeScript mit three.js, hier nach Java übertragen)
+ * Herkunft:  eigenes Projekt (privat): src/ct/brain-build.ts (TypeScript mit three.js, hier nach Java übertragen)
  * Braucht:   Java 17+ (records; geprüft mit OpenJDK 25)
  * Starten:   java RegionSeamGrooves.java
  * Geprüft:   ja, am 2026-12-02 mit java RegionSeamGrooves.java (OpenJDK 25); Ausgabe zeichengleich mit der

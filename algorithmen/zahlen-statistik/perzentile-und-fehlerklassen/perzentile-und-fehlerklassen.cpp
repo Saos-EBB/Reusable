@@ -10,7 +10,7 @@
  *            3. Perzentil p: Element bei Index n * p / 100 (ganzzahlig), geklemmt auf n - 1. Leere Liste -> 0.
  *            4. Mittelwert: Summe / n, kaufmännisch auf ganze ms gerundet. Leere Liste -> 0.
  *            5. Fehlerquote = Fehler / alle Requests. 4xx zählen NICHT als Fehler.
- * Herkunft:  loadtest: engine/cpp/src/summary.cpp, engine/cpp/src/summary.hpp; Gegenstücke
+ * Herkunft:  eigenes Projekt (privat): engine/cpp/src/summary.cpp, engine/cpp/src/summary.hpp; Gegenstücke
  *            engine/dashboard/lib/aggregator.js und engine/login-capacity.sh
  * Braucht:   nichts (C++20; geprüft mit g++ 13).
  * Starten:   g++ -std=c++20 -Wall -Wextra perzentile-und-fehlerklassen.cpp -o /tmp/demo && /tmp/demo

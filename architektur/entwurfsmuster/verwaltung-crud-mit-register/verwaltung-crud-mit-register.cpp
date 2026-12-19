@@ -9,7 +9,7 @@
  *            2. Directory hält seine Personenliste privat; create() mit Vorgabeargument.
  *            3. Suche liefert einen Zeiger (nullptr = nicht gefunden), Löschen liefert, ob etwas entfernt wurde.
  *            4. Nach außen geht die Liste nur als const-Referenz.
- * Herkunft:  personalmanagement: PersonalManagement/PM.java, PM_Appl.java;
+ * Herkunft:  eigenes Projekt (privat): PersonalManagement/PM.java, PM_Appl.java;
  *            Bedienschicht: java-learning: ausbildung-uebungen/src/main/java/PM/Main.java
  * Braucht:   nichts (geprüft mit g++ 13, -std=c++20)
  * Starten:   g++ -std=c++20 -Wall -Wextra verwaltung-crud-mit-register.cpp -o /tmp/registry && /tmp/registry

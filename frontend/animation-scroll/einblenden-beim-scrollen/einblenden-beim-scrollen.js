@@ -7,7 +7,7 @@
  * Ablauf:    1. Einen Observer anlegen (Schwelle und Rand siehe unten).
  *            2. Alle `.reveal`-Elemente beobachten.
  *            3. Meldet der Observer ein Element als sichtbar: Klasse setzen, Beobachtung beenden.
- * Herkunft:  SAOS.ME: HTML/onepager.html; kevdev-casual: src/ui.ts
+ * Herkunft:  eigenes Projekt (privat): HTML/onepager.html; eigenes Projekt (privat): src/ui.ts
  * Braucht:   nichts (Browser).
  * Starten:   einblenden-beim-scrollen.html öffnen (bindet diese Datei ein).
  * Geprüft:   ja, am 2026-11-15 mit Playwright (headless Chromium) über einblenden-beim-scrollen.html.

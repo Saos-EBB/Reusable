@@ -9,7 +9,7 @@
  *            3. Die Textlinks sind dasselbe <nav>; am Handy rutscht es per flex-wrap in eine zweite Zeile.
  *            4. Filterleiste: `sticky`, top = Safe-Area + --header-h, z-index unter dem Header.
  *            5. Kategorie-Pills scrollen waagrecht statt umzubrechen.
- * Herkunft:  shop00: frontend/app/(app)/layout.tsx (Header), frontend/app/(app)/shop/ShopView.tsx (Filterleiste)
+ * Herkunft:  eigenes Projekt (privat): frontend/app/(app)/layout.tsx (Header), frontend/app/(app)/shop/ShopView.tsx (Filterleiste)
  * Braucht:   nichts (das Original nutzt Tailwind-Klassen; hier reines CSS).
  *            Gehört zu sticky-header-safe-area-gestapelt.html, .ts und .tsx.
  * Starten:   siehe .html.

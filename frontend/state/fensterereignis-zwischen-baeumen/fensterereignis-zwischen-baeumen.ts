@@ -8,7 +8,7 @@
  *               Empfänger importieren. Keiner der beiden hängt vom anderen ab.
  *            2. Sender: dispatchSignal(NAME, detail).
  *            3. Empfänger: const off = onSignal(NAME, handler); beim Abbau off() aufrufen.
- * Herkunft:  monorepo: frontend/b2b-cv/lib/site/crossTreeSignal.ts, lib/site/doomEvent.ts, lib/site/themeEvent.ts
+ * Herkunft:  eigenes Projekt (privat): frontend/b2b-cv/lib/site/crossTreeSignal.ts, lib/site/doomEvent.ts, lib/site/themeEvent.ts
  * Braucht:   nichts (EventTarget/CustomEvent gibt es im Browser und in Node 22)
  * Starten:   node fensterereignis-zwischen-baeumen.ts
  * Geprüft:   ja, am 2026-11-15 mit node fensterereignis-zwischen-baeumen.ts und tsc --noEmit --strict

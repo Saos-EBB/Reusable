@@ -20,7 +20,7 @@
 --            setzen). Fest steht DASS und WIE sich ein Wert geändert hat, nicht sicher WER. Ein UPDATE ohne neuen
 --            Wert erzeugt keinen Eintrag. Superuser umgehen RLS immer; der Eigentümer darf darum kein Superuser
 --            sein. Lesen kann das Audit hier nur ein Superuser (ein Lesezugang käme mit einer Admin-Rolle).
--- Herkunft:  yb-java: kernel/src/main/resources/db/kernel/003.sql, docs/decisions.md (2026-12-05 Settings: Audit per
+-- Herkunft:  YourBrand.Java: kernel/src/main/resources/db/kernel/003.sql, docs/decisions.md (2026-12-05 Settings: Audit per
 --            Trigger mit SECURITY DEFINER). Siehe auch db/mandanten-rls/rls-set-local-pinned-connection (app.current_user_id)
 --            und db/trigger-constraints/append-only-tabelle-per-trigger (Audit zusätzlich unveränderbar machen).
 -- Braucht:   PostgreSQL (geprüft mit 17); einspielen als NICHT-Superuser-Rolle, die danach Eigentümer ist.

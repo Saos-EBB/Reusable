@@ -9,7 +9,7 @@
  *            2. Jede Zeile über eine Fabrikmethode (Item.Parse) in ein Objekt verwandeln.
  *            3. DASSELBE Objekt in zwei Dictionaries eintragen: nach Nummer und nach Name.
  *            4. Nachschlagen über den passenden Schlüssel; "nicht gefunden" ist null.
- * Herkunft:  pkemn: src/Persistierung/PokemonData.java (Namenssuche: src/UI/Menu.java, pokeChoice), dort Java
+ * Herkunft:  eigenes Projekt (privat): src/Persistierung/PokemonData.java (Namenssuche: src/UI/Menu.java, pokeChoice), dort Java
  * Braucht:   nichts (.NET 8, nur Standardbibliothek)
  * Starten:   als Program.cs in ein leeres Konsolenprojekt legen (dotnet new console), dann dotnet run
  * Geprüft:   nein, kein dotnet in der Prüfumgebung

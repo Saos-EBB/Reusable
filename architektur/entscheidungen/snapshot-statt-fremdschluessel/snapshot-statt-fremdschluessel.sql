@@ -8,7 +8,7 @@
 --            2. Löschregeln: CASCADE für Kinder, SET NULL für Akteure und Katalog, RESTRICT für Belege.
 --            3. Kauf: Bestellung und Positionen in einer Transaktion, Positionen per INSERT … SELECT aus dem Katalog.
 --            4. Demo: Preis ändern, Artikel und Konto löschen, Bestellung prüfen.
--- Herkunft:  shop00: backend/migrations/007_shop.sql,
+-- Herkunft:  eigenes Projekt (privat): backend/migrations/007_shop.sql,
 --            backend/src/modules/core/shop/shop-checkout.service.ts
 -- Braucht:   PostgreSQL (geprüft mit 16), keine Erweiterungen
 -- Starten:   createdb ref_demo && psql -v ON_ERROR_STOP=1 -d ref_demo -f snapshot-statt-fremdschluessel.sql

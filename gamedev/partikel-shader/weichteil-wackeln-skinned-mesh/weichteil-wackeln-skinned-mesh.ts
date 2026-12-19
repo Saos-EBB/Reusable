@@ -16,7 +16,7 @@
  *            4. Shader: je Vertex die Klumpen-Versätze mit Gauß-Gewicht um den Klumpen mischen (wo sich Klumpen
  *               überlappen, teilen sie sich, statt sich zu addieren), mal Weichheit, nach dem Skinning addieren.
  *               Uniform-Arrays: ein Update je Frame, kein Buffer-Upload.
- * Herkunft:  kev-legacy: src/games/fatty/fatty.ts (findClumps, mass(), jiggle im Shader-Header; dort zusätzlich
+ * Herkunft:  eigenes Projekt (privat): src/games/fatty/fatty.ts (findClumps, mass(), jiggle im Shader-Header; dort zusätzlich
  *            Schlag-Wellen und gebogene Normalen, hier weggelassen)
  * Braucht:   three (geprüft mit 0.170, @types/three zum Bauen)
  * Starten:   npm i three @types/three

@@ -31,7 +31,7 @@ Ablauf:    Dateien je Abschnitt <id> im Ergebnisordner: <id>.answer.jsonl (Funde
            Schritt 2 mit allen Randfällen) liegt erst auf dem offenen Branch
            claude/beweiszitat-gegen-quelle-erden (Commit 382b117, noch nicht gemergt); bis dahin gilt die
            Kurzfassung in geerdet() hier.
-Herkunft:  Saos' eigener Code, ARTEXLight (Stand 681b447, die drei Dateien zuletzt
+Herkunft:  Eigener Code, ARTEXLight (Stand 681b447, die drei Dateien zuletzt
            geändert in 6804c00): bin/al-verify (nur verdacht:true, dieselben
            Belege, je Fund ein Aufruf, verified-Datei überspringen), prompts/verify.txt (hier in eigenen
            Worten neu geschrieben), bin/al-report (Urteile je ziel+klasse, Dedupe, Sortierung, report.md und

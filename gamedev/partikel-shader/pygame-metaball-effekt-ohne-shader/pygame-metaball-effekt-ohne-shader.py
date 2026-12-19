@@ -11,7 +11,7 @@ Ablauf:    1. Kreise auf eine verkleinerte, transparente Offscreen-Fläche zeich
               Schwache Ränder verschwinden, die Brücke wird deckend: die Kleckse sind verschmolzen.
            4. Ergebnis auf Bildschirmgröße hochskalieren und über den Hintergrund legen.
            5. Ein- und Ausblenden über Easing-Kurven, abhängig vom Alter des Kleckses.
-Herkunft:  monorepo/tools/oskalizer: visuals.py (Z. 1-180)
+Herkunft:  eigenes Projekt (privat)/tools/eigenes Projekt (privat): visuals.py (Z. 1-180)
 Braucht:   pygame 2.6, numpy 2.x (numpy ist optional: ohne bleibt es beim reinen Weichzeichner).
 Starten:   pip install pygame numpy
            python3 pygame-metaball-effekt-ohne-shader.py            Fenster; Maus bewegen erzeugt Kleckse, Tab wechselt den Stil

@@ -19,7 +19,7 @@ Ablauf:    1. `Frame`: Lage der Zeichnung auf dem Schirm (left, top, Maßstab k)
               seinen Mittelpunkt, sonst skaliert er um die Ecke des SVG.
            6. Zweiter Klick während eines Wechsels: alle laufenden Animationen cancel(), Geister weg,
               der neue Wechsel startet vom aktuellen Bild.
-Herkunft:  kev-me: pages/me/journey-tree/grow.ts (frameOf, switchTree)
+Herkunft:  eigenes Projekt (privat): pages/me/journey-tree/grow.ts (frameOf, switchTree)
 Braucht:   nichts (Browser mit Web Animations API)
 Starten:   npx tsc --target es2022 --module es2022 flip-svg-baum.ts
            HTML daneben mit <script type="module" src="flip-svg-baum.js"></script>, im Browser öffnen.

@@ -9,8 +9,8 @@
  *            3. Relative Importe MIT Endung .ts schreiben, reine Typen mit `import type`.
  *            4. Starten: `node main.ts`. Testen: `node --test "test/**\/*.test.ts"`.
  *            5. Typprüfung getrennt: `npx tsc` (noEmit). Node prüft KEINE Typen, es löscht sie nur.
- * Herkunft:  textAdventure: PainInTextForm/package.json, start.sh, PainInTextForm/tsconfig.json;
- *            hyperland-tiles-: agent-tile/agentd/agentd.ts (Kopfzeilen: Node >= 22.18)
+ * Herkunft:  eigenes Projekt (privat): PainInTextForm/package.json, start.sh, PainInTextForm/tsconfig.json;
+ *            eigenes Projekt (privat): agent-tile/agentd/agentd.ts (Kopfzeilen: Node >= 22.18)
  * Braucht:   Node >= 22.18 (dort ist Type-Stripping ohne Flag an; 22.6 bis 22.17 brauchen
  *            `--experimental-strip-types`). Optional typescript >= 5.8 für die Typprüfung.
  * Starten:   node node-typescript-ohne-build.ts          (führt die Tests unten aus)

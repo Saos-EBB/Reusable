@@ -8,7 +8,7 @@
  *            3. Dreiecks-Indizes als uint16.
  *            4. Jeden Wert durch die Differenz zum Vorgänger ersetzen (Positionen je Achse, also 3 zurück).
  *            5. Mit zlib als gzip-Datei schreiben. Lesen läuft umgekehrt.
- * Herkunft:  horror: src/skull/cranium.ts; kev.dev: src/projects/widgets/renderer-models/cranium.ts
+ * Herkunft:  eigenes Projekt (privat): src/skull/cranium.ts; eigenes Projekt (privat): src/projects/widgets/renderer-models/cranium.ts
  *            (dort TypeScript, nur der Leser)
  * Braucht:   zlib (Paket zlib1g-dev, linken mit -lz). Geprüft mit g++ 13.
  * Starten:   g++ -std=c++20 -Wall -Wextra binaeres-modellformat-delta-gzip.cpp -lz -o demo && ./demo

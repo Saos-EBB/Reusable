@@ -8,7 +8,7 @@ Ablauf:    1. Binäres STL lesen (80 Byte Kopf, uint32 Anzahl, 50 Byte je Dreiec
            3. Jede Ecke ihrer Zelle zuordnen; Stellvertreter der Zelle = Mittel aller Ecken darin.
            4. Dreiecke neu aufbauen; wo zwei oder drei Ecken in derselben Zelle liegen, entfällt das Dreieck.
            5. Als binäres STL zurückschreiben.
-Herkunft:  Renderder: .idea/html5canvasAnimations/cutInHalf.js (JavaScript, hier nach Python übertragen)
+Herkunft:  eigenes Projekt (privat): .idea/html5canvasAnimations/cutInHalf.js (JavaScript, hier nach Python übertragen)
 Braucht:   nichts (geprüft mit Python 3.13)
 Starten:   python3 mesh-dezimierung-per-vertex-clustering.py
 Geprüft:   ja, am 2026-11-15 mit python3 mesh-dezimierung-per-vertex-clustering.py

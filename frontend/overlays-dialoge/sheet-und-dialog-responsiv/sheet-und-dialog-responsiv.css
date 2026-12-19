@@ -8,7 +8,7 @@
  *            3. Ab 768 px: `.sheet` wird rechtes Panel in voller Höhe, `.sheet--card` zentrierte Karte.
  *            4. `::backdrop` dunkelt die Seite ab.
  * Herkunft:  YourBrand: frontend/components/shop/admin/Sheet.tsx, frontend/components/admin/shared/ModalOverlay.tsx;
- *            YourBrand.0.1: frontend/src/components/Dialog.tsx (dort Tailwind-Klassen an <div>)
+ *            eigenes Projekt (privat): frontend/src/components/Dialog.tsx (dort Tailwind-Klassen an <div>)
  * Braucht:   nichts. Gehört zu sheet-und-dialog-responsiv.html, .ts und .tsx.
  * Starten:   siehe .html.
  * Geprüft:   ja, am 2026-11-16 mit Playwright 1.63 (headless Chromium), siehe .ts und .tsx.

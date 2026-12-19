@@ -2,7 +2,7 @@
 -- Wozu:      Schema zu bm25-in-postgres-mit-rechtefilter.ts (Abfrage, Indexieren, Neuaufbau stehen dort).
 --            Eine Zeile je durchsuchbarem Ding aus einem anderen Modul (Seite, Aushang, Produkt) mit
 --            Sichtbarkeit und Besitzer; daneben die Wortstämme mit Häufigkeit für BM25.
--- Herkunft:  myWebLib (Saos' eigener Code) @ba2e9a5: module/suche/sql/001.sql, 002.sql
+-- Herkunft:  myWebLib (Eigener Code) @ba2e9a5: module/suche/sql/001.sql, 002.sql
 -- Braucht:   PostgreSQL mit Extension pg_trgm (contrib, „trusted“: der Eigentümer der Datenbank darf sie
 --            anlegen, kein Superuser nötig), geprüft mit 16
 -- Starten:   psql -v ON_ERROR_STOP=1 -d <db> -c 'SET search_path = <schema>' -f bm25-in-postgres-mit-rechtefilter.sql

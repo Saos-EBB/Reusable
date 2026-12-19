@@ -11,7 +11,7 @@
  *               (b) sonst Domain: genau ein Kandidat oder Betreff trennt -> zugeordnet;
  *               (c) Domain passt, aber mehrere Kandidaten -> als Kandidatenliste an den Menschen.
  *            5. Nur Lücken füllen, vorhandene Werte nie überschreiben.
- * Herkunft:  instantJobbot: lib/mail-match.ts, test/mail-match.test.ts (TypeScript, hier nach C++ übertragen)
+ * Herkunft:  eigenes Projekt (privat): lib/mail-match.ts, test/mail-match.test.ts (TypeScript, hier nach C++ übertragen)
  * Braucht:   C++20 (geprüft mit g++ 13)
  * Starten:   g++ -std=c++20 -Wall -Wextra mail-zuordnung-heuristik.cpp -o demo && ./demo
  * Geprüft:   ja, am 2026-11-15 mit g++ -std=c++20 -Wall -Wextra ... && ./demo

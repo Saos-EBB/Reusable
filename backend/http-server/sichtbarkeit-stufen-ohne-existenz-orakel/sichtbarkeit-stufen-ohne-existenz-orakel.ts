@@ -18,7 +18,7 @@
  *            4. Den Autor nach SEINER Profilstufe zeigen, unabhängig von der Stufe des Eintrags: autor() gibt
  *               Name und Bild nur frei, wenn der Betrachter das Profil sehen dürfte. Gäste bekommen nie die
  *               Autor-ID (sonst ließen sich Einträge einer Person über Gäste-Abrufe zusammenführen).
- * Herkunft:  myWebLib (Saos' eigener Code, Idee aus seinem S4-Skelett Kiez): module/board/src/index.ts
+ * Herkunft:  myWebLib (Eigener Code, Idee aus seinem S4-Skelett Kiez): module/board/src/index.ts
  *            (SICHTBAR, AKTIV_GESPERRT, autor(), sichtbar(), idPruefen), module/profil/src/index.ts
  *            (GET /api/profil/:id, darfSehen, SICHTBARKEIT), module/chat/AGENTS.md ("ungültige ID, fremde und
  *            unbekannte Unterhaltung sehen gleich aus = 404"). Im Board kennt ein Beitrag nur zwei Stufen,

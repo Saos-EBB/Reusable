@@ -9,7 +9,7 @@ Wozu:      Der gthread-Worker von gunicorn gibt jede lesbare Verbindung an einen
 Ablauf:    1. gunicorn ruft `enqueue_req(conn)` im Hauptthread auf, sobald eine Verbindung Daten hat.
            2. Grenze erreicht und kein Health-Check -> vorgefertigte 503-Bytes senden, Verbindung schließen.
            3. Sonst Zähler +1 und normal einreihen; `finish_request` (auch Hauptthread) zählt wieder herunter.
-Herkunft:  YourBrand.0.1: backend/config/loadshed.py, docker-compose.yml (--worker-class), backend/tests/test_loadshed.py
+Herkunft:  eigenes Projekt (privat): backend/config/loadshed.py, docker-compose.yml (--worker-class), backend/tests/test_loadshed.py
 Braucht:   gunicorn (geprüft mit 27.0.1, Python 3.13). Achtung: `enqueue_req`/`finish_request`/`nr_conns`
            sind Interna des gthread-Workers; nach einem gunicorn-Update diese Datei erneut prüfen.
 Starten:   Im Projekt als `loadshed.py` ablegen (Modulname ohne Bindestrich), dann:

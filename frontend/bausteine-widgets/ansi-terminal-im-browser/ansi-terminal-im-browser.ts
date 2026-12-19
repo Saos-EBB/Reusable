@@ -11,7 +11,7 @@
  *            3. Jedes Stück wird ein <span> mit Farbe; alle Spans eines Frames gehen als ein Fragment ins <pre>.
  *            4. Die Schrift schrumpft, bis die breiteste Zeile in die Box passt (bis zu einer Untergrenze).
  *               Sehr lange Zeilen gelten als Fließtext und brechen um. Ein ResizeObserver passt neu ein.
- * Herkunft:  kev.dev: src/projects/widgets/terminal.ts
+ * Herkunft:  eigenes Projekt (privat): src/projects/widgets/terminal.ts
  * Braucht:   nichts.
  * Starten:   node ansi-terminal-im-browser.ts        (prüft nur den Parser)
  *            Im Browser: npx tsc --target es2022 --module es2022 ansi-terminal-im-browser.ts, dann eine Seite mit

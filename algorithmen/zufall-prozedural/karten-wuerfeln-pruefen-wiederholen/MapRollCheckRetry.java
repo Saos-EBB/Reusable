@@ -9,7 +9,7 @@
  *            3. Prüfen: BFS ab dem Start. Erreichte Felder = alle Bodenfelder? Fernstes Feld weit genug weg?
  *            4. Bei Problem: nächster Versuch, höchstens `tries` Mal.
  *            5. Danach: Notlösung (leere Halle) statt Endlosschleife, und das Problem melden.
- * Herkunft:  AoeGrinder: src/mapgen/grid.ts, src/mapgen/genZone.ts; textAdventure: PainInTextForm/logik/map/gen.ts
+ * Herkunft:  AoeGrinder: src/mapgen/grid.ts, src/mapgen/genZone.ts; eigenes Projekt (privat): PainInTextForm/logik/map/gen.ts
  *            (TypeScript-Originale)
  * Braucht:   nichts (JDK 17+; geprüft mit OpenJDK 21).
  * Starten:   javac -d /tmp/out MapRollCheckRetry.java && java -cp /tmp/out MapRollCheckRetry

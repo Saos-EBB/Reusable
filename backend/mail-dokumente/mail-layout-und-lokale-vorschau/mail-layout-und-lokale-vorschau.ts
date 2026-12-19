@@ -11,7 +11,7 @@
  *            4. `Mailer.send()`: ohne API-Key wird nichts verschickt; Betreff ins Log, HTML und Anhänge
  *               als Dateien in einen Vorschau-Ordner. Mit Key geht es an den Anbieter.
  *            5. Der Anbieter (Resend) wirft bei Fehlern nicht, sondern liefert `{ error }`: selbst werfen.
- * Herkunft:  shop00: backend/src/common/mail/mail-layout.ts, backend/src/common/mail/mail.service.ts
+ * Herkunft:  eigenes Projekt (privat): backend/src/common/mail/mail-layout.ts, backend/src/common/mail/mail.service.ts
  * Braucht:   nichts zum Ausprobieren. Für echten Versand: npm i resend (im Projekt Resend; die Schnittstelle
  *            `MailProvider` unten passt auf `new Resend(key).emails`).
  * Starten:   node mail-layout-und-lokale-vorschau.ts

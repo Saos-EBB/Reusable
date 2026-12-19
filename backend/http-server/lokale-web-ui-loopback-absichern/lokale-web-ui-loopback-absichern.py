@@ -14,7 +14,7 @@ Ablauf:    1. Nur an 127.0.0.1 binden (nie 0.0.0.0).
               setzt Windows die Verbindung zurück, und der Client sieht "connection reset" statt 403/415.
            5. Größenlimit für den Body (darüber: 413 ohne Lesen; unter Windows kommt dann oft nur der Abbruch
               an). Antworten mit nosniff, no-store und einer strengen CSP.
-Herkunft:  LocalAI: system/notebook_server.py (Handler._host_ok, _json_body, _drain, _send)
+Herkunft:  eigenes Projekt (privat): system/notebook_server.py (Handler._host_ok, _json_body, _drain, _send)
 Braucht:   nichts (Standardbibliothek), geprüft mit Python 3.12 unter Windows 11
 Starten:   python lokale-web-ui-loopback-absichern.py
 Geprüft:   ja, am 2026-11-27 mit python lokale-web-ui-loopback-absichern.py

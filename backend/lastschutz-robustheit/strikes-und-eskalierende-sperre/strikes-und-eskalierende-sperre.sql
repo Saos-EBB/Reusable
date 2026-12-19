@@ -16,7 +16,7 @@
 --            Fall-Protokoll; wer eins will: db/trigger-constraints/append-only-tabelle-per-trigger. Die Sperre
 --            selbst (Login verweigern, Sitzungen beenden) macht die Anwendung, hier steht nur bans.until.
 --            Ein Owner, der zwischen Prüfung und Sperre ernannt wird, ist nicht gedeckt.
--- Herkunft:  yb-java: mod-security/src/main/resources/db/security/002.sql (ban, add_strike),
+-- Herkunft:  YourBrand.Java: mod-security/src/main/resources/db/security/002.sql (ban, add_strike),
 --            mod-security/src/main/java/yb/mod/security/Policy.java (Standardwerte 3 Strikes / 90 Tage / 7 Tage),
 --            docs/decisions.md (2026-12-06, security Fälle, Strikes, Sperren)
 --            Siehe auch backend/lastschutz-robustheit/auto-sperre-nach-meldungen (Sperre aus Meldungen, ohne Strikes).

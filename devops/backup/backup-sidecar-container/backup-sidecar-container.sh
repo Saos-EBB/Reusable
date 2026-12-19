@@ -11,7 +11,7 @@
 #            5. Von vorn.
 #            Alle Dateien mit umask 077 (nur der Besitzer liest). Ohne BACKUP_AGE_RECIPIENT startet das Skript
 #            nicht, außer BACKUP_UNENCRYPTED=1 ist ausdrücklich gesetzt.
-# Herkunft:  shop00: deploy/backup.sh (Einbindung: deploy/compose.yml, Wiederherstellung: docs/deploy.md)
+# Herkunft:  eigenes Projekt (privat): deploy/backup.sh (Einbindung: deploy/compose.yml, Wiederherstellung: docs/deploy.md)
 # Braucht:   POSIX-sh, pg_dump (geprüft mit PostgreSQL 16), tar, find, age (https://age-encryption.org; Alpine:
 #            `apk add age`). Env: DB_HOST, POSTGRES_USER, POSTGRES_DB, PGPASSWORD (liest pg_dump selbst), TZ,
 #            BACKUP_AGE_RECIPIENT (age1…, öffentlicher Schlüssel). Einbindung siehe backup-sidecar-container.yml.

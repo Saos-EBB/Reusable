@@ -7,7 +7,7 @@
  *            2. Spaltenzahl prüfen, jedes Feld trimmen und umwandeln.
  *            3. Den privaten Konstruktor aufrufen; abgeleitete Werte (hpMax) setzt der Konstruktor.
  *            4. Fehler als eigene Fehlerklasse mit der fehlerhaften Zeile melden.
- * Herkunft:  pkemn: src/Persistierung/Pokemon.java, src/Persistierung/Attack.java (dort read(csvLine))
+ * Herkunft:  eigenes Projekt (privat): src/Persistierung/Pokemon.java, src/Persistierung/Attack.java (dort read(csvLine))
  * Braucht:   nichts (geprüft mit Node 22, tsc 6)
  * Starten:   node statische-fabrikmethode-aus-csv-zeile.ts
  * Geprüft:   ja, am 2026-11-15 mit node statische-fabrikmethode-aus-csv-zeile.ts und tsc --noEmit --strict

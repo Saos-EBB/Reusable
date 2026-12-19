@@ -13,7 +13,7 @@
  *               Position je Deck merken.
  *            5. Renderer, die zu anderen Folien springen, tun das über das Platzhalter-Objekt `nav`,
  *               das der Einstieg füllt.
- * Herkunft:  kevdev-engineering: src/types.ts, src/slides/index.ts, src/slides/nav.ts, src/memory.ts,
+ * Herkunft:  eigenes Projekt (privat): src/types.ts, src/slides/index.ts, src/slides/nav.ts, src/memory.ts,
  *            src/mobile/bodies.ts, src/desktop.ts
  * Braucht:   nichts. Geprüft mit Node 22 (führt .ts direkt aus) und TypeScript 6.
  * Starten:   node inhalte-als-daten-renderer-registry.ts

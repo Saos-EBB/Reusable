@@ -10,7 +10,7 @@
  *            4. Sonst: nur wenn ein Kontextwort im Satz steht, die Jahreszahl herausziehen
  *               (Bereich "3-5" zuerst, untere Zahl zählt) und mit der Schwelle vergleichen.
  *            5. Kein Satz hat getroffen -> leeres Optional (im Zweifel durchlassen).
- * Herkunft:  instantJobbot: lib/experience-regex.ts, config/experience-rules.json (TypeScript-Original)
+ * Herkunft:  eigenes Projekt (privat): lib/experience-regex.ts, config/experience-rules.json (TypeScript-Original)
  * Braucht:   nichts (JDK 16+ wegen record; geprüft mit OpenJDK 21). Das JDK hat keinen JSON-Parser:
  *            im echten Projekt die Regeln mit Jackson/Gson aus einer Datei in den record laden.
  * Starten:   javac -d /tmp/out SentenceRegexFilter.java && java -cp /tmp/out SentenceRegexFilter

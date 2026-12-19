@@ -10,7 +10,7 @@
  *            3. Sonst pro Slot: zu JEDEM Zähler sein Gewicht addieren, das Ziel mit dem größten Zähler
  *               gewinnt den Slot, sein Zähler wird um die GewichtsSUMME verringert.
  *            4. Den Plan (Liste von Indizes) zyklisch abarbeiten.
- * Herkunft:  loadtest: engine/cpp/src/endpoints.cpp (apply_weights, build_schedule),
+ * Herkunft:  eigenes Projekt (privat): engine/cpp/src/endpoints.cpp (apply_weights, build_schedule),
  *            targets/yourbrand/weights.tsv; JS-Gegenstück engine/cpp/ui/mix.js
  * Braucht:   nichts (C++20; geprüft mit g++ 13).
  * Starten:   g++ -std=c++20 -Wall -Wextra smooth-weighted-round-robin.cpp -o /tmp/demo && /tmp/demo

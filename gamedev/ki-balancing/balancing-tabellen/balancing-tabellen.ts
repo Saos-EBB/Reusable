@@ -11,7 +11,7 @@
  *            5. Gewichtete Auswahl: über kumulierte Schwellen, der Zufall kommt von außen.
  *            6. Prüfungen: passen die Listenlängen, hat jede Stufe einen Gegner, sind die Summen sinnvoll?
  * Herkunft:  AoeGrinder: src/rollTables.ts, src/meta.ts (Z. 1-34, Tabelle META), src/formulas.ts,
- *            src/config.ts (nur CARD_RARITIES); textAdventure: PainInTextForm/daten/difficulty.ts,
+ *            src/config.ts (nur CARD_RARITIES); eigenes Projekt (privat): PainInTextForm/daten/difficulty.ts,
  *            PainInTextForm/daten/enemys/templates.ts, PainInTextForm/logik/spawn.ts
  * Braucht:   nichts (geprüft mit Node 22 und TypeScript 6).
  * Starten:   node balancing-tabellen.ts

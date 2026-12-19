@@ -12,7 +12,7 @@
  *            4. Beim Laden /auth/me fragen, ob das Sitzungs-Cookie noch gilt; sonst Anzeige leeren.
  *            5. Abmelden setzt ein Ref (`leaving`), damit Schritt 3 nicht dazwischenfunkt.
  *            6. Login-Seite: `next` nur übernehmen, wenn safeNext() es als internen Pfad anerkennt.
- * Herkunft:  shop00: frontend/app/(app)/layout.tsx, frontend/app/login/page.tsx
+ * Herkunft:  eigenes Projekt (privat): frontend/app/(app)/layout.tsx, frontend/app/login/page.tsx
  * Braucht:   next 16 (next/navigation), react 19, zustand 5. Im Projekt sind es zwei Dateien
  *            (app/(app)/layout.tsx und app/login/page.tsx), hier wegen „eine Datei pro Sprache" zusammen.
  * Starten:   in ein Next.js-Projekt übernehmen (Layout und Login-Seite trennen).

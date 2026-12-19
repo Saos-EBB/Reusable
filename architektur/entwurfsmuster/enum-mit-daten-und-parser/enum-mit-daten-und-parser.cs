@@ -7,7 +7,7 @@
  *            2. Dictionary<Effect, EffectData> als Tabelle; ein statischer Konstruktor prüft Vollständigkeit.
  *            3. Erweiterungsmethode Data() schlägt nach.
  *            4. Parse(text): Stichwortliste in fester Reihenfolge, erster Treffer gewinnt, sonst Effect.None.
- * Herkunft:  pkemn: src/Persistierung/Effect.java (dort als Java-Enum mit Konstruktor)
+ * Herkunft:  eigenes Projekt (privat): src/Persistierung/Effect.java (dort als Java-Enum mit Konstruktor)
  * Braucht:   .NET 8 (C# 12)
  * Starten:   dotnet new console -o demo && cp enum-mit-daten-und-parser.cs demo/Program.cs && dotnet run --project demo
  * Geprüft:   nein, kein dotnet in der Prüfumgebung

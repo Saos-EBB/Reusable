@@ -10,7 +10,7 @@
  *               Für alles, was an Scroll-Positionen ausgerichtet ist.
  *            3. `dvh` (dynamic): folgt der Leiste live. Nur für kleine, fixe Elemente.
  *            4. Innerhalb einer zusammengehörigen Scroll-Strecke nie zwei davon mischen.
- * Herkunft:  kev.dev: src/style.css (Hero mit `100svh`, angeheftete Szenen mit `100vh`)
+ * Herkunft:  eigenes Projekt (privat): src/style.css (Hero mit `100svh`, angeheftete Szenen mit `100vh`)
  * Braucht:   nichts. JS-Seite: mobile-viewport-hoehe.ts
  * Starten:   In eine Seite einbinden und die Klassen vergeben; am Handy oder im Geräte-Modus ansehen.
  * Geprüft:   ja, am 2026-11-15 mit Playwright/Chromium in einer Testseite (alle drei Klassen ergeben dort

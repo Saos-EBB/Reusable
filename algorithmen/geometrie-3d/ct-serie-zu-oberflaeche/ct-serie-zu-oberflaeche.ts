@@ -9,7 +9,7 @@
  *               Tisch und Kopfstütze wegfallen.
  *            3. Marching Tetrahedra: jede Gitterzelle in 6 Tetraeder teilen, pro Tetraeder die Schnittfläche bilden.
  *            4. Binäres STL erzeugen (80 Byte Kopf, uint32 Anzahl, 50 Byte je Dreieck).
- * Herkunft:  Renderder: .idea/html5canvasAnimations/2model/dcm2stl.py (Python, hier nach TypeScript übertragen)
+ * Herkunft:  eigenes Projekt (privat): .idea/html5canvasAnimations/2model/dcm2stl.py (Python, hier nach TypeScript übertragen)
  * Braucht:   nichts (geprüft mit node v22, tsc 6)
  * Starten:   node ct-serie-zu-oberflaeche.ts
  * Geprüft:   ja, am 2026-11-15 mit node ct-serie-zu-oberflaeche.ts und tsc --noEmit --strict (künstliches Volumen)

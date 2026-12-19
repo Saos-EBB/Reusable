@@ -9,7 +9,7 @@
  *            2. Ein IntersectionObserver mit rootMargin '-40% 0px -55% 0px': das Fenster wird oben um
  *               40 % und unten um 55 % verkleinert, übrig bleibt ein Band von 5 % Höhe knapp über der Mitte.
  *            3. Schneidet eine Sektion das Band, wird ihr Link aktiv und alle anderen inaktiv.
- * Herkunft:  cv: js/main.js (setupNavActive)
+ * Herkunft:  eigenes Projekt (privat): js/main.js (setupNavActive)
  * Braucht:   nichts (IntersectionObserver gibt es in allen aktuellen Browsern).
  *            Gehört zu scrollspy-aktiver-nav-link.html und .css.
  * Starten:   scrollspy-aktiver-nav-link.html im Browser öffnen (Doppelklick reicht, kein Server nötig).

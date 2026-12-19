@@ -7,9 +7,9 @@
  *            2. Die Klasse wird per JS gesetzt und entfernt (z. B. solange eine Taste gehalten wird);
  *               das Entfernen beendet die Animation sofort.
  *            3. Am Ende steht die Regel für `prefers-reduced-motion`.
- * Herkunft:  SAOS.ME: CSS/animations.css (logo-hold-pulse), CSS/playground.css (pg-blink),
+ * Herkunft:  eigenes Projekt (privat): CSS/animations.css (logo-hold-pulse), CSS/playground.css (pg-blink),
  *            JavaScript/SocialButton.js (raygun-pulse), JavaScript/SaosAnimation.js (saos-float);
- *            cv: css/styles.css (hero-pulse)
+ *            eigenes Projekt (privat): css/styles.css (hero-pulse)
  * Braucht:   nichts.
  * Starten:   in eine Seite einbinden: <link rel="stylesheet" href="css-keyframes-sammlung.css">
  *            und die Klassen vergeben, z. B. <span class="cursor-blink"></span>.

@@ -8,7 +8,7 @@
  *            3. Sonst pro Slot: zu JEDEM Zähler sein Gewicht addieren, das Ziel mit dem größten Zähler
  *               gewinnt den Slot, sein Zähler wird um die GewichtsSUMME verringert.
  *            4. Den Plan (Feld von Indizes) zyklisch abarbeiten.
- * Herkunft:  loadtest: engine/cpp/src/endpoints.cpp (apply_weights, build_schedule; C++-Original)
+ * Herkunft:  eigenes Projekt (privat): engine/cpp/src/endpoints.cpp (apply_weights, build_schedule; C++-Original)
  * Braucht:   .NET 6 oder neuer.
  * Starten:   in einem Konsolenprojekt (dotnet new console) als Program.cs ablegen, dann: dotnet run
  * Geprüft:   nein, kein dotnet in der Prüfumgebung

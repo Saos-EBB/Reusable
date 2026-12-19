@@ -9,7 +9,7 @@
 #            2. Fehlt die Datei: mit openssl erzeugen, Dateirechte 600.
 #            3. Header als Bash-Array bauen, das leer sein darf (kein Schlüssel = kein Header).
 #            4. Das Array an jeden curl-Aufruf hängen.
-# Herkunft:  loadtest: engine/lib/target.sh (LOADTEST_KEY_HEADER), lt (Kommando key), README.md
+# Herkunft:  eigenes Projekt (privat): engine/lib/target.sh (LOADTEST_KEY_HEADER), lt (Kommando key), README.md
 #            (Abschnitt „Loadtest-Schlüssel"). Gegenstück (App-Seite): loadtest-modus-per-schluessel.ts
 # Braucht:   bash ≥ 4.4, curl ≥ 7.55 (-H @datei), openssl; für die Demo node (lokale Beispiel-App).
 # Starten:   ./loadtest-modus-per-schluessel.sh

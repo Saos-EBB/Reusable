@@ -10,7 +10,7 @@ Ablauf:    1. Mail aus argv[2] prüfen, Passwort aus process.env lesen und Minde
            3. Mail über einen HMAC-Lookup-Hash suchen (die Mail selbst liegt verschlüsselt in der DB,
               darauf kann man nicht mit WHERE suchen).
            4. Gefunden -> Passwort und Rolle aktualisieren. Sonst -> anlegen. Zweimal aufrufen ist harmlos.
-Herkunft:  shop00: backend/src/cli/set-admin.ts, backend/src/common/crypto/crypto.helper.ts, dev.sh (cmd_admin),
+Herkunft:  eigenes Projekt (privat): backend/src/cli/set-admin.ts, backend/src/common/crypto/crypto.helper.ts, dev.sh (cmd_admin),
            docs/deploy.md (Schritt 7)
 Braucht:   Node >= 22.18 (führt .ts direkt aus). Für den echten Lauf zusätzlich `pg` (geprüft mit pg 8)
            und PostgreSQL (geprüft mit 16). Die Demo braucht nichts.

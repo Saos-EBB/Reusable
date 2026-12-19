@@ -8,7 +8,7 @@
  *            2. parse-Funktion mit safeParse und lesbarer Fehlerliste an jeder Grenze.
  *            3. Extrahierte Einträge starten mit bestaetigtAm: null, manuelle sind sofort bestätigt.
  *            4. Die Generierung filtert auf bestätigte Einträge.
- * Herkunft:  JobScout: profile/schema.ts, profile/store.ts (parseGedaechtnis), llm/registry.ts
+ * Herkunft:  eigenes Projekt (privat): profile/schema.ts, profile/store.ts (parseGedaechtnis), llm/registry.ts
  * Braucht:   zod 4 (geprüft mit 4.6.7), Node 22
  * Starten:   npm i zod && node zod-schema-als-einzige-wahrheit.ts
  * Geprüft:   ja, am 2026-11-15 mit node zod-schema-als-einzige-wahrheit.ts (zod 4.6.7 in einem Temp-Ordner)

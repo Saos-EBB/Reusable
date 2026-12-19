@@ -9,7 +9,7 @@
  *            4. stdin in den Raw-Mode schalten: jeder Tastendruck kommt sofort, ohne Enter und ohne Echo.
  *            5. Pro Tastendruck: Taste -> Aktion -> aktiver Screen -> Bildschirm löschen und neu zeichnen.
  *            6. Beim Beenden den Raw-Mode zurücksetzen, sonst bleibt das Terminal des Nutzers "kaputt".
- * Herkunft:  textAdventure: PainInTextForm/ui/stack.ts, logik/keymap.ts, main.ts, ui/menu.ts
+ * Herkunft:  eigenes Projekt (privat): PainInTextForm/ui/stack.ts, logik/keymap.ts, main.ts, ui/menu.ts
  * Braucht:   Node 22 (node:readline), sonst nichts.
  * Starten:   node screen-stack-terminal-ui.ts            (im Terminal: spielbar, q beendet)
  *            node screen-stack-terminal-ui.ts < /dev/null (ohne Terminal: läuft die Demo mit Assertions)

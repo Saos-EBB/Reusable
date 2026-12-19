@@ -6,7 +6,7 @@
 --            2. Variante A: INSERT ... VALUES ($1..$6), ($7..$12), ... ON CONFLICT DO NOTHING.
 --            3. Variante B: ein Array-Parameter pro Spalte, mit unnest() zu Zeilen entfaltet.
 --            4. Variante C: \copy in eine Staging-Tabelle, dann INSERT ... SELECT ... ON CONFLICT.
--- Herkunft:  xxx (monorepo/backend): src/database/seeds/seed-cities.ts
+-- Herkunft:  xxx (eigenes Projekt (privat)/backend): src/database/seeds/seed-cities.ts
 -- Braucht:   PostgreSQL (geprüft mit 16), psql für \copy.
 -- Starten:   createdb ref_demo && psql -v ON_ERROR_STOP=1 -d ref_demo -f seed-batch-insert-mit-platzhaltern.sql
 -- Geprüft:   ja, am 2026-11-15 mit psql -v ON_ERROR_STOP=1 -f (PostgreSQL 16, eigene Datenbank)

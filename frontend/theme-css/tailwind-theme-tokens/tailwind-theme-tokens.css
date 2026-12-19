@@ -12,8 +12,8 @@
              4. .night-section setzt die Variablen nur für einen Abschnitt neu: der bleibt auch im hellen
                 Modus dunkel.
              5. Weicher Wechsel per transition, unter prefers-reduced-motion abgeschaltet.
-  Herkunft:  YourBrand: frontend/app/globals.css; shop00: frontend/app/globals.css (.atmo, .atmo-vars,
-             color-scheme, reduced-motion), shop00: CLAUDE.md (Hinweis zu @theme)
+  Herkunft:  YourBrand: frontend/app/globals.css; eigenes Projekt (privat): frontend/app/globals.css (.atmo, .atmo-vars,
+             color-scheme, reduced-motion), eigenes Projekt (privat): CLAUDE.md (Hinweis zu @theme)
   Braucht:   tailwindcss 4 (geprüft mit tailwindcss und @tailwindcss/cli 4.x). Ohne Tailwind bleibt das Muster
              gleich: @theme durch :root ersetzen und die Klassen selbst schreiben
              (.bg-background { background-color: var(--color-background) }).

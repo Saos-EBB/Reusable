@@ -10,7 +10,7 @@
  *            3. Das Objekt gehört der Map "nach Nummer"; die Map "nach Name" hält nur einen Zeiger
  *               darauf. So gibt es jeden Datensatz genau einmal.
  *            4. Nachschlagen über den passenden Schlüssel; "nicht gefunden" ist nullptr.
- * Herkunft:  pkemn: src/Persistierung/PokemonData.java (Namenssuche: src/UI/Menu.java, pokeChoice), dort Java
+ * Herkunft:  eigenes Projekt (privat): src/Persistierung/PokemonData.java (Namenssuche: src/UI/Menu.java, pokeChoice), dort Java
  * Braucht:   nichts (g++ 13, C++20, nur Standardbibliothek)
  * Starten:   g++ -std=c++20 -Wall -Wextra -o demo datei-laden-in-hashmap-index.cpp && ./demo
  * Geprüft:   ja, am 2026-11-15 mit g++ -std=c++20 -Wall -Wextra und Ausführen der Demo

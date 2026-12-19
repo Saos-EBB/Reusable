@@ -10,7 +10,7 @@
 #            4. Gruppen „heavy" und „auth" sind dasselbe Image mit anderen Grenzwerten und weniger CPU-Anteil.
 #            5. nginx (Datei lasttest-stack-compose-override.conf daneben) verteilt nach Route auf die Gruppen.
 #            6. Ein bestehender Dienst (pgadmin) bekommt per Merge nur ein weiteres Netz dazu.
-# Herkunft:  YourBrand: docker-compose.loadtest.yml, backend/scripts/loadtest/nginx-lb.conf
+# Herkunft:  YourBrand: docker-compose.loadtest.yml, backend/scripts/eigenes Projekt (privat)/nginx-lb.conf
 # Braucht:   Docker Compose v2 (geprüft mit v5.6.1), eine docker-compose.yml mit dem Dienst `pgadmin`,
 #            ein Backend-Image mit den Build-Zielen dev (Default) und prod, .env mit DB_NAME, DB_USER,
 #            DB_PASSWORD, S3_USER, S3_PASSWORD, JWT_SECRET.

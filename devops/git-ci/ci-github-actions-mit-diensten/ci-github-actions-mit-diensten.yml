@@ -9,7 +9,7 @@
 #            3. Konfiguration (auch Test-Schlüssel) per `env` auf Job-Ebene setzen.
 #            4. Abhängigkeiten nach Lockfile installieren, Lint, Migrations-Check, Tests, Paket-Audit.
 #            5. Jobs "frontend" und "image" laufen parallel dazu.
-# Herkunft:  YourBrand.0.1: .github/workflows/ci.yml, .github/dependabot.yml, backend/conftest.py
+# Herkunft:  eigenes Projekt (privat): .github/workflows/ci.yml, .github/dependabot.yml, backend/conftest.py
 # Braucht:   GitHub Actions; hier Python-Backend mit uv + pytest (pytest-django), Frontend mit npm.
 #            Ablegen als .github/workflows/ci.yml.
 # Starten:   läuft bei jedem Push und Pull Request; lokal nachstellen z. B. mit `act -j backend`

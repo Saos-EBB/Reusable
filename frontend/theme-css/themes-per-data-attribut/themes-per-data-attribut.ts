@@ -12,7 +12,7 @@
                 bekannte Felder mit gültigen Werten.
              4. applyAll() setzt data-theme am <html> und am Baustein. Standard heißt: Attribut entfernen.
              5. Der aktuelle Look wird für die Anzeige aus dem DOM gelesen, nicht aus dem Speicher.
-  Herkunft:  monorepo/frontend/b2b-cv: lib/site/themes.ts, app/layout.tsx;
+  Herkunft:  eigenes Projekt (privat)/frontend/b2b-cv: lib/site/themes.ts, app/layout.tsx;
              AoeGrinder: src/ui/flavors/index.ts, src/ui/uiSettings.ts
   Braucht:   nichts; Seite: themes-per-data-attribut.html, Farben: themes-per-data-attribut.css
   Starten:   npx tsc --target es2022 --module es2022 themes-per-data-attribut.ts

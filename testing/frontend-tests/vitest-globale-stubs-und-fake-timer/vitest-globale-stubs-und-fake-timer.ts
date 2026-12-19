@@ -10,7 +10,7 @@
  *               die der Test von Hand öffnet und schließt.
  *            3. `vi.useFakeTimers()` hält die Uhr an, `vi.advanceTimersByTime(ms)` spult vor.
  *            4. Im `afterEach` alles zurücksetzen: `vi.unstubAllGlobals()`, `vi.useRealTimers()`.
- * Herkunft:  YourBrand.0.1: frontend/src/api.test.ts, frontend/src/live.test.ts
+ * Herkunft:  eigenes Projekt (privat): frontend/src/api.test.ts, frontend/src/live.test.ts
  * Braucht:   vitest 5.1 (geprüft mit Node 22). Kein jsdom, `environment: 'node'` ist der Standard.
  * Starten:   vitest findet nur Dateien mit `.test.ts` im Namen, deshalb unter so einem Namen ablegen:
  *            cp vitest-globale-stubs-und-fake-timer.ts stubs.test.ts && npx vitest run stubs.test.ts

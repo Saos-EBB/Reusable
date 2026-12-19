@@ -11,7 +11,7 @@
  *               Einstellungen).
  *            3. layout(): aus Reihenfolge und Einstellungen die Rechtecke berechnen. Reine
  *               Funktion; das Zuweisen an DOM-Elemente ist ein eigener, kleiner Schritt.
- * Herkunft:  hyperland-tiles-: agent-tile/app/main.js (Funktionen watchFile und tail),
+ * Herkunft:  eigenes Projekt (privat): agent-tile/app/main.js (Funktionen watchFile und tail),
  *            agent-tile/app/wm.js (Layout und Befehle)
  * Braucht:   Node >= 18 (nur Standardbibliothek). Im Original läuft tail() im Electron-
  *            Hauptprozess und reicht die Zeile per IPC an das Fenster, wo der Layout-Teil lebt.

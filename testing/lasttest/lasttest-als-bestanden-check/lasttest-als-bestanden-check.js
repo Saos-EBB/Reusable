@@ -11,7 +11,7 @@
  *            4. Jede Zeile einer Routenklasse zuordnen (auth / heavy / fast) und Statuscodes zählen.
  *            5. p95 je Klasse, Anteil 503, Anzahl 5xx und Timeouts mit den Grenzwerten vergleichen.
  *            6. Exit 0 = bestanden, 1 = nicht bestanden, 2 = Lauf nicht möglich.
- * Herkunft:  loadtest: engine/cpp/check.js, README.md (Abschnitt „Lasttest als Regel"),
+ * Herkunft:  eigenes Projekt (privat): engine/cpp/check.js, README.md (Abschnitt „Lasttest als Regel"),
  *            Grenzwerte CHECK_* aus targets/yourbrand/target.sh
  * Braucht:   Node ≥ 22 (fetch, AbortSignal.timeout), keine Pakete. Im Original erzeugt ein eigener
  *            C++-Generator die Last; hier steckt ein kleiner Generator in derselben Datei

@@ -15,7 +15,7 @@
  *            in META-INF/services/<paket>.Module (oder provides … with … in module-info.java).
  *            Dazu die Gegenseite zur Build-Zeit: ModuleBoundariesCheck.java prüft an den POMs, dass kein mod-*
  *            von einem anderen mod-* abhängt (Module reden nur über Ports/Events des Kerns).
- * Herkunft:  yb-java: kernel/src/main/java/yb/kernel/module/ModuleLoader.java, Module.java,
+ * Herkunft:  YourBrand.Java: kernel/src/main/java/yb/kernel/module/ModuleLoader.java, Module.java,
  *            kernel/src/test/java/yb/kernel/module/ModuleLoaderTest.java, kernel/src/main/java/yb/kernel/Kernel.java
  *            (ServiceLoader.load). Reservierte Namen hier gekürzt.
  * Nachbarn:  architektur/stile/modularer-monolith-mit-broker (TS, Broker statt Startreihenfolge),

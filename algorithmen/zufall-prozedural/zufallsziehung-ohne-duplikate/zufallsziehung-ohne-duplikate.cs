@@ -12,7 +12,7 @@
  *            Darauf aufgebaut: Bingo-Karte (je Spalte ein eigener Zahlenbereich, Mitte frei) und
  *            "irgendein Index außer diesem" (IndexExcept, ganz ohne Wiederholen).
  * Herkunft:  java-learning: first-steps-in-java/src/Lotto.java (createNumbers),
- *            first-steps-in-java/src/Bingo.java (createCard, verifyCard); pkemn: src/Logik/GameEngine.java
+ *            first-steps-in-java/src/Bingo.java (createCard, verifyCard); eigenes Projekt (privat): src/Logik/GameEngine.java
  *            (rollIdxExcept); dort Java
  * Braucht:   .NET 6 oder neuer, keine Pakete
  * Starten:   in einem Konsolenprojekt (dotnet new console) als Program.cs ablegen, dann dotnet run

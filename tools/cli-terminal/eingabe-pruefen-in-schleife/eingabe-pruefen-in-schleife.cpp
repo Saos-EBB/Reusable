@@ -10,7 +10,7 @@ Ablauf:    1. Eine allgemeine Schleife `ask(frage, pruefer)`: ganze Zeile mit st
            3. Fehlertext -> ausgeben und erneut fragen. Wert -> zurückgeben.
            4. Je Eingabeart eine kurze Funktion, die nur ihren Prüfer übergibt.
            5. Eingabeende (getline scheitert) -> Ausnahme statt Endlosschleife.
-Herkunft:  pkemn: src/UI/Menu.java; java-learning: ausbildung-uebungen/src/main/java/PM/Main.java
+Herkunft:  eigenes Projekt (privat): src/UI/Menu.java; java-learning: ausbildung-uebungen/src/main/java/PM/Main.java
            (aus Java übertragen)
 Braucht:   C++20 (std::chrono-Kalender, std::from_chars); geprüft mit g++ 13
 Starten:   g++ -std=c++20 -Wall -Wextra eingabe-pruefen-in-schleife.cpp -o eingabe && ./eingabe

@@ -11,7 +11,7 @@
  *            4. Jeder Weg des Schließens (Knopf, Esc) endet im `close`-Ereignis. Dort wird das Promise
  *               aufgelöst: true nur, wenn returnValue === 'ok'.
  *            5. Kommt eine neue Frage, während eine offen ist, wird die alte mit false beantwortet.
- * Herkunft:  shop00: frontend/components/shop/admin/Confirm.tsx (dort React-Provider + Hook, siehe .tsx)
+ * Herkunft:  eigenes Projekt (privat): frontend/components/shop/admin/Confirm.tsx (dort React-Provider + Hook, siehe .tsx)
  * Braucht:   nichts (<dialog> gibt es in allen aktuellen Browsern). Geprüft mit TypeScript 6.
  *            Gehört zu confirm-dialog-als-hook.html und .css.
  * Starten:   npx tsc --target es2022 --module es2022 confirm-dialog-als-hook.ts

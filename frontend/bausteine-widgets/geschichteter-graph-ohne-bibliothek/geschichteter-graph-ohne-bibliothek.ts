@@ -19,8 +19,8 @@
  *               Gemessen wird nichts.
  *            6. Zoom: zoomAt(f, cx, cy) hält den Punkt unter dem Zeiger fest:
  *               x' = cx − (cx − x) · k'/k. fit() passt alles ein, zoomt aber nie über 1.1 hinaus.
- * Herkunft:  kev-me: pages/me/graph.ts + graph.css (Layout, ein DOM für Graph und Baum);
- *            kev-less: src/engineering/overlay.ts (Zoom/Pan zum Cursor, Minimap, Einpassen)
+ * Herkunft:  eigenes Projekt (privat): pages/me/graph.ts + graph.css (Layout, ein DOM für Graph und Baum);
+ *            eigenes Projekt (privat): src/engineering/overlay.ts (Zoom/Pan zum Cursor, Minimap, Einpassen)
  * Braucht:   nichts. Gehört zu geschichteter-graph-ohne-bibliothek.css und .html.
  * Starten:   npx tsc --target es2022 --module es2022 --lib es2022,dom geschichteter-graph-ohne-bibliothek.ts,
  *            dann die .html über einen lokalen Server öffnen (python3 -m http.server).

@@ -8,7 +8,7 @@
  *            2. Je Datei: shrinkImage, FormData, POST. Der Server antwortet mit der ganzen neuen Liste.
  *            3. Im finally: busy zurück, Datei-Feld leeren.
  *            4. Verschieben: Ids umsortieren, PUT mit der neuen Reihenfolge, Antwort übernehmen.
- * Herkunft:  shop00: frontend/components/shop/admin/ProductImages.tsx, frontend/lib/images.ts
+ * Herkunft:  eigenes Projekt (privat): frontend/components/shop/admin/ProductImages.tsx, frontend/lib/images.ts
  * Braucht:   react (geprüft mit 19.2). Server: GET/POST/PUT /api/images, Antwort jeweils die Liste [{id, url}].
  * Starten:   In ein React-Projekt legen und <Demo /> rendern.
  * Geprüft:   ja, am 2026-11-15: tsc --strict --jsx react-jsx, dann mit esbuild gebündelt und in Chromium

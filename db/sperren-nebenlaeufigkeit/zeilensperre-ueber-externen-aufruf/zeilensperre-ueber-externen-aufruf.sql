@@ -8,7 +8,7 @@
 --            3. Anwendung ruft den Zahlungsdienst auf (in dieser Datei nur als Kommentar markiert).
 --            4a. Erfolg: UPDATE Stand + INSERT Protokoll, COMMIT.
 --            4b. Fehler: ROLLBACK, DANACH INSERT der Fehlerzeile (eigene Transaktion).
--- Herkunft:  shop00: backend/src/modules/core/shop/shop-refund.service.ts (refund)
+-- Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-refund.service.ts (refund)
 -- Braucht:   PostgreSQL (geprüft mit 16), sonst nichts.
 -- Starten:   createdb ref_demo && psql -v ON_ERROR_STOP=1 -d ref_demo -f zeilensperre-ueber-externen-aufruf.sql
 -- Geprüft:   ja, am 2026-11-15 mit psql -v ON_ERROR_STOP=1 -f (PostgreSQL 16, eigene Datenbank; eine Sitzung,

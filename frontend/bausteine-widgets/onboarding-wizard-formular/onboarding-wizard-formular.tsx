@@ -9,7 +9,7 @@
  *               (reine Funktionen), nicht im Zustand gespeichert.
  *            3. onBlur setzt touched[feld]; „Weiter“ setzt alle und geht nur ohne Fehler weiter.
  *            4. Der letzte Schritt startet das Speichern in einem Effekt, genau einmal.
- * Herkunft:  YourBrand: frontend/app/(onboarding)/onboarding/page.tsx; shop00: frontend/app/(app)/shop/checkout/page.tsx
+ * Herkunft:  YourBrand: frontend/app/(onboarding)/onboarding/page.tsx; eigenes Projekt (privat): frontend/app/(app)/shop/checkout/page.tsx
  * Braucht:   react 19, react-dom 19 (geprüft mit 19.3.1). Styling: Klassen aus onboarding-wizard-formular.css.
  * Starten:   In ein React-Projekt legen und einbinden:
  *              <Wizard api={{ uploadPhoto, addInterest, saveProfile }} />

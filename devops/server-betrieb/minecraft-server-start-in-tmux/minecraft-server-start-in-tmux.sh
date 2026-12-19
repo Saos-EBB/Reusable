@@ -15,7 +15,7 @@
 #            4. Resource-Pack aus mehreren Zips zusammenführen (erster Eintrag gewinnt).
 #            5. URL mit aktueller IP und SHA1 per sed in server.properties eintragen.
 #            6. Java in einer abgekoppelten tmux-Sitzung starten.
-# Herkunft:  pvtMine: pvtMine.sh, newworld.sh, anleitungen/0 Server - Anleitung.txt
+# Herkunft:  eigenes Projekt (privat): pvtMine.sh, newworld.sh, anleitungen/0 Server - Anleitung.txt
 # Braucht:   bash, tmux, java, python3, sed, sha1sum, iproute2 (ip), pgrep
 # Starten:   als server.sh in den Serverordner legen (oder dorthin verlinken), dann ./server.sh
 #            Konsole öffnen: tmux attach -t mc   ·   verlassen: Strg+B, dann D (Server läuft weiter)

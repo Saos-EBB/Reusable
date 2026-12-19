@@ -11,7 +11,7 @@
  *            4. usableQueries filtert beim LAUF: fehlerhafte Einträge fallen mit Warnung heraus, der Rest läuft.
  *            5. validateSources prüft beim SPEICHERN streng: irgendein Problem → nichts wird geschrieben.
  *               Der Server prüft auch dann, wenn das Formular im Browser schon geprüft hat.
- * Herkunft:  instantJobbot: lib/query-schema.ts, lib/config-store.ts (validateSources)
+ * Herkunft:  eigenes Projekt (privat): lib/query-schema.ts, lib/config-store.ts (validateSources)
  * Braucht:   nichts (Node 22)
  * Starten:   node query-schema-pruefung-an-der-grenze.ts
  * Geprüft:   ja, am 2026-11-15 mit node query-schema-pruefung-an-der-grenze.ts (Node 22.23)

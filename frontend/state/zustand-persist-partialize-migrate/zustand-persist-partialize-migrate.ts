@@ -12,7 +12,7 @@
  *            5. Außerhalb von React liest man mit useStore.getState(); Selektoren mit optionalem Parameter
  *               funktionieren im Hook und außerhalb.
  * Herkunft:  YourBrand: frontend/lib/store/authStore.ts, hiddenStore.ts, languageStore.ts, themeStore.ts;
- *            shop00: frontend/lib/store/authStore.ts
+ *            eigenes Projekt (privat): frontend/lib/store/authStore.ts
  * Braucht:   zustand 5, react 19 (create() aus 'zustand' ist der React-Hook; die Demo ruft ihn nur über getState())
  * Starten:   npm i zustand react && node zustand-persist-partialize-migrate.ts
  * Geprüft:   ja, am 2026-11-16 mit node zustand-persist-partialize-migrate.ts (Node 22, zustand 5, react 19) und tsc --noEmit --strict

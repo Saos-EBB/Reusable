@@ -6,7 +6,7 @@
  * Ablauf:    1. <Atmosphere> rendert Wandbild, zwei Nebelschichten und Abdunkelung, darüber die Kinder.
  *            2. <Appear at={sekunden}> hüllt ein Element in .atmo-in und setzt animationDelay als Inline-Style.
  *            3. Alle Bewegung steckt im Stylesheet; die Komponente hat weder State noch Effekte.
- * Herkunft:  shop00: frontend/components/Landing.tsx, frontend/app/globals.css
+ * Herkunft:  eigenes Projekt (privat): frontend/components/Landing.tsx, frontend/app/globals.css
  * Braucht:   react 19; Klassen aus atmosphaere-css-animation.css
  * Starten:   in ein React-Projekt legen, atmosphaere-css-animation.css einbinden, <AtmosphereDemo /> rendern
  * Geprüft:   ja, am 2026-11-16 mit tsc --noEmit --strict und als esbuild-Bundle in headless Chromium (react-dom 19):

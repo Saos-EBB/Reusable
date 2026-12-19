@@ -11,7 +11,7 @@ Ablauf:    1. say()/play() leeren die alte Reihe (stop) und legen Texte bzw. Sou
            4. Der Thread legt (Auftragsnummer, WAV-Puffer oder None) in eine queue.Queue.
            5. Ergebnisse mit veralteter Nummer werden verworfen (neuer Ton hat den alten abgebrochen).
            6. busy() ist wahr, solange gerechnet wird, die Reihe nicht leer ist oder etwas klingt.
-Herkunft:  oskalizer: ton.py, tiere.py (ordner, person)
+Herkunft:  eigenes Projekt (privat): ton.py, tiere.py (ordner, person)
 Braucht:   Für die Demo nichts (Python 3.13, Attrappen für Synthese und Wiedergabe).
            Echt: pygame 2.x; optional piper-tts mit einem .onnx-Stimmmodell, sonst espeak-ng als Programm.
 Starten:   python3 sprachausgabe-mit-thread-und-queue.py

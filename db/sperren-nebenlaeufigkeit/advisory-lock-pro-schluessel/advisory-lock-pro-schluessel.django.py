@@ -12,7 +12,7 @@ Ablauf:    1. Die beiden IDs sortieren, damit A->B und B->A denselben Sperrschl�
 Voraussetzung: READ COMMITTED (Django/PostgreSQL-Standard). Unter REPEATABLE READ/SERIALIZABLE (in Django per
            OPTIONS isolation_level oft global gesetzt) entsteht der Snapshot schon vor der Sperre: das Gegen-Like
            bleibt unsichtbar und es gibt gar kein Match. Dann die Sperre als allererstes Statement holen oder wiederholen.
-Herkunft:  YourBrand.0.1: backend/discover/services.py (swipe), backend/chat/models.py (CHECK user_a < user_b)
+Herkunft:  eigenes Projekt (privat): backend/discover/services.py (swipe), backend/chat/models.py (CHECK user_a < user_b)
 Braucht:   PostgreSQL (geprüft mit 16), Python 3.13, Django 6.1, psycopg 3.3.
 Starten:   pip install django "psycopg[binary]" && createdb ref_demo && PGDATABASE=ref_demo python advisory-lock-pro-schluessel.django.py
 Geprüft:   ja, am 2026-11-15 mit python advisory-lock-pro-schluessel.django.py (PostgreSQL 16, Django 6.1.3, psycopg 3.3.9)

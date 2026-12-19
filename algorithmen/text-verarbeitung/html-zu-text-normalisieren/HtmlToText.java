@@ -9,7 +9,7 @@
  *            3. Alle übrigen Tags entfernen, auch am Stringende abgeschnittene ("</ul").
  *            4. Entities GENAU EINMAL dekodieren, und erst jetzt.
  *            5. Zeilen trimmen, drei und mehr Zeilenumbrüche auf zwei kürzen, Gesamttext trimmen.
- * Herkunft:  instantJobbot: lib/normalize-description.ts (TypeScript-Original)
+ * Herkunft:  eigenes Projekt (privat): lib/normalize-description.ts (TypeScript-Original)
  * Braucht:   nichts (JDK 11+ wegen strip(); geprüft mit OpenJDK 21).
  * Starten:   javac -d /tmp/out HtmlToText.java && java -cp /tmp/out HtmlToText
  * Geprüft:   ja, am 2026-11-15 mit javac + java (OpenJDK 21)

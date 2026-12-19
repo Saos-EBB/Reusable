@@ -10,7 +10,7 @@
  *            4. Im Umkreis jedes Feld innerhalb der Grenzen umsetzen und dabei zwei Zähler führen.
  *            5. Gewonnen, wenn alle sicheren Felder aufgedeckt oder alle Minen im Umkreis sichtbar geworden sind.
  *            Bewusst anders als echtes Minesweeper: keine Nachbarzahlen, kein rekursives Aufdecken.
- * Herkunft:  -games-: MineSweaper/MinesweaperV2.java (Java; hier nach C# übertragen).
+ * Herkunft:  eigenes Projekt (privat): MineSweaper/MinesweaperV2.java (Java; hier nach C# übertragen).
  *            Berichtigt gegenüber dem Original: Spaltengrenze gegen die Spaltenzahl statt gegen die Zeilenzahl;
  *            eine schon aufgedeckte Mine zählt als "schon aufgedeckt".
  * Braucht:   .NET 8, C# 12.

@@ -5,7 +5,7 @@
  * Ablauf:    1. `.reveal` ist der versteckte Ausgangszustand (durchsichtig, etwas tiefer).
  *            2. `.is-visible` ist der Endzustand; die Transition liegt auf `.reveal`.
  *            3. Zwei Absicherungen sorgen dafür, dass nie etwas dauerhaft unsichtbar bleibt.
- * Herkunft:  SAOS.ME: CSS/onepager.css (.fade-in/.visible); monorepo/frontend/b2b-cv: app/theme.css
+ * Herkunft:  eigenes Projekt (privat): CSS/onepager.css (.fade-in/.visible); eigenes Projekt (privat)/frontend/b2b-cv: app/theme.css
  * Braucht:   nichts.
  * Starten:   einblenden-beim-scrollen.html öffnen (bindet diese Datei ein).
  * Geprüft:   ja, am 2026-11-15 mit Playwright (headless Chromium), auch mit emuliertem

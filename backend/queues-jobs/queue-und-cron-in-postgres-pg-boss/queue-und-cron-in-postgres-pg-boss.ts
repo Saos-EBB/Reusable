@@ -16,7 +16,7 @@
  *               genau einen Lauf nach statt viele.
  *            6. Beim Herunterfahren boss.stop(): laufende Jobs dürfen fertig werden.
  * Herkunft:  pg-boss (timgit/pg-boss, MIT) 12.41.0, Typen aus dist/types.d.ts (QueuePolicy, WorkOptions
- *            transactional, ScheduleOptions tz/missed). Ersetzt BullMQ/Redis aus shop00 und YourBrand
+ *            transactional, ScheduleOptions tz/missed). Ersetzt BullMQ/Redis aus eigenes Projekt (privat) und YourBrand
  *            (shop-invoice.processor.ts, @Cron in admin/payment). Eigene Datei.
  * Braucht:   npm i pg-boss@12 (Selbsttest zusätzlich pg), PostgreSQL 13+, Node 22.12+
  * Starten:   DATABASE_URL=postgres://user@host/db npx tsx queue-und-cron-in-postgres-pg-boss.ts

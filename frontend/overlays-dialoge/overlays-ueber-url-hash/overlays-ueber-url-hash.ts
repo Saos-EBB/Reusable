@@ -12,7 +12,7 @@
  *            4. Einmal render() beim Start, damit ein Deep-Link (Seite mit #impressum geöffnet) sofort greift.
  *            5. Zweite Form: Routen mit Parametern (#doc/<thema>/<schritt>), deren Anzeige erst beim
  *               ersten Öffnen nachgeladen wird.
- * Herkunft:  kev.dev: src/legal/legal-overlay.ts, src/engineering/index.ts
+ * Herkunft:  eigenes Projekt (privat): src/legal/legal-overlay.ts, src/engineering/index.ts
  * Braucht:   nichts. Geprüft mit TypeScript 6.
  * Starten:   npx tsc --target es2022 --module es2022 overlays-ueber-url-hash.ts
  *            Eine Seite daneben legen, die nur das Skript lädt (`?demo` schaltet die Demo am Dateiende ein):

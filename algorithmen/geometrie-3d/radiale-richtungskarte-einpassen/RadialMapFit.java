@@ -10,7 +10,7 @@
  *               füllen, glätten (Hülle nur absenkend).
  *            3. Nachschlagen bilinear: θ am Pol geklemmt, φ über die Naht.
  *            4. Einpassen: voll = Wand * Rand / Inhalt; Faktor = min(voll, Median * (voll / Median)^warp).
- * Herkunft:  kev-ct: src/ct/brain-build.ts (TypeScript, hier nach Java übertragen; Hüllen-Karte konservativ)
+ * Herkunft:  eigenes Projekt (privat): src/ct/brain-build.ts (TypeScript, hier nach Java übertragen; Hüllen-Karte konservativ)
  * Braucht:   Java 17+ (records; geprüft mit OpenJDK 25)
  * Starten:   java RadialMapFit.java
  * Geprüft:   ja, am 2026-12-02 mit java RadialMapFit.java (OpenJDK 25); Ausgabe zeichengleich mit der

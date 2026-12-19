@@ -9,7 +9,7 @@
  *            3. `safeNext`: Rücksprungziel nach dem Login nur annehmen, wenn es intern ist.
  *            4. `flattenRoutes` + Soll-Liste: Ein Test stellt fest, welche Pfade unter welchen Wächtern
  *               hängen. So fällt auf, wenn eine neue Seite versehentlich außerhalb von RequireAuth landet.
- * Herkunft:  YourBrand.0.1: frontend/src/tenant.ts (moduleForPath, moduleOn), src/components/RequireAuth.tsx,
+ * Herkunft:  eigenes Projekt (privat): frontend/src/tenant.ts (moduleForPath, moduleOn), src/components/RequireAuth.tsx,
  *            src/components/ModuleRoute.tsx, src/routes.test.tsx
  * Braucht:   nichts.
  * Starten:   node spa-routen-waechter.ts

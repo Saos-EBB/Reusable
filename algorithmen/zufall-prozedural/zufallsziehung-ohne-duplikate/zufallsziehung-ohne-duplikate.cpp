@@ -11,7 +11,7 @@
  *            Darauf aufgebaut: Bingo-Karte (je Spalte ein eigener Zahlenbereich, Mitte frei) und
  *            "irgendein Index außer diesem" (index_except, ganz ohne Wiederholen).
  * Herkunft:  java-learning: first-steps-in-java/src/Lotto.java (createNumbers),
- *            first-steps-in-java/src/Bingo.java (createCard, verifyCard); pkemn: src/Logik/GameEngine.java
+ *            first-steps-in-java/src/Bingo.java (createCard, verifyCard); eigenes Projekt (privat): src/Logik/GameEngine.java
  *            (rollIdxExcept); dort Java
  * Braucht:   nichts außer der Standardbibliothek (geprüft mit g++ 13, C++20)
  * Starten:   g++ -std=c++20 -Wall -Wextra zufallsziehung-ohne-duplikate.cpp -o draw && ./draw

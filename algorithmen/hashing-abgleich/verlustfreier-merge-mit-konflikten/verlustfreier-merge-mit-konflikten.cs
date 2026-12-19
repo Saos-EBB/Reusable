@@ -10,7 +10,7 @@
  *            3. Treffer: Feld für Feld zusammenführen. Leer + Wert = Wert. Gleich = bleibt. Verschieden = Konflikt
  *               melden, bestehender Wert bleibt. Listen werden vereinigt.
  *            4. Ergebnis: neuer Bestand, Konfliktliste, Zähler. Der alte Bestand wird nicht verändert.
- * Herkunft:  JobScout: profile/merge.ts, test/merge.test.ts
+ * Herkunft:  eigenes Projekt (privat): profile/merge.ts, test/merge.test.ts
  * Braucht:   .NET 8 oder neuer (Records, Top-Level-Programm), sonst nichts
  * Starten:   in einem leeren Ordner `dotnet new console`, Datei als Program.cs ablegen, `dotnet run`
  * Geprüft:   nein, kein dotnet in der Prüfumgebung

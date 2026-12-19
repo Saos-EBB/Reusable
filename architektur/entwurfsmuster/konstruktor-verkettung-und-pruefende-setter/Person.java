@@ -6,7 +6,7 @@
  *            2. Nur der Hauptkonstruktor enthält Logik.
  *            3. Er setzt die Namen über dieselbe Prüfroutine wie die Setter (trim, Regex, eigene Ausnahme).
  *            4. Optionale Angaben bekommen Vorgabewerte statt null (Gender.OTHER, Optional, leerer Text).
- * Herkunft:  personalmanagement: PersonalManagement/Person.java, Address.java, Gender.java
+ * Herkunft:  eigenes Projekt (privat): PersonalManagement/Person.java, Address.java, Gender.java
  * Braucht:   nichts (geprüft mit Java 21)
  * Starten:   javac -d /tmp/out Person.java && java -cp /tmp/out Person
  * Geprüft:   ja, am 2026-11-15 mit javac -d <tmp> Person.java && java -cp <tmp> Person

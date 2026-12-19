@@ -12,7 +12,7 @@
  *               Scheitert die Mail, kommt der Retry, findet den Beleg vor und schickt nur noch.
  *            Muster B, mehrere Schreibschritte nacheinander (Sperren, Strike, Benachrichtigung):
  *            1. Jeder Schritt prüft für sich, ob er schon passiert ist. Kein frühes "return" für alles.
- * Herkunft:  shop00: backend/src/modules/core/shop/shop-invoice.processor.ts;
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-invoice.processor.ts;
  *            YourBrand: backend/src/modules/core/moderation/auto-suspend.processor.ts
  * Braucht:   pg 8.x (npm i pg), PostgreSQL 13+. BullMQ selbst ist hier durch eine kleine Retry-Schleife
  *            ersetzt; im Projekt ist processInvoiceJob der Rumpf von `process(job)` eines Workers.

@@ -15,7 +15,7 @@ Ablauf:    1. `makeStudio`: Renderer, neutrales Tone Mapping, `RoomEnvironment` 
               Resize- und IntersectionObserver anhängen.
            6. Ein rAF-Loop: Scroll-Fortschritt aus den Textabschnitten lesen, aktive Szene rendern.
            7. Tabs stehen im URL-Hash (#flask) und sind damit verlinkbar.
-Herkunft:  kevdev-casual: src/demos/shared.ts (makeStudio, makeGround), src/demos/kern.ts (Explosionsansicht),
+Herkunft:  eigenes Projekt (privat): src/demos/shared.ts (makeStudio, makeGround), src/demos/kern.ts (Explosionsansicht),
            src/demos/main.ts (Tabs, lazy, Loop)
 Braucht:   three (geprüft mit 0.187.0); Bundler wie Vite oder eine Import-Map für "three" und "three/addons/"
 Starten:   In ein Vite-Projekt legen (`npm i three`), in index.html: <script type="module" src="/three-studio-szene-produktseite.ts"></script>,

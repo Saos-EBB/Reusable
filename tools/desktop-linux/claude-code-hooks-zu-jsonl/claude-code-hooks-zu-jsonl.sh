@@ -13,7 +13,7 @@
 #              1. stdin einmal ganz lesen (man kann es nur einmal lesen).
 #              2. Füllstand/Kosten/Limits nach usage/<session>.json schreiben, atomar (.tmp + mv).
 #              3. Die gemerkte Eingabe an die eigentliche Statusline weiterreichen (`exec "$@" <<<"$input"`).
-# Herkunft:  hyperland-tiles-: agent-tile/scripts/agent-hook.sh, agent-tile/scripts/agent-statusline.sh,
+# Herkunft:  eigenes Projekt (privat): agent-tile/scripts/agent-hook.sh, agent-tile/scripts/agent-statusline.sh,
 #            agent-tile/docs/cc-format.md (Aufbau der Payloads, Stand 2026-11-10)
 # Braucht:   bash >= 4 (assoziative Arrays), jq (geprüft mit jq 1.7), GNU date (%3N)
 # Starten:   Eintragen in ~/.claude/settings.json (Pfad anpassen):

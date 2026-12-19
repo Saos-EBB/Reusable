@@ -10,7 +10,7 @@
 --               wie der Beleg (ein Rollback gibt die Nummer zurück; eine SEQUENCE täte das nicht).
 --            4. Versand getrennt vom Erzeugen: Spalte sent_at, verschickt wird, was sent_at IS NULL hat.
 --            5. "Vom System ausgeführt": fester System-Benutzer, der wirklich in der Tabelle steht.
--- Herkunft:  shop00: backend/migrations/007_shop.sql (shop_invoices, shop_invoice_counters);
+-- Herkunft:  eigenes Projekt (privat): backend/migrations/007_shop.sql (shop_invoices, shop_invoice_counters);
 --            YourBrand: backend/migrations/002_seed_system_user.sql
 -- Braucht:   PostgreSQL 13+ (gen_random_uuid ohne Erweiterung), geprüft mit 16
 -- Starten:   createdb ref_demo && psql -v ON_ERROR_STOP=1 -d ref_demo -f idempotenter-queue-job.sql

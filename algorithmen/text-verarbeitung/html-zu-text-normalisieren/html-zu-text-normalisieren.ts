@@ -12,7 +12,7 @@
  *            3. Alle übrigen Tags entfernen, auch am Stringende abgeschnittene ("</ul").
  *            4. Entities GENAU EINMAL dekodieren, und erst jetzt.
  *            5. Zeilen trimmen, drei und mehr Zeilenumbrüche auf zwei kürzen, Gesamttext trimmen.
- * Herkunft:  instantJobbot: lib/normalize-description.ts, Test test/normalize-description.test.ts
+ * Herkunft:  eigenes Projekt (privat): lib/normalize-description.ts, Test test/normalize-description.test.ts
  * Braucht:   nichts (geprüft mit Node 22, tsc 6).
  * Starten:   node html-zu-text-normalisieren.ts
  * Geprüft:   ja, am 2026-11-15 mit node html-zu-text-normalisieren.ts und tsc --noEmit --strict

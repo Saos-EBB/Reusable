@@ -6,8 +6,8 @@
  * Ablauf:    1. Paket: schmale öffentliche Schnittstelle (index.ts), alles Umgebungsabhängige als Option.
  *            2. Adapter der Seite: Optionen mit den Pfaden der Seite füllen, Zustimmung prüfen, einhängen.
  *            3. Der Rest der Seite importiert nur den Adapter, nie das Paket.
- * Herkunft:  kev.dev: packages/face-dots/src/index.ts, packages/face-dots/package.json,
- *            src/projects/face-dots-site.ts; faceDots: package.json
+ * Herkunft:  eigenes Projekt (privat): packages/face-dots/src/index.ts, packages/face-dots/package.json,
+ *            src/projects/face-dots-site.ts; eigenes Projekt (privat): package.json
  * Braucht:   nichts für die Demo (Node 22). Im echten Aufbau sind es drei Dateien und ein Bundler (vite),
  *            weil package.json mit "main"/"exports" direkt auf src/index.ts zeigt.
  * Starten:   node modul-als-paket-im-repo.ts

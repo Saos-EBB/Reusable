@@ -21,7 +21,7 @@
 #            5. start_bg: Prozess in eigener Sitzung starten, PID und Log ablegen.
 #            6. wait_for: auf die URL warten, aber sofort abbrechen, wenn der Prozess gestorben ist.
 #            7. down: ganze Prozessgruppe beenden, Container stoppen.
-# Herkunft:  shop00: dev.sh
+# Herkunft:  eigenes Projekt (privat): dev.sh
 # Braucht:   bash, Docker, openssl, curl, setsid (util-linux); für selftest zusätzlich python3.
 #            Erwartet backend/.env.example, backend/migrations/NNN_*.sql, backend/ und frontend/ mit npm.
 # Starten:   als dev.sh in die Projektwurzel legen, dann ./dev.sh up

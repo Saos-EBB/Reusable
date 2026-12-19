@@ -19,7 +19,7 @@
  *               (https wird zusätzlich wss), statt sie fest einzutragen. Ein Zahlungsanbieter
  *               (hier Stripe Embedded Checkout) bekommt seine Hosts gezielt in script/connect/frame-src.
  *            8. poweredByHeader: false, und der Socket-Pfad läuft nicht durch proxy().
- * Herkunft:  monorepo/frontend/b2b-cv: next.config.ts (Variante B); Variante A nach der Next-Doku
+ * Herkunft:  eigenes Projekt (privat)/frontend/b2b-cv: next.config.ts (Variante B); Variante A nach der Next-Doku
  *            „Content Security Policy“ ergänzt; Env-Origins, Stripe und Matcher aus
  *            myWebLib: skeletons/s4-community/frontend/proxy.ts, skeletons/s3-shop/frontend/proxy.ts
  *            und next.config.ts

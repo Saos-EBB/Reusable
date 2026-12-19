@@ -26,7 +26,7 @@
 --            Der Namespace (hier 1835363689 = 'medi') muss im Projekt eindeutig sein. Läuft die Funktion als
 --            SECURITY DEFINER, braucht sie ein festes search_path (im Original: pg_catalog, media, pg_temp).
 --            Alte Zeilen in upload_daily (gestern und älter) per Job löschen.
--- Herkunft:  yb-java: mod-media/src/main/resources/db/media/001.sql (files, reserve), 002.sql (chat_daily),
+-- Herkunft:  YourBrand.Java: mod-media/src/main/resources/db/media/001.sql (files, reserve), 002.sql (chat_daily),
 --            mod-media/src/main/java/yb/mod/media/MediaUploads.java (store, precheck), docs/decisions.md
 -- Braucht:   PostgreSQL (geprüft mit 17)
 -- Starten:   createdb ref_upload && psql -v ON_ERROR_STOP=1 -d ref_upload -f upload-budget-und-tageslimit.sql   (nur Schema)

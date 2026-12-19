@@ -10,7 +10,7 @@ Ablauf:    1. Routen-Middleware: Pfad ohne Query und Hash bestimmen.
            3. Rewrite: nur `req.url` umschreiben und `next()` rufen, Vite liefert dann die andere Datei.
            4. Die Middleware in `configureServer` UND `configurePreviewServer` eintragen.
            5. API-Plugin: unter `/api/…` denselben Handler-Kern aufrufen, den die Vercel-Funktion benutzt.
-Herkunft:  kev.dev: vite.config.ts, vercel.json
+Herkunft:  eigenes Projekt (privat): vite.config.ts, vercel.json
 Braucht:   vite 8 (geprüft mit 8.3.8)
 Starten:   als `vite.config.ts` neben eine `index.html` und eine `app.html` legen, dann `npx vite`
            (Vite lädt die Konfiguration direkt als TypeScript).

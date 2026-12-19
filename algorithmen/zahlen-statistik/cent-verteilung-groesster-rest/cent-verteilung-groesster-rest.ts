@@ -9,7 +9,7 @@
  *            3. Die Rest-Cents einzeln an die Teile mit dem größten abgeschnittenen Bruchteil geben;
  *               bei Gleichstand gewinnt der kleinere Index (damit das Ergebnis reproduzierbar ist).
  *            4. Darauf aufbauend: MwSt aus Brutto herausrechnen, Netto als Differenz.
- * Herkunft:  shop00: backend/src/modules/core/shop/shop-invoice.ts, Spec shop-invoice.spec.ts
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-invoice.ts, Spec shop-invoice.spec.ts
  * Braucht:   nichts (geprüft mit Node 22, tsc 6).
  * Starten:   node cent-verteilung-groesster-rest.ts
  * Geprüft:   ja, am 2026-11-15 mit node cent-verteilung-groesster-rest.ts und tsc --noEmit --strict

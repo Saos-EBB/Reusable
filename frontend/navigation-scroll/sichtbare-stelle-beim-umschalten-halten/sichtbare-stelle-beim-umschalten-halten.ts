@@ -15,7 +15,7 @@
  *               ScrollTrigger.refresh()), erst nachdem der neue Zustand gezeichnet ist.
  *            6. Der Container braucht `overflow-anchor: none`, sonst korrigiert der Browser selbst
  *               (Scroll Anchoring) und die Seite springt doppelt.
- * Herkunft:  kev-me: pages/me/xray.ts
+ * Herkunft:  eigenes Projekt (privat): pages/me/xray.ts
  * Braucht:   nichts; GSAP ScrollTrigger nur, wenn die Seite es nutzt (als afterChange übergeben).
  * Starten:   npx tsc --target es2022 --module es2022 --lib es2022,dom,dom.iterable sichtbare-stelle-beim-umschalten-halten.ts,
  *            dann sichtbare-stelle-beim-umschalten-halten.html über einen lokalen Server öffnen.

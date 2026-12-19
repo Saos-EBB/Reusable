@@ -9,7 +9,7 @@
  *            3. Geschützter Pfad ohne Cookie: Umleitung auf /login?next=<Ziel>.
  *            4. Login/Registrierung mit Cookie: Umleitung auf die Startseite der App.
  *            5. Sonst die Anfrage durchlassen.
- * Herkunft:  monorepo: frontend/xxx-frontend/proxy.ts (Hinweis zur Umbenennung: XXX-Frontend/AGENTS.md und
+ * Herkunft:  eigenes Projekt (privat): frontend/xxx-frontend/proxy.ts (Hinweis zur Umbenennung: XXX-Frontend/AGENTS.md und
  *            node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/proxy.md)
  * Braucht:   next (geprüft mit 16.4.6). Ab Next 16 heißt die Datei `proxy.ts` und exportiert `proxy`;
  *            bis Next 15 hieß sie `middleware.ts` mit dem Export `middleware`. Der Inhalt ist gleich.

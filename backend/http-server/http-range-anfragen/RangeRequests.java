@@ -15,7 +15,7 @@
  *            toString(), sonst gibt es mehrere URLs für dieselbe Datei. If-Range/ETag fehlen hier: Ändert sich
  *            eine Datei unter derselben ID, kann ein Client Stücke zweier Fassungen zusammensetzen. Gut für
  *            unveränderliche Dateien (Upload = neue ID).
- * Herkunft:  yb-java: mod-media/src/main/java/yb/mod/media/MediaServing.java (serve, parseId, parseRange),
+ * Herkunft:  YourBrand.Java: mod-media/src/main/java/yb/mod/media/MediaServing.java (serve, parseId, parseRange),
  *            Tests mod-media/.../MediaSpecTest.java und MagicBytesTest.java. Dort Javalin, Postgres und
  *            Rechteprüfung, hier com.sun.net.httpserver mit Dateien im Speicher.
  * Braucht:   nichts (JDK: com.sun.net.httpserver, java.net.http), geprüft mit JDK 25

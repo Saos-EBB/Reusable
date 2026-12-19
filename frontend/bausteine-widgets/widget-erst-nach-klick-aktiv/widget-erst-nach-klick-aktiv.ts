@@ -16,7 +16,7 @@
  *               Enter auf eigenen Knöpfen ebenfalls.
  *            5. Der Tasten-Listener hängt in der Capture-Phase am window, damit er vor Seiten-Shortcuts
  *               (Pfeiltasten scrollen) läuft und sie mit stopPropagation abfangen kann.
- * Herkunft:  kev-adhdlab: pages/labs/adhdLab/demo-renderer.ts (+ demos.css .dxr.is-engaged)
+ * Herkunft:  eigenes Projekt (privat): pages/labs/adhdLab/demo-renderer.ts (+ demos.css .dxr.is-engaged)
  * Braucht:   nichts. Gehört zu widget-erst-nach-klick-aktiv.html.
  * Starten:   npx tsc --target es2022 --module es2022 --lib es2022,dom widget-erst-nach-klick-aktiv.ts,
  *            dann widget-erst-nach-klick-aktiv.html über einen lokalen Server öffnen.

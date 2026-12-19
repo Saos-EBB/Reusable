@@ -8,8 +8,8 @@
  *            2. Im catch mit instanceof unterscheiden (es gibt nur EINEN catch-Block), Unbekanntes weiterwerfen.
  *            3. Für erwartbare Fälle ein Ergebnis-Typ { ok: true, value } | { ok: false, error }:
  *               das ist das Gegenstück zur geprüften Ausnahme.
- * Herkunft:  personalmanagement: PersonalManagement/InvalidPersonNameException.java;
- *            firststepsinjava: calc/calc/NegativeNumberError.java, Calculator.java, CalculatorApp.java
+ * Herkunft:  eigenes Projekt (privat): PersonalManagement/InvalidPersonNameException.java;
+ *            eigenes Projekt (privat): calc/calc/NegativeNumberError.java, Calculator.java, CalculatorApp.java
  *            (Java-Originale, hier übertragen)
  * Braucht:   nichts (Node 22 führt .ts direkt aus)
  * Starten:   node eigene-exceptions-geprueft-und-ungeprueft.ts

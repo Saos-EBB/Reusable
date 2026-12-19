@@ -15,7 +15,7 @@
  *               als Abstand + Winkel zur Bildmitte messen (als Anteil der Bildgröße, skaliert mit), dann
  *               um (Winkel zum Ziel − Mündungswinkel) drehen; der Strahl startet an der Mündung, nicht
  *               in der Mitte des Knopfs (`rotationDeg`, `nozzlePoint`).
- * Herkunft:  kev.dev: src/raygun/raygun.ts (Port von SAOS.ME: JavaScript/SocialButton.js);
+ * Herkunft:  eigenes Projekt (privat): src/raygun/raygun.ts (Port von eigenes Projekt (privat): JavaScript/SocialButton.js);
  *            Mündungs-Versatz: YourBrand concept-page: src/lib/raygunGeometry.ts, src/lib/RaygunButton.tsx
  * Braucht:   nichts (Browser). Geprüft mit tsc 6.0.2.
  * Starten:   npx tsc --target es2022 --module es2022 animations-sequenz-abbruch-token.ts

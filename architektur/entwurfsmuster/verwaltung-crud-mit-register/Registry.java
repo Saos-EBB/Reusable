@@ -9,7 +9,7 @@
  *            2. Directory hält seine Personenliste privat; überladene create-Methoden für wenig/viele Angaben.
  *            3. Suche liefert Optional (kann fehlen), Löschen liefert, ob etwas entfernt wurde.
  *            4. Nach außen gehen nur Kopien bzw. unveränderliche Sichten der Liste.
- * Herkunft:  personalmanagement: PersonalManagement/PM.java, PM_Appl.java;
+ * Herkunft:  eigenes Projekt (privat): PersonalManagement/PM.java, PM_Appl.java;
  *            Bedienschicht: java-learning: ausbildung-uebungen/src/main/java/PM/Main.java
  * Braucht:   nichts (geprüft mit Java 21)
  * Starten:   javac -d /tmp/out Registry.java && java -cp /tmp/out Registry

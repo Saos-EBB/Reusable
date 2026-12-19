@@ -20,7 +20,7 @@
  *               nach 30 s, der schreibende Prozess sofort. Ein Lesen, das vor dem Schreiben gestartet ist, füllt den
  *               Cache danach nicht mehr mit dem alten Stand (Generationszähler).
  *            7. GET liefert je Feld: wirksamer Wert, ob überschrieben, JSON-Schema (z.toJSONSchema) fürs Formular.
- * Herkunft:  myWebLib (Saos' eigener Code): packages/kernel/src/einstellungen.ts, packages/kernel/src/einstellungen.test.ts,
+ * Herkunft:  myWebLib (Eigener Code): packages/kernel/src/einstellungen.ts, packages/kernel/src/einstellungen.test.ts,
  *            packages/kernel/db/kernel/005.sql, 004.sql. Hier ohne Kernel-Router/Manifest, Speicher als Schnittstelle,
  *            dazu der Generationszähler im Cache. zod (MIT), pg (MIT, nur für PgSpeicher).
  * Braucht:   Node 22.18+ (führt .ts direkt aus), zod 4 (z.toJSONSchema gibt es ab zod 4.0; unter zod 3 stattdessen

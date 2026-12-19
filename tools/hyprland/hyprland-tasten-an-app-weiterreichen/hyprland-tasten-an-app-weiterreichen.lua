@@ -10,7 +10,7 @@ Ablauf:    1. Jede betroffene Taste wird neu gebunden (erst unbind, dann bind au
               Textzeile an eine Datei angehängt; sonst läuft der bisherige Dispatcher.
            3. Die App liest die Datei mit (siehe hyprland-tasten-an-app-weiterreichen.js) und
               führt den Befehl in ihrem eigenen Layout aus.
-Herkunft:  hyperland-tiles-: agent-tile/hypr/agents.lua
+Herkunft:  eigenes Projekt (privat): agent-tile/hypr/agents.lua
 Braucht:   Hyprland >= 0.56 mit Lua-Konfiguration (globale Tabelle `hl`).
 Starten:   Am ENDE von ~/.config/hypr/hyprland.lua laden (nach den normalen Tastenbelegungen):
            dofile(os.getenv("HOME") .. "/.config/hypr/hyprland-tasten-an-app-weiterreichen.lua")

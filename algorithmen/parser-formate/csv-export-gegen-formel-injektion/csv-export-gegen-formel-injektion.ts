@@ -14,7 +14,7 @@
  *            5. Zeilen mit dem Trenner verbinden, Zeilenende CRLF, auch nach der letzten Zeile.
  *            Warum das reicht, erklärt das OWASP Cheat Sheet „CSV Injection“
  *            (https://owasp.org/www-community/attacks/CSV_Injection), hier nur verlinkt.
- * Herkunft:  Saos' eigener Code, myWebLib: module/belege/src/csv.ts (entschaerfe, zelle, baueCsv),
+ * Herkunft:  Eigener Code, myWebLib: module/belege/src/csv.ts (entschaerfe, zelle, baueCsv),
  *            module/belege/src/geld.ts (centZuText, dezimalZuCent). Gegenstück zum Einlesen:
  *            ../csv-import-eigener-parser/
  * Braucht:   nichts (geprüft mit node v26.15.0, tsc 5.9.3)

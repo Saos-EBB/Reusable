@@ -10,7 +10,7 @@
  *               (Files.list(root), Name beginnt mit mod-); dort zusätzlich: ports hat nur test-Abhängigkeiten.
  * Grenzen:   Prüft nur deklarierte Abhängigkeiten. Wer per Reflection oder über einen gemeinsamen Classpath
  *            (Shade-JAR) an Klassen eines anderen Moduls kommt, fällt hier nicht auf; dafür z. B. ArchUnit.
- * Herkunft:  yb-java: kernel/src/test/java/yb/kernel/arch/ModuleDependencyRulesTest.java (dort JUnit über echte
+ * Herkunft:  YourBrand.Java: kernel/src/test/java/yb/kernel/arch/ModuleDependencyRulesTest.java (dort JUnit über echte
  *            POMs, hier main mit Beispiel-POMs als Strings)
  * Braucht:   JDK 21+, sonst nichts
  * Starten:   java -ea ModuleBoundariesCheck.java

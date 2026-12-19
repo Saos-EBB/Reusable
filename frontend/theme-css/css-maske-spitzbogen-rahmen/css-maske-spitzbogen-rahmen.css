@@ -9,7 +9,7 @@
  *            3. .frame ist eine Box im Seitenverhältnis des Rahmenbilds. Darin liegt die Fotofläche prozentual
  *               eingerückt und DARÜBER das Rahmenbild mit durchsichtiger Mitte.
  *            4. Das Rahmenbild fängt keine Klicks ab und bekommt seinen Schein über filter: drop-shadow.
- * Herkunft:  shop00: frontend/app/globals.css (.arch, .frame-glow), frontend/components/shop/Frame.tsx
+ * Herkunft:  eigenes Projekt (privat): frontend/app/globals.css (.arch, .frame-glow), frontend/components/shop/Frame.tsx
  * Braucht:   nichts (Browser mit CSS-Masken: alle aktuellen; Safari und ältere Chromium nur mit -webkit-Präfix)
  * Starten:   wird von css-maske-spitzbogen-rahmen.html eingebunden
  * Geprüft:   ja, am 2026-11-16 mit Playwright (headless Chromium): Pixelprobe am Bogen (Ecke oben durchsichtig,

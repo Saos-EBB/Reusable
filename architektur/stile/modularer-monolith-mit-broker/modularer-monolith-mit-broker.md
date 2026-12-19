@@ -9,7 +9,7 @@ Ablauf:    1. Der Broker definiert neutrale Schnittstellen für Fähigkeiten (z.
            4. Rückrichtung: der Nutzer meldet einen Handler an, der Anbieter verteilt Ereignisse
               über dispatchPaymentEvent(kind, event).
            5. Fehlt der Anbieter: ModuleUnavailableError beim Aufruf statt Absturz beim Start.
-Herkunft:  shop00: backend/src/modules/shared/broker/module-broker.ts, modules/core/payment/
+Herkunft:  eigenes Projekt (privat): backend/src/modules/shared/broker/module-broker.ts, modules/core/payment/
            payment-gateway.provider.ts, modules/core/shop/shop-payment-events.service.ts,
            modules/shared/shared.module.ts, docs/architecture.md; YourBrand: backend/src/modules/shared/
            broker/module-broker.ts, modules/core/payment/premium-unlock.provider.ts,

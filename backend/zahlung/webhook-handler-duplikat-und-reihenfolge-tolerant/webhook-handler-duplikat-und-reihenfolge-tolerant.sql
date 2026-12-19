@@ -9,7 +9,7 @@
  *            2. Keine Zeile oder Status nicht in der erwarteten Menge -> NULL zurück, nichts ändern.
  *            3. Sonst Status setzen, Event anhängen, alten Status zurückgeben.
  *            4. Dinge mit eigener ID vom Anbieter (Dispute) zusätzlich über UNIQUE + ON CONFLICT DO NOTHING.
- * Herkunft:  shop00: backend/src/modules/core/shop/shop-payment-events.service.ts (close),
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-payment-events.service.ts (close),
  *            shop-intake.service.ts (onAuthorized), shop-cases.service.ts (openDispute, stripe_dispute_id UNIQUE)
  * Braucht:   PostgreSQL (geprüft mit 16), keine Erweiterungen.
  * Starten:   createdb ref_demo && psql -v ON_ERROR_STOP=1 -d ref_demo -f webhook-handler-duplikat-und-reihenfolge-tolerant.sql && dropdb ref_demo

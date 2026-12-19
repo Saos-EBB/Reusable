@@ -6,7 +6,7 @@
  * Ablauf:    1. Klein schreiben, Umlaute ausschreiben, Akzente abwerfen.
  *            2. Jede Folge anderer Zeichen zu EINEM "-", Bindestriche an den Rändern weg.
  *            3. fileSlug kürzt zusätzlich auf 40 Zeichen; searchSlug kürzt nicht.
- * Herkunft:  oskalizer: web/api/_mail.js (ordner); ausführlicher in instantJobbot: lib/slugify.ts
+ * Herkunft:  eigenes Projekt (privat): web/api/_mail.js (ordner); ausführlicher in eigenes Projekt (privat): lib/slugify.ts
  * Braucht:   nichts (geprüft mit Node 22; läuft unverändert im Browser).
  * Starten:   node slug-und-dateinamen.js
  * Geprüft:   ja, am 2026-11-15 mit node slug-und-dateinamen.js

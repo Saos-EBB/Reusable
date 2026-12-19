@@ -11,7 +11,7 @@ Ablauf:    1. Tabelle CODES: code → (HTTP-Status, Bedeutung für Entwickler).
               und als Letztes jede unbekannte Ausnahme (loggen, "server_error" ohne Details).
            4. Eine Middleware fängt 404/405, die nie bei einem Handler ankommen (unbekannte Route).
            5. Ein Kommando erzeugt die Doku-Tabelle aus CODES; sie kann nicht veralten.
-Herkunft:  YourBrand.0.1: backend/config/errors.py, backend/config/api.py (Exception-Handler),
+Herkunft:  eigenes Projekt (privat): backend/config/errors.py, backend/config/api.py (Exception-Handler),
            backend/accounts/management/commands/list_error_codes.py, docs/error-codes.md,
            backend/tests/test_errors.py
 Braucht:   Django 6.1, django-ninja 1.8 (zieht pydantic 2)

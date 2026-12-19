@@ -8,7 +8,7 @@
  *            3. Echter Lauf in EINER Transaktion: INSERT ... ON CONFLICT (sku) DO UPDATE.
  *            4. Welche Spalten überschrieben werden, steuert ein Array-Parameter mit den Spaltennamen der Datei.
  *            5. Einzelnes Anlegen (Formular): Unique-Verletzung 23505 abfangen und als "gibt es schon" melden.
- * Herkunft:  shop00: backend/src/modules/core/shop/shop-admin.service.ts (importCsv)
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-admin.service.ts (importCsv)
  * Braucht:   PostgreSQL 9.5 oder neuer (ON CONFLICT); geprüft mit PostgreSQL 16
  * Starten:   createdb csv_demo && psql -v ON_ERROR_STOP=1 -d csv_demo -f csv-import-eigener-parser.sql; dropdb csv_demo
  * Geprüft:   ja, am 2026-11-15 mit psql -v ON_ERROR_STOP=1 -f csv-import-eigener-parser.sql in einer eigenen Datenbank

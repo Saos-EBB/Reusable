@@ -12,7 +12,7 @@
  *            4. respondJson/readJsonBody kapseln das, was sonst in jeder Route wiederholt würde.
  *            5. Statische Dateien: feste Map URL-Pfad → Datei + Content-Type. Nichts aus der URL wird je
  *               zu einem Dateipfad zusammengesetzt, also gibt es kein Verzeichnis-Traversal.
- * Herkunft:  instantJobbot: scripts/ui-server.ts, scripts/routes/context.ts, scripts/routes/http.ts,
+ * Herkunft:  eigenes Projekt (privat): scripts/ui-server.ts, scripts/routes/context.ts, scripts/routes/http.ts,
  *            scripts/routes/jobs.ts
  * Braucht:   nichts (node:http, Node 22)
  * Starten:   node node-http-server-ohne-framework.ts            (Demo mit Assertions, beendet sich)

@@ -10,8 +10,8 @@ Ablauf:    1. Punkte und Kanten liegen als Konstanten außerhalb der Komponente.
            4. Pro Frame: Punkte in zwei Ebenen weiterdrehen, projizieren, Kanten zeichnen.
            5. Die Farbe wird aus einem CSS-Token gelesen und beim Theme-Wechsel neu geholt.
 Herkunft:  laut Inventur, für dieses Beispiel nicht alle gegengelesen:
-           monorepo/frontend/b2b-cv: lib/site/WireGrid.tsx, lib/portfolio/Renderer.tsx;
-           cv: js/modules/wireframe.js; kevdev-engineering: src/slides/live.ts (Würfel)
+           eigenes Projekt (privat)/frontend/b2b-cv: lib/site/WireGrid.tsx, lib/portfolio/Renderer.tsx;
+           eigenes Projekt (privat): js/modules/wireframe.js; eigenes Projekt (privat): src/slides/live.ts (Würfel)
 Braucht:   react 19 (läuft auch mit 18)
 Starten:   in eine React-App legen: import { WireCube } from "./drahtgitter-3d-auf-2d-canvas"; <WireCube size={240} />
            In Next.js gehört "use client" in die erste Zeile.

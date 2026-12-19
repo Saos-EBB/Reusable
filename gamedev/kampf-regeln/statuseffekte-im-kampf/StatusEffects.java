@@ -10,7 +10,7 @@
  *            3. Am Rundenende (endOfRound): Dauerschaden als Bruchteil der Maximal-KP, Dauer herunterzählen,
  *               bei 0 aufheben.
  *            4. Zurückschrecken ist ein Status mit Dauer 1, der nur wirkt, wenn das Ziel in dieser Runde noch nicht dran war.
- * Herkunft:  pkemn: src/Logik/BattleLogic.java (turn, applyEnd, StatusHit), src/Persistierung/Effect.java,
+ * Herkunft:  eigenes Projekt (privat): src/Logik/BattleLogic.java (turn, applyEnd, StatusHit), src/Persistierung/Effect.java,
  *            src/Logik/DmgCalc.java (burn, poison)
  * Braucht:   nichts (geprüft mit Java 21).
  * Starten:   java StatusEffects.java

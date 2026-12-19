@@ -15,7 +15,7 @@
  *            4. alteLoeschen(): Aufräum-Job über aktualisiert (im Original täglich per Cron).
  *            Erst NACH dem Commit an den Browser melden (SSE/WebSocket), sonst lädt er eine Zeile, die es
  *            noch nicht gibt. Die Zustellung selbst ist nicht Teil dieses Snippets.
- * Herkunft:  Saos' eigener Code, myWebLib: module/benachrichtigungen/src/index.ts (QUELLEN, hoerer mit
+ * Herkunft:  Eigener Code, myWebLib: module/benachrichtigungen/src/index.ts (QUELLEN, hoerer mit
  *            Upsert, ungelesen, Job alte-loeschen) und sql/001.sql. Vereinfacht: ohne Kernel, zod und
  *            Echtzeit; dazu anzahl und Ereignis-IDs gegen doppeltes Zählen (im Original nicht vorhanden).
  *            Browser-Gegenstück: frontend/state/benachrichtigungen-zusammenfuehren.

@@ -8,7 +8,7 @@
  *               Kleinschreibung, Interpunktion und Leerraum zu EINEM Leerzeichen.
  *            3. Die Felder mit eindeutigen Feldgrenzen serialisieren (JSON-Array) und mit SHA-256 hashen.
  *            4. Den Hex-Wert auf 16 Zeichen (64 Bit) kürzen.
- * Herkunft:  instantJobbot: lib/hash.ts, test/hash.test.ts (TypeScript, hier nach Java übertragen)
+ * Herkunft:  eigenes Projekt (privat): lib/hash.ts, test/hash.test.ts (TypeScript, hier nach Java übertragen)
  * Braucht:   Java 17+ (HexFormat; geprüft mit OpenJDK 21)
  * Starten:   java StableId.java
  * Geprüft:   ja, am 2026-11-15 mit java StableId.java; die IDs der Demo stimmen mit der TypeScript- und der

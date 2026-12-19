@@ -9,7 +9,7 @@
  *            3. mergeGroups: Plan ausführen. Abhängige Dateien (hier: ein Anhang je Datensatz) über injizierte
  *               Operationen retten, dann den zusammengeführten Datensatz unter dem alten Datum SPEICHERN, erst danach
  *               die alten Stände löschen. Schlägt das Speichern fehl, ist noch nichts gelöscht.
- * Herkunft:  instantJobbot: lib/duplicates.ts, scripts/find-duplicates.ts, scripts/routes/duplicates.ts,
+ * Herkunft:  eigenes Projekt (privat): lib/duplicates.ts, scripts/find-duplicates.ts, scripts/routes/duplicates.ts,
  *            test/duplicates.test.ts
  * Braucht:   nichts (geprüft mit node v22, tsc 6)
  * Starten:   node duplikate-finden-und-mergen.ts

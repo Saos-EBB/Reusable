@@ -11,7 +11,7 @@
  *               Überrelaxation (SOR, omega 1.88).
  *            3. Nächster Randpunkt je Pixel per Jump Flooding (Schritte N/2, N/4 … 1, je 8 Nachbarn).
  *            4. Falten: Rauschen am Randpunkt lesen, so bleibt der Wert entlang Rand → innen konstant.
- * Herkunft:  kev-legacy: src/intro/balloon-field.worker.ts (TypeScript im Web Worker, hier nach Java übertragen)
+ * Herkunft:  eigenes Projekt (privat): src/intro/balloon-field.worker.ts (TypeScript im Web Worker, hier nach Java übertragen)
  * Braucht:   Java 17+ (records; geprüft mit OpenJDK 25)
  * Starten:   java FoilFromMask.java
  * Geprüft:   ja, am 2026-12-02 mit java FoilFromMask.java (OpenJDK 25); Ausgabe zeichengleich mit der

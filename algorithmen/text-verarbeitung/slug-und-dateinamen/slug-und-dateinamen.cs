@@ -7,7 +7,7 @@
  *               Akzente abwerfen (é -> e), jede Folge anderer Zeichen zu EINEM "-", Ränder säubern.
  *            2. FileSlug: zusätzlich auf 40 Zeichen kürzen und hängende "-" entfernen.
  *            3. SearchSlug: dieselbe Normalisierung OHNE Kürzung (URL-Pfade, Suchbegriffe).
- * Herkunft:  instantJobbot: lib/slugify.ts (TypeScript-Original); oskalizer: web/api/_mail.js (ordner)
+ * Herkunft:  eigenes Projekt (privat): lib/slugify.ts (TypeScript-Original); eigenes Projekt (privat): web/api/_mail.js (ordner)
  * Braucht:   .NET 6 oder neuer.
  * Starten:   in einem Konsolenprojekt (dotnet new console) als Program.cs ablegen, dann: dotnet run
  * Geprüft:   nein, kein dotnet in der Prüfumgebung

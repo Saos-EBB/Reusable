@@ -12,7 +12,7 @@
  *            4. Session.write: Bytes von stdout/stderr dekodieren und an die eigene Anzeige geben.
  *            5. runJava(): Session als „startend“ vormerken, cheerpjRunMain() aufrufen, Griff
  *               { sendLine, stop } zurückgeben.
- * Herkunft:  kev.dev: src/projects/widgets/java-runner.ts (Aufrufer: src/projects/widgets/grundlagen.ts)
+ * Herkunft:  eigenes Projekt (privat): src/projects/widgets/java-runner.ts (Aufrufer: src/projects/widgets/grundlagen.ts)
  * Braucht:   CheerpJ 4.3 (extern, Loader von cjrtnc.leaningtech.com), ein JAR mit Main-Klasse, Browser
  *            mit WebAssembly. Lizenz: CheerpJ ist für private, nicht kommerzielle Projekte kostenlos
  *            (Community License) und verlangt einen sichtbaren Hinweis auf CheerpJ; kommerziell

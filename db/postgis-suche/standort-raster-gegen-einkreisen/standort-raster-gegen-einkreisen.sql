@@ -21,7 +21,7 @@
 --            Abweichung vom Original: Der Trigger hält location_changed_at auch bei UPDATEs ohne Standortwechsel
 --            fest (dort schützt nur das Spaltenrecht). Das Spaltenrecht gehört trotzdem dazu, siehe Ende der Datei.
 --            snap und distance_step sind plpgsql statt SQL (schneller, siehe Kommentar an snap).
--- Herkunft:  yb-java: mod-profile/src/main/resources/db/profile/001.sql (snap, guard_location, nearby),
+-- Herkunft:  YourBrand.Java: mod-profile/src/main/resources/db/profile/001.sql (snap, guard_location, nearby),
 --            002.sql (distance_between), docs/decisions.md (2026-12-06 profile: Standort-Limit im Trigger)
 --            Siehe auch db/postgis-suche/suche-ohne-privatsphaere-orakel (nennt das Einkreisen an Stufengrenzen als
 --            Grenze, dies ist die Antwort darauf) und db/postgis-suche/postgis-umkreissuche (mit PostGIS).

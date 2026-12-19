@@ -5,7 +5,7 @@
  * Ablauf:    1. Kapazität (data.length) und Größe (size) getrennt führen.
  *            2. push: ist der Speicher voll, neuen mit doppelter Länge anlegen und umkopieren.
  *            3. insert: Elemente dahinter nach rechts schieben, removeAt: nach links schieben.
- * Herkunft:  rpn-calculator: RPNRechner/MyList.java (Java, hier nach TypeScript übertragen)
+ * Herkunft:  eigenes Projekt (privat): RPNRechner/MyList.java (Java, hier nach TypeScript übertragen)
  * Braucht:   nichts (geprüft mit node v22, tsc 6)
  * Starten:   node dynamisches-array-verdopplung.ts
  * Geprüft:   ja, am 2026-11-15 mit node dynamisches-array-verdopplung.ts und tsc --noEmit --strict

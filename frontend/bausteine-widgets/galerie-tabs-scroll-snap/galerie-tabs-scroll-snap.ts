@@ -15,7 +15,7 @@
  *               Gleitens zählt vom Ziel aus weiter, nicht von der halben Position.
  *            5. Pfeiltasten in der fokussierten Spur springen ein Bild statt ein paar Pixel.
  *            6. prefers-reduced-motion: springen statt gleiten.
- * Herkunft:  kev-me: pages/me/gallery.ts (+ sections.css .gal)
+ * Herkunft:  eigenes Projekt (privat): pages/me/gallery.ts (+ sections.css .gal)
  * Braucht:   nichts. Gehört zu galerie-tabs-scroll-snap.css und .html.
  * Starten:   npx tsc --target es2022 --module es2022 --lib es2022,dom,dom.iterable galerie-tabs-scroll-snap.ts,
  *            dann die .html über einen lokalen Server öffnen.

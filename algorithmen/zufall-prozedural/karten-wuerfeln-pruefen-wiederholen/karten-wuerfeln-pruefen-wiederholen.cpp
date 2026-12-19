@@ -9,7 +9,7 @@
  *            3. Prüfen: BFS ab dem Start. Erreichte Felder = alle Bodenfelder? Fernstes Feld weit genug weg?
  *            4. Bei Problem: nächster Versuch, höchstens `tries` Mal.
  *            5. Danach: Notlösung (leere Halle) statt Endlosschleife, und das Problem melden.
- * Herkunft:  AoeGrinder: src/mapgen/grid.ts, src/mapgen/genZone.ts; textAdventure: PainInTextForm/logik/map/gen.ts
+ * Herkunft:  AoeGrinder: src/mapgen/grid.ts, src/mapgen/genZone.ts; eigenes Projekt (privat): PainInTextForm/logik/map/gen.ts
  *            (TypeScript-Originale)
  * Braucht:   nichts (C++20; geprüft mit g++ 13).
  * Starten:   g++ -std=c++20 -Wall -Wextra karten-wuerfeln-pruefen-wiederholen.cpp -o /tmp/demo && /tmp/demo

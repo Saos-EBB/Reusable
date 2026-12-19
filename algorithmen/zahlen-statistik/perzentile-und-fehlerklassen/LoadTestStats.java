@@ -10,7 +10,7 @@
  *            3. Perzentil p: Element bei Index n * p / 100 (ganzzahlig), geklemmt auf n - 1. Leere Liste -> 0.
  *            4. Mittelwert: Summe / n, kaufmännisch auf ganze ms gerundet. Leere Liste -> 0.
  *            5. Fehlerquote = Fehler / alle Requests. 4xx zählen NICHT als Fehler.
- * Herkunft:  loadtest: engine/dashboard/lib/aggregator.js, engine/cpp/src/summary.cpp, engine/login-capacity.sh
+ * Herkunft:  eigenes Projekt (privat): engine/dashboard/lib/aggregator.js, engine/cpp/src/summary.cpp, engine/login-capacity.sh
  * Braucht:   nichts (JDK 16+ wegen record; geprüft mit OpenJDK 21).
  * Starten:   javac -d /tmp/out LoadTestStats.java && java -cp /tmp/out LoadTestStats
  * Geprüft:   ja, am 2026-11-15 mit javac + java (OpenJDK 21)

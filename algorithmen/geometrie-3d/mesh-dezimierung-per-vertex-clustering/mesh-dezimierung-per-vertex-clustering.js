@@ -8,7 +8,7 @@
  *            3. Jede Ecke ihrer Zelle zuordnen; Stellvertreter der Zelle = Mittel aller Ecken darin.
  *            4. Dreiecke neu aufbauen; wo zwei oder drei Ecken in derselben Zelle liegen, entfällt das Dreieck.
  *            5. Als binäres STL zurückschreiben.
- * Herkunft:  Renderder: .idea/html5canvasAnimations/cutInHalf.js
+ * Herkunft:  eigenes Projekt (privat): .idea/html5canvasAnimations/cutInHalf.js
  * Braucht:   node (geprüft mit v22), nur node:fs und node:path
  * Starten:   node mesh-dezimierung-per-vertex-clustering.js             (Demo mit erzeugtem Netz)
  *            node mesh-dezimierung-per-vertex-clustering.js modell.stl 64   (schreibt modell_g64.stl daneben)

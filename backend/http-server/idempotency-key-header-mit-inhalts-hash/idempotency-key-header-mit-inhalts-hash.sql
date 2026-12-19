@@ -6,7 +6,7 @@
 --            2. idem_hash: SHA-256 (hex) über den kanonischen Inhalt, berechnet in der Anwendung (siehe .ts).
 --            3. status 'offen' + zahlung_id/zahlung_url leer: angelegt, Zahlung noch nicht gestartet. Eine
 --               Wiederholung mit demselben Schlüssel startet dann nur die Zahlung, legt aber nichts neu an.
--- Herkunft:  Saos' eigener Code, myWebLib: module/bestellung/sql/001.sql (bestellungen.idem_schluessel,
+-- Herkunft:  Eigener Code, myWebLib: module/bestellung/sql/001.sql (bestellungen.idem_schluessel,
 --            idem_hash, zahlung_id, zahlung_url). Hier auf die Spalten gekürzt, die das Muster braucht.
 -- Braucht:   PostgreSQL 13+ (gen_random_uuid ohne Extension), geprüft mit 16
 -- Starten:   psql -v ON_ERROR_STOP=1 -d <db> -f idempotency-key-header-mit-inhalts-hash.sql   (nur Schema, löscht nichts)

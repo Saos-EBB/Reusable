@@ -12,7 +12,7 @@
  *            Einlösen: siehe passwort-reset-ohne-konto-enumeration.sql (Vorprüfung, dann atomares UPDATE).
  *            Grenzen: Mail-Limit pro JVM. Mail-Versand und Token-INSERT sollten in derselben DB-Transaktion
  *            liegen wie im Original (Sendefehler rollt das Token zurück); hier nur Maps im Speicher.
- * Herkunft:  yb-java: mod-auth/src/main/java/yb/mod/auth/Reset.java, ResetJob.java; docs/decisions.md
+ * Herkunft:  YourBrand.Java: mod-auth/src/main/java/yb/mod/auth/Reset.java, ResetJob.java; docs/decisions.md
  *            ("Reset-Job"). Dort Javalin, Kernel-Crypto und db-scheduler, hier JDK und eine Queue.
  * Braucht:   Java 22 oder neuer (startet ResetTokens.java aus demselben Ordner mit), sonst nichts
  * Starten:   java -ea ResetRequest.java

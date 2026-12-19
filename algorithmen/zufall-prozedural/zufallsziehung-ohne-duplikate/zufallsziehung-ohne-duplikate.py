@@ -12,7 +12,7 @@ Ablauf:    Variante A, neu ziehen bis es passt (draw_unique):
            Darauf aufgebaut: Bingo-Karte (je Spalte ein eigener Zahlenbereich, Mitte frei) und
            "irgendein Index außer diesem" (index_except, ganz ohne Wiederholen).
 Herkunft:  java-learning: first-steps-in-java/src/Lotto.java (createNumbers),
-           first-steps-in-java/src/Bingo.java (createCard, verifyCard); pkemn: src/Logik/GameEngine.java
+           first-steps-in-java/src/Bingo.java (createCard, verifyCard); eigenes Projekt (privat): src/Logik/GameEngine.java
            (rollIdxExcept); dort Java
 Braucht:   nichts (geprüft mit Python 3.13)
 Starten:   python3 zufallsziehung-ohne-duplikate.py

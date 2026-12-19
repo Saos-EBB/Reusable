@@ -10,7 +10,7 @@
  *            3. Zurück-Knopf und Esc rufen `history.back()`. Das löst `popstate` aus, also denselben Weg
  *               wie die Geste. So bleibt nie ein toter Verlaufseintrag übrig.
  *            4. Beim Schließen geht der Fokus zurück an den Öffner.
- * Herkunft:  kev.dev: src/projects/project-sheet.ts
+ * Herkunft:  eigenes Projekt (privat): src/projects/project-sheet.ts
  * Braucht:   nichts. Geprüft mit TypeScript 6. Gehört zu mobil-sheet-zurueck-geste.html und .css.
  *            Im Original zusätzlich lenis (Smooth-Scroll): dort `lenis.stop()` / `lenis.start()`
  *            neben der Klasse am <html>.

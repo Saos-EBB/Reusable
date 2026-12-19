@@ -9,7 +9,7 @@
  *            3. Änderung je Spieler nach der Elo-Formel summieren, mit den Wertungen zu Beginn des Laufs.
  *            4. Gerundete Änderungen auf einmal anwenden (nie unter 0).
  *            5. Wasserzeichen auf "jetzt" setzen.
- * Herkunft:  YourBrand.0.1: backend/league/services.py (Python/Django-Original)
+ * Herkunft:  eigenes Projekt (privat): backend/league/services.py (Python/Django-Original)
  * Braucht:   nichts (C++20; geprüft mit g++ 13). Rechenkern und Fensterlogik im Speicher; mit einer
  *            Datenbank gehören Schritt 1 bis 5 in EINE Transaktion mit gesperrter Wasserzeichen-Zeile
  *            (SELECT ... FOR UPDATE), siehe die .sql-Datei daneben.

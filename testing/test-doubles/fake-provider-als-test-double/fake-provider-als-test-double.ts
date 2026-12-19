@@ -10,7 +10,7 @@
  *            3. Jeder Request landet in `calls`. Der Test prüft damit auch, WAS gefragt wurde
  *               (z. B. dass der zweite Versuch den Fehler des ersten erwähnt).
  *            4. Liste aufgebraucht → klarer Fehler mit der Aufrufnummer, kein `undefined`.
- * Herkunft:  JobScout: test/helpers/fake-provider.ts, test/fake-provider.test.ts
+ * Herkunft:  eigenes Projekt (privat): test/helpers/fake-provider.ts, test/fake-provider.test.ts
  * Braucht:   nichts außer Node (geprüft mit Node 22)
  * Starten:   node --test fake-provider-als-test-double.ts
  * Geprüft:   ja, am 2026-11-16 mit `node --test fake-provider-als-test-double.ts` und tsc --noEmit --strict

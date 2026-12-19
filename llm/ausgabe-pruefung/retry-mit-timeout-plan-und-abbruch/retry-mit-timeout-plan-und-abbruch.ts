@@ -9,7 +9,7 @@
  *            3. Pro Versuch ein Signal aus AbortSignal.timeout(ms) UND dem Signal des Aufrufers.
  *            4. Fehler: hat der Aufrufer abgebrochen → sofort werfen; sonst nächster Versuch.
  *            5. Nach dem letzten Versuch ein Fehler mit Anbieter, Versuchszahl und `cause`.
- * Herkunft:  JobScout: llm/provider.ts (versuchsSignal, mitWiederholung, LlmFehler)
+ * Herkunft:  eigenes Projekt (privat): llm/provider.ts (versuchsSignal, mitWiederholung, LlmFehler)
  * Braucht:   Node ≥ 20.3 (AbortSignal.any); geprüft mit Node 22
  * Starten:   node retry-mit-timeout-plan-und-abbruch.ts
  * Geprüft:   ja, am 2026-11-16 mit node retry-mit-timeout-plan-und-abbruch.ts (und tsc --noEmit

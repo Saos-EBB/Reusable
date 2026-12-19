@@ -20,7 +20,7 @@
  *            5. NUR_MELDEN: Lizenzen, die nicht freigegeben sind, aber keinen Abbruch auslösen sollen
  *               (gilt nur, wenn der ganze Ausdruck genau diese Lizenz ist).
  *            Exit 0 = alles erlaubt, 1 = Abweichung, 2 = Aufruf-/Dateifehler oder kein einziges Paket.
- * Herkunft:  Saos' eigener Code: myWebLib bin/lizenzen.mjs und packages/betrieb/src/lizenzen.test.ts
+ * Herkunft:  Eigener Code: myWebLib bin/lizenzen.mjs und packages/betrieb/src/lizenzen.test.ts
  *            (dort in CI als `npm run lizenzen`). Hier erweitert: Pflicht-Grund nicht leer, Ausnahme nur
  *            für die eingetragene Lizenz, unbalancierte Klammern = nicht erlaubt, 0 Pakete = Exit 2, --demo.
  * Braucht:   Node >= 18, nichts sonst (nur Bordmittel, kein Netzabruf).

@@ -9,7 +9,7 @@ Ablauf:    1. Raster: Gänge auf ungeraden Zeichen, Wände auf geraden.
            3. Schrittdeckel je Versuch, dann neuer Versuch; nach allen Versuchen ein klarer Fehler.
            4. Pfad ausschneiden, Gegenstände je 3 bis 7 Ecken nach dem vorigen (gedeckelt).
            5. Nischen: Wandstück neben einer Pfadzelle öffnen, wenn dahinter eine ungenutzte Zelle liegt.
-Herkunft:  kev-legacy: src/games/horror/horror-maze.ts (TypeScript, hier nach Python übertragen)
+Herkunft:  eigenes Projekt (privat): src/games/eigenes Projekt (privat)/horror-maze.ts (TypeScript, hier nach Python übertragen)
 Braucht:   nichts (Python 3.11+)
 Starten:   python3 labyrinth-ein-pfad-mindestkurven.py
 Geprüft:   ja, am 2026-12-02 mit python3 labyrinth-ein-pfad-mindestkurven.py (Python 3.14); Ausgabe gleich

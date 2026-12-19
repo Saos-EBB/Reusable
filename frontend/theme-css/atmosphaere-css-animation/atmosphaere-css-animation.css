@@ -10,7 +10,7 @@
  *            5. .atmo-in blendet ein Element ein; die Reihenfolge kommt aus animation-delay im style-Attribut.
  *            6. prefers-reduced-motion schaltet alles ab und macht den Inhalt sofort sichtbar.
  *            7. .atmo-backdrop: dasselbe Bild fest hinter einer langen Seite.
- * Herkunft:  shop00: frontend/app/globals.css, frontend/components/Landing.tsx
+ * Herkunft:  eigenes Projekt (privat): frontend/app/globals.css, frontend/components/Landing.tsx
  * Braucht:   nichts. Das "Wandbild" ist hier eine kleine Inline-SVG als Data-URL, damit das Beispiel ohne
  *            Bilddatei auskommt; im Projekt steht dort url("/bilder/wand.webp").
  * Starten:   wird von atmosphaere-css-animation.html eingebunden

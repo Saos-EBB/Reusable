@@ -8,7 +8,7 @@ Ablauf:    1. Feld = Tupel (x, y). Wand = frozenset({a, b}): eine Menge hat kein
            2. Alle Wände liegen in EINEM set.
            3. neighbor(): Nachbarfeld über eine Delta-Tabelle pro Richtung, None am Kartenrand.
            4. move(): Nachbar holen, Kante nachschlagen, Ergebnis als Moved | Blocked.
-Herkunft:  monorepo: games/text-adventure/newPke/logik/map/grid.ts, logik/map/types.ts (TypeScript; dort sind
+Herkunft:  eigenes Projekt (privat): games/text-adventure/newPke/logik/map/grid.ts, logik/map/types.ts (TypeScript; dort sind
            Felder Strings "x,y" und Kanten sortierte Strings "a|b")
 Braucht:   nichts (geprüft mit Python 3.13; match braucht 3.10)
 Starten:   python3 gitter-mit-kanten-als-waenden.py

@@ -8,7 +8,7 @@
 --            3. Fremdes Schema erkennen: Kerntabelle da, Merktabelle nicht → nichts anfassen.
 --            4. Pro Datei: ausführen, dann Dateinamen eintragen.
 --            5. Lock freigeben (im Skript: Verbindung schließen).
--- Herkunft:  shop00: backend/src/cli/migrate.ts; YourBrand: backend/src/database/tenant-init.ts,
+-- Herkunft:  eigenes Projekt (privat): backend/src/cli/migrate.ts; YourBrand: backend/src/database/tenant-init.ts,
 --            backend/migrations/003_track_b_missing_indexes.sql
 -- Braucht:   PostgreSQL (geprüft mit 16), sonst nichts.
 -- Starten:   createdb ref_demo && psql -v ON_ERROR_STOP=1 -d ref_demo -f migrations-runner-sql-dateien.sql

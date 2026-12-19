@@ -10,7 +10,7 @@
  *            4. wake() löst sofort einen Tick aus: der Aufrufer ruft es direkt nach "Lauf starten",
  *               damit die eingeschlafene Kette wieder anläuft und die Anzeige nicht erst nach 1,5 s reagiert.
  *            5. stop() (im Hook: Cleanup des Effekts) setzt ein Flag und löscht den Timer.
- * Herkunft:  instantJobbot: ui/hooks/run-status-poll.ts (Test: test/hook-run-status-poll.test.ts)
+ * Herkunft:  eigenes Projekt (privat): ui/hooks/run-status-poll.ts (Test: test/hook-run-status-poll.test.ts)
  * Braucht:   react 19 (nur für den Hook; startPoller selbst braucht nichts)
  * Starten:   npm i react && node react-poll-hook-selbstplanend.ts
  * Geprüft:   ja, am 2026-11-16 mit node react-poll-hook-selbstplanend.ts (Node 22, Demo für startPoller), tsc --noEmit --strict

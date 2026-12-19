@@ -6,7 +6,7 @@ Wozu:      Ein 4B-Modell (Gemma 4 E4B, Q4_K_M) lokal als OpenAI-kompatibler Serv
 Ablauf:    1. Nur auf 127.0.0.1 lauschen, ohne Web-UI, ein Slot.
            2. Gewichte nicht umpacken, kein Prompt-Cache im Host-RAM, wenige SWA-Checkpoints.
            3. Server nur bei Bedarf starten, nach 30 min ohne Tokens wieder stoppen (Watchdog).
-Herkunft:  LocalAI: system/config.yaml (runtime.extra_args), system/runtime.py, system/README.md
+Herkunft:  eigenes Projekt (privat): system/config.yaml (runtime.extra_args), system/runtime.py, system/README.md
            ("Measured resources"); Core Ultra 5 125U, 16 GB, Windows 11, llama.cpp CPU-Build
 Braucht:   llama.cpp llama-server, ein GGUF-Modell
 Starten:   siehe Befehl unten

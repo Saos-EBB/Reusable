@@ -9,7 +9,7 @@
 #                 3. CMD: Runner, bei Erfolg (&&) die Anwendung.
 #            db:  1. SQL-Dateien nach /docker-entrypoint-initdb.d/ kopieren. 2. Der Entrypoint des
 #                 Postgres-Images führt sie beim ersten Start in Namensreihenfolge aus.
-# Herkunft:  shop00: backend/Dockerfile (CMD migrate && main), deploy/compose.yml (Worker überschreibt den Befehl);
+# Herkunft:  eigenes Projekt (privat): backend/Dockerfile (CMD migrate && main), deploy/compose.yml (Worker überschreibt den Befehl);
 #            YourBrand: backend/db/Dockerfile (initdb.d)
 # Braucht:   Docker. Im Build-Kontext: package.json, package-lock.json, tsconfig.json, src/ (mit src/cli/migrate.ts,
 #            siehe migrations-runner-sql-dateien.cli-lock.ts) und migrations/NNN_*.sql.

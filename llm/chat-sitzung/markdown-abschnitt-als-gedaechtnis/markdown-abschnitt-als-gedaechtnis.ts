@@ -12,7 +12,7 @@
  *            4. Vergessen: nur bei genau einem Treffer; sonst Fehler mit Liste der Zeilen.
  *            5. Teile wieder zusammensetzen und schreiben.
  *            6. Im Chat: memoryTools() als Tools der Art "change", laufen erst nach Bestätigung.
- * Herkunft:  instantJobbot: lib/chat/wissen.ts
+ * Herkunft:  eigenes Projekt (privat): lib/chat/wissen.ts
  * Braucht:   nichts (node:fs); Node 22
  * Starten:   node markdown-abschnitt-als-gedaechtnis.ts
  * Geprüft:   ja, am 2026-11-16 mit node markdown-abschnitt-als-gedaechtnis.ts (und tsc --noEmit

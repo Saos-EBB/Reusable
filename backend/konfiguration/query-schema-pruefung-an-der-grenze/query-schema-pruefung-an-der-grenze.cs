@@ -9,7 +9,7 @@
  *            3. Describe macht daraus Text (switch-Ausdruck mit Mustern).
  *            4. UsableQueries filtert beim Lauf: fehlerhafte Einträge fallen mit Warnung heraus.
  *            5. Beim Speichern dieselbe Prüfung streng anwenden: irgendein Problem → nichts schreiben.
- * Herkunft:  instantJobbot: lib/query-schema.ts, lib/config-store.ts (validateSources); hier nach C# übertragen
+ * Herkunft:  eigenes Projekt (privat): lib/query-schema.ts, lib/config-store.ts (validateSources); hier nach C# übertragen
  * Braucht:   .NET 8 (C# 12), keine Pakete
  * Starten:   In ein Konsolenprojekt legen (dotnet new console), als Program.cs, dann: dotnet run
  * Geprüft:   nein, kein dotnet in der Prüfumgebung

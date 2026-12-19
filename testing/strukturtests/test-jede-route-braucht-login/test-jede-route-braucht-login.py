@@ -11,7 +11,7 @@ Ablauf:    1. `operations(api)` liest die echte Router-Struktur aus (Methode, vo
            3. open/csrf nur, wenn (Methode, Pfad) in OPEN_ROUTES steht und die Art dort stimmt.
            4. Einträge in OPEN_ROUTES, die es nicht mehr gibt, sind ebenfalls ein Fehler.
            5. Zusätzlich per HTTP: jede Rollen-Route antwortet ohne Login mit 401, als normaler Nutzer mit 403.
-Herkunft:  YourBrand.0.1: backend/tests/test_route_auth.py
+Herkunft:  eigenes Projekt (privat): backend/tests/test_route_auth.py
 Braucht:   Django, django-ninja, pytest (geprüft mit Django 6.1, django-ninja 1.8, pytest 9.2, Python 3.13).
            Keine Datenbank.
 Starten:   pytest test-jede-route-braucht-login.py

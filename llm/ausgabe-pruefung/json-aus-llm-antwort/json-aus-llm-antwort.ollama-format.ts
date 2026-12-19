@@ -11,7 +11,7 @@
  *               selbst ein JSON-STRING und wird noch einmal geparst.
  *            4. Bei ungültigem JSON mit Ausschnitt der Antwort werfen.
  *            5. Vom Modell eine FLACHE Liste verlangen und im Code nach Typ gruppieren.
- * Herkunft:  monorepo: tools/discord-bot/src/commands/patchnotes/ai/analyze.ts
+ * Herkunft:  eigenes Projekt (privat): tools/discord-bot/src/commands/patchnotes/ai/analyze.ts
  * Braucht:   Ollama (lokal, /api/chat mit Schema-`format`); Node 22
  * Starten:   node json-aus-llm-antwort.ollama-format.ts
  * Geprüft:   ja, am 2026-11-16 mit node json-aus-llm-antwort.ollama-format.ts (und tsc --noEmit

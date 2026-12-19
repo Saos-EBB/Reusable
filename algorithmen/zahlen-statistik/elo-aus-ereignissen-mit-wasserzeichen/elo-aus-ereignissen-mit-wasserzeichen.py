@@ -10,7 +10,7 @@ Ablauf:    1. Transaktion öffnen und das Wasserzeichen sperren (zwei Läufe dü
            4. Gerundete Änderungen in einem Stapel schreiben (nie unter 0).
            5. Wasserzeichen auf "jetzt" setzen, in derselben Transaktion.
            6. Änderungen protokollieren und auffällige Sprünge der letzten 24 h markieren.
-Herkunft:  YourBrand.0.1: backend/league/services.py (update_mmr, _deltas, _flag_jumps), backend/league/jobs.py,
+Herkunft:  eigenes Projekt (privat): backend/league/services.py (update_mmr, _deltas, _flag_jumps), backend/league/jobs.py,
            Tests backend/tests/test_league.py (dort Django + PostgreSQL)
 Braucht:   nichts (Python 3.13, sqlite3 aus der Standardbibliothek, damit die Datei ohne Dienste läuft).
            Die PostgreSQL-Fassung mit FOR UPDATE steht in der .sql-Datei daneben. In Django heißt es:

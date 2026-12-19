@@ -21,7 +21,7 @@
  *              Vorzeichen. Für v7 geht es zufällig gut, sicher ist Long.compareUnsigned (siehe newer()).
  *              - Die Maps hier wachsen ohne sweep(); produktiv z. B. Caffeine mit maximumSize und expireAfterWrite
  *              (so in yb-java). Mehrere Instanzen: Presence gilt pro Instanz, sonst Redis o. Ä.
- * Herkunft:  yb-java: mod-chat/src/main/java/yb/mod/chat/ChatLive.java (read, typing, presence, own/peer Flags),
+ * Herkunft:  YourBrand.Java: mod-chat/src/main/java/yb/mod/chat/ChatLive.java (read, typing, presence, own/peer Flags),
  *            ChatPresence.java (TTL 70 s, Fenster 2 s/3 s), ChatRoutes.java (Lesemarke beim Laden),
  *            src/main/resources/db/chat/001.sql (conversations, mark_read), 003.sql (peer_flags).
  *            JDK statt Caffeine/Javalin/Jackson, Datenbank als Attrappe im Speicher; das SQL zu mark_read liegt

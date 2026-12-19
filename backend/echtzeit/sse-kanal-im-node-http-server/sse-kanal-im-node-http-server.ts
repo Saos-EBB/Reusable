@@ -9,8 +9,8 @@
  *            2. broadcast: `data: <json>\n\n` an jede Response im Set schreiben.
  *            3. Browser: new EventSource(url); onmessage parst JSON und hängt es an den State an.
  *            4. Aufräumen im Browser: es.close(), sonst verbindet er sich ewig neu.
- * Herkunft:  instantJobbot: scripts/routes/sse-channel.ts, ui/components/grid.tsx (useGridStream, appendGridRow)
- *            Variante mit benannten Events: sse-kanal-im-node-http-server.js (aus loadtest)
+ * Herkunft:  eigenes Projekt (privat): scripts/routes/sse-channel.ts, ui/components/grid.tsx (useGridStream, appendGridRow)
+ *            Variante mit benannten Events: sse-kanal-im-node-http-server.js (aus eigenes Projekt (privat))
  * Braucht:   nichts außer Node 22 (node:http, fetch).
  * Starten:   node sse-kanal-im-node-http-server.ts
  * Geprüft:   ja, am 2026-11-15 mit node sse-kanal-im-node-http-server.ts (Server und lesender Client im selben

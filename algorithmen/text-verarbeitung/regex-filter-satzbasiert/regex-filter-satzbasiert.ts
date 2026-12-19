@@ -11,7 +11,7 @@
  *            4. Sonst: nur wenn ein Kontextwort ("erfahrung") im Satz steht, die Jahreszahl herausziehen
  *               (Bereich "3-5" zuerst, untere Zahl zählt) und mit der Schwelle vergleichen.
  *            5. Kein Satz hat getroffen -> nicht disqualifiziert (im Zweifel durchlassen).
- * Herkunft:  instantJobbot: lib/experience-regex.ts, config/experience-rules.json, Test test/experience-regex.test.ts
+ * Herkunft:  eigenes Projekt (privat): lib/experience-regex.ts, config/experience-rules.json, Test test/experience-regex.test.ts
  * Braucht:   nichts (geprüft mit Node 22, tsc 6).
  * Starten:   node regex-filter-satzbasiert.ts
  * Geprüft:   ja, am 2026-11-15 mit node regex-filter-satzbasiert.ts und tsc --noEmit --strict

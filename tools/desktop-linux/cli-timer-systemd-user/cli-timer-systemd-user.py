@@ -9,7 +9,7 @@ Ablauf:    1. Argumente lesen: Dauer in Sekunden, Farbe als #rrggbb, optional --
            2. Schriftfarbe passend zum Hintergrund wählen (hell -> schwarz, dunkel -> weiß).
            3. Pro Bildschirm ein rahmenloses Vollbildfenster über allem öffnen.
            4. Ein Einmal-Timer beendet die Anwendung nach der Dauer.
-Herkunft:  hyperland-tiles-: bin/pinkflash; die Wahl der Schriftfarbe je Hintergrund stammt aus bin/timer
+Herkunft:  eigenes Projekt (privat): bin/pinkflash; die Wahl der Schriftfarbe je Hintergrund stammt aus bin/timer
            (dort als feste Zuordnung pro Farbe, hier berechnet)
 Braucht:   Python 3.10+, PySide6 (pip install PySide6), ein laufendes Wayland/X11
 Starten:   python3 cli-timer-systemd-user.py 0.3 '#ff2dbe' [--text "Tee ist fertig"]

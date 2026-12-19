@@ -9,7 +9,7 @@
  *               Tisch und Kopfstütze wegfallen.
  *            3. Marching Tetrahedra: jede Gitterzelle in 6 Tetraeder teilen, pro Tetraeder die Schnittfläche bilden.
  *            4. Binäres STL erzeugen (80 Byte Kopf, uint32 Anzahl, 50 Byte je Dreieck).
- * Herkunft:  Renderder: .idea/html5canvasAnimations/2model/dcm2stl.py (Python, hier nach C++ übertragen)
+ * Herkunft:  eigenes Projekt (privat): .idea/html5canvasAnimations/2model/dcm2stl.py (Python, hier nach C++ übertragen)
  * Braucht:   C++20 (geprüft mit g++ 13); Little-Endian-Maschine
  * Starten:   g++ -std=c++20 -Wall -Wextra ct-serie-zu-oberflaeche.cpp -o demo && ./demo
  * Geprüft:   ja, am 2026-11-15 mit g++ -std=c++20 -Wall -Wextra ... && ./demo (künstliches Volumen)

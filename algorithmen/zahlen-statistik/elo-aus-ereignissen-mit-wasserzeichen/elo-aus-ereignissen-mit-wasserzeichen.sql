@@ -10,7 +10,7 @@
 --               gerechnet mit den Wertungen zu BEGINN des Laufs.
 --            4. Ein einziges UPDATE schreibt alle Änderungen (nie unter 0).
 --            5. Wasserzeichen auf "jetzt" setzen, in DERSELBEN Transaktion.
--- Herkunft:  YourBrand.0.1: backend/league/services.py (update_mmr, APPLY_SQL), backend/league/jobs.py
+-- Herkunft:  eigenes Projekt (privat): backend/league/services.py (update_mmr, APPLY_SQL), backend/league/jobs.py
 --            (dort werden die Änderungen in Python gerechnet, siehe Abschnitt 4 und die .py-Datei)
 -- Braucht:   PostgreSQL 12+ (geprüft mit 16), keine Erweiterungen.
 -- Starten:   createdb elo_demo && psql -v ON_ERROR_STOP=1 -d elo_demo -f elo-aus-ereignissen-mit-wasserzeichen.sql

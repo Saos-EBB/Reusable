@@ -9,7 +9,7 @@
  *            3. Alle übrigen Tags entfernen, auch am Stringende abgeschnittene ("</ul").
  *            4. Entities GENAU EINMAL dekodieren, und erst jetzt.
  *            5. Zeilen trimmen, drei und mehr Zeilenumbrüche auf zwei kürzen, Gesamttext trimmen.
- * Herkunft:  instantJobbot: lib/normalize-description.ts (TypeScript-Original)
+ * Herkunft:  eigenes Projekt (privat): lib/normalize-description.ts (TypeScript-Original)
  * Braucht:   .NET 6 oder neuer.
  * Starten:   in einem Konsolenprojekt (dotnet new console) als Program.cs ablegen, dann: dotnet run
  * Geprüft:   nein, kein dotnet in der Prüfumgebung

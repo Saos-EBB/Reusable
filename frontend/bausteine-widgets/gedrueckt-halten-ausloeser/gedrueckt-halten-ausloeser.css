@@ -5,7 +5,7 @@
  *            .is-holding (vom Skript gesetzt) lässt das Element pulsieren.
  * Ablauf:    1. Skript setzt .is-holding beim Drücken.
  *            2. Die Animation läuft endlos, bis das Skript die Klasse entfernt (Abbruch oder Ziel erreicht).
- * Herkunft:  SAOS.ME: CSS/animations.css (@keyframes logo-hold-pulse)
+ * Herkunft:  eigenes Projekt (privat): CSS/animations.css (@keyframes logo-hold-pulse)
  * Braucht:   nichts. Gehört zu gedrueckt-halten-ausloeser.html und .js.
  * Starten:   gedrueckt-halten-ausloeser.html im Browser öffnen.
  * Geprüft:   ja, am 2026-11-15 mit Playwright (Playwright 1.63, headless Chromium): während des Haltens ist

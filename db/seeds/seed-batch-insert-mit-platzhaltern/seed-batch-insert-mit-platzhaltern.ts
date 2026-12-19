@@ -8,7 +8,7 @@
  *            3. Pro Block Platzhalter erzeugen (Index = i * Spaltenzahl + n) und Werte flach anhängen.
  *            4. Einfügen mit ON CONFLICT DO NOTHING; rowCount sagt, wie viele wirklich neu waren.
  *            5. Verbindung im finally freigeben.
- * Herkunft:  xxx (monorepo/backend): src/database/seeds/seed-cities.ts, package.json (Script seed:cities)
+ * Herkunft:  xxx (eigenes Projekt (privat)/backend): src/database/seeds/seed-cities.ts, package.json (Script seed:cities)
  * Braucht:   PostgreSQL (geprüft mit 16), Node 22, npm-Paket pg 8 (+ @types/pg, @types/node für tsc).
  *            Das Original läuft über die TypeORM-DataSource (queryRunner.query); das Muster ist dasselbe.
  * Starten:   npm i pg && createdb ref_demo && PGDATABASE=ref_demo node seed-batch-insert-mit-platzhaltern.ts

@@ -17,7 +17,7 @@ Ablauf:    1. `createLoop(canvas, raf)` ist DOM-frei: WebGL2, ein Dreieck über 
               Mindestabstand von 50 ms. Überall sonst unverändert.
            5. Verdeckter Tab (visibilitychange): die Schleife hält an und startet bei Rückkehr neu.
            6. Der Worker hat nicht überall requestAnimationFrame; Ersatz mit setTimeout(16).
-Herkunft:  kev-me: pages/me/smoke.ts, pages/me/smoke-worker.ts, pages/me/smoke-gl.ts (createSmoke)
+Herkunft:  eigenes Projekt (privat): pages/me/smoke.ts, pages/me/smoke-worker.ts, pages/me/smoke-gl.ts (createSmoke)
 Braucht:   nichts (Browser mit Modul-Workern und WebGL2). Im Original Vite, siehe Hinweis unten.
 Starten:   npx tsc --target es2022 --module es2022 --lib es2022,dom shader-im-worker-offscreencanvas.ts
            HTML daneben mit <script type="module" src="shader-im-worker-offscreencanvas.js"></script>,

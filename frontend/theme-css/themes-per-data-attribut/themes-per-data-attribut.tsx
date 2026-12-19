@@ -10,7 +10,7 @@
              5. Auswahl: Attribut setzen (Standard = entfernen), Kennung speichern. Kein Token wird in
                 JavaScript angefasst; die Farben stehen im CSS.
              6. Das Menü hängt per Portal am <body>.
-  Herkunft:  monorepo/frontend/b2b-cv: app/layout.tsx, lib/site/themes.ts, lib/site/ThemeButton.tsx
+  Herkunft:  eigenes Projekt (privat)/frontend/b2b-cv: app/layout.tsx, lib/site/themes.ts, lib/site/ThemeButton.tsx
   Braucht:   next 15/16 (App Router), react 19, react-dom 19; Farben und .theme-menu aus
              themes-per-data-attribut.css
   Starten:   Layout als app/layout.tsx, ThemeButton in eine eigene Datei mit 'use client', npm run dev

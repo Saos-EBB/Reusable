@@ -10,7 +10,7 @@
 #            4. Ereignisse mit fester Rate senden lassen, dann auf den Halter warten.
 #            5. Halter-JSON und Stichproben zu einer Tabellenzeile verrechnen.
 #            6. Abbruch der Rampe, wenn Fehlschläge + Abbrüche > 1 % oder p95 der Zustellung über der Grenze.
-# Herkunft:  YourBrand.0.1: loadtest/ws-ramp.sh, loadtest/ws-hold.js, loadtest/README.md
+# Herkunft:  eigenes Projekt (privat): eigenes Projekt (privat)/ws-ramp.sh, eigenes Projekt (privat)/ws-hold.js, eigenes Projekt (privat)/README.md
 # Braucht:   bash ≥ 4, node ≥ 22, curl, ps; die Datei lasttest-websocket-und-profiling.js im selben Ordner.
 # Starten:   ./lasttest-websocket-und-profiling.sh
 #            Ohne Argumente läuft die Demo: Server auf 127.0.0.1 mit künstlicher Grenze von 50 Verbindungen,

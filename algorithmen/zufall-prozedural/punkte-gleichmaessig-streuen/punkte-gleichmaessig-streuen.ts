@@ -11,7 +11,7 @@
  *            4. Im Hash-Gitter (Zellgröße = Abstand) die 27 Nachbarzellen absuchen: liegt schon ein Punkt
  *               näher als `spacing` auf derselben Seite der Fläche, wird der Wurf verworfen.
  *            5. Sonst behalten und ins Gitter eintragen. Ende bei Obergrenze der Punkte oder der Würfe.
- * Herkunft:  kev.dev: src/ct/dots.ts (mulberry, scatter), Nutzung src/ct/skull.ts
+ * Herkunft:  eigenes Projekt (privat): src/ct/dots.ts (mulberry, scatter), Nutzung src/ct/skull.ts
  *            (dort mit interpolierten Vertex-Normalen; hier genügt die Dreiecks-Normale)
  * Braucht:   nichts (geprüft mit Node 22, tsc 6). Kein three.js: die Funktion nimmt flache Zahlenfelder
  *            und läuft deshalb auch in einem Web Worker (100000 Punkte dauern etwa eine halbe Sekunde).

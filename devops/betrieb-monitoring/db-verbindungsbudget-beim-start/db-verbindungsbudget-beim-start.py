@@ -12,7 +12,7 @@ Ablauf:    1. Vier Zahlen aus der Umgebung lesen: Worker-Prozesse, Poolgröße p
            3. Beim Laden der Einstellungen: Meldung vorhanden → `sys.exit(meldung)` (Exit-Code 1, Text auf stderr).
            4. Ein Prüfkommando zeigt dieselbe Rechnung neben den echten Werten der Datenbank
               (`SHOW max_connections`, Zeilen in `pg_stat_activity`).
-Herkunft:  YourBrand.0.1: backend/config/db_budget.py, backend/config/settings.py (Abschnitt DATABASES),
+Herkunft:  eigenes Projekt (privat): backend/config/db_budget.py, backend/config/settings.py (Abschnitt DATABASES),
            backend/accounts/management/commands/check_db_connections.py, backend/tests/test_db_budget.py,
            docs/capacity.md (Abschnitt Verbindungsbudget)
 Braucht:   nichts (Python 3.13). Im Original Django mit psycopg-Pool (`OPTIONS["pool"]`).

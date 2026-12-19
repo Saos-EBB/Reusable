@@ -12,7 +12,7 @@
  *            4. Der Knopf setzt `requested` und startet bzw. pausiert.
  *            5. Ein IntersectionObserver hält die Schleife an, solange das Canvas nicht im Bild ist.
  *            6. Test-Schalter: Trägt <html> die Klasse `force-motion`, gilt die Einstellung als aus.
- * Herkunft:  monorepo/frontend/b2b-cv: lib/site/WireGrid.tsx; monorepo/frontend/kev-dev: src/main.ts
+ * Herkunft:  eigenes Projekt (privat)/frontend/b2b-cv: lib/site/WireGrid.tsx; eigenes Projekt (privat)/frontend/eigenes Projekt (privat): src/main.ts
  * Braucht:   nichts zur Laufzeit; geprüft mit tsc 6.0.2.
  * Starten:   npx tsc --target es2022 --module es2022 reduced-motion-im-griff.ts
  *            dann reduced-motion-im-griff.html öffnen.

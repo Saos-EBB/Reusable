@@ -9,7 +9,7 @@
  *            3. Der Zweite greift nur an, wenn er noch lebt.
  *            4. Ist jemand besiegt, endet die Runde sofort.
  *            5. Sonst Rundenende: Dauerschaden (Brand), Zurückschrecken löschen.
- * Herkunft:  pkemn: src/Logik/BattleLogic.java, src/Logik/DmgCalc.java, src/Persistierung/Effect.java (dort Java)
+ * Herkunft:  eigenes Projekt (privat): src/Logik/BattleLogic.java, src/Logik/DmgCalc.java, src/Persistierung/Effect.java (dort Java)
  * Braucht:   nichts (geprüft mit g++ 13, C++20).
  * Starten:   g++ -std=c++20 -Wall -Wextra rundenbasiertes-kampfsystem.cpp -o battle && ./battle
  * Geprüft:   ja, am 2026-11-16 mit g++ -std=c++20 -Wall -Wextra (ohne Warnungen) und Ausführen

@@ -9,7 +9,7 @@
  *            2. Die Sortierung kommt aus einer festen Tabelle (Whitelist), mit id als letztem Schlüssel.
  *            3. listProducts() holt Treffer, Gesamtzahl und Facetten parallel. Facetten werden über
  *               ALLE aktiven Artikel gerechnet, nicht über die gefilterten.
- * Herkunft:  shop00: backend/src/modules/core/shop/shop.service.ts (buildProductFilter, listProducts),
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop.service.ts (buildProductFilter, listProducts),
  *            shop-orders-admin.service.ts (listOrders, Zählung pro Status)
  * Braucht:   für die reine Funktion nichts; für die Liste PostgreSQL 16 und npm-Paket pg 8
  * Starten:   SNIPPET_DEMO=1 node dynamischer-sql-filter-als-reine-funktion.ts       (nur die reine Funktion)

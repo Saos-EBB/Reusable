@@ -7,7 +7,7 @@ Ablauf:    1. Der Hauptthread legt pro Thread einen WorkerContext an: Nummer, ei
            3. Jeder Thread arbeitet nur auf seinem Kontext.
            4. Der Hauptthread zeigt Fortschritt, indem er die Zähler der Kontexte zusammenzählt.
            5. Erst nach join() liest er die Messwerte aller Kontexte und wertet aus.
-Herkunft:  loadtest: engine/cpp/src/main.cpp, engine/cpp/src/worker.hpp (dort C++ mit std::thread)
+Herkunft:  eigenes Projekt (privat): engine/cpp/src/main.cpp, engine/cpp/src/worker.hpp (dort C++ mit std::thread)
 Braucht:   nichts (geprüft mit Python 3.13)
 Starten:   python3 cpp-threads-ohne-locks.py
 Geprüft:   ja, am 2026-11-15 mit python3 cpp-threads-ohne-locks.py

@@ -11,7 +11,7 @@
  *            3. Das Backend erzeugt `docs/error-codes.md` (eine Tabellenzeile pro Code) per Kommando.
  *            4. `parseErrorCodes()` zieht die Codes per Regex aus dem Rohtext.
  *            5. Der Test verlangt für jeden Code `hasText('errors.<code>')`.
- * Herkunft:  YourBrand.0.1: frontend/src/i18n/index.ts, frontend/src/i18n/errorCodes.ts,
+ * Herkunft:  eigenes Projekt (privat): frontend/src/i18n/index.ts, frontend/src/i18n/errorCodes.ts,
  *            frontend/src/i18n/errorCodes.test.ts, frontend/src/api.ts (`errorText`)
  * Braucht:   nichts (Node 22). Im Projekt: vite + vitest, dort kommt die Doku per `?raw`-Import (siehe unten).
  * Starten:   node i18n-punkt-schluessel-und-doku-test.ts

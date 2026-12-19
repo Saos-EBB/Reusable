@@ -6,7 +6,7 @@ Ablauf:    1. collections.deque (intern eine doppelt verkettete Liste aus Blöck
            2. enqueue -> hinten anhängen; dequeue -> vorn entfernen (beides O(1); list.pop(0) wäre O(n)).
            3. dequeue_many(n) prüft ZUERST, ob n Elemente da sind, und entnimmt erst dann (alles oder nichts).
            4. Leere Queue ist ein Fehler mit eigener Ausnahme.
-Herkunft:  custom-datastructures: datastructures/MyQueue.java (Java, dort um die eigene Liste gebaut; die eigene
+Herkunft:  eigenes Projekt (privat): datastructures/MyQueue.java (Java, dort um die eigene Liste gebaut; die eigene
            Liste steht im Nachschlagewerk unter datenstrukturen/verkettete-liste)
 Braucht:   nichts (geprüft mit Python 3.13)
 Starten:   python3 queue-auf-verketteter-liste.py

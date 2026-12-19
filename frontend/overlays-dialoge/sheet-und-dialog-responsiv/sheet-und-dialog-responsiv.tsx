@@ -8,7 +8,7 @@
  *            3. Esc (`cancel`-Ereignis), Klick auf den Hintergrund und das ✕ rufen `onClose`.
  *            4. Beim Unmounten: Dialog schließen, Scroll-Sperre zurücknehmen, Fokus an den Öffner.
  * Herkunft:  YourBrand: frontend/components/shop/admin/Sheet.tsx, frontend/components/admin/shared/ModalOverlay.tsx,
- *            frontend/components/nav/HiddenShortcut.tsx (Portal-Variante); YourBrand.0.1: frontend/src/components/Dialog.tsx
+ *            frontend/components/nav/HiddenShortcut.tsx (Portal-Variante); eigenes Projekt (privat): frontend/src/components/Dialog.tsx
  * Braucht:   react 19 (geprüft mit 19.x); Klassen aus sheet-und-dialog-responsiv.css.
  * Starten:   In ein React-Projekt legen:
  *              const [open, setOpen] = useState(false);

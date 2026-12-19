@@ -11,9 +11,9 @@
  *            4. Die Modell-Strategie lässt das Modell nur Einzelkriterien mit ja/nein/unsicher
  *               beantworten; die Abbildung auf die Entscheidung macht Code (mapJudgment).
  *            5. Ungültige Antwort oder Fehler -> 'uncertain' (Prüfstapel für den Menschen), nie Ablehnung.
- * Herkunft:  instantJobbot: lib/filter-decide.ts, lib/filter-types.ts, lib/filter-regex.ts,
+ * Herkunft:  eigenes Projekt (privat): lib/filter-decide.ts, lib/filter-types.ts, lib/filter-regex.ts,
  *            lib/filter-nimble.ts, lib/filter-judgment.ts, lib/title-filter.ts;
- *            monorepo/tools/scrape-to-mail: lib/filter-decide.ts, lib/filter-llm.ts
+ *            eigenes Projekt (privat)/tools/scrape-to-mail: lib/filter-decide.ts, lib/filter-llm.ts
  * Braucht:   nichts (geprüft mit Node 22, tsc 6). Das Modell ist hier eine eingesetzte Funktion.
  * Starten:   node strategie-mit-vorgelagerten-gates.ts
  * Geprüft:   ja, am 2026-11-15 mit node strategie-mit-vorgelagerten-gates.ts und tsc --noEmit --strict

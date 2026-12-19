@@ -10,7 +10,7 @@
  *            3. Rückfrage (Terminal: j/N; ohne Terminal keine Frage; austauschbar).
  *            4. start(): Prozess losgelöst starten, Ausgabe in eine Logdatei.
  *            5. Im Halbsekundentakt prüfen, bis der Server antwortet oder der Timeout abläuft.
- * Herkunft:  instantJobbot: lib/llm/local-server.ts, lib/llm/llamacpp.ts (startLocalLlamaServer,
+ * Herkunft:  eigenes Projekt (privat): lib/llm/local-server.ts, lib/llm/llamacpp.ts (startLocalLlamaServer,
  *            ensureLlamaServer)
  * Braucht:   node:child_process, node:readline/promises; Node 22
  * Starten:   node lokalen-server-bei-bedarf-starten.ts

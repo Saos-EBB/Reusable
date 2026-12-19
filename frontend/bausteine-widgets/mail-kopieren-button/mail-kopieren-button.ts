@@ -7,7 +7,7 @@
  *            2. Klick: copyText() versucht navigator.clipboard.writeText und meldet true/false zurück.
  *            3. Je nach Ergebnis zeigt der Button „Kopiert“ oder ruft onFail (z. B. Text markieren).
  *            4. Nach `resetMs` steht wieder die Ausgangsbeschriftung da. Rückgabe: Funktion zum Abhängen.
- * Herkunft:  kevdev-casual: src/ui.ts; cv: js/main.js
+ * Herkunft:  eigenes Projekt (privat): src/ui.ts; eigenes Projekt (privat): js/main.js
  * Braucht:   TypeScript 6 zum Übersetzen, sonst nichts.
  * Starten:   npx tsc --target es2022 --module es2022 --outDir build mail-kopieren-button.ts
  *            (--outDir, weil im selben Ordner schon die handgeschriebene mail-kopieren-button.js liegt

@@ -11,7 +11,7 @@
  *               (b) sonst Domain: genau ein Kandidat oder Betreff trennt -> zugeordnet;
  *               (c) Domain passt, aber mehrere Kandidaten -> als Kandidatenliste an den Menschen.
  *            5. Nur Lücken füllen, vorhandene Werte nie überschreiben.
- * Herkunft:  instantJobbot: lib/mail-match.ts, test/mail-match.test.ts (TypeScript, hier nach C# übertragen)
+ * Herkunft:  eigenes Projekt (privat): lib/mail-match.ts, test/mail-match.test.ts (TypeScript, hier nach C# übertragen)
  * Braucht:   .NET 8 (records, Top-Level-Statements, nullable aktiviert)
  * Starten:   in einem Konsolenprojekt (dotnet new console) als Program.cs ablegen, dann dotnet run
  * Geprüft:   nein, kein dotnet in der Prüfumgebung

@@ -12,7 +12,7 @@ Ablauf:    1. Pydantic-Modelle mit Defaults für jede Zahl; `extra="forbid"` geg
            4. load_tenant(): TENANT aus der Umgebung, Datei lesen, Slug mit Ordner vergleichen, validieren,
               außerhalb von DEBUG https verlangen. Jeder Fehler endet in sys.exit("klare Meldung").
            5. Nur Router aktiver Module werden gemountet; nur ausgewählte Felder gehen an das Frontend.
-Herkunft:  YourBrand.0.1: backend/config/tenant.py, backend/*/apps.py, backend/config/api.py (_ROUTERS,
+Herkunft:  eigenes Projekt (privat): backend/config/tenant.py, backend/*/apps.py, backend/config/api.py (_ROUTERS,
            _build_api), docs/tenant-config.md, backend/tests/test_tenant.py, backend/tests/test_apps.py
 Braucht:   pydantic 2. Im Original Django + django-ninja; hier steht eine kleine Tabelle für die AppConfigs,
            damit die Datei ohne Django-Projekt läuft (siehe Kommentar bei APPS).

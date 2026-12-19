@@ -11,7 +11,7 @@
  *            Darauf aufgebaut: Bingo-Karte (je Spalte ein eigener Zahlenbereich, Mitte frei) und
  *            "irgendein Index außer diesem" (indexExcept, ganz ohne Wiederholen).
  * Herkunft:  java-learning: first-steps-in-java/src/Lotto.java (createNumbers),
- *            first-steps-in-java/src/Bingo.java (createCard, verifyCard); pkemn: src/Logik/GameEngine.java (rollIdxExcept)
+ *            first-steps-in-java/src/Bingo.java (createCard, verifyCard); eigenes Projekt (privat): src/Logik/GameEngine.java (rollIdxExcept)
  * Braucht:   nichts (geprüft mit dem JDK der Prüfumgebung; läuft ab Java 11)
  * Starten:   javac -d out UniqueRandomDraw.java && java -cp out UniqueRandomDraw
  * Geprüft:   ja, am 2026-11-15 mit javac -Xlint:all und java -ea UniqueRandomDraw

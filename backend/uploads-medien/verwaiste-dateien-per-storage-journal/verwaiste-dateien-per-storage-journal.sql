@@ -5,7 +5,7 @@
 --            2. `files.storage_key` darf nur bei abgelehnten Zeilen NULL sein: eine abgelehnte Zeile hält nie einen
 --               Schlüssel, sonst hielte das Aufräumen ihn für "in Benutzung" und löschte die Datei nie.
 --            3. Die Abfragen der Schritte stehen unten als Kommentar (Platzhalter $1, $2 ...).
--- Herkunft:  yb-java: mod-media/src/main/resources/db/media/004.sql, mod-media/src/main/java/yb/mod/media/
+-- Herkunft:  YourBrand.Java: mod-media/src/main/resources/db/media/004.sql, mod-media/src/main/java/yb/mod/media/
 --            MediaJournal.java, MediaCleanup.java; docs/decisions.md („media Aufräumen: Journal statt Listing“)
 -- Braucht:   PostgreSQL (geprüft mit 17)
 -- Starten:   psql -v ON_ERROR_STOP=1 -d <db> -f verwaiste-dateien-per-storage-journal.sql   (legt nur Tabellen an)

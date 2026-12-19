@@ -12,7 +12,7 @@
  *               sind über die Tabelle geprüft.
  *            4. Auslöser kennen nur den Bus. Das Gateway hört zu und schickt an Socket-Räume.
  *            5. Zusätzliche Kanäle (Mail) per Promise.allSettled; ihr Scheitern bricht die Aktion nie ab.
- * Herkunft:  shop00: backend/src/modules/shared/events/app-events.ts, modules/core/shop/shop-alert.service.ts,
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/shared/events/app-events.ts, modules/core/shop/shop-alert.service.ts,
  *            modules/shop-alerts/shop-alerts.gateway.ts; YourBrand: backend/src/modules/shared/events/
  *            app-events.ts, modules/core/chat/chat.gateway.ts (dort EventEmitter2 und @OnEvent von NestJS)
  * Braucht:   nichts außer Node 22 (node:events); für tsc zusätzlich @types/node

@@ -11,7 +11,7 @@ Ablauf:    1. Betreff rekonstruieren: er wurde aus Titel + Firma gebaut, also l�
               (b) sonst Domain: genau ein Kandidat oder Betreff trennt -> zugeordnet;
               (c) Domain passt, aber mehrere Kandidaten -> als Kandidatenliste an den Menschen.
            5. Nur L체cken f체llen, vorhandene Werte nie 체berschreiben.
-Herkunft:  instantJobbot: lib/mail-match.ts, test/mail-match.test.ts (TypeScript, hier nach Python 체bertragen)
+Herkunft:  eigenes Projekt (privat): lib/mail-match.ts, test/mail-match.test.ts (TypeScript, hier nach Python 체bertragen)
 Braucht:   nichts (gepr체ft mit Python 3.13)
 Starten:   python3 mail-zuordnung-heuristik.py
 Gepr체ft:   ja, am 2026-11-15 mit python3 mail-zuordnung-heuristik.py

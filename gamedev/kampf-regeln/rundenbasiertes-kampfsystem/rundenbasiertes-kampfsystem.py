@@ -9,7 +9,7 @@ Ablauf:    1. Reihenfolge: der Schnellere zuerst, bei Gleichstand der Spieler.
            3. Der Zweite greift nur an, wenn er noch lebt.
            4. Ist jemand besiegt, endet die Runde sofort.
            5. Sonst Rundenende: Dauerschaden (Brand), Zurückschrecken löschen.
-Herkunft:  pkemn: src/Logik/BattleLogic.java, src/Logik/DmgCalc.java, src/Persistierung/Effect.java (dort Java)
+Herkunft:  eigenes Projekt (privat): src/Logik/BattleLogic.java, src/Logik/DmgCalc.java, src/Persistierung/Effect.java (dort Java)
 Braucht:   nichts (geprüft mit Python 3.13).
 Starten:   python3 rundenbasiertes-kampfsystem.py
 Geprüft:   ja, am 2026-11-16 mit python3 rundenbasiertes-kampfsystem.py

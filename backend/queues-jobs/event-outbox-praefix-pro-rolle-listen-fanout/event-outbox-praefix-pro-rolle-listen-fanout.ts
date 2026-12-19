@@ -14,7 +14,7 @@
  *            3. arbeiten(): je Job eine Transaktion mit SKIP LOCKED; Handler ok → Job löschen; Fehler →
  *               versuche + 1, faellig = now() + Backoff, ab maxVersuche queue = 'tot'.
  *            4. stoppen(): Timer weg, laufende Runde abwarten, Verbindungen schließen.
- * Herkunft:  Saos' eigener Code, myWebLib: packages/kernel/src/queue.ts (starteQueue, verteilen/einmal, evQueue,
+ * Herkunft:  Eigener Code, myWebLib: packages/kernel/src/queue.ts (starteQueue, verteilen/einmal, evQueue,
  *            Dead-Letter kernel.tot). Dort legt der Verteiler pg-boss-Jobs mit boss.send(..., { db }) in derselben
  *            Transaktion an (pg-boss: MIT); hier eine einfache Jobtabelle, damit das Muster ohne pg-boss lesbar ist.
  *            Wer pg-boss nutzt: siehe backend/queues-jobs/queue-und-cron-in-postgres-pg-boss (retryLimit, deadLetter).

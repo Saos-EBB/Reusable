@@ -12,7 +12,7 @@
  *               Ausschnitt, den es braucht. Fehlt das Signal im Text, wird gar nicht gefragt.
  *            5. Ersten Buchstaben der Antwort auf ein Label abbilden; unbrauchbar → zweiter
  *               Versuch, dann null. Was "kein Urteil" bedeutet, entscheidet der Aufrufer.
- * Herkunft:  instantJobbot: lib/nimble-client.ts, lib/filter-nimble.ts, lib/reply-kind-jev.ts,
+ * Herkunft:  eigenes Projekt (privat): lib/nimble-client.ts, lib/filter-nimble.ts, lib/reply-kind-jev.ts,
  *            config/llama-models.ini (Presets mit checkpoint-min-step)
  * Braucht:   llama.cpp llama-server mit Kontext-Checkpoints und ein Klassifizierer-Modell; Node 22
  * Starten:   node ein-buchstaben-klassifizierer-mit-prefix-priming.ts

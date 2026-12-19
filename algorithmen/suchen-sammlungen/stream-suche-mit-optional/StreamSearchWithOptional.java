@@ -10,7 +10,7 @@
  *            4. orElseThrow(...) packt das Optional aus oder wirft die Ausnahme.
  *            5. Gegenstück zum Löschen: removeIf(...) mit demselben Prädikat, Rückgabewert auswerten.
  * Herkunft:  java-learning: ausbildung-uebungen/src/main/java/PM/Management/PM.java (findPersonByLastName,
- *            removePerson); knappe Fassung: personalmanagement: PersonalManagement/PM.java
+ *            removePerson); knappe Fassung: eigenes Projekt (privat): PersonalManagement/PM.java
  * Braucht:   nichts (JDK 16+ wegen record und Stream.toList(); geprüft mit OpenJDK 21).
  * Starten:   javac -d /tmp/out StreamSearchWithOptional.java && java -ea -cp /tmp/out StreamSearchWithOptional
  * Geprüft:   ja, am 2026-11-15 mit javac + java -ea (OpenJDK 21)

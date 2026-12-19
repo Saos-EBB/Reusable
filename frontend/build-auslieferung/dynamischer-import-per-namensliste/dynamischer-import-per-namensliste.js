@@ -9,7 +9,7 @@
  *            3. Erst dann lädt `import()` genau die eine Datei `./models/<name>.js`.
  *            4. Der Aufrufer wartet mit Top-Level-`await`, bevor er Listener anmeldet, die das
  *               Modell benutzen.
- * Herkunft:  Renderder: .idea/html5canvasAnimations/modelle.js, Aufruf in renderer.js
+ * Herkunft:  eigenes Projekt (privat): .idea/html5canvasAnimations/modelle.js, Aufruf in renderer.js
  * Braucht:   Browser mit ES-Modulen (<script type="module">) oder Node ab 22. Daneben einen Ordner
  *            models/ mit je einer Datei pro Namen, die ihre Daten als `export default` liefert.
  * Starten:   Im Browser: import { importModel } from './dynamischer-import-per-namensliste.js';

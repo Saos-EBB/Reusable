@@ -10,7 +10,7 @@
  *            4. Jedes fertige Element wird sofort gespeichert, nicht erst am Ende.
  *            5. Das Ergebnis trägt "stopped" statt "done". Solange der Lauf noch ausläuft, zeigt der
  *               Status "stopping".
- * Herkunft:  instantJobbot: scripts/routes/auto.ts, lib/anschreiben-runner.ts, lib/mail-check.ts, lib/auto-entwurf.ts
+ * Herkunft:  eigenes Projekt (privat): scripts/routes/auto.ts, lib/anschreiben-runner.ts, lib/mail-check.ts, lib/auto-entwurf.ts
  * Braucht:   nichts (Node 22: AbortController, fetch und AbortSignal sind eingebaut)
  * Starten:   node stoppbarer-lauf-mit-abortcontroller.ts
  * Geprüft:   ja, am 2026-11-15 mit node stoppbarer-lauf-mit-abortcontroller.ts (Node 22.23) und tsc --noEmit --strict

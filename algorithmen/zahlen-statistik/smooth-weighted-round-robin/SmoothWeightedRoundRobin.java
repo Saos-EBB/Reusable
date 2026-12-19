@@ -8,7 +8,7 @@
  *            3. Sonst pro Slot: zu JEDEM Zähler sein Gewicht addieren, das Ziel mit dem größten Zähler
  *               gewinnt den Slot, sein Zähler wird um die GewichtsSUMME verringert.
  *            4. Den Plan (Feld von Indizes) zyklisch abarbeiten.
- * Herkunft:  loadtest: engine/cpp/src/endpoints.cpp (apply_weights, build_schedule; C++-Original)
+ * Herkunft:  eigenes Projekt (privat): engine/cpp/src/endpoints.cpp (apply_weights, build_schedule; C++-Original)
  * Braucht:   nichts (JDK 16+ wegen record; geprüft mit OpenJDK 21).
  * Starten:   javac -d /tmp/out SmoothWeightedRoundRobin.java && java -cp /tmp/out SmoothWeightedRoundRobin
  * Geprüft:   ja, am 2026-11-15 mit javac + java (OpenJDK 21)

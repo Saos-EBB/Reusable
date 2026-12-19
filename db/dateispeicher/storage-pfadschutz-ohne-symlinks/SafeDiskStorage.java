@@ -13,7 +13,7 @@
  *            4. Schreiben: Temp-Datei im Zielordner, Bytes beim Kopieren mitzählen (überlaufsicher, ohne size + 1),
  *               fsync, dann ATOMIC_MOVE. rename(2) ersetzt einen Link am Ziel, statt ihm zu folgen.
  *               Passt die Größe nicht, bleibt das Ziel unberührt.
- * Herkunft:  yb-java: kernel/src/main/java/yb/kernel/storage/LocalDiskStorage.java, Storage.java,
+ * Herkunft:  YourBrand.Java: kernel/src/main/java/yb/kernel/storage/LocalDiskStorage.java, Storage.java,
  *            kernel/src/test/java/yb/kernel/storage/LocalDiskStorageTest.java, LocalDiskStorageReviewTest.java,
  *            docs/decisions.md („Storage: Pfad-Schutz in LocalDiskStorage“)
  * Braucht:   nichts (java.nio.file), POSIX-Dateisystem für 0700 und Symlinks (Linux, macOS)

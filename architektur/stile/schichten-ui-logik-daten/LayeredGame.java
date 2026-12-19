@@ -9,7 +9,7 @@
  *            3. Oberfläche: ConsoleUi implementiert BattleOutput. Kennt Logik und Daten.
  *            4. Einstieg (main): baut die Teile und reicht sie einander herein. Nur hier steht "new"
  *               für fremde Schichten.
- * Herkunft:  pkemn: README.md („Architecture Overview“), src/Logik/GameEngine.java, src/Logik/BattleLogic.java,
+ * Herkunft:  eigenes Projekt (privat): README.md („Architecture Overview“), src/Logik/GameEngine.java, src/Logik/BattleLogic.java,
  *            src/Logik/DmgCalc.java, src/UI/Menu.java, src/Persistierung/PokemonData.java
  * Braucht:   nichts (geprüft mit Java 21)
  * Starten:   javac -d /tmp/out LayeredGame.java && java -cp /tmp/out LayeredGame

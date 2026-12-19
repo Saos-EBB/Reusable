@@ -7,7 +7,7 @@ Ablauf:    1. API reiht einen Job in eine Redis-Queue ein und antwortet sofort.
            2. Ein zweiter Prozess mit eigenem, schlankem Root-Modul verarbeitet die Jobs.
            3. Beide teilen Queue-Konfiguration, Typen und Services; nur der Worker registriert Processor.
            4. In Produktion: dasselbe Docker-Image, anderer Startbefehl.
-Herkunft:  shop00: backend/src/worker.ts, backend/src/worker.module.ts, backend/src/common/queue/,
+Herkunft:  eigenes Projekt (privat): backend/src/worker.ts, backend/src/worker.module.ts, backend/src/common/queue/,
            deploy/compose.yml; YourBrand: backend/src/worker.ts, backend/src/worker.module.ts,
            backend/docs/architecture.md (Entscheidungen vom 2026-09-10)
 Braucht:   Redis, BullMQ (im Original mit NestJS und @nestjs/bullmq)

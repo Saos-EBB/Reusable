@@ -6,7 +6,7 @@ Ablauf:    1. Kapazität (len(self._data)) und Größe (self._size) getrennt fü
            2. append: ist der Block voll, neuen mit doppelter Länge anlegen und umkopieren.
            3. insert: Elemente dahinter von hinten nach vorn nach rechts schieben.
            4. pop(idx): Elemente dahinter von vorn nach hinten nach links schieben.
-Herkunft:  rpn-calculator: RPNRechner/MyList.java (Java, hier nach Python übertragen)
+Herkunft:  eigenes Projekt (privat): RPNRechner/MyList.java (Java, hier nach Python übertragen)
 Braucht:   nichts (geprüft mit Python 3.13)
 Starten:   python3 dynamisches-array-verdopplung.py
 Geprüft:   ja, am 2026-11-15 mit python3 dynamisches-array-verdopplung.py

@@ -7,8 +7,8 @@ Wozu:      Der Browser kennt nur den Frontend-Origin und spricht relative Pfade 
 Ablauf:    1. Im Markup und in fetch() nur relative Pfade verwenden.
            2. Im Frontend-Server eine Regelliste "Pfadmuster → Backend-URL" hinterlegen.
            3. Die Backend-Adresse kommt aus einer serverseitigen Env-Variable (im Container der Service-Name).
-Herkunft:  YourBrand: frontend/next.config.ts; shop00: frontend/next.config.ts;
-           YourBrand.0.1: frontend/vite.config.ts
+Herkunft:  YourBrand: frontend/next.config.ts; eigenes Projekt (privat): frontend/next.config.ts;
+           eigenes Projekt (privat): frontend/vite.config.ts
 Braucht:   next bzw. vite (die Konfigurationen unten); das Beispiel daneben braucht nichts
 Starten:   node backend-proxy-rewrites.ts   (Beispiel daneben: dasselbe Prinzip ohne Framework)
 Geprüft:   nein, die Next-/Vite-Ausschnitte unten sind nicht ausgeführt. Das Beispiel daneben läuft

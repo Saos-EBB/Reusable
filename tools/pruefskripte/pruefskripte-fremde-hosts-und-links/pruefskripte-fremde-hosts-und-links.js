@@ -14,7 +14,7 @@
  *                   3. Nicht erreichbare auflisten -> Exit 1. Läuft gegen das Netz und gehört
  *                      deshalb NICHT in den Build (ein fremder Ausfall bräche das eigene Deployment),
  *                      sondern in einen geplanten Lauf oder vor ein Release.
- * Herkunft:  monorepo: frontend/b2b-cv/scripts/check-external-hosts.mjs, frontend/b2b-cv/scripts/check-links.mjs
+ * Herkunft:  eigenes Projekt (privat): frontend/b2b-cv/scripts/check-external-hosts.mjs, frontend/b2b-cv/scripts/check-links.mjs
  * Braucht:   Node >= 18 (eingebautes fetch), nichts sonst.
  * Starten:   node pruefskripte-fremde-hosts-und-links.js --demo                  (nur localhost)
  *            node pruefskripte-fremde-hosts-und-links.js hosts <projektordner> <ordner...>

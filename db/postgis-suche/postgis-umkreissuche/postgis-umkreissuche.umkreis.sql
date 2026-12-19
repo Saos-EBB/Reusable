@@ -7,7 +7,7 @@
 --            3. Suche: WHERE ST_DWithin(location, <Suchpunkt>, radius_m), optional ORDER BY ST_Distance.
 --            4. Autocomplete: Städte per ILIKE, größte zuerst.
 --            5. Backfill: Profile ohne Punkt, aber mit Stadtnamen, in EINEM UPDATE aus der Städtetabelle füllen.
--- Herkunft:  xxx (monorepo/backend): src/modules/core/profile/profile.service.ts (update, search),
+-- Herkunft:  xxx (eigenes Projekt (privat)/backend): src/modules/core/profile/profile.service.ts (update, search),
 --            src/modules/core/cities/city.service.ts, src/database/seeds/backfill-profile-locations.ts,
 --            docker-compose.yml (Image postgis/postgis:16-3.4)
 -- Braucht:   PostgreSQL mit PostGIS 3 (z. B. Image postgis/postgis:16-3.4).

@@ -8,7 +8,7 @@
  *               externe Dateien). Escaping selbst erledigen.
  *            2. `renderPdf(html)`: Chromium starten, `page.setContent`, `page.pdf`, Browser im finally schließen.
  *            3. Seitengröße und Ränder stehen im CSS (`@page`), nicht in den pdf()-Optionen.
- * Herkunft:  instantJobbot: lib/anschreiben-pdf.ts (anschreibenHtml, renderPdf), lib/versand-anhaenge.ts,
+ * Herkunft:  eigenes Projekt (privat): lib/anschreiben-pdf.ts (anschreibenHtml, renderPdf), lib/versand-anhaenge.ts,
  *            test/anschreiben-pdf.test.ts
  * Braucht:   playwright 1.63 mit installiertem Chromium (npm i playwright && npx playwright install chromium).
  *            Rund 300 MB Browser und etwa 1 s Startzeit pro PDF: für einen Server mit vielen kleinen PDFs

@@ -9,7 +9,7 @@ Ablauf:    1. Fensternummer = int(jetzt // Fensterlänge); sie steht im Schlüss
            2. INCR + EXPIRE in einer Pipeline (ein Roundtrip). Die TTL räumt alte Fenster ab.
            3. Zähler > Limit -> 429 mit retry_after = Rest des Fensters in Sekunden.
            4. Redis-Fehler -> je nach `fail_open` durchlassen oder 429.
-Herkunft:  YourBrand.0.1: backend/config/ratelimit.py, backend/tests/test_ratelimit.py, backend/tests/test_login_lock.py
+Herkunft:  eigenes Projekt (privat): backend/config/ratelimit.py, backend/tests/test_ratelimit.py, backend/tests/test_login_lock.py
 Braucht:   Django 6.1, redis-py 8 (pip install django redis), redis-server 7 im PATH
            (die Demo startet einen eigenen auf Port 6392 und beendet ihn wieder).
 Starten:   python rate-limit-mit-redis.django.py

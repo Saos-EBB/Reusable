@@ -7,7 +7,7 @@
  *            2. Felder final, Konstruktor (immer privat) füllt sie, Getter geben sie heraus.
  *            3. parse(text): Stichwort-Tabelle in fester Reihenfolge durchgehen, erster Treffer gewinnt.
  *            4. Kein Treffer -> NONE (eigener Wert statt null, erspart Null-Prüfungen beim Aufrufer).
- * Herkunft:  pkemn: src/Persistierung/Effect.java
+ * Herkunft:  eigenes Projekt (privat): src/Persistierung/Effect.java
  * Braucht:   nichts (geprüft mit Java 21)
  * Starten:   javac -d /tmp/out Effect.java && java -cp /tmp/out Effect
  * Geprüft:   ja, am 2026-11-15 mit javac -d <tmp> Effect.java && java -cp <tmp> Effect

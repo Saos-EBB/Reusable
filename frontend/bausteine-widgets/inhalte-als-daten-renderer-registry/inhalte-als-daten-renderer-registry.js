@@ -9,7 +9,7 @@
  *            2. mountModules() sucht alle [data-module], schlägt den Namen nach und ruft init.
  *            3. Einstellungen stehen als weitere data-Attribute am selben Element.
  *            4. Unbekannte Namen werden gemeldet und übersprungen, die Seite läuft weiter.
- * Herkunft:  cv: js/main.js (Zeilen 1-11, [data-module] → init(el)); große Fassung: kevdev-engineering
+ * Herkunft:  eigenes Projekt (privat): js/main.js (Zeilen 1-11, [data-module] → init(el)); große Fassung: kevdev-engineering
  * Braucht:   nichts (Browser). Markup z. B.:
  *              <div data-module="counter" data-start="5"></div>
  *              <p data-module="clock"></p>

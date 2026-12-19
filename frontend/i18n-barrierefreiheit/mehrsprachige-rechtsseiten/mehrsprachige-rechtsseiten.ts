@@ -10,7 +10,7 @@
  *            2. show(): jeder Block bekommt hidden, außer dem der aktuellen Sprache.
  *            3. Titel je Dokument (body[data-doc]) und Sprache, optional mit Zusatz.
  *            4. Gibt es für die Sprache keinen Block, bleibt der erste sichtbar (nie eine leere Seite).
- * Herkunft:  myWebLib: webLab/legal/legal.ts (aus kev-me: pages/legal/legal.ts)
+ * Herkunft:  myWebLib: webLab/legal/legal.ts (aus eigenes Projekt (privat): pages/legal/legal.ts)
  * Braucht:   nichts. Gehört zu mehrsprachige-rechtsseiten.vite.ts und .html.
  * Starten:   siehe mehrsprachige-rechtsseiten.vite.ts (Vite übersetzt dieses Modul beim Build).
  * Geprüft:   ja, am 2026-12-02: tsc --strict (lib dom.iterable); mit Playwright (headless Chromium) gegen `vite preview`: ohne JS ist

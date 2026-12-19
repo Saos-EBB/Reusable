@@ -10,7 +10,7 @@
 --            5. SET ROLE <rolle> und erst dann die Tabellen anlegen: sie gehören der Rolle.
 --            6. Prüfen: Besitzer, CONNECT-Recht fremder Rollen, Extension-Verbot.
 --            7. (Nur Demo) zurück in die Ausgangs-DB und alles wieder entfernen.
--- Herkunft:  YourBrand.0.1: backend/accounts/management/commands/create_tenant.py, _tenant_db.py,
+-- Herkunft:  eigenes Projekt (privat): backend/accounts/management/commands/create_tenant.py, _tenant_db.py,
 --            migrate_all_tenants.py
 -- Braucht:   PostgreSQL 16 (geprüft), psql, Admin-Zugang (Superuser oder CREATEROLE + CREATEDB).
 --            Im Original PostGIS; hier steht "pageinspect" für die Extension, die nur ein Admin

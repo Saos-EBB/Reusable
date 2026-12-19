@@ -11,7 +11,7 @@
  *            4. Doppelte Schlüssel innerhalb der Datei melden.
  *            5. importProducts: zählen, was neu und was geändert würde. Bei Fehlern oder Probelauf hier enden.
  *            6. Sonst alles schreiben; vorhandene Artikel bekommen nur die Spalten, die in der Datei standen.
- * Herkunft:  shop00: backend/src/modules/core/shop/shop-csv.ts, shop-admin.service.ts, shop-csv.spec.ts;
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-csv.ts, shop-admin.service.ts, shop-csv.spec.ts;
  *            YourBrand: backend/src/modules/core/shop/shop-csv.ts (gleiche Datei)
  * Braucht:   nichts (geprüft mit node v22, tsc 6). Die Datenbankseite steht in csv-import-eigener-parser.sql.
  * Starten:   node csv-import-eigener-parser.ts

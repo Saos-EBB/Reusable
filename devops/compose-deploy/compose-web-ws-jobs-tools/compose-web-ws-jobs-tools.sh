@@ -7,7 +7,7 @@
 # Ablauf:    1. In einer Schleife eine echte Verbindung mit den Zugangsdaten der Anwendung versuchen.
 #            2. Gelingt sie, `exec "$@"`: der Befehl ersetzt die Shell und wird PID 1.
 #            3. Nach einer Obergrenze aufgeben und mit Fehler enden (Docker startet dann neu oder man sieht es).
-# Herkunft:  YourBrand.0.1: backend/entrypoint.sh (dazu backend/Dockerfile, docker-compose.yml)
+# Herkunft:  eigenes Projekt (privat): backend/entrypoint.sh (dazu backend/Dockerfile, docker-compose.yml)
 # Braucht:   POSIX-sh, Python 3 mit psycopg 3 (geprüft mit Python 3.13, psycopg 3.3, PostgreSQL 16).
 #            Variablen DB_NAME, DB_USER, DB_PASSWORD, DB_HOST, DB_PORT; optional DB_WAIT_SECONDS (60).
 # Starten:   Im Dockerfile:   ENTRYPOINT ["/app/entrypoint.sh"]

@@ -15,7 +15,7 @@
  *            5. Jeder Login erzeugt ein NEUES Session-Token, ein mitgeschicktes wird nie übernommen.
  *            Grenzen: Löschen eines Cookies muss Name, Path (und Präfix) treffen, sonst bleibt es stehen.
  *            Der Browser-Check unten ist eine Nachbildung der Regel zur Demo, kein Ersatz für einen echten Test.
- * Herkunft:  yb-java: mod-auth/src/main/java/yb/mod/auth/Cookies.java, Login.java (confirmTx), Tokens.java;
+ * Herkunft:  YourBrand.Java: mod-auth/src/main/java/yb/mod/auth/Cookies.java, Login.java (confirmTx), Tokens.java;
  *            docs/decisions.md ("Cookies heißen außerhalb von dev __Host-...")
  * Braucht:   Java 17 oder neuer, sonst nichts
  * Starten:   java -ea DeviceCookies.java

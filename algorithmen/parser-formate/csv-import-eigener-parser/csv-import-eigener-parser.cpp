@@ -10,7 +10,7 @@
  *            4. Doppelte Schlüssel innerhalb der Datei melden.
  *            5. import_products: zählen, was neu und was geändert würde. Bei Fehlern oder Probelauf hier enden.
  *            6. Sonst alles schreiben; vorhandene Artikel bekommen nur die Spalten, die in der Datei standen.
- * Herkunft:  shop00: backend/src/modules/core/shop/shop-csv.ts, shop-admin.service.ts (dort TypeScript);
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-csv.ts, shop-admin.service.ts (dort TypeScript);
  *            YourBrand: backend/src/modules/core/shop/shop-csv.ts
  * Braucht:   C++20, sonst nichts. Geprüft mit g++ 13.
  * Starten:   g++ -std=c++20 -Wall -Wextra csv-import-eigener-parser.cpp -o demo && ./demo

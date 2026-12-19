@@ -7,7 +7,7 @@
  *               deutsche Umlaute ausschreiben, jede Folge anderer Zeichen zu EINEM "-", Ränder säubern.
  *            2. file_slug: zusätzlich auf 40 Zeichen kürzen und hängende "-" entfernen.
  *            3. search_slug: dieselbe Normalisierung OHNE Kürzung (URL-Pfade, Suchbegriffe).
- * Herkunft:  instantJobbot: lib/slugify.ts (TypeScript-Original); oskalizer: web/api/_mail.js (ordner)
+ * Herkunft:  eigenes Projekt (privat): lib/slugify.ts (TypeScript-Original); eigenes Projekt (privat): web/api/_mail.js (ordner)
  * Braucht:   nichts (C++20; geprüft mit g++ 13). Eingabe ist UTF-8. Unterschied zu den anderen
  *            Sprachfassungen: andere Akzente (é) werden hier zu "-", nicht zu "e"; dafür bräuchte man
  *            Unicode-Normalisierung (ICU), die die Standardbibliothek nicht hat.

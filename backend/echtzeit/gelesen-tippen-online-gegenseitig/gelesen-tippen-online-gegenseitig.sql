@@ -4,7 +4,7 @@
 --            Postgres bytweise). Falle: das Ergebnis heißt "Unterhaltung getroffen", nicht "vorgerückt". Wer nur
 --            bei Fortschritt senden will, misst die eigene Marke vorher und nachher (siehe ReadTypingPresence.read).
 --            peer_flags liefert die Schalter der Gegenseite, ohne Einstellungszeile alles an.
--- Herkunft:  yb-java: mod-chat/src/main/resources/db/chat/001.sql (conversations, mark_read), 003.sql (peer_flags).
+-- Herkunft:  YourBrand.Java: mod-chat/src/main/resources/db/chat/001.sql (conversations, mark_read), 003.sql (peer_flags).
 --            Dort SECURITY DEFINER mit festem search_path und der User aus der Sitzung (RLS); hier der Kürze halber
 --            als Parameter p_me und mit Rechten des Aufrufers.
 -- Braucht:   PostgreSQL 13+ (getestet mit 17)

@@ -11,7 +11,7 @@
              4. setTheme(): speichern (try/catch), Klasse setzen, Hörer benachrichtigen.
              5. useDefault(): Standard aus der später geladenen Mandanten-Config; wirkt nur, solange der
                 Besucher nichts gewählt hat, und schreibt NICHT in den Speicher.
-  Herkunft:  YourBrand.0.1: frontend/src/store/theme.ts, frontend/src/main.tsx, frontend/src/tenant.ts
+  Herkunft:  eigenes Projekt (privat): frontend/src/store/theme.ts, frontend/src/main.tsx, frontend/src/tenant.ts
              (dort ein zustand-Store; hier ohne Bibliothek, mit derselben Schnittstelle)
   Braucht:   nichts; Seite: theme-ohne-flackern.vite.html
   Starten:   npx tsc --target es2022 --module es2022 theme-ohne-flackern.vite.ts

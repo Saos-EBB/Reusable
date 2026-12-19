@@ -22,8 +22,8 @@
  *   Titel     : erstes <h1>, sonst erstes <h2>
  *   Text      : alle <p>
  *
- * Herkunft:  monorepo/tools/discord-bot: src/commands/patchnotes/sources/wow.ts;
- *            fetchPage nach instantJobbot / scrape-to-mail: lib/fetch-page.ts
+ * Herkunft:  eigenes Projekt (privat)/tools/discord-bot: src/commands/patchnotes/sources/wow.ts;
+ *            fetchPage nach eigenes Projekt (privat) / scrape-to-mail: lib/fetch-page.ts
  * Braucht:   cheerio 1.x (npm i cheerio), Node 18+ (fetch); geprüft mit cheerio 1.2
  * Starten:   node scraper-mit-fallback-quelle.ts   (beide "Quellen" laufen in der Demo auf localhost)
  * Geprüft:   ja, am 2026-11-15 mit node scraper-mit-fallback-quelle.ts (Node 22.23, cheerio 1.2) und tsc --noEmit --strict

@@ -12,7 +12,7 @@ Ablauf:    1. Abfrage auf pg_constraint (contype = 'f') ohne passenden Eintrag i
            3. Einzelne Ausnahmen stehen mit Begründung in EXCEPTIONS.
            4. Der Rest muss leer sein. Zusätzlich: eine Ausnahme, die nicht mehr zutrifft, ist ein Fehler
               (sonst wächst die Liste nur).
-Herkunft:  YourBrand.0.1: backend/tests/test_fk_indexes.py; YourBrand: backend/migrations/014_fk_missing_indexes.sql
+Herkunft:  eigenes Projekt (privat): backend/tests/test_fk_indexes.py; YourBrand: backend/migrations/014_fk_missing_indexes.sql
 Braucht:   PostgreSQL (geprüft mit 16), pytest 9, psycopg 3. Im Original Django: dort
            `@pytest.mark.django_db` und `connection.cursor()` statt der Fixture `conn`.
 Starten:   createdb ref_28_testing_fk && TEST_DSN="dbname=ref_28_testing_fk" pytest test-fk-braucht-index.py; dropdb ref_28_testing_fk

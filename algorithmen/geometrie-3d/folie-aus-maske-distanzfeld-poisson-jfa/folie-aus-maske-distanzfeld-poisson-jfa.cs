@@ -11,7 +11,7 @@
  *               Überrelaxation (SOR, omega 1.88).
  *            3. Nächster Randpunkt je Pixel per Jump Flooding (Schritte N/2, N/4 … 1, je 8 Nachbarn).
  *            4. Falten: Rauschen am Randpunkt lesen, so bleibt der Wert entlang Rand → innen konstant.
- * Herkunft:  kev-legacy: src/intro/balloon-field.worker.ts (TypeScript im Web Worker, hier nach C# übertragen)
+ * Herkunft:  eigenes Projekt (privat): src/intro/balloon-field.worker.ts (TypeScript im Web Worker, hier nach C# übertragen)
  * Braucht:   .NET 6 oder neuer, keine Pakete
  * Starten:   in einem Konsolenprojekt (dotnet new console) als Program.cs ablegen, dann dotnet run
  * Geprüft:   nein, kein .NET auf der Prüfmaschine; nur gelesen (am 2026-12-02). Erwartete letzte Zeilen wie

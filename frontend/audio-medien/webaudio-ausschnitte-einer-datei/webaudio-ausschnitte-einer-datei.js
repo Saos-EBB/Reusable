@@ -10,7 +10,7 @@
  *            2. Prüfen, ob der Kontext wirklich `running` ist. Wenn nicht: ohne Ton weitermachen.
  *            3. Datei per fetch holen, mit decodeAudioData in einen AudioBuffer wandeln (nur einmal).
  *            4. Je Ausschnitt eine neue BufferSource: start(wann, offset, dauer).
- * Herkunft:  SAOS.ME: JavaScript/SocialButton.js (initAudio, playSegment, Klick-Handler)
+ * Herkunft:  eigenes Projekt (privat): JavaScript/SocialButton.js (initAudio, playSegment, Klick-Handler)
  * Braucht:   nichts (Web Audio API im Browser).
  * Starten:   In einer Seite einbinden: <body data-demo><script src="webaudio-ausschnitte-einer-datei.js"></script>
  *            und öffnen (geht auch von file://). Die Demo erzeugt ihre „Datei“ selbst im Speicher.

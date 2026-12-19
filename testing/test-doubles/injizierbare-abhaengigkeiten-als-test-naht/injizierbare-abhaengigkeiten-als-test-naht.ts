@@ -11,10 +11,10 @@
  *            3. `deps`-Objekt bei mehreren Seiteneffekten, mit Defaults zusammengeführt.
  *            4. Lazy-Fabrik für Teures (Browser): der Default wird erst gebaut, wenn er wirklich gebraucht wird.
  *            5. Uhr und Umgebung: `now = () => new Date()`, `env` als Objekt statt `process.env` im Code.
- * Herkunft:  instantJobbot: lib/offline-check.ts (PageFetcher), lib/mail-check.ts (DnsLookup, Abschnitt
+ * Herkunft:  eigenes Projekt (privat): lib/offline-check.ts (PageFetcher), lib/mail-check.ts (DnsLookup, Abschnitt
  *            pruefeDomain), lib/gmail-sync.ts (GmailSyncDeps, defaultDeps), lib/anschreiben-runner.ts
  *            (EmailFinder), lib/chat/session.ts (now), lib/duplicates.ts (MergeBriefOps, now);
- *            JobScout: llm/factory.ts (FactoryUmgebung)
+ *            eigenes Projekt (privat): llm/factory.ts (FactoryUmgebung)
  * Braucht:   nichts außer Node (geprüft mit Node 22). Die Tests gehen nicht ins Netz.
  * Starten:   node --test injizierbare-abhaengigkeiten-als-test-naht.ts
  * Geprüft:   ja, am 2026-11-16 mit `node --test injizierbare-abhaengigkeiten-als-test-naht.ts` und tsc --noEmit --strict

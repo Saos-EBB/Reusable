@@ -10,7 +10,7 @@ Ablauf:    1. Status klassifizieren: 2xx = Erfolg, 4xx = erwartete Ablehnung, al
            3. Perzentil p: Element bei Index n * p // 100, geklemmt auf n - 1. Leere Liste -> 0.
            4. Mittelwert: Summe / n, kaufmännisch auf ganze ms gerundet. Leere Liste -> 0.
            5. Fehlerquote = Fehler / alle Requests. 4xx zählen NICHT als Fehler.
-Herkunft:  loadtest: engine/dashboard/lib/aggregator.js, engine/cpp/src/summary.cpp, engine/login-capacity.sh
+Herkunft:  eigenes Projekt (privat): engine/dashboard/lib/aggregator.js, engine/cpp/src/summary.cpp, engine/login-capacity.sh
 Braucht:   nichts (geprüft mit Python 3.13).
 Starten:   python3 perzentile-und-fehlerklassen.py
 Geprüft:   ja, am 2026-11-15 mit python3 perzentile-und-fehlerklassen.py

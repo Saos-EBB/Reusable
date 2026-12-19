@@ -13,7 +13,7 @@
  *            4. Abmelden setzt `leaving`, leert den Nutzer und geht in den öffentlichen Bereich;
  *               `leaving` verhindert, dass Schritt 2 dazwischen auf den Login umleitet.
  *            5. Beim Laden prüft checkSession(), ob das Sitzungs-Cookie noch gilt.
- * Herkunft:  shop00: frontend/app/(app)/layout.tsx, frontend/app/login/page.tsx
+ * Herkunft:  eigenes Projekt (privat): frontend/app/(app)/layout.tsx, frontend/app/login/page.tsx
  * Braucht:   nichts zur Laufzeit; geprüft mit tsc 6.0.2.
  * Starten:   npx tsc --target es2022 --module es2022 auth-redirect-client-next.ts
  *            dann auth-redirect-client-next.html öffnen.

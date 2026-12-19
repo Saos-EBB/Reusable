@@ -16,9 +16,9 @@
  *            5. rechnungsZeilen: Rest einer Position x = Preis × Menge − Rabattanteil. Ist r = x mod Menge ≠ 0,
  *               wird die Position geteilt: (Menge − r) Stück zu ⌊x/Menge⌋ und r Stück zu ⌊x/Menge⌋ + 1.
  *               Dann ist jeder Einzelpreis ganzzahlig und Σ Menge × Einzel = x exakt.
- * Herkunft:  Saos' eigener Code: myWebLib module/bestellung/src/rechnen.ts (normalisiereCode, pruefeRabatt,
+ * Herkunft:  Eigener Code: myWebLib module/bestellung/src/rechnen.ts (normalisiereCode, pruefeRabatt,
  *            rabattCent, verteile, rechnungsZeilen, fasseZusammen, summenMitPfand), dort ein Zuschnitt aus seinem
- *            shop00 (shop-discount.ts); Tabelle aus module/bestellung/sql/001.sql. Hier: Typen als Parameter,
+ *            eigenes Projekt (privat) (shop-discount.ts); Tabelle aus module/bestellung/sql/001.sql. Hier: Typen als Parameter,
  *            Prüfung auf negative Positionen ergänzt, Pfand-Summe ohne eigene Hilfsfunktion.
  * Braucht:   nichts (Node 22.18+ oder 23.6+, die .ts ohne Flag ausführen)
  * Starten:   SNIPPET_DEMO=1 node rabattcode-und-rechnungszeilen-ganze-cent.ts

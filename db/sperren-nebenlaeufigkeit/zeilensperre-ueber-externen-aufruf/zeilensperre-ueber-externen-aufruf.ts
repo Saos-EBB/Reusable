@@ -10,7 +10,7 @@
  *               Fehler des Dienstes in eine eigene Fehlerklasse (PaymentFailed) verpacken.
  *            4. Neuen Stand und Protokollzeile schreiben, COMMIT.
  *            5. Im catch außerhalb: war es PaymentFailed, Fehlerzeile über eine EIGENE Verbindung schreiben.
- * Herkunft:  shop00: backend/src/modules/core/shop/shop-refund.service.ts (refund), Spec shop-refund.service.spec.ts
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-refund.service.ts (refund), Spec shop-refund.service.spec.ts
  * Braucht:   PostgreSQL (geprüft mit 16), Node 22, npm-Paket pg 8 (+ @types/pg für tsc). Der Zahlungsdienst
  *            ist hier eine Attrappe (im Original Stripe).
  * Starten:   npm i pg && createdb ref_demo && PGDATABASE=ref_demo node zeilensperre-ueber-externen-aufruf.ts

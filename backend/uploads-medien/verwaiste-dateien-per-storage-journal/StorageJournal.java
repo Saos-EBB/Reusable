@@ -15,7 +15,7 @@
  *               Einträge die gesunden nicht verdrängen.
  *            Nie Storage-I/O in einer tx: eine langsame Platte oder S3 hielte sonst eine DB-Verbindung fest.
  *            Die Demo erzwingt das (Storage wirft, wenn gerade eine tx offen ist).
- * Herkunft:  yb-java: mod-media/src/main/java/yb/mod/media/MediaJournal.java, MediaCleanup.java, MediaUploads.java,
+ * Herkunft:  YourBrand.Java: mod-media/src/main/java/yb/mod/media/MediaJournal.java, MediaCleanup.java, MediaUploads.java,
  *            MediaServing.java, mod-media/src/main/resources/db/media/004.sql,
  *            docs/decisions.md („media Aufräumen: Journal statt Listing“)
  * Braucht:   nichts (Demo in-memory: Maps als DB, Set als Storage). Tabelle und Abfragen für Postgres:

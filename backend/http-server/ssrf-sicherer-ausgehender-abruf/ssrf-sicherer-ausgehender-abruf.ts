@@ -25,7 +25,7 @@
  *            IPv4-compatible), 100::/64, 2001::/32 (Teredo), 2001:db8::/32, 64:ff9b:1::/48, fc00::/7 (ULA), fe80::/10,
  *            fec0::/10, ff00::/8. IPv6, die eine IPv4 trägt, wird auf diese IPv4 zurückgeführt und dort geprüft:
  *            ::ffff:0:0/96 (IPv4-mapped), 64:ff9b::/96 (NAT64), 2002::/16 (6to4).
- * Herkunft:  Saos' eigener Code: myWebLib packages/kernel/src/http/webhook.ts (istGesperrteIp, sichererLookup,
+ * Herkunft:  Eigener Code: myWebLib packages/kernel/src/http/webhook.ts (istGesperrteIp, sichererLookup,
  *            sendeWebhook) und webhook.test.ts. Hier umgebaut: Auflösung einmal vor dem Verbinden mit austauschbarem
  *            Resolver (für Tests ohne Netz), Pinning auch mit erlaubePrivat, Normalisierung über den URL-Parser,
  *            Teredo und 64:ff9b:1::/48 dazu, Port-Liste, Größenlimit, Abruf-Variante mit Redirect-Prüfung je Sprung.

@@ -7,7 +7,7 @@
  *            2. Spaltenzahl prüfen, jedes Feld trimmen und umwandeln.
  *            3. Den privaten Konstruktor aufrufen; abgeleitete Werte (hp_max) setzt der Konstruktor.
  *            4. Fehler als eigene Ausnahme mit der fehlerhaften Zeile melden.
- * Herkunft:  pkemn: src/Persistierung/Pokemon.java, src/Persistierung/Attack.java (dort read(csvLine))
+ * Herkunft:  eigenes Projekt (privat): src/Persistierung/Pokemon.java, src/Persistierung/Attack.java (dort read(csvLine))
  * Braucht:   nichts (geprüft mit g++ 13, -std=c++20)
  * Starten:   g++ -std=c++20 -Wall -Wextra statische-fabrikmethode-aus-csv-zeile.cpp -o /tmp/monster && /tmp/monster
  * Geprüft:   ja, am 2026-11-15 mit g++ -std=c++20 -Wall -Wextra ... && ./monster

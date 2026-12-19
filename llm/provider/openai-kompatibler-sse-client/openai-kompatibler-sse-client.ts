@@ -12,7 +12,7 @@
  *               "data:"-Zeilen parsen, delta.content anhängen, bis [DONE] bzw. Stream-Ende.
  *            5. Tool-Runden: Verlauf ins Wire-Format übersetzen (tool_calls, tool_call_id) und
  *               die Aufrufe der Antwort zurück ins neutrale Format.
- * Herkunft:  instantJobbot: lib/llm/openai-compat.ts, lib/llm/types.ts, lib/llm/llamacpp.ts
+ * Herkunft:  eigenes Projekt (privat): lib/llm/openai-compat.ts, lib/llm/types.ts, lib/llm/llamacpp.ts
  *            (thinkKwargs)
  * Braucht:   Node 22 (fetch, Web Streams); ein OpenAI-kompatibler Server
  * Starten:   node openai-kompatibler-sse-client.ts

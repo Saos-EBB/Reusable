@@ -10,7 +10,7 @@
  *            4. Sonst: nur wenn ein Kontextwort im Satz steht, die Jahreszahl herausziehen
  *               (Bereich "3-5" zuerst, untere Zahl zählt) und mit der Schwelle vergleichen.
  *            5. Kein Satz hat getroffen -> null (im Zweifel durchlassen).
- * Herkunft:  instantJobbot: lib/experience-regex.ts, config/experience-rules.json (TypeScript-Original)
+ * Herkunft:  eigenes Projekt (privat): lib/experience-regex.ts, config/experience-rules.json (TypeScript-Original)
  * Braucht:   .NET 7 oder neuer (Raw-String-Literal """ ab C# 11; System.Text.Json ist dabei).
  * Starten:   in einem Konsolenprojekt (dotnet new console) als Program.cs ablegen, dann: dotnet run
  * Geprüft:   nein, kein dotnet in der Prüfumgebung

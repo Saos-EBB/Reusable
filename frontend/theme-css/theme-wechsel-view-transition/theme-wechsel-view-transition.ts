@@ -16,9 +16,9 @@
                 Sie läuft über die alte Seite, darunter wird umgeschaltet, sobald sie alles deckt, dann läuft
                 sie rückwärts wieder ab. Gleiche Form, nur ohne echtes Standbild der neuen Seite.
              6. Bei „Bewegung reduzieren“: direkt umschalten.
-  Herkunft:  kev.dev: src/theme/spill.ts, src/theme/theme.ts, src/theme/theme.css
+  Herkunft:  eigenes Projekt (privat): src/theme/spill.ts, src/theme/theme.ts, src/theme/theme.css
              (dort ist die Form eine verlaufende Flüssigkeit mit Rinnsalen; hier eine einfache Wellenfront);
-             kev-less: src/theme/spill.ts (spillSwitch: Abdeckung als Rückfall ohne API)
+             eigenes Projekt (privat): src/theme/spill.ts (spillSwitch: Abdeckung als Rückfall ohne API)
   Braucht:   nichts. View Transitions: Chromium ab 111, Safari ab 18, Firefox ab 144; sonst greift Schritt 5.
   Starten:   npx tsc --target es2022 --module es2022 theme-wechsel-view-transition.ts
              dann in einer Seite mit dem Stylesheet und <button class="theme-toggle">Theme</button>:

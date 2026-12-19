@@ -6,7 +6,7 @@
 --            2. Zeile zurück: gewonnen, Folgeaktionen (Event, Mail) in derselben Transaktion ausführen.
 --            3. Keine Zeile: jemand war schneller. Mensch bekommt 409, Cron tut einfach nichts.
 --            4. Gleiches Muster für Fristen: SET deadline = NULL WHERE deadline <= now() löst sie genau einmal ein.
--- Herkunft:  shop00: backend/src/modules/core/shop/shop-orders-admin.service.ts (decide), shop-follow-up.service.ts,
+-- Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-orders-admin.service.ts (decide), shop-follow-up.service.ts,
 --            YourBrand: backend/src/modules/(intern)/(intern) (claimExpiredMoveDeadline)
 -- Braucht:   PostgreSQL (geprüft mit 16), sonst nichts.
 -- Starten:   createdb ref_demo && psql -v ON_ERROR_STOP=1 -d ref_demo -f sql-guarded-statusuebergang.sql

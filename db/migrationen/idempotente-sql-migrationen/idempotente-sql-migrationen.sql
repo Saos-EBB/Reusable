@@ -10,7 +10,7 @@
 --            6. Stammdaten: INSERT ... ON CONFLICT DO NOTHING.
 --            7. Ein Runner spielt die Dateien in Namensreihenfolge ein (000_, 001_, ...) und merkt
 --               sich erledigte in einer Tabelle; die Idempotenz ist die zweite Sicherung dahinter.
--- Herkunft:  shop00: backend/migrations/000_base.sql, 007_shop.sql, 011_product_variants.sql,
+-- Herkunft:  eigenes Projekt (privat): backend/migrations/000_base.sql, 007_shop.sql, 011_product_variants.sql,
 --            Konvention in CLAUDE.md (Abschnitt Layout)
 -- Braucht:   PostgreSQL 16 (geprüft), Extension pgcrypto
 -- Starten:   createdb ref_migrations && psql -v ON_ERROR_STOP=1 -d ref_migrations -f idempotente-sql-migrationen.sql

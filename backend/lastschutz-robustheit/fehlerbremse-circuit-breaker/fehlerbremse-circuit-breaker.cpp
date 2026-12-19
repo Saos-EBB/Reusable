@@ -9,7 +9,7 @@
  *            3. Erfolg setzt den Zähler auf 0, eine Ausnahme erhöht ihn und wird unverändert weitergeworfen.
  * Grenzen:   Bewusst minimal, kein voller Circuit Breaker: kein Half-Open, kein Zurücksetzen über Zeit.
  *            Die Bremse gilt für einen Lauf; neuer Lauf = neue Instanz = zurückgesetzt. Nicht threadsicher.
- * Herkunft:  instantJobbot: lib/find-email.ts (mitFehlerBremse); hier nach C++ übertragen
+ * Herkunft:  eigenes Projekt (privat): lib/find-email.ts (mitFehlerBremse); hier nach C++ übertragen
  * Braucht:   C++20, nur Standardbibliothek
  * Starten:   g++ -std=c++20 -Wall -Wextra fehlerbremse-circuit-breaker.cpp -o fehlerbremse && ./fehlerbremse
  * Geprüft:   ja, am 2026-11-15 mit g++ 13 -std=c++20 -Wall -Wextra (ohne Warnungen) und Ausführen

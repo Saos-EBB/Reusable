@@ -16,7 +16,7 @@
  *                    4. Pfeiltasten wählen, Enter übernimmt, Escape und Klick daneben schließen.
  * Herkunft:  YourBrand: frontend/hooks/useSearch.ts, frontend/components/ui/CityAutocomplete.tsx,
  *            frontend/components/nav/NotificationBell.tsx, frontend/components/nav/StatusPicker.tsx;
- *            Auswahlmenü mit ARIA und geschlucktem Klick daneben: kev-less: src/i18n/switcher.ts
+ *            Auswahlmenü mit ARIA und geschlucktem Klick daneben: eigenes Projekt (privat): src/i18n/switcher.ts
  * Braucht:   nichts. Zusammen mit dropdown-klick-daneben-und-suche.html und .css.
  * Starten:   npx tsc --target es2022 --module es2022 dropdown-klick-daneben-und-suche.ts
  *            python3 -m http.server 8080   # http://localhost:8080/dropdown-klick-daneben-und-suche.html

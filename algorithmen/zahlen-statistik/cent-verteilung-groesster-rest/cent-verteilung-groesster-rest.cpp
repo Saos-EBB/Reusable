@@ -8,7 +8,7 @@
  *            3. Die Rest-Cents einzeln an die Teile mit dem größten Divisionsrest geben; bei Gleichstand
  *               gewinnt der kleinere Index.
  *            4. Darauf aufbauend: MwSt aus Brutto herausrechnen, Netto als Differenz.
- * Herkunft:  shop00: backend/src/modules/core/shop/shop-invoice.ts (TypeScript-Original)
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-invoice.ts (TypeScript-Original)
  * Braucht:   nichts (C++20; geprüft mit g++ 13).
  * Starten:   g++ -std=c++20 -Wall -Wextra cent-verteilung-groesster-rest.cpp -o /tmp/demo && /tmp/demo
  * Geprüft:   ja, am 2026-11-15 mit g++ -std=c++20 -Wall -Wextra und Ausführen

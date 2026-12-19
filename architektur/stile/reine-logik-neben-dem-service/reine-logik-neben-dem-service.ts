@@ -10,7 +10,7 @@
  *               sammelt alle Fakten in EINER Abfrage und ruft die reine Funktion.
  *            3. order-risk.spec.ts: testet die Regeln direkt mit Objekten, ohne Mocks.
  *            4. Die Funktion liefert GRÜNDE (leere Liste = annehmen), nicht nur ja/nein.
- * Herkunft:  shop00: backend/src/modules/core/shop/shop-risk.ts, shop-risk.service.ts, shop-risk.spec.ts;
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-risk.ts, shop-risk.service.ts, shop-risk.spec.ts;
  *            YourBrand: backend/src/modules/core/shop/shop-risk.ts (gleicher Aufbau)
  * Braucht:   nichts (geprüft mit Node 22, tsc 6). Datenbank und Einstellungen sind hier eingesetzte Funktionen.
  * Starten:   node reine-logik-neben-dem-service.ts

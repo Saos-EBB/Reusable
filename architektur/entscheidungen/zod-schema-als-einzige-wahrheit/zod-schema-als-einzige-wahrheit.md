@@ -9,7 +9,7 @@ Ablauf:    1. Formen als zod-Schemas definieren, Typen per z.infer ableiten (nie
               "pfad: meldung" zusammenfassen.
            3. Jeder Eintrag bekommt herkunft { methode, zitat, bestaetigtAm }.
            4. Generierung liest nur Einträge mit bestaetigtAm !== null.
-Herkunft:  JobScout: profile/schema.ts, profile/store.ts (parseGedaechtnis), llm/registry.ts (parseRegistry)
+Herkunft:  eigenes Projekt (privat): profile/schema.ts, profile/store.ts (parseGedaechtnis), llm/registry.ts (parseRegistry)
 Braucht:   zod 4 (geprüft mit 4.6.7)
 Starten:   siehe Kopf von zod-schema-als-einzige-wahrheit.ts (Beispiel daneben)
 Geprüft:   ja, am 2026-11-15: das Beispiel daneben mit zod 4.6.7 unter Node 22 ausgeführt

@@ -12,7 +12,7 @@
  *            4. `null` oder Ausnahme -> 502 ohne Cache-Header; sonst JSON mit
  *               `cache-control: public, max-age=0, s-maxage=3600, stale-while-revalidate=86400`.
  *            5. Der Client holt `/api/activity` von der eigenen Domain und versteckt den Block, wenn es nicht klappt.
- * Herkunft:  kev.dev: api/contributions.ts, api/_contributions.ts, src/contact/github-graph.ts
+ * Herkunft:  eigenes Projekt (privat): api/contributions.ts, api/_contributions.ts, src/contact/github-graph.ts
  * Braucht:   nichts (Node >= 18 wegen globalem fetch/Response; geprüft mit Node 22). Im Betrieb: Vercel-Laufzeit.
  * Starten:   node serverless-funktion-scrape-mit-cdn-cache.ts
  * Geprüft:   ja, am 2026-11-15 mit node serverless-funktion-scrape-mit-cdn-cache.ts (Demo gegen lokalen Server)

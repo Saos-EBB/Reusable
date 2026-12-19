@@ -10,7 +10,7 @@
              3. Abgeleitete Variablen (--safe) stehen in einer Regel, die auf JEDEM Element mit eigenem
                 Look greift.
              4. Bausteine benutzen nur var(--…).
-  Herkunft:  monorepo/frontend/b2b-cv: app/theme.css; AoeGrinder: src/ui/flavors/base.css,
+  Herkunft:  eigenes Projekt (privat)/frontend/b2b-cv: app/theme.css; AoeGrinder: src/ui/flavors/base.css,
              src/ui/flavors/hoellenfeste.css, docs/overview.md (Regel --fg-safe)
   Braucht:   nichts
   Starten:   wird von themes-per-data-attribut.html eingebunden; das Menü am Dateiende gehört zur .tsx

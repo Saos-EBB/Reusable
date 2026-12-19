@@ -13,7 +13,7 @@
  *               bei jedem Tastendruck, damit es ohne Enter aufgeht.
  *            4. Treffer: merken, Formular entfernen, Variante zum URL-Hash dynamisch importieren.
  *            5. Ändert sich der URL-Hash, wird die Seite neu geladen (frischer Zustand, Schirm prüft neu).
- * Herkunft:  kev.dev: src/dev-gate.ts, src/saos-entry.ts
+ * Herkunft:  eigenes Projekt (privat): src/dev-gate.ts, src/saos-entry.ts
  * Braucht:   nichts (Web Crypto; nur auf https oder localhost vorhanden).
  * Starten:   npx tsc --target es2022 --module es2022 passwort-schirm-sha256.ts
  *            In einer leeren Seite einbinden: <script type="module" src="passwort-schirm-sha256.js"></script>

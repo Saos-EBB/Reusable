@@ -5,7 +5,7 @@
  * Ablauf:    1. Kopfzeile mit Navigation links und Konto rechts.
  *            2. Ansicht darunter. Ein leerer Container (während der Umleitung) nimmt keinen
  *               Platz ein und zeigt keinen Rahmen.
- * Herkunft:  shop00: frontend/app/(app)/layout.tsx (Aufbau Kopfzeile/Inhalt)
+ * Herkunft:  eigenes Projekt (privat): frontend/app/(app)/layout.tsx (Aufbau Kopfzeile/Inhalt)
  * Braucht:   nichts.
  * Starten:   auth-redirect-client-next.html öffnen (bindet diese Datei ein).
  * Geprüft:   ja, am 2026-11-15 mit Playwright (headless Chromium) über die HTML-Seite.

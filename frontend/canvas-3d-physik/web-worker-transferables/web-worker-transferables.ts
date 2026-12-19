@@ -10,7 +10,7 @@ Ablauf:    1. Die Rechnung steht in einer reinen Funktion ohne DOM (`buildGeomet
            3. `postMessage(ergebnis, [...buffers])` übergibt sie; im Worker sind sie danach leer.
            4. Der Hauptthread wartet per Promise auf die Antwort und beendet den Worker.
            5. Lässt sich der Worker nicht starten, läuft dieselbe Funktion auf dem Hauptthread.
-Herkunft:  kev.dev: src/ct/brain.worker.ts, src/ct/scatter.worker.ts, src/ct/brain.ts (loadData),
+Herkunft:  eigenes Projekt (privat): src/ct/brain.worker.ts, src/ct/scatter.worker.ts, src/ct/brain.ts (loadData),
            src/ct/skull.ts (spread)
 Braucht:   nichts (Browser mit Modul-Workern). Im Original Vite, siehe Hinweis unten.
 Starten:   npx tsc --target es2022 --module es2022 web-worker-transferables.ts

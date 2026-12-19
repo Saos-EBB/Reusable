@@ -9,7 +9,7 @@
  *            3. Rolle "worker": erzeugt nur den Worker (Processor), loggt Fehlschläge, fährt bei SIGTERM
  *               sauber herunter.
  *            4. Derselbe Code, anderer Startbefehl: `node datei.ts worker` gegenüber `node datei.ts demo`.
- * Herkunft:  shop00: backend/src/worker.ts, worker.module.ts, common/queue/queue.module.ts,
+ * Herkunft:  eigenes Projekt (privat): backend/src/worker.ts, worker.module.ts, common/queue/queue.module.ts,
  *            queue.constants.ts, modules/core/shop/shop-invoice.service.ts, deploy/compose.yml;
  *            YourBrand: backend/src/worker.ts, worker.module.ts (dort mit NestJS und @nestjs/bullmq)
  * Braucht:   Node 22, bullmq 6.7.6 + ioredis 6.0.0 (bullmq lädt ioredis seit Version 6 nur noch optional),

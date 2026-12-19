@@ -12,8 +12,8 @@ Ablauf:    1. SeededRng(seed): jeder Aufruf rng() gibt eine Zahl in [0, 1)
            3. mix_seed(*teile) macht per FNV-1a-Hash aus Text und Zahlen einen neuen Seed.
            4. seed_from_url liest ?seed=<n>; ohne gültigen Wert 0 = "kein fester Seed, selbst würfeln".
            5. Der Generator wird an alle Funktionen durchgereicht, die Zufall brauchen.
-Herkunft:  AoeGrinder: src/mapgen/rng.ts, tests/rng.test.ts; textAdventure: PainInTextForm/test/seed.ts;
-           kev.dev: src/ct/dots.ts (mulberry); dort TypeScript
+Herkunft:  AoeGrinder: src/mapgen/rng.ts, tests/rng.test.ts; eigenes Projekt (privat): PainInTextForm/test/seed.ts;
+           eigenes Projekt (privat): src/ct/dots.ts (mulberry); dort TypeScript
 Braucht:   nichts (geprüft mit Python 3.13)
 Starten:   python3 seed-rng-mulberry32.py
 Geprüft:   ja, am 2026-11-15 mit python3 seed-rng-mulberry32.py; Ausgabe zeichengleich mit der

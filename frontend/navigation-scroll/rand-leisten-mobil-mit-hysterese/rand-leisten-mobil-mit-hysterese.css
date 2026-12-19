@@ -9,7 +9,7 @@
  *            2. `html.lite .bar`: versteckt = translateY(±100%) + visibility: hidden.
  *            3. `html.lite .bar.is-visible`: transform weg, visibility sofort sichtbar.
  *            4. Der Inhalt bekommt oben und unten Abstand in Leistenhöhe.
- * Herkunft:  kev.dev: src/style.css (.site-header, .footer--floating und deren `.lite`-Regeln)
+ * Herkunft:  eigenes Projekt (privat): src/style.css (.site-header, .footer--floating und deren `.lite`-Regeln)
  * Braucht:   nichts. Gehört zu rand-leisten-mobil-mit-hysterese.html und .ts.
  * Starten:   siehe .html.
  * Geprüft:   ja, am 2026-11-15 mit Playwright 1.63 (headless Chromium), siehe .ts.

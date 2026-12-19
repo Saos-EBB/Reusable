@@ -6,7 +6,7 @@
  *            2. BEGIN, Zähler des Jahres per Upsert hochzählen (sperrt die Zählerzeile bis COMMIT).
  *            3. Rechnung mit der formatierten Nummer speichern, COMMIT.
  *            4. Bei Fehler ROLLBACK: der Zähler springt mit zurück, die Nummer wird neu vergeben.
- * Herkunft:  shop00: backend/src/modules/core/shop/shop-invoice.processor.ts (nextNumber, berlinYear),
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-invoice.processor.ts (nextNumber, berlinYear),
  *            backend/src/modules/core/shop/shop-invoice.ts (invoiceNumber); YourBrand: gleiche Pfade
  * Braucht:   PostgreSQL 16, npm-Paket pg 8
  * Starten:   npm i pg && SNIPPET_DEMO=1 PGHOST=/var/run/postgresql PGDATABASE=ref_numbers node lueckenlose-nummern-zaehlertabelle.ts

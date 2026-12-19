@@ -7,7 +7,7 @@
  *            2. Nur der Hauptkonstruktor enthält Logik.
  *            3. Er und die Setter benutzen dieselbe Prüfroutine (trimmen, Zeichen prüfen, eigene Ausnahme).
  *            4. Optionale Angaben: Vorgabewert (Gender::Other) bzw. std::optional statt Zeiger/Sentinel.
- * Herkunft:  personalmanagement: PersonalManagement/Person.java, Address.java, Gender.java
+ * Herkunft:  eigenes Projekt (privat): PersonalManagement/Person.java, Address.java, Gender.java
  * Braucht:   nichts (geprüft mit g++ 13, -std=c++20)
  * Starten:   g++ -std=c++20 -Wall -Wextra konstruktor-verkettung-und-pruefende-setter.cpp -o /tmp/person && /tmp/person
  * Geprüft:   ja, am 2026-11-15 mit g++ -std=c++20 -Wall -Wextra ... && ./person

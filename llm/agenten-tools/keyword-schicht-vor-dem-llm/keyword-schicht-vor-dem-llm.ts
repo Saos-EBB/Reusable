@@ -9,7 +9,7 @@
  *            3. Stichwort-Regexe der Reihe nach prüfen → { tool, args }.
  *            4. Treffer nur verwenden, wenn das Tool existiert UND kein Lese-Tool ist;
  *               dann Vorschlag (Bestätigungskarte) bauen, sonst ans Modell weiterreichen.
- * Herkunft:  instantJobbot: lib/chat/keywords.ts, Einbindung lib/chat/session.ts (send)
+ * Herkunft:  eigenes Projekt (privat): lib/chat/keywords.ts, Einbindung lib/chat/session.ts (send)
  * Braucht:   nichts (Node 22 führt die .ts-Datei direkt aus)
  * Starten:   node keyword-schicht-vor-dem-llm.ts
  * Geprüft:   ja, am 2026-11-16 mit node keyword-schicht-vor-dem-llm.ts (und tsc --noEmit --strict);

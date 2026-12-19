@@ -9,8 +9,8 @@
 --            Grenze: Ein wiederverwendeter Idempotency-Key mit ANDEREM Inhalt (anderer Betrag/User) wird hier
 --            nicht erkannt, die zweite Buchung gilt still als 'schon gebucht'. Die Django-Fassung wirft dafür
 --            IdempotencyConflict; wer das braucht, vergleicht bei Konflikt user_id, amount und type.
--- Herkunft:  monorepo/backend/xxx: migrations/027_coin_idempotency_key.sql, src/modules/(intern)/coin.service.ts
---            YourBrand: backend/migrations/001_baseline.sql; YourBrand.0.1: backend/coins/models.py, services.py
+-- Herkunft:  eigenes Projekt (privat)/backend/xxx: migrations/027_coin_idempotency_key.sql, src/modules/(intern)/coin.service.ts
+--            YourBrand: backend/migrations/001_baseline.sql; eigenes Projekt (privat): backend/coins/models.py, services.py
 -- Braucht:   PostgreSQL (geprüft mit 16)
 -- Starten:   createdb ref_ledger && psql -v ON_ERROR_STOP=1 -d ref_ledger -f guthaben-ledger-idempotent.sql   (nur Schema, ohne Daten zu löschen)
 --            Demo mit Prüfungen: guthaben-ledger-idempotent.demo.sql (löscht Daten, nur Wegwerf-DB, siehe dort)

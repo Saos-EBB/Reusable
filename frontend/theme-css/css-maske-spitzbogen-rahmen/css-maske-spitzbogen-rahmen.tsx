@@ -7,7 +7,7 @@
  *            2. framesFor(ids) macht dasselbe für eine Liste, verhindert aber zweimal denselben Rahmen direkt hintereinander.
  *            3. <Framed frame={n}> legt die Fotofläche prozentual eingerückt in die Box und das Rahmenbild darüber.
  *            4. <Arch> schneidet seinen Inhalt mit der CSS-Maske .arch zum Spitzbogen.
- * Herkunft:  shop00: frontend/components/shop/Frame.tsx, frontend/app/globals.css
+ * Herkunft:  eigenes Projekt (privat): frontend/components/shop/Frame.tsx, frontend/app/globals.css
  * Braucht:   react 19; Klassen aus css-maske-spitzbogen-rahmen.css
  * Starten:   in ein React-Projekt legen, css-maske-spitzbogen-rahmen.css einbinden, <FrameDemo /> rendern
  * Geprüft:   ja, am 2026-11-16 mit tsc --noEmit --strict und als esbuild-Bundle in headless Chromium (react-dom 19):

@@ -10,7 +10,7 @@
 #            4. `jobs`: Job-Runner als eigener Prozess mit kleinem Verbindungspool.
 #            5. `tools`: Profil "tools", startet nie mit `up`. Nur dieser Dienst bekommt die Admin-Zugangsdaten.
 #            6. `mailpit` fängt lokal alle Mails ab.
-# Herkunft:  YourBrand.0.1: docker-compose.yml, backend/Dockerfile, backend/entrypoint.sh;
+# Herkunft:  eigenes Projekt (privat): docker-compose.yml, backend/Dockerfile, backend/entrypoint.sh;
 #            Begründung gunicorn für HTTP / uvicorn für WebSocket: docs/decision-5.7-server.md (gemessen:
 #            gunicorn gthread hielt die Last am besten und trägt den Lastabwurf; uvicorn bleibt für /ws)
 # Braucht:   Docker Compose v2; Image mit Python 3.13, uv, gunicorn, uvicorn; Postgres 16, Redis 7, Mailpit.

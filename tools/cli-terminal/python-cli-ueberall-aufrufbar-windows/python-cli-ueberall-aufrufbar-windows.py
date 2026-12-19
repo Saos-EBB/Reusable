@@ -17,7 +17,7 @@ Ablauf:    1. Wrapper tool.cmd neben dem venv; %~dp0 = Ordner der .cmd, %* = all
               einen Namen trägt (auch "web:docs/x.md" und Listen). So kennt kein Unterbefehl Aliase.
            5. Aliase beim Laden prüfen: kein Alias gleich einem echten Namen, einem anderen Alias oder "all".
               Fehlermeldungen für unbekannte Namen zählen die Kurznamen mit auf.
-Herkunft:  LocalAI: lai.cmd, system/manager.py (main, _resolve_aliases), system/config.py (aliases, repo_names)
+Herkunft:  eigenes Projekt (privat): lai.cmd, system/manager.py (main, _resolve_aliases), system/config.py (aliases, repo_names)
 Braucht:   nichts (Standardbibliothek), geprüft mit Python 3.12 unter Windows 11
 Starten:   python python-cli-ueberall-aufrufbar-windows.py
 Geprüft:   ja, am 2026-11-27 mit python python-cli-ueberall-aufrufbar-windows.py; Wrapper und PATH am selben

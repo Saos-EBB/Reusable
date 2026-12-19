@@ -14,7 +14,7 @@
  *            5. Alles per appendFile in eine Markdown-Datei pro Sitzung protokollieren.
  *            6. HTTP-Schicht: ein Turn zur Zeit (sonst 409), Warmup antwortet 202 und läuft
  *               im Hintergrund.
- * Herkunft:  instantJobbot: lib/chat/session.ts, scripts/routes/chat.ts, config/llama-models.ini
+ * Herkunft:  eigenes Projekt (privat): lib/chat/session.ts, scripts/routes/chat.ts, config/llama-models.ini
  * Braucht:   LLM-Backend mit Präfix-Cache und Tool-Calling (llama.cpp llama-server); Node 22
  * Starten:   node chat-session-prompt-cache-und-warmup.ts
  * Geprüft:   ja, am 2026-11-16 mit node chat-session-prompt-cache-und-warmup.ts (und tsc --noEmit

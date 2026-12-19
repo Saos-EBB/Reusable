@@ -7,7 +7,7 @@
  *            2. loadLocalModules(dir): Ordner lesen, .ts ohne Tests, sortiert, dynamisch importieren.
  *            3. Das lokale Modul ruft beim Import registerMode() auf.
  *            4. Fehlender Ordner → leere Liste, kein Fehler.
- * Herkunft:  instantJobbot: scripts/routes/local-modules.ts, scripts/routes/auto.ts (registerAutoModus),
+ * Herkunft:  eigenes Projekt (privat): scripts/routes/local-modules.ts, scripts/routes/auto.ts (registerAutoModus),
  *            test/local-modules.test.ts
  * Braucht:   nichts (Node 22 lädt .ts direkt; im Original tsx)
  * Starten:   node lokale-zusatzmodule-per-seiteneffekt.ts

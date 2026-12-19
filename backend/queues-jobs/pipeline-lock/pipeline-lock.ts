@@ -9,7 +9,7 @@
  *            2. Vor dem Start fragt sie blockedBy(name). Die Regel steht an EINER Stelle.
  *            3. Ist jemand im Weg: 409 mit reason "blocked" und dem Namen des Blockierers.
  *            4. Sonst den eigenen Lock nehmen, im selben Tick und ohne await dazwischen.
- * Herkunft:  instantJobbot: scripts/routes/pipeline-lock.ts, Prüfung in scripts/routes/runnable-route.ts (beginRun)
+ * Herkunft:  eigenes Projekt (privat): scripts/routes/pipeline-lock.ts, Prüfung in scripts/routes/runnable-route.ts (beginRun)
  * Braucht:   nichts
  * Starten:   node pipeline-lock.ts
  * Geprüft:   ja, am 2026-11-15 mit node pipeline-lock.ts (Node 22.23) und tsc --noEmit --strict

@@ -11,10 +11,10 @@ Ablauf:    1. Modell als typisierte Arrays: Punkte (x, y, z hintereinander) und 
            5. Kanten nach mittlerer Tiefe in 16 Töpfe sortieren.
            6. Töpfe von fern nach nah zeichnen, je ein Pfad und ein `stroke`.
            7. Nur zeichnen, wenn sich etwas geändert hat.
-Herkunft:  Renderder: .idea/html5canvasAnimations/renderer.js (gelesen).
-           Weitere Fassungen laut Inventur, für dieses Beispiel nicht gegengelesen: cv: js/modules/wireframe.js;
-           kev.dev: src/projects/widgets/renderer.ts; kevdev-engineering: src/slides/skull.ts;
-           monorepo/frontend/b2b-cv: lib/portfolio/Renderer.tsx
+Herkunft:  eigenes Projekt (privat): .idea/html5canvasAnimations/renderer.js (gelesen).
+           Weitere Fassungen laut Inventur, für dieses Beispiel nicht gegengelesen: eigenes Projekt (privat): js/modules/wireframe.js;
+           eigenes Projekt (privat): src/projects/widgets/renderer.ts; eigenes Projekt (privat): src/slides/skull.ts;
+           eigenes Projekt (privat)/frontend/b2b-cv: lib/portfolio/Renderer.tsx
 Braucht:   nichts (Browser mit Canvas 2D); drahtgitter-3d-auf-2d-canvas.html im selben Ordner
 Starten:   npx tsc --target es2022 --module es2022 drahtgitter-3d-auf-2d-canvas.ts   (erzeugt die .js)
            dann drahtgitter-3d-auf-2d-canvas.html im Browser öffnen.

@@ -11,7 +11,7 @@
  *            4. Route GET /api/llm/ram?roles=writer,classifier liefert das als JSON.
  *            5. Oberfläche: Text aus der Antwort bauen (reine Funktion); null → nicht fragen,
  *               sonst confirm().
- * Herkunft:  instantJobbot: lib/llm/ram.ts, scripts/routes/llm.ts, ui/hooks/ram-frage.ts,
+ * Herkunft:  eigenes Projekt (privat): lib/llm/ram.ts, scripts/routes/llm.ts, ui/hooks/ram-frage.ts,
  *            lib/llm/llamacpp.ts (llamaModelStatus)
  * Braucht:   Linux (/proc/meminfo); im Betrieb llama-server im Router-Modus (GET /models); Node 22
  * Starten:   node ram-rueckfrage-vor-modellstart.ts

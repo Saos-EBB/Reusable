@@ -12,7 +12,7 @@
 --            3. Fehler nur einmal protokollieren: INSERT … SELECT … WHERE NOT EXISTS.
 --            4. Wiederholte Alarme drosseln: UPDATE … SET last_alert_at = now() WHERE last_alert_at
 --               älter als das Intervall der Priorität … RETURNING.
--- Herkunft:  shop00: backend/src/modules/core/shop/shop-follow-up.service.ts, backend/migrations/007_shop.sql;
+-- Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-follow-up.service.ts, backend/migrations/007_shop.sql;
 --            YourBrand: backend/src/modules/core/shop/shop-follow-up.service.ts
 -- Braucht:   PostgreSQL 13+, geprüft mit 16
 -- Starten:   createdb ref_demo && psql -v ON_ERROR_STOP=1 -d ref_demo -f nachfass-cron-ohne-doppelte-aktionen.sql

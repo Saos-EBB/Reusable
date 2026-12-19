@@ -9,7 +9,7 @@
  *            3. Der Knubbel wird direkt über `style.transform` bewegt, aus demselben Grund.
  *            4. Beim Abhängen der Komponente werden alle Tasten losgelassen.
  *            5. Das Overlay ist per CSS nur bei `pointer: coarse` sichtbar.
- * Herkunft:  monorepo/frontend/b2b-cv: lib/easter/DoomEgg.tsx
+ * Herkunft:  eigenes Projekt (privat)/frontend/b2b-cv: lib/easter/DoomEgg.tsx
  * Braucht:   react 19 (geprüft gegen @types/react 19.3). Klassen aus touch-joystick-ueber-emulator.css im selben Ordner;
  *            im Projekt die CSS-Datei global einbinden oder per `import './touch-joystick-ueber-emulator.css'` (Bundler).
  * Starten:   In einem React/Next-Projekt: <TouchControls frameRef={ref} /> in den Rahmen des Spiels setzen

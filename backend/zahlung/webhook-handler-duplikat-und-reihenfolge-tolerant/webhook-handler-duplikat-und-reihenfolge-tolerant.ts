@@ -14,7 +14,7 @@
  *            4. Dinge mit eigener Anbieter-ID (Dispute): UNIQUE-Spalte + `ON CONFLICT DO NOTHING`.
  *            5. Nur bei technischen Fehlern werfen (DB weg): dann antwortet der Webhook 5xx und der Anbieter
  *               stellt später erneut zu.
- * Herkunft:  shop00: backend/src/modules/core/shop/shop-payment-events.service.ts,
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-payment-events.service.ts,
  *            shop-intake.service.ts (onAuthorized), shop-cases.service.ts (openDispute)
  * Braucht:   PostgreSQL (geprüft mit 16), pg 8 (`npm i pg`), Node 22. Im Original zusätzlich NestJS, TypeORM, stripe.
  * Starten:   createdb ref_demo && npm i pg && PGHOST=/var/run/postgresql PGUSER=$USER PGDATABASE=ref_demo \

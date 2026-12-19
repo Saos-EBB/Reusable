@@ -7,7 +7,7 @@
 #            2. Dateien per Glob [0-9][0-9][0-9]_*.sql durchgehen (der Glob sortiert alphabetisch).
 #            3. Schon eingetragen? Überspringen. Sonst mit psql einspielen und eintragen.
 #            4. Erster Fehler bricht ab (ON_ERROR_STOP + ausdrückliches return 1), Exit-Code ungleich 0.
-# Herkunft:  shop00: dev.sh (migrate); YourBrand: backend/docker-entrypoint.sh (Reihenfolge vor dem Start)
+# Herkunft:  eigenes Projekt (privat): dev.sh (migrate); YourBrand: backend/docker-entrypoint.sh (Reihenfolge vor dem Start)
 # Braucht:   bash, psql, PostgreSQL (geprüft mit 16). Verbindung über PG*-Umgebungsvariablen.
 # Starten:   createdb ref_demo && PGDATABASE=ref_demo ./migrations-runner-sql-dateien.sh         (Demo)
 #            PGDATABASE=app ./migrations-runner-sql-dateien.sh migrations/                        (Ordner einspielen)

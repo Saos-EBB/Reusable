@@ -8,7 +8,7 @@
 --            2. Zweite Korrektur desselben Falls (fall_ref) ändert nur die Kategorie, nie den satz.
 --            3. prompt_versionen: partielle UNIQUE-Indizes erlauben höchstens eine aktive Version und
 --               höchstens einen offenen Kandidaten. Umschalten heißt: erst alt ablösen, dann neu aktiv.
--- Herkunft:  Saos' eigener Code, myWebLib: module/automation/sql/001.sql (prompt_versionen, labels,
+-- Herkunft:  Eigener Code, myWebLib: module/automation/sql/001.sql (prompt_versionen, labels,
 --            satz_fest, prompt_versionen_eine_aktiv/_ein_kandidat), verkleinert: ohne Tabelle laeufe
 --            (hier reicht fall_ref als Verweis auf den korrigierten Fall), ohne Regeln und GRANTs
 -- Braucht:   PostgreSQL 13+ (gen_random_uuid ohne Extension); geprüft mit 17

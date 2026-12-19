@@ -13,7 +13,7 @@
  *            3. LazyWidget zeigt zuerst nur einen Start-Knopf. Erst der Klick rendert die dynamische
  *               Komponente, und erst das Rendern löst den Download aus.
  *            4. ZoomArea: Mausrad-Zoom erst nach einem Klick in die Fläche aktivieren.
- * Herkunft:  monorepo/frontend/b2b-cv: lib/site/SiteChrome.tsx, lib/site/ProjectWidget.tsx,
+ * Herkunft:  eigenes Projekt (privat)/frontend/b2b-cv: lib/site/SiteChrome.tsx, lib/site/ProjectWidget.tsx,
  *            lib/dev/DevPaletteLoader.tsx, lib/dev/SiteDevPanel.tsx, lib/portfolio/Renderer.tsx
  * Braucht:   next 16 (next/dynamic), react 19. Dazu die eigenen Module, die hier nur geladen werden:
  *            ./DevPanel (export DevPanel), ./widgets/Clock und ./widgets/Chart (je default export).

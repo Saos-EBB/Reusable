@@ -13,8 +13,8 @@
  *            6. fetch, Body durch DecompressionStream("gzip") leiten, als ArrayBuffer einsammeln.
  *            7. Typed Arrays direkt auf den Puffer legen, Differenzen als Präfixsumme in place zurückrechnen.
  *            8. Das Promise cachen; bei Fehler den Cache leeren, damit ein neuer Versuch möglich ist.
- * Herkunft:  horror: src/skull/cranium.ts; kev.dev: src/projects/widgets/renderer-models/cranium.ts
- *            (einfacheres Format ohne Delta: kev.dev: src/aggressive/models.ts)
+ * Herkunft:  eigenes Projekt (privat): src/skull/cranium.ts; eigenes Projekt (privat): src/projects/widgets/renderer-models/cranium.ts
+ *            (einfacheres Format ohne Delta: eigenes Projekt (privat): src/aggressive/models.ts)
  * Braucht:   Lesen: nur Web-Standards (fetch, DecompressionStream; in Browsern und in Node ab 18 vorhanden).
  *            Schreiben: node:zlib. Geprüft mit node v22, tsc 6.
  * Starten:   node binaeres-modellformat-delta-gzip.ts

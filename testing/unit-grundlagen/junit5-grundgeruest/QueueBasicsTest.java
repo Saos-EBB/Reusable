@@ -7,7 +7,7 @@
  *            2. Pro Verhalten eine `@Test`-Methode: vorbereiten, ausführen, zusichern.
  *            3. Normalfälle: Größe nach Einfügen, Reihenfolge beim Entnehmen, mehrere entnehmen.
  *            4. Randfälle ausdrücklich: leere Queue, null, nicht vorhandener Eintrag, Groß-/Kleinschreibung.
- * Herkunft:  custom-datastructures: datastructures/MyQueueTest.java
+ * Herkunft:  eigenes Projekt (privat): datastructures/MyQueueTest.java
  *            java-learning: ausbildung-uebungen/src/test/java/PM/PMTest.java
  * Braucht:   JUnit 5 (geprüft mit junit-platform-console-standalone 1.11.4, Java 21)
  * Starten:   javac -cp junit-platform-console-standalone-1.11.4.jar -d out QueueBasicsTest.java

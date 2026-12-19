@@ -12,7 +12,7 @@
  *            4. Tiefe: Punkte hinter der Mitte des Modells dunkeln zur Hintergrundfarbe hin ab.
  *            5. Rund: im Fragment-Shader Abstand zu gl_PointCoord-Mitte, außerhalb discard, Rand weich (smoothstep);
  *               alphaToCoverage glättet die Kante ohne Sortierung und ohne transparentes Blending.
- * Herkunft:  kev-ct: src/ct/dots.ts (DOT_VERT, DOT_FRAG), Nutzung in src/ct/skull.ts
+ * Herkunft:  eigenes Projekt (privat): src/ct/dots.ts (DOT_VERT, DOT_FRAG), Nutzung in src/ct/skull.ts
  * Braucht:   three (geprüft mit 0.170, @types/three zum Bauen). Verteilen der Punkte auf einem Mesh: Eintrag
  *            algorithmen/zufall-prozedural/punkte-gleichmaessig-streuen; hier eine Fibonacci-Kugel.
  * Starten:   npm i three @types/three

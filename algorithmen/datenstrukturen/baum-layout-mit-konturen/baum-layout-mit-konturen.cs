@@ -10,7 +10,7 @@
  *            3. Elternknoten mittig über erstes und letztes Kind, alles darauf verschieben.
  *            4. Eigenen Knoten samt Beschriftung in seine Zeile der Kontur eintragen.
  *            5. Zweiter Durchlauf: relative x zu absoluten Koordinaten, y = Tiefe * Zeilenhöhe.
- * Herkunft:  kev-me: pages/me/journey-tree/layout-desktop.ts (TypeScript, hier nach C# übertragen)
+ * Herkunft:  eigenes Projekt (privat): pages/me/journey-tree/layout-desktop.ts (TypeScript, hier nach C# übertragen)
  * Braucht:   .NET 6 oder neuer, keine Pakete
  * Starten:   in einem Konsolenprojekt (dotnet new console) als Program.cs ablegen, dann dotnet run
  * Geprüft:   nein, kein .NET auf der Prüfmaschine; nur gelesen (am 2026-12-02). Erwartete Ausgabe wie die

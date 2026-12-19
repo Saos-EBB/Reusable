@@ -8,7 +8,7 @@
  *            2. Steigung |∇v| per Vorwärtsdifferenzen mit kleinem Schritt h.
  *            3. Abstand ≈ v / max(|∇v|, minSlope) (Untergrenze gegen Kleckse in flachen Mulden).
  *            4. Linienstärke = exp(-(Abstand / Breite)²).
- * Herkunft:  kev-ct: src/ct/brain-build.ts (TypeScript, 3D-Rauschen; hier 2D und nach C# übertragen)
+ * Herkunft:  eigenes Projekt (privat): src/ct/brain-build.ts (TypeScript, 3D-Rauschen; hier 2D und nach C# übertragen)
  * Braucht:   .NET 6 oder neuer, keine Pakete
  * Starten:   in einem Konsolenprojekt (dotnet new console) als Program.cs ablegen, dann dotnet run
  * Geprüft:   nein, kein .NET auf der Prüfmaschine; nur gelesen (am 2026-12-02). Gleicher Seed und mulberry32

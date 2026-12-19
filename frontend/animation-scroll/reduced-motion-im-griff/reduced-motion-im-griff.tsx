@@ -10,7 +10,7 @@
  *            3. Ein Effect startet die rAF-Schleife nur, wenn: nicht pausiert, sichtbar und
  *               (nicht reduziert ODER angefordert). Sein Cleanup hält sie wieder an.
  *            4. Ein zweiter Effect zeichnet das Standbild und beobachtet die Sichtbarkeit.
- * Herkunft:  monorepo/frontend/b2b-cv: lib/site/WireGrid.tsx
+ * Herkunft:  eigenes Projekt (privat)/frontend/b2b-cv: lib/site/WireGrid.tsx
  * Braucht:   react 19 (geprüft gegen react 19.3.1 / @types/react 19). 'use client' für Next.js.
  * Starten:   in eine React-App einbinden: <SpinningCanvas />
  * Geprüft:   nein, nur Typprüfung: tsc --noEmit --strict --jsx react-jsx (kein Bundler in der

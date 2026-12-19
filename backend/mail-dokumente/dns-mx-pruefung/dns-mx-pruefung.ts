@@ -10,7 +10,7 @@
  *            4. Kein MX: A, dann AAAA abfragen (RFC 5321: ohne MX ist der Host selbst der Mailserver).
  *            5. Fehler unterscheiden: ENOTFOUND/ENODATA = "gibt es nicht"; alles andere (Timeout,
  *               SERVFAIL, kein Netz) = "konnte nicht fragen" -> 'unknown'.
- * Herkunft:  instantJobbot: lib/mail-check.ts (pruefeDomain, cleanAddress), test/mail-check.test.ts
+ * Herkunft:  eigenes Projekt (privat): lib/mail-check.ts (pruefeDomain, cleanAddress), test/mail-check.test.ts
  * Braucht:   nichts (node:dns/promises). Geprüft mit Node 22.
  * Starten:   node dns-mx-pruefung.ts            (Demo mit nachgebautem DNS, kein Netz nötig)
  * Geprüft:   ja, am 2026-11-15 mit `node dns-mx-pruefung.ts` und `tsc --noEmit --strict`;

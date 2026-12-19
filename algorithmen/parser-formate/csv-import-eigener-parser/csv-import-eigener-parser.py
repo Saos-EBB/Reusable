@@ -11,7 +11,7 @@ Ablauf:    1. Trenner aus der Kopfzeile erkennen, dann mit dem csv-Modul lesen.
            4. Doppelte Schlüssel innerhalb der Datei melden.
            5. import_products: zählen, was neu und was geändert würde. Bei Fehlern oder Probelauf hier enden.
            6. Sonst alles schreiben; vorhandene Artikel bekommen nur die Spalten, die in der Datei standen.
-Herkunft:  shop00: backend/src/modules/core/shop/shop-csv.ts, shop-admin.service.ts (dort TypeScript mit
+Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-csv.ts, shop-admin.service.ts (dort TypeScript mit
            eigenem Parser); YourBrand: backend/src/modules/core/shop/shop-csv.ts
 Braucht:   nichts (geprüft mit Python 3.13)
 Starten:   python3 csv-import-eigener-parser.py

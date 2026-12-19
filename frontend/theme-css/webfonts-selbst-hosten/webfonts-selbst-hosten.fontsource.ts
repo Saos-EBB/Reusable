@@ -9,7 +9,7 @@
              2. Im Einstieg importieren (siehe „Einstieg“ unten), vor dem eigenen Stylesheet.
              3. Im CSS den Familiennamen des Pakets benutzen.
              4. Diese Konfiguration: Schriftdateien nie als Base64 ins CSS einbetten.
-  Herkunft:  kevdev-casual: vite.config.ts, src/main.ts, src/fonts.d.ts; kevdev-engineering: src/main.ts
+  Herkunft:  eigenes Projekt (privat): vite.config.ts, src/main.ts, src/fonts.d.ts; eigenes Projekt (privat): src/main.ts
   Braucht:   vite 5.1 oder neuer (assetsInlineLimit als Funktion), ein @fontsource-Paket
   Starten:   als vite.config.ts ins Projekt legen, oder: npx vite build --config webfonts-selbst-hosten.fontsource.ts
   Geprüft:   ja, am 2026-11-16 in einem Temp-Projekt (vite 8.3, @fontsource/ibm-plex-sans,

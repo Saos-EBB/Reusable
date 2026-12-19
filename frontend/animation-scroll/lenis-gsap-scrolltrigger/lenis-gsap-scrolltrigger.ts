@@ -18,7 +18,7 @@
  *               ScrollTrigger auf dem Handy gepinnte Bereiche, bevor Bilder und Schriften das Layout
  *               festgelegt haben, und die Pins sitzen falsch.
  *            Ohne GSAP (nur Lenis, Schleife schläft im Leerlauf): lenis-gsap-scrolltrigger-ohne-gsap.ts
- * Herkunft:  kev.dev: src/main.ts, src/scroll/transition.ts, src/projects/carousel.ts,
+ * Herkunft:  eigenes Projekt (privat): src/main.ts, src/scroll/transition.ts, src/projects/carousel.ts,
  *            src/projects/project-sheet.ts; Gate und Variante ohne GSAP: myWebLib: webLab/web-kit/src/smooth.ts
  * Braucht:   gsap 3.15.1 (ScrollTrigger), lenis 1.3.27, TypeScript 6.
  * Starten:   npm i gsap lenis

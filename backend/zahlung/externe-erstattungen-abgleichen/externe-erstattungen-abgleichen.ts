@@ -13,7 +13,7 @@
  *            5. Bekannte IDs aus dem Protokoll lesen (`data->>'refund_id'`), unbekannte herausfiltern.
  *            6. Jeden Betrag auf den offenen Rest kappen, buchen, je ein Event anhängen.
  *            7. Nach dem Commit je neuer Erstattung eine Stornorechnung in Auftrag geben.
- * Herkunft:  shop00: backend/src/modules/core/shop/shop-refund.service.ts (refund, applyExternal),
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-refund.service.ts (refund, applyExternal),
  *            backend/src/modules/core/payment/payment-events.ts (Zweig charge.refunded)
  * Braucht:   PostgreSQL (geprüft mit 16), pg 8 (`npm i pg`), Node 22. Im Original zusätzlich stripe, NestJS, TypeORM.
  * Starten:   createdb ref_demo && npm i pg && PGHOST=/var/run/postgresql PGUSER=$USER PGDATABASE=ref_demo \

@@ -7,7 +7,7 @@
  *            2. `.stage` ist bildschirmhoch und `position: sticky; top: 0`: Sie klebt oben,
  *               solange ihre Spur durchscrollt, und fährt am Ende mit der Spur hinaus.
  *            3. Die Szene liest nur noch die Variable --progress (0..1), die das Script setzt.
- * Herkunft:  kev.dev: src/contact/skull/skull.css (.contact--track, .contact-stage)
+ * Herkunft:  eigenes Projekt (privat): src/contact/skull/skull.css (.contact--track, .contact-stage)
  * Braucht:   nichts.
  * Starten:   sticky-buehne-statt-pin.html öffnen (bindet diese Datei ein).
  * Geprüft:   ja, am 2026-11-15 mit Playwright (headless Chromium) über die HTML-Seite.

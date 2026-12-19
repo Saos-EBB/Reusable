@@ -10,7 +10,7 @@
  *            3. Treffer: Feld für Feld zusammenführen. Leer + Wert = Wert. Gleich = bleibt. Verschieden = Konflikt
  *               melden, bestehender Wert bleibt. Listen werden vereinigt.
  *            4. Ergebnis: neuer Bestand, Konfliktliste, Zähler. Der alte Bestand wird nicht verändert.
- * Herkunft:  JobScout: profile/merge.ts, test/merge.test.ts (TypeScript, hier nach C++ übertragen)
+ * Herkunft:  eigenes Projekt (privat): profile/merge.ts, test/merge.test.ts (TypeScript, hier nach C++ übertragen)
  * Braucht:   C++20 (geprüft mit g++ 13)
  * Starten:   g++ -std=c++20 -Wall -Wextra verlustfreier-merge-mit-konflikten.cpp -o demo && ./demo
  * Geprüft:   ja, am 2026-11-15 mit g++ -std=c++20 -Wall -Wextra ... && ./demo

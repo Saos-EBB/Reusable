@@ -15,7 +15,7 @@
  *            Nullen in IPv4, keine Klammern, keine Zone). IPv4-mapped IPv6 (::ffff:1.2.3.4) zählt als IPv4.
  *            Der Standard-Header "Forwarded" (RFC 7239) wird nicht gelesen. Die Proxy-Liste muss vollständig sein:
  *            Fehlt ein eigener Proxy, gilt dessen Adresse als Client.
- * Herkunft:  yb-java: kernel/src/main/java/yb/kernel/http/TrustedProxies.java, kernel/.../http/Http.java (clientIp),
+ * Herkunft:  YourBrand.Java: kernel/src/main/java/yb/kernel/http/TrustedProxies.java, kernel/.../http/Http.java (clientIp),
  *            docs/decisions.md (2026-12-05, Client-IP hinter dem Proxy), Tests ClientIpUpload*Test.java.
  *            Dort an Javalin/Servlet gebunden, hier ohne Framework: clientIp(remoteAddr, xffHeaders, proxies).
  * Braucht:   nichts (JDK), geprüft mit JDK 25

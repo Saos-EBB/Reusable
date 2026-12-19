@@ -9,7 +9,7 @@ Ablauf:    1. Registry hält Directory-Objekte in einem dict nach Name; add() le
            2. Directory hält seine Personenliste intern; create() nimmt optionale Angaben.
            3. Suche liefert Person | None, Löschen liefert, ob etwas entfernt wurde.
            4. Nach außen geht die Liste nur als Tupel (unveränderliche Kopie).
-Herkunft:  personalmanagement: PersonalManagement/PM.java, PM_Appl.java;
+Herkunft:  eigenes Projekt (privat): PersonalManagement/PM.java, PM_Appl.java;
            Bedienschicht: java-learning: ausbildung-uebungen/src/main/java/PM/Main.java
 Braucht:   nichts (geprüft mit Python 3.13)
 Starten:   python3 verwaltung-crud-mit-register.py

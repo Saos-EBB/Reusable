@@ -8,7 +8,7 @@
  *            3. data(effect) schlägt per Index nach.
  *            4. parse_effect(text): Stichworttabelle in fester Reihenfolge, erster Treffer gewinnt,
  *               sonst Effect::None.
- * Herkunft:  pkemn: src/Persistierung/Effect.java (dort als Java-Enum mit Konstruktor)
+ * Herkunft:  eigenes Projekt (privat): src/Persistierung/Effect.java (dort als Java-Enum mit Konstruktor)
  * Braucht:   nichts (geprüft mit g++ 13, -std=c++20)
  * Starten:   g++ -std=c++20 -Wall -Wextra enum-mit-daten-und-parser.cpp -o /tmp/effect && /tmp/effect
  * Geprüft:   ja, am 2026-11-15 mit g++ -std=c++20 -Wall -Wextra ... && ./effect

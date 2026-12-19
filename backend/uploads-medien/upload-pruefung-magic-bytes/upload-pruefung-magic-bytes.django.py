@@ -14,7 +14,7 @@ Ablauf:    1. Middleware: zu großes `Content-Length` ablehnen, bevor das Framew
               (Container, Codec), Dauer unter dem Limit. Fehlt die Dauer, aus dem letzten Paket rechnen.
            5. Weder noch -> ablehnen. Bildhash auf der Sperrliste -> ablehnen.
            6. Unter zufälligem Namen speichern: erst `.part` schreiben, dann umbenennen.
-Herkunft:  YourBrand.0.1: backend/media/services.py, backend/media/middleware.py,
+Herkunft:  eigenes Projekt (privat): backend/media/services.py, backend/media/middleware.py,
            backend/tests/test_media_upload.py, backend/tests/media_files.py
 Braucht:   Pillow (geprüft mit 12.3.0), ffprobe und für die Demo ffmpeg im PATH, Python 3.13.
            Django selbst wird nicht gebraucht: die Middleware hat nur die Django-Form (get_response -> middleware).

@@ -10,7 +10,7 @@ Ablauf:    1. Jedes Modul meldet seine Jobs mit @job(every_minutes=…) in einer
            4. Start, Erfolg oder Fehlertext in job_runs schreiben, Lock im finally freigeben.
            5. Bis zur nächsten vollen Minute in 1-Sekunden-Schritten schlafen; SIGTERM setzt nur ein Flag.
            6. Der Health-Endpunkt liest job_runs: ist der Herzschlag-Job zu alt, steht der Runner.
-Herkunft:  YourBrand.0.1: backend/config/jobs.py, backend/notifications/management/commands/run_jobs.py,
+Herkunft:  eigenes Projekt (privat): backend/config/jobs.py, backend/notifications/management/commands/run_jobs.py,
            backend/notifications/services.py, backend/tests/test_jobs.py
 Braucht:   Python 3.10+, psycopg 3 (pip install "psycopg[binary]"), PostgreSQL. Geprüft mit Python 3.13,
            psycopg 3.3, PostgreSQL 16. Im Original Django: der Runner ist dort ein Management-Kommando

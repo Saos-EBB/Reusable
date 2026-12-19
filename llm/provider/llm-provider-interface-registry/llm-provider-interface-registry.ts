@@ -11,7 +11,7 @@
  *            3. Registry = Map von Name auf Provider.
  *            4. getProvider() liest den Namen aus der Umgebung; unbekannter Name wirft.
  *            5. Aufrufer prüfen optionale Methoden, bevor sie sie benutzen.
- * Herkunft:  instantJobbot: lib/llm/types.ts, lib/llm/index.ts, lib/llm/llamacpp.ts
+ * Herkunft:  eigenes Projekt (privat): lib/llm/types.ts, lib/llm/index.ts, lib/llm/llamacpp.ts
  * Braucht:   nichts; Node 22
  * Starten:   node llm-provider-interface-registry.ts
  * Geprüft:   ja, am 2026-11-16 mit node llm-provider-interface-registry.ts (und tsc --noEmit

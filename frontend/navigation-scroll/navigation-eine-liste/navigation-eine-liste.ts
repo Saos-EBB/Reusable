@@ -12,7 +12,7 @@
  *               höchstens fünf Tabs und hängt das Profil immer ans Ende.
  *            4. `isActive(href, pathname)` entscheidet, welcher Eintrag hervorgehoben wird.
  *            5. Die Beschriftung kommt getrennt über `navLabel()`: Übersetzung, aber überschreibbar.
- * Herkunft:  YourBrand.0.1: frontend/src/nav.ts, frontend/src/nav.test.ts;
+ * Herkunft:  eigenes Projekt (privat): frontend/src/nav.ts, frontend/src/nav.test.ts;
  *            YourBrand: frontend/components/nav/navItems.ts, frontend/components/nav/useNavLabel.ts
  * Braucht:   nichts (Node 22). Im Original sind die Icons Komponenten aus lucide-react; hier stehen dafür
  *            nur Namen, damit die Datei ohne React läuft.

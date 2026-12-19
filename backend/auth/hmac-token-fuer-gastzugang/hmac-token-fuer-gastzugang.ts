@@ -10,7 +10,7 @@
  *               im Header `X-Order-Token`.
  *            3. assertAccess(id, userId, token): Token passt ODER die Ressource gehört dem eingeloggten User.
  *               Sonst 404 (nicht 403).
- * Herkunft:  shop00: backend/src/modules/core/shop/shop-order-token.ts, shop-orders.service.ts (assertAccess),
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-order-token.ts, shop-orders.service.ts (assertAccess),
  *            shop.controller.ts, backend/src/main.ts (CORS allowedHeaders), shop-order-token.spec.ts
  * Braucht:   nichts (node:crypto, geprüft mit Node 22.23).
  * Starten:   node hmac-token-fuer-gastzugang.ts

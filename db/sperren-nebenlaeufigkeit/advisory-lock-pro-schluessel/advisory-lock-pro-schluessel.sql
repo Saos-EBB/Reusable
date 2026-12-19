@@ -11,7 +11,7 @@
 --            also vor dem Sperren: das Gegen-Like bleibt unsichtbar und es gibt gar kein Match. Dann die
 --            Sperre als allererstes Statement holen (vor jeder Abfrage) oder Transaktion bei Konflikt wiederholen.
 -- Herkunft:  YourBrand: backend/src/modules/core/payment/premium-unlock.provider.ts (Lock pro User),
---            YourBrand.0.1: backend/discover/services.py (Lock pro sortiertem Nutzerpaar)
+--            eigenes Projekt (privat): backend/discover/services.py (Lock pro sortiertem Nutzerpaar)
 -- Braucht:   PostgreSQL (geprüft mit 16), sonst nichts.
 -- Starten:   createdb ref_demo && psql -v ON_ERROR_STOP=1 -d ref_demo -f advisory-lock-pro-schluessel.sql
 -- Geprüft:   ja, am 2026-11-15 mit psql -v ON_ERROR_STOP=1 -f (PostgreSQL 16, eigene Datenbank; eine Sitzung,

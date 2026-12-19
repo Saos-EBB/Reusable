@@ -7,7 +7,7 @@ Ablauf:    1. Enum-Mitglieder als Tupel deklarieren: BURN = (30, 100, 0.0625).
            2. __init__ des Enums bekommt das Tupel entpackt und legt die Felder an.
            3. Effect.parse(text): Stichwortliste in fester Reihenfolge, erster Treffer gewinnt.
            4. Kein Treffer -> Effect.NONE statt None.
-Herkunft:  pkemn: src/Persistierung/Effect.java
+Herkunft:  eigenes Projekt (privat): src/Persistierung/Effect.java
 Braucht:   nichts (geprüft mit Python 3.13; match braucht 3.10+)
 Starten:   python3 enum-mit-daten-und-parser.py
 Geprüft:   ja, am 2026-11-15 mit python3 enum-mit-daten-und-parser.py

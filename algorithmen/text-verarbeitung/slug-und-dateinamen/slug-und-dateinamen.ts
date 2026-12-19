@@ -9,7 +9,7 @@
  *            2. fileSlug: zusätzlich auf 40 Zeichen kürzen und danach hängende "-" entfernen.
  *            3. searchSlug: dieselbe Normalisierung OHNE Kürzung (für URL-Pfade und Suchbegriffe).
  *            4. Dateiname aus mehreren Teilen: Slugs + Datum + Stück einer ID, damit er eindeutig bleibt.
- * Herkunft:  instantJobbot: lib/slugify.ts; Gegenstück in JS: oskalizer: web/api/_mail.js (ordner)
+ * Herkunft:  eigenes Projekt (privat): lib/slugify.ts; Gegenstück in JS: eigenes Projekt (privat): web/api/_mail.js (ordner)
  * Braucht:   nichts (geprüft mit Node 22, tsc 6).
  * Starten:   node slug-und-dateinamen.ts
  * Geprüft:   ja, am 2026-11-15 mit node slug-und-dateinamen.ts und tsc --noEmit --strict

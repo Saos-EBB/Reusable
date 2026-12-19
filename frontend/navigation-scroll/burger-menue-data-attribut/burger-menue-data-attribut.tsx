@@ -8,8 +8,8 @@
  *            3. Der Burger trägt `aria-expanded` und `aria-controls`.
  *            4. Ein Effekt auf den Pfad schließt das Menü bei jedem Routenwechsel, ein zweiter beim
  *               Verbreitern des Fensters über die Handy-Grenze.
- * Herkunft:  monorepo/frontend/b2b-cv: lib/site/SiteChrome.tsx; Vollbild-Variante mit Fokus und
- *            Scroll-Sperre: shop00: frontend/components/Landing.tsx (`MobileMenu`)
+ * Herkunft:  eigenes Projekt (privat)/frontend/b2b-cv: lib/site/SiteChrome.tsx; Vollbild-Variante mit Fokus und
+ *            Scroll-Sperre: eigenes Projekt (privat): frontend/components/Landing.tsx (`MobileMenu`)
  * Braucht:   react 19, react-dom 19; esbuild zum Bauen; die CSS-Datei aus diesem Ordner.
  *            Im Original kommt der Pfad aus `usePathname()` (next/navigation) und die Links sind <Link>.
  *            Hier steht dafür ein kleiner Ersatz auf Basis des Adress-Hashs, damit es ohne Next.js läuft.

@@ -11,7 +11,7 @@
  *            3. Stufe 2 (ein Abruf je Kandidat): Urteil offline | online | unknown.
  *            4. Nur ein geprüftes "offline" archiviert. "unknown" lässt den Eintrag in Ruhe.
  *            5. Taucht ein archivierter Eintrag wieder auf, wird sein Vorzustand abgeleitet, nicht gespeichert.
- * Herkunft:  instantJobbot: lib/offline-check.ts, lib/scrape-runner.ts (archiviereOffline), test/offline-check.test.ts
+ * Herkunft:  eigenes Projekt (privat): lib/offline-check.ts, lib/scrape-runner.ts (archiviereOffline), test/offline-check.test.ts
  * Braucht:   nichts
  * Starten:   node offline-erkennung-zweistufig.ts
  * Geprüft:   ja, am 2026-11-15 mit node offline-erkennung-zweistufig.ts (Node 22.23) und tsc --noEmit --strict

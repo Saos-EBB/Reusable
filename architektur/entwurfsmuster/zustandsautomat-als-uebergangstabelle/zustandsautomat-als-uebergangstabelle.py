@@ -9,7 +9,7 @@ Ablauf:    1. Tabelle Status -> Ereignis -> Folgestatus als verschachteltes dict
               (UPDATE ... SET status = neu WHERE id = ? AND status = alt): trifft es 0 Zeilen, war
               jemand anderes schneller.
            4. Ein Zeitgeber (Cron) löst zeitgesteuerte Ereignisse aus (Ablauf, Auto-Abbruch nach 24 h).
-Herkunft:  monorepo/backend/xxx: src/modules/(intern)/(intern), (intern);
+Herkunft:  eigenes Projekt (privat)/backend/xxx: src/modules/(intern)/(intern), (intern);
            YourBrand: backend/src/modules/(intern)/(intern)
 Braucht:   nichts (geprüft mit Python 3.13)
 Starten:   python3 zustandsautomat-als-uebergangstabelle.py

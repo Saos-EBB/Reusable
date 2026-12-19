@@ -16,7 +16,7 @@ Ablauf:    1. Slug prüfen (nur a-z, 0-9, Bindestrich) und daraus den DB-/Rollen
            7. Den .env-Block mit Passwort und frisch erzeugten Schlüsseln genau einmal ausgeben.
            8. Später: alle Mandanten nacheinander migrieren, jeden unter seiner Rolle; ein Fehler
               bei einem stoppt die anderen nicht.
-Herkunft:  YourBrand.0.1: backend/accounts/management/commands/create_tenant.py, _tenant_db.py,
+Herkunft:  eigenes Projekt (privat): backend/accounts/management/commands/create_tenant.py, _tenant_db.py,
            migrate_all_tenants.py, check_db_connections.py; docker-compose.yml (Dienst "tools")
 Braucht:   Python 3.13, psycopg 3.3 (pip install "psycopg[binary]"), PostgreSQL 16 mit einem
            Admin-Zugang (Superuser oder CREATEROLE + CREATEDB). Im Original Django-Kommandos und

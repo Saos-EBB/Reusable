@@ -9,7 +9,7 @@ Ablauf:    1. Exaktes euklidisches Distanzfeld (Felzenszwalb/Huttenlocher, zwei 
               Überrelaxation (SOR, omega 1.88).
            3. Nächster Randpunkt je Pixel per Jump Flooding (Schritte N/2, N/4 … 1, je 8 Nachbarn).
            4. Falten: Rauschen am Randpunkt lesen, so bleibt der Wert entlang Rand → innen konstant.
-Herkunft:  kev-legacy: src/intro/balloon-field.worker.ts (TypeScript im Web Worker, hier nach Python übertragen)
+Herkunft:  eigenes Projekt (privat): src/intro/balloon-field.worker.ts (TypeScript im Web Worker, hier nach Python übertragen)
 Braucht:   nichts (Python 3.11+). Für echte Bildgrößen numpy/scipy nehmen; hier reine Schleifen zum Nachlesen.
 Starten:   python3 folie-aus-maske-distanzfeld-poisson-jfa.py
 Geprüft:   ja, am 2026-12-02 mit python3 folie-aus-maske-distanzfeld-poisson-jfa.py (Python 3.14);

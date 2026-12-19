@@ -10,7 +10,7 @@
  *               `contentType` und als default eine Funktion, die renderOg() aufruft.
  *            3. Next rendert das Bild beim Bauen und setzt die Meta-Tags og:image, og:image:width,
  *               og:image:height, og:image:alt selbst in den <head> der Route.
- * Herkunft:  monorepo/frontend/b2b-cv: lib/site/og/render.tsx, app/(site)/opengraph-image.tsx,
+ * Herkunft:  eigenes Projekt (privat)/frontend/b2b-cv: lib/site/og/render.tsx, app/(site)/opengraph-image.tsx,
  *            app/(site)/about/opengraph-image.tsx
  * Braucht:   next 16 (next/og, bringt Satori mit), zwei TTF-Dateien unter assets/og/ (Namen unten).
  * Starten:   Als `app/opengraph-image.tsx` ins Next-Projekt legen, TTFs nach assets/og/ kopieren, dann

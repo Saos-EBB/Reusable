@@ -6,7 +6,7 @@
  *            2. push/pop arbeiten nur am Ende, beides O(1). Der vector wächst von selbst (Verdopplung von Hand:
  *               ../dynamisches-array-verdopplung).
  *            3. peek(i): von oben zählen, also Index size - 1 - i.
- * Herkunft:  rpn-calculator: RPNRechner/MyStack.java (Java, hier nach C++ übertragen)
+ * Herkunft:  eigenes Projekt (privat): RPNRechner/MyStack.java (Java, hier nach C++ übertragen)
  * Braucht:   nichts (geprüft mit g++ 13, -std=c++20)
  * Starten:   g++ -std=c++20 -Wall -Wextra stack-auf-array.cpp -o demo && ./demo
  * Geprüft:   ja, am 2026-11-15 mit g++ -std=c++20 -Wall -Wextra ... && ./demo

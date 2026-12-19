@@ -11,7 +11,7 @@ Ablauf:    1. `queue_email()` legt eine Zeile an, in DERSELBEN Transaktion wie d
            3. Gesendet -> Zeile löschen. Fehler -> `attempts` hochzählen, Fehlertyp merken.
            4. Nach MAX_ATTEMPTS bleibt die Zeile liegen; der Health-Endpunkt meldet "stuck".
            5. Aufgegebene Zeilen nach einigen Tagen löschen.
-Herkunft:  YourBrand.0.1: backend/notifications/services.py (queue_email, send_queued_emails, mail_status,
+Herkunft:  eigenes Projekt (privat): backend/notifications/services.py (queue_email, send_queued_emails, mail_status,
            purge_failed_emails), notifications/models.py (EmailOutbox), backend/tests/test_email_outbox.py
 Braucht:   Django 6.1, psycopg 3, PostgreSQL 16 (pip install django "psycopg[binary]"). SKIP LOCKED gibt es
            auch in MySQL 8; SQLite kennt es nicht.

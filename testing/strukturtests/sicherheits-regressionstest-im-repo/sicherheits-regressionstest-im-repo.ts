@@ -10,7 +10,7 @@
  *            3. `git show :<pfad>`: Inhalt aus dem INDEX lesen, also genau das, was committet wird.
  *            4. `git log --format=...`: Nachrichten und Autor-Adressen der Historie prüfen.
  *            5. In der CI als Teil eines `verify`-Skripts laufen lassen (siehe die .yml-Datei daneben).
- * Herkunft:  JobScout: test/gitignore.test.ts, test/config-vorlagen.test.ts, .github/workflows/verify.yml
+ * Herkunft:  eigenes Projekt (privat): test/gitignore.test.ts, test/config-vorlagen.test.ts, .github/workflows/verify.yml
  * Braucht:   git, Node (geprüft mit Node 22, git 2.x). Keine Pakete.
  * Starten:   node --test sicherheits-regressionstest-im-repo.ts
  * Geprüft:   ja, am 2026-11-16 mit `node --test sicherheits-regressionstest-im-repo.ts` (Demo legt ein

@@ -12,7 +12,7 @@
  *            2. Pro Request: Header X-Loadtest-Key in konstanter Zeit mit dem Schlüssel vergleichen.
  *            3. Passt er: Rate-Limit überspringen, langlebiges Token ausstellen, Test-Routen öffnen.
  *            4. Passt er nicht oder fehlt er: ganz normales Verhalten, Test-Routen antworten 404.
- * Herkunft:  YourBrand: backend/src/common/loadtest/loadtest-key.ts, loadtest-key.guard.ts,
+ * Herkunft:  YourBrand: backend/src/common/eigenes Projekt (privat)/loadtest-key.ts, loadtest-key.guard.ts,
  *            loadtest-key.spec.ts, backend/src/app.module.ts (skipIf am Throttler),
  *            Begründung in backend/docs/architecture.md (Eintrag 2026-10-24).
  *            Gegenstück (Lastgenerator-Seite): loadtest-modus-per-schluessel.sh im selben Ordner.

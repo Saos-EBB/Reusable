@@ -8,9 +8,9 @@
  *            2. broadcast(name, data) schreibt "event: <name>\ndata: <json>\n\n" an alle.
  *            3. Ein setInterval misst und sendet "tick"; nichts Neues = nichts senden.
  *            4. Browser: new EventSource(url) und pro Event-Namen ein addEventListener.
- * Herkunft:  loadtest: engine/dashboard/server.js (broadcast, handleEvents, Poll-Timer),
+ * Herkunft:  eigenes Projekt (privat): engine/dashboard/server.js (broadcast, handleEvents, Poll-Timer),
  *            engine/dashboard/public/app.js (EventSource mit addEventListener)
- *            Typisierte Grundform mit unbenannten Events: sse-kanal-im-node-http-server.ts (aus instantJobbot)
+ *            Typisierte Grundform mit unbenannten Events: sse-kanal-im-node-http-server.ts (aus eigenes Projekt (privat))
  * Braucht:   nichts außer Node 22. Für den Blick im Browser: irgendein aktueller Browser.
  * Starten:   node sse-kanal-im-node-http-server.js          (Selbsttest, beendet sich)
  *            node sse-kanal-im-node-http-server.js serve    (bleibt offen: http://localhost:8787/ im Browser)

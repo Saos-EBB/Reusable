@@ -10,7 +10,7 @@
  *            3. Unbekannte der Reihe nach verbuchen, jeden Betrag auf den noch offenen Rest gekappt.
  *            4. `refunded_cents` und Status setzen, je neue Erstattung ein Event anhängen.
  *            5. Die neu verbuchten zurückgeben; der Aufrufer erzeugt NACH dem Commit je eine Stornorechnung.
- * Herkunft:  shop00: backend/src/modules/core/shop/shop-refund.service.ts (applyExternal),
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-refund.service.ts (applyExternal),
  *            backend/src/modules/core/payment/payment-events.ts (charge.refunded), backend/migrations/007_shop.sql
  * Braucht:   PostgreSQL (geprüft mit 16), keine Erweiterungen.
  * Starten:   createdb ref_demo && psql -v ON_ERROR_STOP=1 -d ref_demo -f externe-erstattungen-abgleichen.sql && dropdb ref_demo

@@ -20,7 +20,7 @@
  *              - ThreadLocal nur, solange die tx auf einem Thread läuft; mit JDK 25 geht auch ScopedValue
  *              (yb-java nimmt das, kein remove() nötig).
  *              - Der Scheduler-Prozess selbst (Polling, Ausführung) braucht einen echten Pool, nicht diese Quelle.
- * Herkunft:  yb-java: kernel/src/main/java/yb/kernel/jobs/TxDataSource.java, jobs/Jobs.java (Savepoint),
+ * Herkunft:  YourBrand.Java: kernel/src/main/java/yb/kernel/jobs/TxDataSource.java, jobs/Jobs.java (Savepoint),
  *            events/Events.java (Savepoint bei emit), kernel/src/main/resources/db/kernel/002.sql (RLS);
  *            docs/decisions.md („TxDataSource: Jobs landen in der Transaktion des Moduls“, „kernel.scheduled_tasks
  *            mit RLS“). Der Scheduler ist hier durch einen kleinen Stellvertreter ersetzt (gleiche zwei Statements

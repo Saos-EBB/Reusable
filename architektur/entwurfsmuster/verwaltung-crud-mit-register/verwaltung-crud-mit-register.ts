@@ -9,7 +9,7 @@
  *            2. Directory hält seine Personenliste privat; create() nimmt optionale Angaben.
  *            3. Suche liefert Person | undefined, Löschen liefert, ob etwas entfernt wurde.
  *            4. Nach außen geht die Liste nur als readonly-Kopie.
- * Herkunft:  personalmanagement: PersonalManagement/PM.java, PM_Appl.java;
+ * Herkunft:  eigenes Projekt (privat): PersonalManagement/PM.java, PM_Appl.java;
  *            Bedienschicht: java-learning: ausbildung-uebungen/src/main/java/PM/Main.java
  * Braucht:   nichts (geprüft mit Node 22, tsc 6)
  * Starten:   node verwaltung-crud-mit-register.ts

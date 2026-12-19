@@ -10,7 +10,7 @@
  * Ablauf:    1. Animationen normal schreiben.
  *            2. Im Media-Query-Block jede Regel mit `:root:not(.force-motion)` einleiten.
  *            3. Die Klasse früh setzen (im <head>), siehe HTML-Datei.
- * Herkunft:  monorepo/frontend/kev-dev: src/style.css (`:root:not(.force-motion) …`)
+ * Herkunft:  eigenes Projekt (privat)/frontend/eigenes Projekt (privat): src/style.css (`:root:not(.force-motion) …`)
  * Braucht:   nichts.
  * Starten:   reduced-motion-im-griff.html öffnen (bindet diese Datei ein).
  * Geprüft:   ja, am 2026-11-15 mit Playwright (headless Chromium, emulateMedia) über die HTML-Seite.

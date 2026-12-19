@@ -7,7 +7,7 @@
  *            2. Klasse auf <html> setzen (CSS hängt nur an dieser Klasse, nicht an einer eigenen @media-Kopie).
  *            3. Nur die passende Fassung bauen (im Bundler: dynamischer Import, damit die andere nicht geladen wird).
  *            4. Auf "change" der Query: location.reload().
- * Herkunft:  kev.dev: src/viewport.ts, src/main.ts; kevdev-engineering: src/main.ts
+ * Herkunft:  eigenes Projekt (privat): src/viewport.ts, src/main.ts; eigenes Projekt (privat): src/main.ts
  * Braucht:   nichts. Im Browser als Modul einbinden; unter Node läuft die Demo mit nachgebautem matchMedia.
  * Starten:   node geraetemodus-einmal-entscheiden.ts
  * Geprüft:   ja, am 2026-11-15 mit node geraetemodus-einmal-entscheiden.ts (nachgebautes matchMedia,

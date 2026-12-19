@@ -18,7 +18,7 @@
  *            Demuxer-Whitelist (siehe backend/uploads-medien/externe-programme-sicher-starten/). Der
  *            MP3-Frame-Sync ist schwach (11 Bits); er trifft auch Zufallsdaten, ffprobe muss es bestätigen.
  *            EBML trifft auch Matroska (.mkv); der Unterschied steht erst im DocType weiter hinten.
- * Herkunft:  yb-java: mod-media/src/main/java/yb/mod/media/MagicBytes.java, MagicBytesTest.java,
+ * Herkunft:  YourBrand.Java: mod-media/src/main/java/yb/mod/media/MagicBytes.java, MagicBytesTest.java,
  *            MediaUploads.java (store: readNBytes, 415, SequenceInputStream)
  * Braucht:   JDK 25, sonst nichts
  * Starten:   java -ea MagicBytes.java                     (Demo mit Prüfungen)

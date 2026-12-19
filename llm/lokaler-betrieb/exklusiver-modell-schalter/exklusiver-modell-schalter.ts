@@ -13,7 +13,7 @@
  *            5. Hängt eins nach dem Timeout noch → Prozess hart beenden.
  *            6. Immer noch zu viele → Anfrage ablehnen, statt ein Modell zu viel zu laden.
  *            7. Nach fn (auch bei Fehler): Zähler runter; bei 0 alle Wartenden wecken.
- * Herkunft:  instantJobbot: lib/llm/exklusiv.ts, Einbindung lib/llm/llamacpp.ts
+ * Herkunft:  eigenes Projekt (privat): lib/llm/exklusiv.ts, Einbindung lib/llm/llamacpp.ts
  * Braucht:   im Betrieb llama-server im Router-Modus (GET /models, POST /models/unload) und
  *            pkill; das Muster selbst nur Node 22
  * Starten:   node exklusiver-modell-schalter.ts

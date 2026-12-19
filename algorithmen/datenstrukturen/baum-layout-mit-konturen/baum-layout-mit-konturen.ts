@@ -12,7 +12,7 @@
  *            3. Den Elternknoten mittig über das erste und letzte Kind setzen, alles darauf verschieben.
  *            4. Eigenen Knoten samt Beschriftung in seine Zeile der Kontur eintragen.
  *            5. Zweiter Durchlauf: relative x zu absoluten Koordinaten, y = Tiefe * Zeilenhöhe.
- * Herkunft:  kev-me: pages/me/journey-tree/layout-desktop.ts (dort zusätzlich: Beschriftungen, die bei
+ * Herkunft:  eigenes Projekt (privat): pages/me/journey-tree/layout-desktop.ts (dort zusätzlich: Beschriftungen, die bei
  *            zu breitem Baum um 90° gedreht unter Blättern hängen, und Wurzelbeschriftung links oder rechts)
  * Braucht:   nichts (Node 22)
  * Starten:   node baum-layout-mit-konturen.ts

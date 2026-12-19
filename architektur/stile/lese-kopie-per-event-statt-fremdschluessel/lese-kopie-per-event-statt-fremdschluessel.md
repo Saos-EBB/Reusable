@@ -11,7 +11,7 @@ Ablauf:    1. Jedes lesende Modul legt in seinem Schema eigene Tabellen an (pers
            4. Sperre als Spiegel mit Spalte bis; aktiv, wenn bis NULL oder in der Zukunft (jede Abfrage prüft das).
            5. Profil 'privat' löscht die Kopie; konto.geloescht löscht eigene Daten und alle Kopien der Person.
            6. Lesen ist ein lokaler LEFT JOIN; fehlt die Kopie, zeigt das Modul "Unbekannt".
-Herkunft:  Saos' eigener Code, myWebLib: module/chat/sql/001.sql (personen, sperren, bilder),
+Herkunft:  Eigener Code, myWebLib: module/chat/sql/001.sql (personen, sperren, bilder),
            module/chat/src/index.ts, module/board/src/index.ts (autoren, Hörer profil.geaendert),
            module/matching/src/index.ts (kandidaten, sperren), module/profil/src/index.ts (sendet
            profil.geaendert), packages/kernel/src/queue.ts (Outbox, Zustellung mindestens einmal);

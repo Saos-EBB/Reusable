@@ -7,7 +7,7 @@
  *            2. Der Typ `Effect` wird aus den Schlüsseln abgeleitet (`keyof typeof EFFECTS`).
  *            3. parseEffect(text): Stichwortliste in fester Reihenfolge, erster Treffer gewinnt.
  *            4. Kein Treffer -> 'NONE' statt null/undefined.
- * Herkunft:  pkemn: src/Persistierung/Effect.java (dort als Java-Enum mit Konstruktor)
+ * Herkunft:  eigenes Projekt (privat): src/Persistierung/Effect.java (dort als Java-Enum mit Konstruktor)
  * Braucht:   nichts (geprüft mit Node 22, tsc 6)
  * Starten:   node enum-mit-daten-und-parser.ts
  * Geprüft:   ja, am 2026-11-15 mit node enum-mit-daten-und-parser.ts und tsc --noEmit --strict

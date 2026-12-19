@@ -16,7 +16,7 @@
  *               einpassen, gemessen nach GERENDERTER Breite, nicht nach Zeichenzahl. Bei Schriften mit
  *               ungleichen Glyphen ist ein kürzerer Text oft breiter.
  *            5. Neu einpassen bei resize und wenn die Webfont geladen ist (document.fonts.ready).
- * Herkunft:  kev-less: pages/lessAdhd/main.ts (fitToWidth, fitBlocksToWidth, widestHeroName)
+ * Herkunft:  eigenes Projekt (privat): pages/lessAdhd/main.ts (fitToWidth, fitBlocksToWidth, widestHeroName)
  * Braucht:   nichts. Gehört zu text-auf-breite-einpassen.html.
  * Starten:   npx tsc --target es2022 --module es2022 --lib es2022,dom text-auf-breite-einpassen.ts,
  *            dann text-auf-breite-einpassen.html über einen lokalen Server öffnen.

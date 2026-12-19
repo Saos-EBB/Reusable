@@ -5,7 +5,7 @@
  *            (left/top im Container), die Blase bekommt einen Pfeil, der bei .is-flipped nach unten zeigt.
  * Ablauf:    1. Der Container der Knoten braucht position: relative.
  *            2. Der Pfeil ist ein ::before aus Rahmen, horizontal bei --arrow-x.
- * Herkunft:  kev-me: pages/me/journey-tree/journey-tree.css (.jcard)
+ * Herkunft:  eigenes Projekt (privat): pages/me/journey-tree/journey-tree.css (.jcard)
  * Braucht:   nichts. Gehört zu info-karte-tooltip-dialog-sprechblase.ts.
  * Starten:   siehe .ts.
  * Geprüft:   ja, am 2026-12-02 mit Playwright, siehe .ts.

@@ -12,7 +12,7 @@ Ablauf:    1. Gerät suchen: /sys/class/hidraw/*/device/uevent enthält HID_ID=<
            4. Mit ioctl HIDIOCSFEATURE als Feature-Report senden; die ioctl-Nummer hängt von der
               Länge ab und wird selbst zusammengesetzt.
            5. Darauf Effekte bauen: pro Bild eine Farbmatrix senden (Welle, "gedrückte Taste leuchtet").
-Herkunft:  hyperland-tiles-: bin/kb-rgb
+Herkunft:  eigenes Projekt (privat): bin/kb-rgb
 Braucht:   Linux, Python 3 (nur Standardbibliothek). Schreibrecht auf /dev/hidrawN: per udev-Regel
            (`KERNEL=="hidraw*", ATTRS{idVendor}=="1234", MODE="0660", GROUP="input"`) oder root.
 Starten:   python3 tastatur-leds-hidraw.py --selftest          (ohne Hardware)

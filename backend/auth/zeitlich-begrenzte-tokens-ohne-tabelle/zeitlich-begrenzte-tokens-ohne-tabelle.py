@@ -12,7 +12,7 @@ Ablauf:    1. Unterklasse je Token-Art mit eigenem `key_salt` (macht die Arten u
            3. `check_token()`: erst Djangos Prüfung (Signatur, globales Timeout), dann das eigene Alter aus
               dem Zeitstempel im Token.
            4. Link bauen mit uid + token, beim Aufruf User laden und check_token(user, token) fragen.
-Herkunft:  YourBrand.0.1: backend/accounts/tokens.py
+Herkunft:  eigenes Projekt (privat): backend/accounts/tokens.py
 Braucht:   Django 6.1 (geprüft mit Python 3.13). Keine Datenbank.
 Starten:   python zeitlich-begrenzte-tokens-ohne-tabelle.py
 Geprüft:   ja, am 2026-11-15 mit `python zeitlich-begrenzte-tokens-ohne-tabelle.py` (Django 6.1.3)

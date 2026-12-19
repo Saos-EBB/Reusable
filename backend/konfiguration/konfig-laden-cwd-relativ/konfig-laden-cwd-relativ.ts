@@ -10,8 +10,8 @@
  *            4. Fehlt `<name>.json`, wird `<name>.example.json` gelesen (frischer Clone läuft sofort,
  *               die echte Datei bleibt in .gitignore).
  *            5. Geladene Werte über Defaults legen; pro Lauf neu laden statt auf Modulebene merken.
- * Herkunft:  instantJobbot: config.ts, lib/load-json-config.ts, lib/settings.ts;
- *            JobScout: lib/pfade.ts, lib/einstellungen.ts
+ * Herkunft:  eigenes Projekt (privat): config.ts, lib/load-json-config.ts, lib/settings.ts;
+ *            eigenes Projekt (privat): lib/pfade.ts, lib/einstellungen.ts
  * Braucht:   nichts (Node 22). Statt dotenv: `node --env-file-if-exists=.env script.ts`
  * Starten:   node konfig-laden-cwd-relativ.ts
  * Geprüft:   ja, am 2026-11-15 mit node konfig-laden-cwd-relativ.ts (Node 22.23)

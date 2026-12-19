@@ -10,7 +10,7 @@
  *            4. Lokal entscheiden, welche Mails interessieren.
  *            5. Nur für diese: BODYSTRUCTURE holen, den passenden Textteil suchen
  *               (text/plain vor text/html, Anhänge überspringen), genau diesen Teil mit Größenlimit laden.
- * Herkunft:  instantJobbot: mail/gmail.ts (sentMailboxPath, fetchSentMails, fetchInboxReplies, textTeil,
+ * Herkunft:  eigenes Projekt (privat): mail/gmail.ts (sentMailboxPath, fetchSentMails, fetchInboxReplies, textTeil,
  *            fetchReplyTexts, istBewerbung), lib/gmail-sync.ts (die Zusagen des Syncs), test/gmail-sync.test.ts
  * Braucht:   imapflow 2 (npm i imapflow). Env: IMAP_HOST (Standard imap.gmail.com), IMAP_USER, IMAP_PASSWORD
  *            (bei Gmail ein App-Passwort).

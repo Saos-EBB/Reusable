@@ -8,7 +8,7 @@
  *            2. Saat: Eckpunkte mit einem Nachbarn anderer Region (Abstand 0).
  *            3. Multi-source BFS, nur in der eigenen Region, nur bis `width` Kanten.
  *            4. Entlang der negativen Normale eindrücken: Tiefe * cos²(d / (width + 1) * π/2).
- * Herkunft:  kev-ct: src/ct/brain-build.ts (TypeScript mit three.js, hier nach C++ übertragen)
+ * Herkunft:  eigenes Projekt (privat): src/ct/brain-build.ts (TypeScript mit three.js, hier nach C++ übertragen)
  * Braucht:   nichts (C++17; geprüft mit g++ 16).
  * Starten:   g++ -std=c++17 -Wall -Wextra rillen-an-regionsgrenzen-mesh-bfs.cpp -o /tmp/demo && /tmp/demo
  * Geprüft:   ja, am 2026-12-02 mit g++ -std=c++17 -Wall -Wextra (ohne Warnung) und Ausführen; Ausgabe

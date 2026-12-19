@@ -10,8 +10,8 @@ Ablauf:    1. Farbcodes als Konstanten; `paint(text, farbe)` hängt IMMER ein RE
            4. Rahmen: Breite aus der längsten sichtbaren Zeile berechnen.
            5. Tabelle/Spielbrett: jede Zelle einfärben und auf feste sichtbare Breite bringen.
            6. Farben abschalten, wenn die Ausgabe kein Terminal ist oder NO_COLOR gesetzt ist.
-Herkunft:  pkemn: src/UI/Art.java; -games-: MasterMind/MasterMind.java (print, color);
-           firststepsinjava: calc/calc/CalculatorApp.java (printResult) – aus Java übertragen
+Herkunft:  eigenes Projekt (privat): src/UI/Art.java; eigenes Projekt (privat): MasterMind/MasterMind.java (print, color);
+           eigenes Projekt (privat): calc/calc/CalculatorApp.java (printResult) – aus Java übertragen
 Braucht:   C++20, g++ 13; POSIX für isatty (unter Windows: _isatty aus <io.h>)
 Starten:   g++ -std=c++20 -Wall -Wextra ansi-farben-terminal-ausgabe.cpp -o ansi && ./ansi
 Geprüft:   ja, am 2026-11-16 mit dem Befehl oben (ohne Warnungen; in einer Pipe und mit FORCE_COLOR=1)

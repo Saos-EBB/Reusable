@@ -10,7 +10,7 @@
  *               `base64url(name).ablauf.hmac(name.ablauf)` setzen. Kein Treffer: 3 s warten, 401, sonst nichts.
  *            3. Jeder andere Endpunkt ruft person(req): Signatur prüfen, Ablauf prüfen, Name noch in der Liste?
  *               Die Person kommt IMMER aus dem Cookie, nie aus dem Formular oder der URL.
- * Herkunft:  oskalizer: web/api/_sitzung.js, web/api/login.js, web/api/wer.js
+ * Herkunft:  eigenes Projekt (privat): web/api/_sitzung.js, web/api/login.js, web/api/wer.js
  * Braucht:   nichts (node:crypto, geprüft mit Node 22.23). Gedacht für Vercel Functions (req.body ist dort
  *            schon geparstes JSON, res hat status()/json()).
  * Starten:   node hmac-cookie-session-serverless.js   (schneller: FAIL_DELAY_MS=50 node …, sonst wartet die Demo 3 s)

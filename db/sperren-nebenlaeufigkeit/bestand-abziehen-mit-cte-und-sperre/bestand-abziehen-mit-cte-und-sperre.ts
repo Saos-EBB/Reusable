@@ -16,7 +16,7 @@
  *            Bestellungen dieselben Artikel in anderer Reihenfolge enthalten.
  *            Preis dafür: die Sperre hält über den Zahlungsaufruf. Ein langsamer Anbieter bremst parallele
  *            Annahmen DIESER Artikel (siehe zeilensperre-ueber-externen-aufruf); Statement-Timeout setzen.
- * Herkunft:  shop00: backend/src/modules/core/shop/shop-fulfillment.service.ts;
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-fulfillment.service.ts;
  *            myWebLib: skeletons/s3-shop/backend/src/modules/core/shop/shop-fulfillment.service.ts (checkAvailability
  *            mit Sperre), shop-orders-admin.service.ts (decide: Prüfung, Capture, Abzug in einer Transaktion)
  * Braucht:   PostgreSQL (geprüft mit 16), Node 22, npm-Paket pg 8 (+ @types/pg für tsc).

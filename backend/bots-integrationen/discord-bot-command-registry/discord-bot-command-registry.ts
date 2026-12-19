@@ -9,7 +9,7 @@
  *            3. Handler: Bots und Nachrichten ohne Prefix ignorieren, Namen abschneiden, nachschlagen,
  *               mit einem zentralen try/catch ausführen.
  *            4. `help` liest die Map; Unterkommandos (`!music play ...`) verteilt eine zweite, lokale Map.
- * Herkunft:  monorepo: tools/discord-bot/src/index.ts, src/registry.ts, src/types.ts, src/commands/music/index.ts
+ * Herkunft:  eigenes Projekt (privat): tools/discord-bot/src/index.ts, src/registry.ts, src/types.ts, src/commands/music/index.ts
  * Braucht:   Für die Demo nichts. Für den echten Bot discord.js 14 (geprüft: Typen von 14.x) und ein Bot-Token.
  * Starten:   node discord-bot-command-registry.ts            (Demo mit nachgestellten Nachrichten)
  *            DISCORD_TOKEN=<token> node discord-bot-command-registry.ts   (echter Bot)

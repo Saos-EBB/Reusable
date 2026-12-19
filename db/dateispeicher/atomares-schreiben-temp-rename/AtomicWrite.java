@@ -6,7 +6,7 @@
  *            2. Inhalt in eine Temp-Datei im selben Verzeichnis schreiben.
  *            3. Files.move(temp, ziel, ATOMIC_MOVE, REPLACE_EXISTING) ersetzt das Ziel in einem Schritt.
  *            4. restoreBackup() kopiert .bak zurück und löscht es.
- * Herkunft:  instantJobbot: storage/json-store.ts, lib/config-store.ts; JobScout: profile/store.ts
+ * Herkunft:  eigenes Projekt (privat): storage/json-store.ts, lib/config-store.ts; eigenes Projekt (privat): profile/store.ts
  *            (dort TypeScript, hier nach Java übertragen)
  * Braucht:   nichts (java.nio.file), geprüft mit dem vorhandenen JDK
  * Starten:   java -ea AtomicWrite.java

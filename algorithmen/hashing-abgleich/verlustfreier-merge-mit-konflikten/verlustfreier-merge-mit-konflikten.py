@@ -10,7 +10,7 @@ Ablauf:    1. Für jeden neuen Eintrag den passenden bestehenden suchen (normali
            3. Treffer: Feld für Feld zusammenführen. Leer + Wert = Wert. Gleich = bleibt. Verschieden = Konflikt
               melden, bestehender Wert bleibt. Listen werden vereinigt.
            4. Ergebnis: neuer Bestand, Konfliktliste, Zähler. Der alte Bestand wird nicht verändert.
-Herkunft:  JobScout: profile/merge.ts, test/merge.test.ts (TypeScript, hier nach Python übertragen)
+Herkunft:  eigenes Projekt (privat): profile/merge.ts, test/merge.test.ts (TypeScript, hier nach Python übertragen)
 Braucht:   nichts (geprüft mit Python 3.13)
 Starten:   python3 verlustfreier-merge-mit-konflikten.py
 Geprüft:   ja, am 2026-11-15 mit python3 verlustfreier-merge-mit-konflikten.py

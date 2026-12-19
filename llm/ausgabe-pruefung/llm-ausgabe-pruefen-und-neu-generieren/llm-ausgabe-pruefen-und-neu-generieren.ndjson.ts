@@ -11,7 +11,7 @@
  *            3. NDJSON zeilenweise lesen (ein JSON-Objekt pro Zeile), message.content anhängen.
  *            4. Text prüfen; Verstoß oder Timeout → nächste Stufe.
  *            5. Keine Stufe besteht → überspringen, Grund in eine Logdatei schreiben.
- * Herkunft:  monorepo: tools/scrape-to-mail/lib/anschreiben.ts (readNdjsonContent, RETRY_CONFIG,
+ * Herkunft:  eigenes Projekt (privat): tools/scrape-to-mail/lib/anschreiben.ts (readNdjsonContent, RETRY_CONFIG,
  *            generateAnschreiben)
  * Braucht:   Ollama (lokal, /api/chat); Node 22
  * Starten:   node llm-ausgabe-pruefen-und-neu-generieren.ndjson.ts

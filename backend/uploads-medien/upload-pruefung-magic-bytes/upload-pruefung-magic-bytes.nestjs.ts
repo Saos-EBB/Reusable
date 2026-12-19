@@ -13,7 +13,7 @@
  *            5. Scheitert die Transaktion: Datei wieder löschen (`ENOENT` dabei ignorieren), Fehler weiterwerfen.
  *            6. Ausliefern über eine Route, die nur Namen nach strengem Muster annimmt, mit
  *               `Cache-Control: public, max-age=31536000, immutable` und `X-Content-Type-Options: nosniff`.
- * Herkunft:  shop00: backend/src/modules/core/shop/shop-images.ts, shop-images.service.ts,
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-images.ts, shop-images.service.ts,
  *            shop-media.controller.ts, shop-admin.controller.ts (FileInterceptor mit limits), shop-images.spec.ts
  * Braucht:   Für die Demo nichts (Node 22; DB als Attrappe im Speicher, Auslieferung mit node:http).
  *            Im Original: NestJS 11, multer über @nestjs/platform-express, PostgreSQL.

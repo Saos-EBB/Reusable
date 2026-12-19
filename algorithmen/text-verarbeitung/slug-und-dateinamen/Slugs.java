@@ -7,7 +7,7 @@
  *               Akzente abwerfen (é -> e), jede Folge anderer Zeichen zu EINEM "-", Ränder säubern.
  *            2. fileSlug: zusätzlich auf 40 Zeichen kürzen und hängende "-" entfernen.
  *            3. searchSlug: dieselbe Normalisierung OHNE Kürzung (URL-Pfade, Suchbegriffe).
- * Herkunft:  instantJobbot: lib/slugify.ts (TypeScript-Original); oskalizer: web/api/_mail.js (ordner)
+ * Herkunft:  eigenes Projekt (privat): lib/slugify.ts (TypeScript-Original); eigenes Projekt (privat): web/api/_mail.js (ordner)
  * Braucht:   nichts (geprüft mit OpenJDK 21).
  * Starten:   javac -d /tmp/out Slugs.java && java -cp /tmp/out Slugs
  * Geprüft:   ja, am 2026-11-15 mit javac + java (OpenJDK 21)

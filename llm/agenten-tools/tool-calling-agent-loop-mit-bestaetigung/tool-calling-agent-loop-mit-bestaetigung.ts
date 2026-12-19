@@ -15,7 +15,7 @@
  *            7. Nach dem "Ja" des Nutzers: executePending(store, session, id) – die einzige Stelle,
  *               an der ändernde Tools laufen. Der Client schickt nur die id, Tool und Argumente
  *               kommen aus dem Store, jeder Vorschlag gilt genau einmal.
- * Herkunft:  instantJobbot: lib/chat/agent.ts, lib/llm/types.ts, lib/llm/openai-compat.ts
+ * Herkunft:  eigenes Projekt (privat): lib/chat/agent.ts, lib/llm/types.ts, lib/llm/openai-compat.ts
  * Braucht:   LLM-Backend mit OpenAI-Tool-Calling (llama.cpp llama-server, vLLM, ...); Node 22
  * Starten:   node tool-calling-agent-loop-mit-bestaetigung.ts
  * Geprüft:   ja, am 2026-11-16 mit node tool-calling-agent-loop-mit-bestaetigung.ts (und tsc --noEmit

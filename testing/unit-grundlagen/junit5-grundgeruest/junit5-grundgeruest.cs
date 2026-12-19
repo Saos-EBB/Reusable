@@ -9,7 +9,7 @@
  *            2. Pro Verhalten eine [Fact]-Methode: vorbereiten, ausführen, zusichern.
  *            3. Normalfälle: Größe nach Einfügen, Reihenfolge beim Entnehmen, mehrere entnehmen.
  *            4. Randfälle ausdrücklich: leere Queue, null, nicht vorhandener Eintrag, Groß-/Kleinschreibung.
- * Herkunft:  custom-datastructures: datastructures/MyQueueTest.java
+ * Herkunft:  eigenes Projekt (privat): datastructures/MyQueueTest.java
  *            java-learning: ausbildung-uebungen/src/test/java/PM/PMTest.java (dort Java/JUnit 5)
  * Braucht:   .NET 8 SDK, xunit 2.x (Projekt anlegen mit `dotnet new xunit`)
  * Starten:   dotnet new xunit -o QueueTests && Datei dorthin kopieren (UnitTest1.cs löschen) && dotnet test

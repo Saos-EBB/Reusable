@@ -10,7 +10,7 @@ Ablauf:    1. `page.tsx` (Server): Filter aus `searchParams` lesen, nur bekannte
            4. `ListView.tsx` (Client): `useState(initial)` zeigt sofort etwas an.
            5. Der Effekt überspringt den ersten Abruf, wenn die URL-Abfrage noch `initialQuery` ist.
            6. Jede Filteränderung ändert die URL, der Effekt lädt neu; alte Antworten werden verworfen.
-Herkunft:  shop00: frontend/app/(app)/shop/page.tsx, frontend/app/(app)/shop/ShopView.tsx,
+Herkunft:  eigenes Projekt (privat): frontend/app/(app)/shop/page.tsx, frontend/app/(app)/shop/ShopView.tsx,
            frontend/app/(app)/shop/[id]/page.tsx, frontend/lib/server-api.ts
 Braucht:   next 16, react 19
 Starten:   Die zwei Abschnitte in app/items/page.tsx und app/items/ListView.tsx legen ("use client" muss

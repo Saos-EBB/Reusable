@@ -10,7 +10,7 @@ Ablauf:    1. Eine allgemeine Schleife `Ask(frage, pruefer)`: Zeile lesen, trimm
            3. false -> Hinweis ausgeben, erneut fragen. true -> Wert zurückgeben.
            4. Je Eingabeart eine kurze Methode, die nur ihren Prüfer übergibt.
            5. Eingabeende (ReadLine liefert null) -> Ausnahme statt Endlosschleife.
-Herkunft:  pkemn: src/UI/Menu.java; java-learning: ausbildung-uebungen/src/main/java/PM/Main.java
+Herkunft:  eigenes Projekt (privat): src/UI/Menu.java; java-learning: ausbildung-uebungen/src/main/java/PM/Main.java
            (aus Java übertragen)
 Braucht:   .NET 8 (DateOnly ab .NET 6)
 Starten:   dotnet new console -o eingabe && cp eingabe-pruefen-in-schleife.cs eingabe/Program.cs && dotnet run --project eingabe

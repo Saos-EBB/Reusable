@@ -10,7 +10,7 @@
  *            4. Der Destruktor des Slots gibt frei (auch bei einer Exception) und weckt mit notify_all.
  *            5. Jedes future wird einzeln abgeholt; ein Fehler stoppt die anderen nicht.
  *            6. Erst danach wird der Reihe nach dedupliziert.
- * Herkunft:  instantJobbot: lib/scrape-runner.ts; monorepo/tools/scrape-to-mail: lib/scrape-runner.ts
+ * Herkunft:  eigenes Projekt (privat): lib/scrape-runner.ts; eigenes Projekt (privat)/tools/scrape-to-mail: lib/scrape-runner.ts
  *            (dort TypeScript mit Promises)
  * Braucht:   C++17 oder neuer, -pthread. Geprüft mit g++ 13.
  * Starten:   g++ -std=c++20 -Wall -Wextra -pthread scheduler-mit-zwei-limits.cpp -o demo && ./demo

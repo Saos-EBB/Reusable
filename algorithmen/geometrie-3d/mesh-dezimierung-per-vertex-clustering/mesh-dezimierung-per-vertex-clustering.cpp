@@ -8,7 +8,7 @@
  *            3. Jede Ecke ihrer Zelle zuordnen; Stellvertreter der Zelle = Mittel aller Ecken darin.
  *            4. Dreiecke neu aufbauen; wo zwei oder drei Ecken in derselben Zelle liegen, entfällt das Dreieck.
  *            5. Als binäres STL zurückschreiben.
- * Herkunft:  Renderder: .idea/html5canvasAnimations/cutInHalf.js (JavaScript, hier nach C++ übertragen)
+ * Herkunft:  eigenes Projekt (privat): .idea/html5canvasAnimations/cutInHalf.js (JavaScript, hier nach C++ übertragen)
  * Braucht:   C++20 (geprüft mit g++ 13). Setzt eine Little-Endian-Maschine voraus (x86, ARM), siehe read_le.
  * Starten:   g++ -std=c++20 -Wall -Wextra mesh-dezimierung-per-vertex-clustering.cpp -o demo && ./demo
  * Geprüft:   ja, am 2026-11-15 mit g++ -std=c++20 -Wall -Wextra ... && ./demo

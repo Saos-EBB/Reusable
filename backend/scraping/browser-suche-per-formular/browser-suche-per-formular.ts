@@ -10,7 +10,7 @@
  *            4. Kandidatenlinks einsammeln, Dubletten entfernen, deckeln.
  *            5. Über den normalisierten Firmennamen den passenden Treffer wählen.
  *            6. Detailseite laden, kurz auf einen mailto:-Link warten, Adresse zurückgeben.
- * Herkunft:  instantJobbot: lib/find-email.ts, lib/anschreiben-runner.ts (EmailFinder-Seam)
+ * Herkunft:  eigenes Projekt (privat): lib/find-email.ts, lib/anschreiben-runner.ts (EmailFinder-Seam)
  * Braucht:   playwright 1.x mit Chromium (npm i playwright && npx playwright install chromium); geprüft mit 1.63
  * Starten:   node browser-suche-per-formular.ts
  *            (die Demo startet ein kleines Verzeichnis auf localhost und sucht nur dort)

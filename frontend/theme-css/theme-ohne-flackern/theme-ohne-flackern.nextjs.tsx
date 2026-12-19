@@ -16,7 +16,7 @@
              6. global-error.tsx ersetzt das Root-Layout und muss das Script wiederholen.
   Herkunft:  YourBrand: frontend/app/layout.tsx, frontend/components/ThemeInitializer.tsx,
              frontend/lib/store/themeStore.ts, frontend/app/global-error.tsx;
-             shop00: frontend/app/layout.tsx, frontend/components/ThemeInitializer.tsx, frontend/lib/store/themeStore.ts
+             eigenes Projekt (privat): frontend/app/layout.tsx, frontend/components/ThemeInitializer.tsx, frontend/lib/store/themeStore.ts
   Braucht:   next 15/16 (App Router), react 19, zustand 5
   Starten:   Teile in ein Next-Projekt legen (Dateinamen stehen an den Abschnitten), npm run dev
   Geprüft:   ja, am 2026-11-16, aber ohne Next: mit esbuild gebündelt (next/script durch einen Platzhalter

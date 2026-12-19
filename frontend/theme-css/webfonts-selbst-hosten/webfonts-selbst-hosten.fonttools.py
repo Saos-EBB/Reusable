@@ -12,7 +12,7 @@ Ablauf:    1. Alle .ttf/.otf im Quellordner durchgehen und die Zeichentabelle (c
            3. Zuschneiden nach WOFF2; Copyright- und Lizenzfelder bleiben ausdrücklich erhalten.
            4. Schriften mit „Reserved Font Name“ bekommen im Subset einen neuen Familiennamen.
            5. Passende @font-face-Regeln mit unicode-range ausgeben.
-Herkunft:  monorepo/frontend/b2b-cv: scripts/subset-fonts.py, scripts/fetch-webfonts.py, app/fonts.css,
+Herkunft:  eigenes Projekt (privat)/frontend/b2b-cv: scripts/subset-fonts.py, scripts/fetch-webfonts.py, app/fonts.css,
            app/globals.css, lib/brand/fonts.ts
 Braucht:   Python 3.10+, fonttools und brotli (pip install fonttools brotli); geprüft mit fonttools 4.68
 Starten:   python3 webfonts-selbst-hosten.fonttools.py fonts-quelle/ public/fonts/ --text "Sao"

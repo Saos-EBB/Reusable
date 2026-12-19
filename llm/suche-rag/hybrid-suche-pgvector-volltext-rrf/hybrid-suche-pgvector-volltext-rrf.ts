@@ -15,7 +15,7 @@
  *            5. Volltext: plainto_tsquery verknüpft die Fragewörter mit UND; '&' -> '|' macht ein ODER daraus,
  *               sonst findet eine ganze Frage fast nie etwas. ts_rank bevorzugt Stellen mit mehr Wörtern.
  *            6. rrf(): Punkte = Summe 1/(60 + Rang) über beide Listen, die besten topK.
- * Herkunft:  myWebLib (Saos' eigener Code): module/wissen/src/index.ts (suche, verarbeite, mitVektor, legeChunksAn),
+ * Herkunft:  myWebLib (Eigener Code): module/wissen/src/index.ts (suche, verarbeite, mitVektor, legeChunksAn),
  *            module/wissen/src/chunks.ts (teile), module/wissen/sql/001.sql, module/wissen/sql/superuser.sql.
  *            pgvector (PostgreSQL License) nur als Extension genutzt. RRF mit k = 60 nach Cormack, Clarke,
  *            Büttcher (SIGIR 2009). Abweichungen vom Original: Embedding-Funktion als Parameter statt Ollama,

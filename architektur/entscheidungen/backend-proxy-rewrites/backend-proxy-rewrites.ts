@@ -11,8 +11,8 @@
  *               unverändertem Pfad ans Backend durchreichen (ohne Hop-by-hop- und Forwarded-Header) und die
  *               Antwort zurückströmen.
  *            4. Kein Treffer: das Frontend antwortet selbst.
- * Herkunft:  YourBrand: frontend/next.config.ts; shop00: frontend/next.config.ts;
- *            YourBrand.0.1: frontend/vite.config.ts
+ * Herkunft:  YourBrand: frontend/next.config.ts; eigenes Projekt (privat): frontend/next.config.ts;
+ *            eigenes Projekt (privat): frontend/vite.config.ts
  * Braucht:   nichts (Node 22). Im echten Projekt macht das next (rewrites) bzw. vite (server.proxy).
  * Starten:   node backend-proxy-rewrites.ts
  * Geprüft:   ja, am 2026-11-15 mit node backend-proxy-rewrites.ts; Pfad-Normalisierung am 2026-11-25

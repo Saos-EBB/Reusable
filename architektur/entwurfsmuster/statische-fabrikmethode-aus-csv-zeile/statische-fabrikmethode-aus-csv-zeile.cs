@@ -7,7 +7,7 @@
  *            2. Spaltenzahl prüfen, jedes Feld trimmen und umwandeln.
  *            3. Den privaten Konstruktor aufrufen; abgeleitete Werte (HpMax) setzt der Konstruktor.
  *            4. Fehler als FormatException mit der fehlerhaften Zeile melden; dazu TryParse ohne Ausnahme.
- * Herkunft:  pkemn: src/Persistierung/Pokemon.java, src/Persistierung/Attack.java (dort read(csvLine))
+ * Herkunft:  eigenes Projekt (privat): src/Persistierung/Pokemon.java, src/Persistierung/Attack.java (dort read(csvLine))
  * Braucht:   .NET 8 (C# 12)
  * Starten:   dotnet new console -o demo && cp statische-fabrikmethode-aus-csv-zeile.cs demo/Program.cs && dotnet run --project demo
  * Geprüft:   nein, kein dotnet in der Prüfumgebung

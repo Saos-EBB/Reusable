@@ -9,7 +9,7 @@ Ablauf:    1. Datei zeilenweise lesen, Leer- und Kommentarzeilen überspringen.
            2. Jede Zeile über eine Fabrikmethode (Item.parse) in ein Objekt verwandeln.
            3. DASSELBE Objekt in zwei Dicts eintragen: nach Nummer und nach vereinheitlichtem Namen.
            4. Nachschlagen über den passenden Schlüssel; "nicht gefunden" ist None.
-Herkunft:  pkemn: src/Persistierung/PokemonData.java (Namenssuche: src/UI/Menu.java, pokeChoice), dort Java
+Herkunft:  eigenes Projekt (privat): src/Persistierung/PokemonData.java (Namenssuche: src/UI/Menu.java, pokeChoice), dort Java
 Braucht:   nichts (Python 3.13, nur Standardbibliothek)
 Starten:   python3 datei-laden-in-hashmap-index.py
 Geprüft:   ja, am 2026-11-15 mit python3 datei-laden-in-hashmap-index.py

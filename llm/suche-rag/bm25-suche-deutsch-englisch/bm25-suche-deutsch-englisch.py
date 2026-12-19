@@ -12,7 +12,7 @@ Ablauf:    1. tokenize: camelCase trennen, klein, ä→ae (Frage und Text treffe
               Buchstaben: "spiel" in "einspiel"); pro Abschnitt zählt die beste Form, nicht die Summe.
            5. Zusatzbegriffe (z. B. vom Modell vorgeschlagen) zählen 0.3 und NICHT zur Abdeckung - die Abdeckung
               (Anteil der Fragewörter im Abschnitt) bleibt ein ehrliches Signal für "gar nichts gefunden".
-Herkunft:  LocalAI: system/notebook.py (tokenize, _stem, Index.forms, Index.search); gemessen mit 52 Fragen an
+Herkunft:  eigenes Projekt (privat): system/notebook.py (tokenize, _stem, Index.forms, Index.search); gemessen mit 52 Fragen an
            zwei echten Repos: richtige Datei im Modell-Kontext 54 % -> 87 % (siehe
            llm/benchmarks/suche-messen-statt-raten)
 Braucht:   nichts (Standardbibliothek), geprüft mit Python 3.12

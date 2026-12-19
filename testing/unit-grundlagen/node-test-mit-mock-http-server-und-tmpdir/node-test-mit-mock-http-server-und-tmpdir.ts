@@ -10,9 +10,9 @@
  *            3. Der Code unter Test bekommt die Basis-URL des Mocks als Parameter.
  *            4. Der Test prüft das Ergebnis UND die aufgezeichneten Anfragen (Pfad, Methode, Body).
  *            5. `t.after()` schließt den Server, auch wenn der Test scheitert.
- * Herkunft:  instantJobbot: test/helpers.ts, test/storage.test.ts
- *            JobScout: test/helpers/http-server.ts, test/openai-compatible.test.ts
- *            monorepo/tools/scrape-to-mail: test/helpers.ts
+ * Herkunft:  eigenes Projekt (privat): test/helpers.ts, test/storage.test.ts
+ *            eigenes Projekt (privat): test/helpers/http-server.ts, test/openai-compatible.test.ts
+ *            eigenes Projekt (privat)/tools/scrape-to-mail: test/helpers.ts
  * Braucht:   nichts (Node 22: node:test, node:assert/strict, node:http, globales fetch).
  *            Vor Node 22.18 läuft .ts nicht direkt; dann `node --import tsx --test <datei>` (Paket tsx).
  * Starten:   node --test --test-reporter spec node-test-mit-mock-http-server-und-tmpdir.ts

@@ -14,7 +14,7 @@
  *            Schließen:
  *            4. `open` weg, `closing` dran: eigene, schnellere Kurve für den Rückweg.
  *            5. Nach `transitionend` des letzten Eintrags `hidden` wieder setzen.
- * Herkunft:  SAOS.ME: JavaScript/SaosButton.js, CSS/animations.css (#saosBtn.open, .nav-item)
+ * Herkunft:  eigenes Projekt (privat): JavaScript/SaosButton.js, CSS/animations.css (#saosBtn.open, .nav-item)
  * Braucht:   nichts. Gehört zu vollbild-menue-reflow-trick.html und .css.
  * Starten:   vollbild-menue-reflow-trick.html im Browser öffnen (kein Server nötig).
  * Geprüft:   ja, am 2026-11-15 mit Playwright 1.63 (headless Chromium, 390x844 und 1280x800): 80 ms nach

@@ -12,7 +12,7 @@ Ablauf:    1. Tabellen: users.email_hash UNIQUE (der Index dient zugleich der Su
               rechnet dann trotzdem einen Passwort-Hash (siehe login-ohne-timing-leck.py).
            3. Session-Abfrage: ausgeschriebene Spaltenliste + LEFT JOIN profiles. LEFT, weil ein User ohne
               Profil trotzdem eingeloggt sein kann (p.user_id ist dann NULL).
-Herkunft:  YourBrand.0.1: backend/accounts/backends.py (_SESSION_USER_SQL), backend/tests/test_session_user.py
+Herkunft:  eigenes Projekt (privat): backend/accounts/backends.py (_SESSION_USER_SQL), backend/tests/test_session_user.py
 Braucht:   PostgreSQL 16 mit Erweiterung pgcrypto (nur für die Demo-Daten: hmac() und crypt()).
 Starten:   createdb ref_login_demo && psql -v ON_ERROR_STOP=1 -d ref_login_demo -f login-ohne-timing-leck.sql
 Geprüft:   ja, am 2026-11-15 mit dem Befehl oben gegen PostgreSQL 16 (DO-Blöcke am Ende prüfen die Ergebnisse)

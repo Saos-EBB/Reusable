@@ -15,7 +15,7 @@
  *               geschluckt, damit er nicht nebenbei etwas anderes auslöst. Der Hinweis hängt unter dem
  *               Knopf und wird am Bildschirmrand geklemmt; beim Abbrechen geht der Fokus zurück.
  *            6. Widerruf: Liste aller Features mit Stand und Knopf, gedacht für die Datenschutzseite.
- * Herkunft:  kev.dev: src/consent.ts, src/music/youtube.ts (Hinweis am Knopf),
+ * Herkunft:  eigenes Projekt (privat): src/consent.ts, src/music/youtube.ts (Hinweis am Knopf),
  *            src/legal/legal-overlay.ts (Widerruf); askBeforeLoad aus myWebLib: webLab/web-kit/src/consent.ts
  * Braucht:   nichts. Geprüft mit TypeScript 6.
  * Starten:   npx tsc --target es2022 --module es2022 einwilligung-vor-drittanbieter.ts

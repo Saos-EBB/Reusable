@@ -9,8 +9,8 @@ Ablauf:    1. Farbcodes als Konstanten; `Paint(text, farbe)` hängt IMMER ein RE
            4. Rahmen: Breite aus der längsten sichtbaren Zeile berechnen.
            5. Tabelle/Spielbrett: jede Zelle einfärben und auf feste sichtbare Breite bringen.
            6. Farben abschalten, wenn die Ausgabe umgeleitet ist oder NO_COLOR gesetzt ist.
-Herkunft:  pkemn: src/UI/Art.java; -games-: MasterMind/MasterMind.java (print, color);
-           firststepsinjava: calc/calc/CalculatorApp.java (printResult) – aus Java übertragen
+Herkunft:  eigenes Projekt (privat): src/UI/Art.java; eigenes Projekt (privat): MasterMind/MasterMind.java (print, color);
+           eigenes Projekt (privat): calc/calc/CalculatorApp.java (printResult) – aus Java übertragen
 Braucht:   .NET 8 (C# 12: Raw-String-Literale ab C# 11, Top-Level-Statements ab C# 9)
 Starten:   dotnet new console -o ansi && cp ansi-farben-terminal-ausgabe.cs ansi/Program.cs && dotnet run --project ansi
 Geprüft:   nein, kein dotnet in der Prüfumgebung (Übertragung der geprüften Java-/TypeScript-Fassung)

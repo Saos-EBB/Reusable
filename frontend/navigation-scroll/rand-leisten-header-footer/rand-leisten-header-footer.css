@@ -7,7 +7,7 @@
  *            2. `.is-visible`: alles drei zurück auf sichtbar.
  *            3. Die Transition blendet `opacity` weich und schaltet `visibility` zeitversetzt: beim
  *               Einblenden sofort, beim Ausblenden erst NACH dem Fade.
- * Herkunft:  kev.dev: src/style.css (`.site-header`, `.footer--floating`, `--edge-nav-fade`)
+ * Herkunft:  eigenes Projekt (privat): src/style.css (`.site-header`, `.footer--floating`, `--edge-nav-fade`)
  * Braucht:   nichts. Gehört zu rand-leisten-header-footer.html und .ts
  * Starten:   rand-leisten-header-footer.html im Browser öffnen (siehe dort).
  * Geprüft:   ja, am 2026-11-15 mit Playwright/Chromium über die HTML-Datei.

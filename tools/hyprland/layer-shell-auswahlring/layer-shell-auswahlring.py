@@ -13,7 +13,7 @@ Ablauf:    1. PID-Datei prüfen: Läuft schon ein Ring, ihn beenden und selbst a
            3. Mit Cairo zeichnen: Die Einträge liegen auf einem Kreis, der gewählte steht oben.
            4. Die Auswahl springt ganzzahlig, der gezeichnete Winkel läuft ihr pro Frame ein
               Stück nach (weiche Drehung ohne Animations-Bibliothek).
-Herkunft:  hyperland-tiles-: bin/saos-ring
+Herkunft:  eigenes Projekt (privat): bin/saos-ring
 Braucht:   Wayland-Compositor mit wlr-layer-shell (Hyprland, Sway; nicht GNOME), PyGObject,
            GTK 3, gtk-layer-shell (Arch: gtk-layer-shell, Debian: gir1.2-gtklayershell-0.1), pycairo.
 Starten:   python3 layer-shell-auswahlring.py              (an eine Taste binden)

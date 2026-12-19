@@ -8,7 +8,7 @@ Ablauf:    1. Die Felder wählen, die den Datensatz fachlich ausmachen (hier Tit
               Kleinschreibung, Interpunktion und Leerraum zu EINEM Leerzeichen.
            3. Die Felder als JSON-Array serialisieren (eindeutige Feldgrenzen) und mit SHA-256 hashen.
            4. Den Hex-Wert auf 16 Zeichen (64 Bit) kürzen.
-Herkunft:  instantJobbot: lib/hash.ts, test/hash.test.ts (TypeScript, hier nach Python übertragen)
+Herkunft:  eigenes Projekt (privat): lib/hash.ts, test/hash.test.ts (TypeScript, hier nach Python übertragen)
 Braucht:   nichts (geprüft mit Python 3.13)
 Starten:   python3 stabile-id-per-hash.py
 Geprüft:   ja, am 2026-11-15 mit python3 stabile-id-per-hash.py; die IDs der Demo stimmen mit der TypeScript-

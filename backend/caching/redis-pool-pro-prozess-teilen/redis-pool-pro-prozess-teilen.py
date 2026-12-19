@@ -8,7 +8,7 @@ Ablauf:    1. Eine Unterklasse von redis.ConnectionPool überschreibt from_url (
            2. Sie merkt sich Pools in einem Dict auf Modulebene, Schlüssel = URL + Optionen.
            3. Für dieselbe URL bekommt jedes Cache-Objekt denselben Pool zurück.
            4. In den Settings: CACHES[...]["OPTIONS"]["pool_class"] = "<modul>.SharedConnectionPool".
-Herkunft:  YourBrand.0.1: backend/config/redis_pool.py, backend/config/settings.py (pool_class),
+Herkunft:  eigenes Projekt (privat): backend/config/redis_pool.py, backend/config/settings.py (pool_class),
            backend/tests/test_redis_pool.py
 Braucht:   Django 6.1, redis-py 8.1 (pip install django redis), ein laufendes Redis 7.
 Starten:   REDIS_URL=redis://127.0.0.1:6379/0 python redis-pool-pro-prozess-teilen.py

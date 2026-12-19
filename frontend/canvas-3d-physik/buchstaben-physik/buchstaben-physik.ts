@@ -12,7 +12,7 @@ Ablauf:    1. Zustandsautomat IDLE -> SHAKING -> BREAKING -> OPEN (Klicks zähle
            5. Kreis-gegen-Kreis für jedes Paar: Überlappung auflösen, Impuls nur bei Annäherung.
            6. Im Zustand OPEN schiebt die Mausgeschwindigkeit nahe Buchstaben an.
            7. Liegt alles ruhig, hält die Schleife an; Maus oder Reset wecken sie wieder.
-Herkunft:  SAOS.ME: JavaScript/SaosAnimation.js (Original); kev.dev: src/contact/contact-physics.ts (Port in den
+Herkunft:  eigenes Projekt (privat): JavaScript/SaosAnimation.js (Original); eigenes Projekt (privat): src/contact/contact-physics.ts (Port in den
            Offset-Raum); YourBrand: frontend/lib/physics/letterPhysics.ts (laut Inventur, nicht gegengelesen)
 Braucht:   nichts (Browser); buchstaben-physik.html und buchstaben-physik.css im selben Ordner
 Starten:   npx tsc --target es2022 --module es2022 buchstaben-physik.ts   (erzeugt buchstaben-physik.js)

@@ -11,7 +11,7 @@
  *               Wiederkommen läuft die Uhr weiter.
  *            4. Ein zweiter Takt prüft die Schwellen. Jeder Hinweis hat einen eigenen "done"-Key.
  *            5. Zusatzskripte greifen über ein globales Objekt (window.pageKit) auf Befehle und Zeit zu.
- * Herkunft:  SAOS.ME: JavaScript/Playground.js, JavaScript/EggHello.js
+ * Herkunft:  eigenes Projekt (privat): JavaScript/Playground.js, JavaScript/EggHello.js
  * Braucht:   nichts (Browser mit localStorage; die Demo läuft ab Node 22.3, in CommonJS- und ESM-Ordnern)
  * Starten:   node aktive-zeit-messen-localstorage.js   (Demo mit falscher Uhr)
  *            Im Browser: <script src="aktive-zeit-messen-localstorage.js"></script>, danach eigene Skripte.

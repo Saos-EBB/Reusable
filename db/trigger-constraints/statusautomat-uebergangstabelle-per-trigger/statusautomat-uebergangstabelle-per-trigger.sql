@@ -27,7 +27,7 @@
 --            Umgehbar: Tabelleneigentümer und Superuser können den Trigger mit ALTER TABLE ... DISABLE TRIGGER
 --            oder SET session_replication_role = replica abschalten. Der Automat schützt vor Versehen und
 --            fremden Modulen, nicht vor jemandem, der absichtlich das Schema ändert.
--- Herkunft:  Saos' eigener Code, myWebLib: module/bestellung/sql/001.sql (Tabelle uebergaenge, pruefe_uebergang,
+-- Herkunft:  Eigener Code, myWebLib: module/bestellung/sql/001.sql (Tabelle uebergaenge, pruefe_uebergang,
 --            Trigger bestellungen_uebergang), module/reklamation/sql/001.sql (faelle_uebergang, CHECK für die
 --            Erstattung). Im Original hat jedes Modul eine eigene Tabelle uebergaenge (von, nach) in seinem Schema
 --            und die Funktion liest sie schemaqualifiziert; hier mit Spalte automat und Trigger-Argument, damit

@@ -9,8 +9,8 @@ Ablauf:    1. Eine Basisklasse für alle eigenen Fehler der Anwendung, davon die
               Code sie weiter fängt.
            3. Beim Fangen: spezielle except-Blöcke vor allgemeinen.
            4. Beim Umverpacken "raise … from err", damit die Ursache erhalten bleibt.
-Herkunft:  personalmanagement: PersonalManagement/InvalidPersonNameException.java;
-           firststepsinjava: calc/calc/NegativeNumberError.java, Calculator.java, CalculatorApp.java
+Herkunft:  eigenes Projekt (privat): PersonalManagement/InvalidPersonNameException.java;
+           eigenes Projekt (privat): calc/calc/NegativeNumberError.java, Calculator.java, CalculatorApp.java
            (Java-Originale, hier übertragen)
 Braucht:   nichts (Python 3.13, nur Standardbibliothek)
 Starten:   python3 eigene-exceptions-geprueft-und-ungeprueft.py

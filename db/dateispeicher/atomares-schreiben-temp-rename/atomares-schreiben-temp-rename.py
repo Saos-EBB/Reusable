@@ -8,7 +8,7 @@ Ablauf:    1. (optional) bisherige Fassung nach <datei>.bak kopieren.
            3. Modus des Ziels auf die Temp-Datei übertragen (mkstemp gäbe sonst 0600), dann
               os.replace(temp, ziel) ersetzt das Ziel in einem Schritt.
            4. restore_backup() kopiert .bak zurück und löscht es.
-Herkunft:  monorepo/tools/oskalizer: oskalizer.py (Config.save, temp.replace); instantJobbot: storage/json-store.ts,
+Herkunft:  eigenes Projekt (privat)/tools/eigenes Projekt (privat): oskalizer.py (Config.save, temp.replace); eigenes Projekt (privat): storage/json-store.ts,
            lib/config-store.ts
 Braucht:   nichts (Standardbibliothek), geprüft mit Python 3.13
 Starten:   python atomares-schreiben-temp-rename.py

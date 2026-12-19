@@ -13,7 +13,7 @@
  *               Abweichungen und die Vorhersagen als JSON.
  *            6. --rescore=<lauf>.json wertet gespeicherte Vorhersagen gegen die aktuellen
  *               Labels neu aus, ohne Modell.
- * Herkunft:  instantJobbot: scripts/one-off/filter-model-bench.ts
+ * Herkunft:  eigenes Projekt (privat): scripts/one-off/filter-model-bench.ts
  * Braucht:   LLM-Backend für die Modell-Modi (hier OpenAI-kompatibel); Node 22
  * Starten:   node bench-skripte-fuer-modelle.ts                       (Selbsttest mit Mock-Server)
  *            im Projekt: node bench.ts --modes=keyword,llm:preset-a --per-class=25 --label=notiz

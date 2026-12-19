@@ -18,10 +18,10 @@
  *            verteilte Angriffe. Bei mehr als MAX_KEYS Schlüsseln fliegen Zähler raus: das Limit wird dann
  *            schwächer, nie strenger. Wer das Gerät wechselt, während jemand sein Konto angreift, muss warten.
  *            Hash hier PBKDF2 aus dem JDK als Platzhalter, in echt Argon2id (z. B. password4j, Apache-2.0).
- * Herkunft:  yb-java: mod-auth/src/main/java/yb/mod/auth/Login.java, Limiter.java, Passwords.java;
+ * Herkunft:  YourBrand.Java: mod-auth/src/main/java/yb/mod/auth/Login.java, Limiter.java, Passwords.java;
  *            docs/decisions.md ("auth Login: Review-Fixes", "Passwort ändern und Löschen haben ein eigenes
  *            Limit", "IPv6 zählt pro /64"). Dort Caffeine und password4j, hier ConcurrentHashMap und JDK.
- *            Abweichung: In yb-java bleibt die Reservierung bei 503 stehen, hier wird sie zurückgegeben.
+ *            Abweichung: In YourBrand.Java bleibt die Reservierung bei 503 stehen, hier wird sie zurückgegeben.
  * Braucht:   Java 21 oder neuer, sonst nichts
  * Starten:   java -ea LoginLimiter.java
  * Geprüft:   ja, am 2026-12-07 mit java -ea LoginLimiter.java (OpenJDK 25.0.5.1)

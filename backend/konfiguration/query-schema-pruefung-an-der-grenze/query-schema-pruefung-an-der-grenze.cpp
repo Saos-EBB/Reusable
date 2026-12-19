@@ -9,7 +9,7 @@
  *            3. describe macht daraus Text (std::visit).
  *            4. usable_queries filtert beim Lauf: fehlerhafte Einträge fallen mit Warnung heraus.
  *            5. Beim Speichern dieselbe Prüfung streng anwenden: irgendein Problem → nichts schreiben.
- * Herkunft:  instantJobbot: lib/query-schema.ts, lib/config-store.ts (validateSources); hier nach C++ übertragen
+ * Herkunft:  eigenes Projekt (privat): lib/query-schema.ts, lib/config-store.ts (validateSources); hier nach C++ übertragen
  * Braucht:   C++20, nur Standardbibliothek
  * Starten:   g++ -std=c++20 -Wall -Wextra query-schema-pruefung-an-der-grenze.cpp -o query-schema && ./query-schema
  * Geprüft:   ja, am 2026-11-15 mit g++ 13 -std=c++20 -Wall -Wextra (ohne Warnungen) und Ausführen

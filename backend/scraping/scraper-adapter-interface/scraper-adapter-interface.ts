@@ -11,8 +11,8 @@
  *            4. Runner: nimmt die eingeschalteten Namen, ruft scrape() auf, reicht Callbacks und das
  *               keep-Prädikat durch. Browser-Adapter laufen nacheinander, fetch-Adapter parallel.
  *            5. Ein Fehler in einem Adapter landet in dessen Ergebnis, die anderen laufen weiter.
- * Herkunft:  instantJobbot: scrapers/interface.ts, lib/scrape-setup.ts; JobScout: scrapers/interface.ts,
- *            scrapers/registry.ts; monorepo/tools/scrape-to-mail: scrapers/interface.ts, lib/sources.ts
+ * Herkunft:  eigenes Projekt (privat): scrapers/interface.ts, lib/scrape-setup.ts; eigenes Projekt (privat): scrapers/interface.ts,
+ *            scrapers/registry.ts; eigenes Projekt (privat)/tools/scrape-to-mail: scrapers/interface.ts, lib/sources.ts
  * Braucht:   nichts (die echten Adapter nutzen fetch bzw. playwright)
  * Starten:   node scraper-adapter-interface.ts
  * Geprüft:   ja, am 2026-11-15 mit node scraper-adapter-interface.ts (Node 22.23) und tsc --noEmit --strict

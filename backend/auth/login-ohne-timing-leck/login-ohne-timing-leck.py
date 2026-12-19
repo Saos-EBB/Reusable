@@ -13,7 +13,7 @@ Ablauf:    Login:   1. E-Mail normalisieren (strip, lower)  2. HMAC bilden  3. U
            Session: 1. eine ausgeschriebene SQL-Abfrage: nur die gebrauchten User-Spalten + LEFT JOIN Profil
                     2. Model.from_db() baut daraus Objekte  3. Profil in _state.fields_cache legen,
                     damit user.profile keine Query auslöst.
-Herkunft:  YourBrand.0.1: backend/accounts/backends.py, backend/tests/test_session_user.py
+Herkunft:  eigenes Projekt (privat): backend/accounts/backends.py, backend/tests/test_session_user.py
 Braucht:   Django 6.1, argon2-cffi 25 (geprüft mit Python 3.13). Keine Dienste: SQLite im Speicher.
            Das SQL dazu für PostgreSQL steht in login-ohne-timing-leck.sql.
 Starten:   python login-ohne-timing-leck.py

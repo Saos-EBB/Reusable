@@ -7,7 +7,7 @@
  *            2. `@media (pointer: coarse)` blendet es ein: gefragt wird die Eigenschaft des Geräts, nicht der User-Agent.
  *            3. Das Overlay selbst lässt Berührungen durch (`pointer-events: none`), nur Sticks und Knöpfe fangen sie ab.
  *            4. `touch-action: none` auf den Sticks verhindert, dass der Browser beim Ziehen scrollt oder zoomt.
- * Herkunft:  monorepo/frontend/b2b-cv: lib/easter/DoomEgg.tsx (CSS im <style>-Block der Komponente)
+ * Herkunft:  eigenes Projekt (privat)/frontend/b2b-cv: lib/easter/DoomEgg.tsx (CSS im <style>-Block der Komponente)
  * Braucht:   nichts. Gehört zu touch-joystick-ueber-emulator.html / .ts / .tsx im selben Ordner.
  * Starten:   wird von touch-joystick-ueber-emulator.html eingebunden.
  * Geprüft:   ja, am 2026-11-16 mit Playwright/Chromium headless (Touch-Kontext), zusammen mit der HTML-Datei

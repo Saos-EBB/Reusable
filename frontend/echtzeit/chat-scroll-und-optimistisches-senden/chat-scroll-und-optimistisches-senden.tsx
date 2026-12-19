@@ -12,7 +12,7 @@ Ablauf:    1. Sentinel am Listenende + IntersectionObserver setzen `atBottom` (S
            5. Eingehende Nachrichten werden über ein ID-Set entdoppelt.
            6. Das Tipp-Signal geht höchstens alle 2 Sekunden raus.
 Herkunft:  YourBrand: frontend/app/(app)/chat/[id]/page.tsx (dort mit socket.io-client und Zustand-Store);
-           YourBrand.0.1: frontend/src/lib/format.ts (beforeId)
+           eigenes Projekt (privat): frontend/src/lib/format.ts (beforeId)
 Braucht:   react 19 (läuft auch mit 18). Der Transport (REST, socket.io, …) kommt als `api`-Prop herein,
            die Komponente kennt ihn nicht. In Next.js gehört "use client" in die erste Zeile.
 Starten:   in eine React-App legen: <ChatList api={api} />, mit einem Objekt, das `ChatApi` erfüllt.

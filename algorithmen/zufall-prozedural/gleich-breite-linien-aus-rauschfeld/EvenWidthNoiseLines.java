@@ -8,7 +8,7 @@
  *            2. Steigung |∇v| per Vorwärtsdifferenzen mit kleinem Schritt h.
  *            3. Abstand ≈ v / max(|∇v|, minSlope) (Untergrenze gegen Kleckse in flachen Mulden).
  *            4. Linienstärke = exp(-(Abstand / Breite)²).
- * Herkunft:  kev-ct: src/ct/brain-build.ts (TypeScript, 3D-Rauschen; hier 2D und nach Java übertragen)
+ * Herkunft:  eigenes Projekt (privat): src/ct/brain-build.ts (TypeScript, 3D-Rauschen; hier 2D und nach Java übertragen)
  * Braucht:   nichts (Java 21, nur Standardbibliothek)
  * Starten:   java EvenWidthNoiseLines.java
  * Geprüft:   ja, am 2026-12-02 mit java EvenWidthNoiseLines.java (OpenJDK 25); Ausgabe zeichengleich mit der

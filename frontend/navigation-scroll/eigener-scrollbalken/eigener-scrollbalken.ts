@@ -10,7 +10,7 @@
  *            3. Gibt es nichts zu scrollen, wird der Balken versteckt.
  *            4. Ziehen: `pointerdown` am Daumen startet, `pointermove`/`pointerup` am FENSTER führen fort
  *               und beenden. `seek()` rechnet die Zeigerposition in eine Scrollposition um.
- * Herkunft:  kev.dev: src/scroll/progress.ts (dort mit Lenis als Scroll-Quelle),
+ * Herkunft:  eigenes Projekt (privat): src/scroll/progress.ts (dort mit Lenis als Scroll-Quelle),
  *            src/aggressive/page-scrollbar.ts (ohne Lenis, für beliebige scrollende Elemente)
  * Braucht:   nichts zur Laufzeit; TypeScript zum Übersetzen. Gehört zu eigener-scrollbalken.html
  * Starten:   npx tsc --target es2022 eigener-scrollbalken.ts

@@ -10,7 +10,7 @@
  *            Warum kanonisch: Das letzte Base64-Zeichen trägt bei 32 Byte nur 4 Nutzbits, die übrigen 2 Bits
  *            ignoriert der Decoder. Ohne den Vergleich gäbe es zu jedem Token 4 Schreibweisen, die dasselbe Konto
  *            öffnen (stört Logs, Sperrlisten und Vergleiche auf Textebene).
- * Herkunft:  yb-java: mod-auth/src/main/java/yb/mod/auth/Tokens.java
+ * Herkunft:  YourBrand.Java: mod-auth/src/main/java/yb/mod/auth/Tokens.java
  * Braucht:   Java 17 oder neuer, sonst nichts
  * Starten:   java -ea ResetTokens.java
  * Geprüft:   ja, am 2026-12-07 mit java -ea ResetTokens.java (OpenJDK 25.0.5.1)

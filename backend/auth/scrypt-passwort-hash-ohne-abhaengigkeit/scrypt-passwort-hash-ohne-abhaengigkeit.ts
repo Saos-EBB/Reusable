@@ -8,7 +8,7 @@
  *            2. verifyPassword: String zerlegen, mit den GESPEICHERTEN Parametern neu rechnen, zeitkonstant
  *               vergleichen. Kaputtes Format → false, keine Ausnahme.
  *            3. Login: dieselbe Antwort für "User fehlt" und "Passwort falsch", und in beiden Fällen wird gerechnet.
- * Herkunft:  shop00: backend/src/common/auth/password.ts, password.spec.ts, backend/src/modules/auth/auth.controller.ts
+ * Herkunft:  eigenes Projekt (privat): backend/src/common/auth/password.ts, password.spec.ts, backend/src/modules/auth/auth.controller.ts
  * Braucht:   nichts (node:crypto, geprüft mit Node 22.23).
  * Starten:   node scrypt-passwort-hash-ohne-abhaengigkeit.ts
  * Geprüft:   ja, am 2026-11-15 mit `node scrypt-passwort-hash-ohne-abhaengigkeit.ts` und

@@ -11,7 +11,7 @@ Ablauf:    1. Beschreibung glätten und auf 160 Zeichen kürzen (mehr zeigt Goog
            4. JSON-LD für das <script>-Tag escapen ("<" wird zu \u003c).
            5. Sitemap: feste Seiten plus alle Produkte seitenweise, mit zwei Abbruchbedingungen.
            6. robots.txt: private Pfade vom Crawlen ausnehmen, Sitemap nennen.
-Herkunft:  shop00: frontend/lib/server-api.ts, frontend/app/(app)/shop/[id]/page.tsx,
+Herkunft:  eigenes Projekt (privat): frontend/lib/server-api.ts, frontend/app/(app)/shop/[id]/page.tsx,
            frontend/app/sitemap.ts, frontend/app/robots.ts
 Braucht:   nichts (Node 22 führt die Datei direkt aus)
 Starten:   node seo-metadaten-jsonld-sitemap.ts

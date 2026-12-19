@@ -12,7 +12,7 @@
  *            3. Dreiecke lesen, Normalen überspringen.
  *            4. Bounding-Box bestimmen, zentrieren, einheitlich skalieren, optional z spiegeln.
  *            5. Ecken auf ein Raster runden und über einen Schlüssel auf Indizes abbilden.
- * Herkunft:  Renderder: .idea/html5canvasAnimations/2model/stl2model.js, dort JavaScript (Node, Buffer)
+ * Herkunft:  eigenes Projekt (privat): .idea/html5canvasAnimations/2model/stl2model.js, dort JavaScript (Node, Buffer)
  * Braucht:   nichts (Node 22 führt .ts direkt aus)
  * Starten:   node stl-lesen-und-vertices-verschweissen.ts
  * Geprüft:   ja, am 2026-11-15 mit tsc --noEmit --strict und node stl-lesen-und-vertices-verschweissen.ts

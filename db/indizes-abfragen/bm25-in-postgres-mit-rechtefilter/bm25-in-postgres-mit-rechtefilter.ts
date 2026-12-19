@@ -16,7 +16,7 @@
  *            5. neuaufbau(): Startzeit per clock_timestamp() aus der DB merken, jede Quelle seitenweise per
  *               Cursor lesen und je Seite in einer Transaktion upserten, erst danach die Einträge der Quelle
  *               mit aktualisiert < Start löschen. Bricht das Lesen ab, wird nichts gelöscht.
- * Herkunft:  myWebLib (Saos' eigener Code) @ba2e9a5: module/suche/src/index.ts (indexiere, entferne,
+ * Herkunft:  myWebLib (Eigener Code) @ba2e9a5: module/suche/src/index.ts (indexiere, entferne,
  *            abgleichen, neuaufbau, Such-SQL der Route GET /api/suche), module/suche/src/tokens.ts,
  *            module/suche/sql/001.sql + 002.sql, module/suche/AGENTS.md
  * Braucht:   PostgreSQL mit pg_trgm (geprüft mit 16), npm-Paket pg 8, Node ab 22.18 (führt .ts direkt aus)

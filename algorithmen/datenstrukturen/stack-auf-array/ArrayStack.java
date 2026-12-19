@@ -6,7 +6,7 @@
  *            2. push: bei vollem Array verdoppeln, dann hinten anfügen.
  *            3. pop: size verkleinern und den Wert an der neuen Grenze zurückgeben (nichts verschieben).
  *            4. peek(i): von oben zählen, also Index size - 1 - i.
- * Herkunft:  rpn-calculator: RPNRechner/MyStack.java (Probelauf: java-learning: first-steps-in-java/src/Testing.java)
+ * Herkunft:  eigenes Projekt (privat): RPNRechner/MyStack.java (Probelauf: java-learning: first-steps-in-java/src/Testing.java)
  * Braucht:   nichts (geprüft mit OpenJDK 21)
  * Starten:   java ArrayStack.java
  * Geprüft:   ja, am 2026-11-15 mit java ArrayStack.java

@@ -10,7 +10,7 @@
  *            3. Jeder Thread arbeitet nur auf seinem Kontext und zählt am Ende sich selbst als "fertig" ab.
  *            4. main zeigt währenddessen den Fortschritt (liest nur die Atomics).
  *            5. Erst nach join() liest main die Messwerte aller Kontexte und wertet aus.
- * Herkunft:  loadtest: engine/cpp/src/main.cpp, engine/cpp/src/worker.hpp, engine/cpp/src/logs.hpp,
+ * Herkunft:  eigenes Projekt (privat): engine/cpp/src/main.cpp, engine/cpp/src/worker.hpp, engine/cpp/src/logs.hpp,
  *            engine/cpp/src/logs.cpp
  * Braucht:   C++17 oder neuer, POSIX (localtime_r, sigaction), -pthread. Geprüft mit g++ 13.
  * Starten:   g++ -std=c++20 -Wall -Wextra -pthread cpp-threads-ohne-locks.cpp -o demo && ./demo

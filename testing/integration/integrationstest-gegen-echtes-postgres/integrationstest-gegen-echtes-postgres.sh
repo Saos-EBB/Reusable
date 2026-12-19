@@ -8,7 +8,7 @@
 #            2. Alle Migrationen der Reihe nach einspielen (hier: ein Schema im Heredoc).
 #            3. Tests mit IT_DB=<name> starten, nacheinander statt parallel.
 #            4. Test-DB wieder löschen (KEEP_DB=1 lässt sie zum Nachsehen stehen).
-# Herkunft:  shop00: dev.sh (cmd_test)
+# Herkunft:  eigenes Projekt (privat): dev.sh (cmd_test)
 # Braucht:   bash, psql + PostgreSQL ≥ 13 (für WITH (FORCE); geprüft mit 16), Node 22, Paket pg 8.
 #            Verbindung über die üblichen PG*-Variablen (PGHOST, PGPORT, PGUSER, PGPASSWORD).
 # Starten:   ./integrationstest-gegen-echtes-postgres.sh

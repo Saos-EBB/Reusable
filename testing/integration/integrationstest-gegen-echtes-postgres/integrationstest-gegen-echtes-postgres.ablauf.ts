@@ -12,7 +12,7 @@
  *            3. Tests rufen die Services wie die Anwendung auf und prüfen danach die Tabellen
  *               und die gemerkten Aufrufe der Attrappen.
  *            4. after: Verbindung schließen (sonst beendet sich der Prozess nicht).
- * Herkunft:  shop00: backend/src/modules/core/shop/shop.integration.spec.ts (dort mit Jest und TypeORM-DataSource)
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop.integration.spec.ts (dort mit Jest und TypeORM-DataSource)
  * Braucht:   PostgreSQL (geprüft mit 16), pg 8.23, Node 22. Das Schema legt das Skript
  *            integrationstest-gegen-echtes-postgres.sh im selben Ordner an.
  * Starten:   ./integrationstest-gegen-echtes-postgres.sh

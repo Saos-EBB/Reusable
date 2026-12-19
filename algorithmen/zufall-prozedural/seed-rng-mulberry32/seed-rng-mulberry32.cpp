@@ -14,8 +14,8 @@
  *            3. mix_seed(teile...) macht per FNV-1a-Hash aus Text und Zahlen einen neuen Seed.
  *            4. seed_from_url liest ?seed=<n>; ohne gültigen Wert 0 = "kein fester Seed, selbst würfeln".
  *            5. Der Generator wird per Referenz an alle Funktionen durchgereicht, die Zufall brauchen.
- * Herkunft:  AoeGrinder: src/mapgen/rng.ts, tests/rng.test.ts; textAdventure: PainInTextForm/test/seed.ts;
- *            kev.dev: src/ct/dots.ts (mulberry); dort TypeScript
+ * Herkunft:  AoeGrinder: src/mapgen/rng.ts, tests/rng.test.ts; eigenes Projekt (privat): PainInTextForm/test/seed.ts;
+ *            eigenes Projekt (privat): src/ct/dots.ts (mulberry); dort TypeScript
  * Braucht:   nichts außer der Standardbibliothek (geprüft mit g++ 13, C++20)
  * Starten:   g++ -std=c++20 -Wall -Wextra seed-rng-mulberry32.cpp -o rng && ./rng
  * Geprüft:   ja, am 2026-11-15 mit g++ -std=c++20 -Wall -Wextra und Ausführen; Ausgabe zeichengleich

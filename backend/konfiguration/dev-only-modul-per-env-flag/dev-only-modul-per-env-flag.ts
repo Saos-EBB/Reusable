@@ -14,7 +14,7 @@
  *               production): Testkasse nur bei PUBLIC_URL auf localhost, Stripe-Testkey online bricht den Start
  *               ab (außer bewusst STRIPE_TEST_MODE=true), Test-Webhooks (livemode false) werden online mit 200
  *               ignoriert.
- * Herkunft:  shop00: backend/src/app.module.ts, backend/src/modules/dev-auth/dev-auth.controller.ts,
+ * Herkunft:  eigenes Projekt (privat): backend/src/app.module.ts, backend/src/modules/dev-auth/dev-auth.controller.ts,
  *            deploy/compose.yml, demo.sh; myWebLib: skeletons/s2-product/api/src/config.ts (Testkasse an
  *            PUBLIC_URL), skeletons/s3-shop/backend/src/modules/core/payment/stripe.service.ts (Testkey-Wächter),
  *            .../payment-webhook.controller.ts (livemode false mit 200 ignorieren)

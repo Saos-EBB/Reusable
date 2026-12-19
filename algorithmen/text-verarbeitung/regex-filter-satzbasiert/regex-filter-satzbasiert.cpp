@@ -10,7 +10,7 @@
  *            4. Sonst: nur wenn ein Kontextwort im Satz steht, die Jahreszahl herausziehen
  *               (Bereich "3-5" zuerst, untere Zahl zählt) und mit der Schwelle vergleichen.
  *            5. Kein Satz hat getroffen -> std::nullopt (im Zweifel durchlassen).
- * Herkunft:  instantJobbot: lib/experience-regex.ts, config/experience-rules.json (TypeScript-Original)
+ * Herkunft:  eigenes Projekt (privat): lib/experience-regex.ts, config/experience-rules.json (TypeScript-Original)
  * Braucht:   nichts (C++20; geprüft mit g++ 13). Text und Wortlisten sind UTF-8. Die Standardbibliothek
  *            hat keinen JSON-Parser: Regeln im echten Projekt z. B. mit nlohmann/json laden.
  * Starten:   g++ -std=c++20 -Wall -Wextra regex-filter-satzbasiert.cpp -o /tmp/demo && /tmp/demo

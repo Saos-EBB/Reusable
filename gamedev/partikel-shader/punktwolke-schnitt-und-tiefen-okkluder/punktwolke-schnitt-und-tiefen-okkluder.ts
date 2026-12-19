@@ -14,7 +14,7 @@
  *               den Schnitt. Normale umdrehen, dann wird sie beleuchtet statt schwarz.
  *            4. Teile: Region je Vertex als Attribut, Versatz je Region als uniform vec3[]. Punkte und Okkluder
  *               lesen DASSELBE Array, also wandert die Tiefe mit dem Teil mit.
- * Herkunft:  kev-ct: src/ct/skull.ts (Schnitt, Okkluder, Innenseite) und src/ct/brain.ts (Okkluder folgt den Versätzen)
+ * Herkunft:  eigenes Projekt (privat): src/ct/skull.ts (Schnitt, Okkluder, Innenseite) und src/ct/brain.ts (Okkluder folgt den Versätzen)
  * Braucht:   three (geprüft mit 0.170, @types/three zum Bauen). Runde Punkte in Weltgröße mit Licht: Eintrag
  *            gamedev/partikel-shader/runde-punkte-in-weltgroesse; Punkte auf einem Mesh verteilen:
  *            algorithmen/zufall-prozedural/punkte-gleichmaessig-streuen.

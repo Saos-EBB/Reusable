@@ -10,7 +10,7 @@ Ablauf:    1. Alle Aufgaben starten sofort, jede betritt zuerst `async with sche
            4. Beim Verlassen (auch nach einem Fehler) wird freigegeben und mit notify_all geweckt.
            5. gather(return_exceptions=True) sammelt Erfolge und Fehler; ein Fehler stoppt die anderen nicht.
            6. Erst danach wird der Reihe nach dedupliziert.
-Herkunft:  instantJobbot: lib/scrape-runner.ts; monorepo/tools/scrape-to-mail: lib/scrape-runner.ts
+Herkunft:  eigenes Projekt (privat): lib/scrape-runner.ts; eigenes Projekt (privat)/tools/scrape-to-mail: lib/scrape-runner.ts
            (dort TypeScript mit Promises)
 Braucht:   nichts (geprüft mit Python 3.13)
 Starten:   python3 scheduler-mit-zwei-limits.py

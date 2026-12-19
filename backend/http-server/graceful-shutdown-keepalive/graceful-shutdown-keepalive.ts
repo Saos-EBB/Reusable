@@ -15,7 +15,7 @@
  *               dieser Antwort, der Proxy nimmt für den nächsten Request eine andere Instanz.
  *            4. Sind alle Verbindungen zu, aufräumen (DB-Pool, Queues) und beenden. Notbremse per Timer.
  * Herkunft:  YourBrand: backend/src/main.ts (SIGTERM, Connection: close, keepAliveTimeout),
- *            Gegenstück backend/scripts/loadtest/nginx-lb.conf (`keepalive_timeout 4s` im upstream-Block)
+ *            Gegenstück backend/scripts/eigenes Projekt (privat)/nginx-lb.conf (`keepalive_timeout 4s` im upstream-Block)
  * Braucht:   nichts (node:http). Im Original NestJS auf Express, siehe Block "In NestJS" unten.
  * Starten:   node graceful-shutdown-keepalive.ts
  * Geprüft:   ja, am 2026-11-15 mit node graceful-shutdown-keepalive.ts (Node 22.23)

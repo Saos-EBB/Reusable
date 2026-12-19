@@ -9,7 +9,7 @@
  *            4. Rechter Stick: Berühren = Feuer, nach oben schieben = zusätzlich "Benutzen".
  *            5. Finger weg oder Berührung abgebrochen: alles loslassen, Knubbel zurück in die Mitte.
  *            6. Vollbild und Querformat-Sperre auf Knopfdruck (brauchen eine Nutzergeste).
- * Herkunft:  monorepo/frontend/b2b-cv: lib/easter/DoomEgg.tsx, public/vendor/js-dos/README.md
+ * Herkunft:  eigenes Projekt (privat)/frontend/b2b-cv: lib/easter/DoomEgg.tsx, public/vendor/js-dos/README.md
  * Braucht:   nichts (Browser). Geprüft mit TypeScript 6 und Chromium (Playwright). Markup: touch-joystick-ueber-emulator.html,
  *            Layout: touch-joystick-ueber-emulator.css. React-Fassung derselben Logik: touch-joystick-ueber-emulator.tsx.
  * Starten:   tsc --target es2022 --module es2022 --lib es2022,dom --strict touch-joystick-ueber-emulator.ts

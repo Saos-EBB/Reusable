@@ -10,7 +10,7 @@
  *            3. Innerhalb einer flachen Zone um die Mitte bleibt der Eintrag unverändert;
  *               außerhalb wachsen Kippwinkel, Tiefe und Durchsichtigkeit.
  *            4. Steht die Seite still, läuft nichts.
- * Herkunft:  kev.dev: src/projects/project-wheel.ts
+ * Herkunft:  eigenes Projekt (privat): src/projects/project-wheel.ts
  * Braucht:   nichts zur Laufzeit. (Im Original glättet lenis das Scrollen; der Effekt hängt
  *            aber am normalen scroll-Ereignis des Fensters und braucht lenis nicht.)
  * Starten:   npx tsc --target es2022 --module es2022 scroll-rad-liste.ts

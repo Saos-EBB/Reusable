@@ -8,7 +8,7 @@
  *            2. overscroll-behavior-x: contain: Wischen am Ende blättert nicht die Browser-History.
  *            3. [hidden] an Tabs, Navigation und Ansichten ausdrücklich verstecken (display: flex
  *               würde das Attribut sonst überstimmen).
- * Herkunft:  kev-me: pages/me/sections.css (.gal)
+ * Herkunft:  eigenes Projekt (privat): pages/me/sections.css (.gal)
  * Braucht:   nichts. Gehört zu galerie-tabs-scroll-snap.ts.
  * Starten:   siehe .ts.
  * Geprüft:   ja, am 2026-12-02 mit Playwright, siehe .ts.

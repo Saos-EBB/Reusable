@@ -11,7 +11,7 @@
  *            4. Prüfen: Absatzzahl, Floskel-Regexe, verbotene Mengenangaben, Pflichtbegriffe.
  *            5. Verstoß oder Netzfehler → nächster Versuch. Stop → sofort Schluss.
  *            6. Kein Versuch besteht → überspringen und den letzten Grund protokollieren.
- * Herkunft:  instantJobbot: lib/anschreiben.ts (parseAnschreibenResponse, generateAnschreiben),
+ * Herkunft:  eigenes Projekt (privat): lib/anschreiben.ts (parseAnschreibenResponse, generateAnschreiben),
  *            lib/llm/openai-compat.ts (readSseContent)
  * Braucht:   OpenAI-kompatibler Server (llama.cpp llama-server, vLLM, ...); Node ≥ 20.3
  * Starten:   node llm-ausgabe-pruefen-und-neu-generieren.sse.ts

@@ -10,7 +10,7 @@ Ablauf:    1. Schleife: Menü ausgeben, eine Zeile lesen (readline als asynchron
            4. Eine Wahl beendet die Schleife; unbekannte Wahl -> Hinweis und weiter.
            5. try/catch um den ganzen Befehl: ein Fehler in einem Menüpunkt beendet nicht das Programm.
 Herkunft:  java-learning: ausbildung-uebungen/src/main/java/PM/Main.java, first-steps-in-java/src/BibFixed.java;
-           firststepsinjava: calc/calc/CalculatorApp.java (aus Java übertragen)
+           eigenes Projekt (privat): calc/calc/CalculatorApp.java (aus Java übertragen)
 Braucht:   Node >= 22.18 (führt .ts direkt aus), sonst nichts
 Starten:   node konsolenmenue-befehlsverteiler.ts               (Selbsttest mit vorgegebenen Eingaben)
            node konsolenmenue-befehlsverteiler.ts --interaktiv  (selbst tippen)

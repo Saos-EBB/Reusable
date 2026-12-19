@@ -8,7 +8,7 @@
  *            2. Finden: Ordner auflisten, Datei mit der Endung "_{id8}.md" nehmen. Der lesbare Teil ist egal.
  *            3. Schreiben: Zielname neu bilden; liegt für dieselbe id eine Datei unter anderem Namen, weg damit.
  *            4. Aufrufer kennen nur getLetter/saveLetter, nie einen Pfad.
- * Herkunft:  instantJobbot: lib/anschreiben-datei.ts, storage/json-store.ts (getBrief/saveBrief),
+ * Herkunft:  eigenes Projekt (privat): lib/anschreiben-datei.ts, storage/json-store.ts (getBrief/saveBrief),
  *            docs/adr/0001-anschreiben-storage.md
  * Braucht:   nichts (Node 22, führt .ts direkt aus)
  * Starten:   node adr-brief-als-eigene-datei.ts

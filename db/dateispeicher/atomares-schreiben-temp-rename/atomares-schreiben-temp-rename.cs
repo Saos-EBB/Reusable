@@ -6,7 +6,7 @@
  *            2. Gibt es das Ziel schon: File.Replace(temp, ziel, backup) tauscht in einem Schritt und
  *               legt dabei auf Wunsch gleich das .bak an. Sonst File.Move(temp, ziel).
  *            3. RestoreBackup() kopiert .bak zurück und löscht es.
- * Herkunft:  instantJobbot: storage/json-store.ts, lib/config-store.ts; JobScout: profile/store.ts
+ * Herkunft:  eigenes Projekt (privat): storage/json-store.ts, lib/config-store.ts; eigenes Projekt (privat): profile/store.ts
  *            (dort TypeScript, hier nach C# übertragen)
  * Braucht:   .NET 6 oder neuer (Top-Level-Statements)
  * Starten:   dotnet new console -o demo && cp atomares-schreiben-temp-rename.cs demo/Program.cs && dotnet run --project demo

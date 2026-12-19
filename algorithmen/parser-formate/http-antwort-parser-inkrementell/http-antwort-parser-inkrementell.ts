@@ -12,7 +12,7 @@
  *            4. Body-Ende bestimmen: 1xx außer 101 sind Zwischenantworten (100 Continue) -> überspringen und
  *               die echte Antwort dahinter prüfen; 101/204/304 haben keinen Body -> fertig; chunked -> Chunks ablaufen;
  *               Content-Length -> Bytes zählen; sonst endet der Body erst mit dem Verbindungsende.
- * Herkunft:  loadtest: engine/cpp/src/worker.cpp (parse_response), dort C++
+ * Herkunft:  eigenes Projekt (privat): engine/cpp/src/worker.cpp (parse_response), dort C++
  * Braucht:   nichts (Node 22 führt .ts direkt aus)
  * Starten:   node http-antwort-parser-inkrementell.ts
  * Geprüft:   ja, am 2026-11-15 mit tsc --noEmit --strict und node http-antwort-parser-inkrementell.ts

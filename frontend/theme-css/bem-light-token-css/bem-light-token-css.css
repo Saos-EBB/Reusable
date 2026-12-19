@@ -13,7 +13,7 @@
  *            4. Farben, Abstände und Schrift kommen nur aus var(--token). Hex-Werte stehen ausschließlich in Abschnitt 01.
  *            5. Themes sind zwei Belegungen derselben Tokens über [data-theme] auf <html>.
  *            6. Mobile-first: Grundregel für das Handy, Erweiterungen mit min-width 640 / 768 / 1024.
- * Herkunft:  cv: docs/architecture.md (Namens-Konvention, Token-Modell), css/styles.css (Abschnitte 01-06, Zeilen 1-330)
+ * Herkunft:  eigenes Projekt (privat): docs/architecture.md (Namens-Konvention, Token-Modell), css/styles.css (Abschnitte 01-06, Zeilen 1-330)
  * Braucht:   nichts
  * Starten:   in eine HTML-Seite einbinden: <link rel="stylesheet" href="bem-light-token-css.css">, Markup siehe Abschnitt 07
  * Geprüft:   ja, am 2026-11-16 mit Playwright (headless Chromium) und einer Testseite: Themewechsel über data-theme,

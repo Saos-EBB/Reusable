@@ -19,7 +19,7 @@
  *               Wiederholungen dasselbe liefern.
  *            4. Urteil: vulnerable (mit Beleg je Fund), not_vulnerable oder inconclusive (Baseline
  *               instabil, Netzfehler, nur eine generische 500 beim einzelnen Quote).
- * Herkunft:  Saos' eigener Code/eigene Notizen: artex-knowledge docs/classes/sqli.md (Erkennung,
+ * Herkunft:  Eigener Code/eigene Notizen: artex-knowledge docs/classes/sqli.md (Erkennung,
  *            Probe-Idee: Baseline, Quote-Paar (nur `'`, ohne `"`), boolesches Paar und Urteil/Beleg;
  *            Payload-Paare), knowledge/sqli.json, methodology.md
  *            („Baseline immer“, „Echo ist kein Fund“, Clean-Gegenprobe). Die Testpayloads

@@ -8,7 +8,7 @@
  *            3. Die Rest-Cents einzeln an die Teile mit dem größten Divisionsrest geben; bei Gleichstand
  *               gewinnt der kleinere Index.
  *            4. Darauf aufbauend: MwSt aus Brutto herausrechnen, Netto als Differenz.
- * Herkunft:  shop00: backend/src/modules/core/shop/shop-invoice.ts (TypeScript-Original)
+ * Herkunft:  eigenes Projekt (privat): backend/src/modules/core/shop/shop-invoice.ts (TypeScript-Original)
  * Braucht:   nichts (JDK 16+ wegen record; geprüft mit OpenJDK 21).
  * Starten:   javac -d /tmp/out LargestRemainder.java && java -cp /tmp/out LargestRemainder
  * Geprüft:   ja, am 2026-11-15 mit javac + java (OpenJDK 21)

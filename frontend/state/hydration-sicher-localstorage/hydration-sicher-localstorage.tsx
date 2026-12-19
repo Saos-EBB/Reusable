@@ -11,7 +11,7 @@
  *            4. Für reine Browser-Fähigkeiten ("gibt es speechSynthesis?") reicht useSyncExternalStore
  *               mit Server-Snapshot false; ganz ohne Effekt und State.
  *            5. Jeder Zugriff auf localStorage steckt in try/catch.
- * Herkunft:  shop00: frontend/components/shop/Cart.tsx (useHydrated), frontend/app/(app)/layout.tsx (Zeilen 45-100);
+ * Herkunft:  eigenes Projekt (privat): frontend/components/shop/Cart.tsx (useHydrated), frontend/app/(app)/layout.tsx (Zeilen 45-100);
  *            YourBrand: frontend/components/DemoBanner.tsx (Zeilen 1-40), frontend/components/assist/ReadAloud.tsx (Zeilen 1-30)
  * Braucht:   react 19, react-dom 19; esbuild für die Demo
  * Starten:   npx esbuild hydration-sicher-localstorage.tsx --bundle --jsx=automatic --outfile=demo.js

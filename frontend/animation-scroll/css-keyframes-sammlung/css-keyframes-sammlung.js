@@ -9,7 +9,7 @@
  *            2. floatLetters(): Text in <span> je Buchstabe zerlegen, Index als --i setzen;
  *               die Verzögerung rechnet das CSS daraus.
  *            3. pulseWhileHeld(): Klasse bei pointerdown setzen, bei pointerup/-leave entfernen.
- * Herkunft:  SAOS.ME: JavaScript/SocialButton.js (raygun-pulse), JavaScript/SaosAnimation.js (saos-float)
+ * Herkunft:  eigenes Projekt (privat): JavaScript/SocialButton.js (raygun-pulse), JavaScript/SaosAnimation.js (saos-float)
  * Braucht:   nichts (Browser). Läuft allein; css-keyframes-sammlung.css enthält dieselben
  *            Keyframes als normale CSS-Datei, wer beides lädt, hat sie doppelt (unschädlich).
  * Starten:   in eine Seite einbinden: <script src="css-keyframes-sammlung.js"></script>, dann z. B.

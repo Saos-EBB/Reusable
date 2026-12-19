@@ -10,7 +10,7 @@
  *            3. sync() zeichnet die Bedienelemente aus der URL und lädt die passenden Daten.
  *            4. Antworten tragen ihre Query mit; "lädt gerade" heißt: zuletzt beantwortete Query ≠ aktuelle Query.
  *            5. popstate (Zurück/Vor) ruft ebenfalls sync().
- * Herkunft:  shop00: frontend/app/(app)/shop/ShopView.tsx, frontend/app/(app)/shop/page.tsx
+ * Herkunft:  eigenes Projekt (privat): frontend/app/(app)/shop/ShopView.tsx, frontend/app/(app)/shop/page.tsx
  * Braucht:   TypeScript 6 zum Übersetzen, sonst nichts. Gehört zu filter-in-der-url.html und filter-in-der-url.css.
  * Starten:   npx tsc --target es2022 --module es2022 filter-in-der-url.ts
  *            dann filter-in-der-url.html im Browser öffnen (die erzeugte .js nicht einchecken).

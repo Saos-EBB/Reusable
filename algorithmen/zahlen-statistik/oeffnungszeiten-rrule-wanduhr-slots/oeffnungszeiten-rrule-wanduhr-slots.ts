@@ -18,7 +18,7 @@
  *               auseinander, eine Öffnung kann vor dem Fenster beginnen), danach exakt auf [von, bis) filtern.
  *            5. Slots: ab Beginn jeder Öffnung in festen Schritten, nur ganz im Fenster und ganz in der Öffnung;
  *               mehrere sich überlappende Regeln ergeben keine doppelten Slots (Map nach Beginn).
- * Herkunft:  Saos' eigener Code: myWebLib module/termine/src/oeffnung.ts (parseOeffnung, versatz, wandZuInstant,
+ * Herkunft:  Eigener Code: myWebLib module/termine/src/oeffnung.ts (parseOeffnung, versatz, wandZuInstant,
  *            oeffnungen, slotsAus), Tests module/termine/src/termine.test.ts. Bibliothek rrule 2.8.1
  *            (jkbrzt/rrule, BSD-3-Clause). Hier: Intl-Formatierer je Zeitzone zwischengespeichert, Selbsttest neu.
  * Braucht:   npm i rrule@2.8.1, Node 22.18+ (führt .ts direkt als ES-Modul aus). Im Projekt mit Bundler/tsc

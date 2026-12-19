@@ -8,7 +8,7 @@
  *            3. Jede Ecke ihrer Zelle zuordnen; Stellvertreter der Zelle = Mittel aller Ecken darin.
  *            4. Dreiecke neu aufbauen; wo zwei oder drei Ecken in derselben Zelle liegen, entfällt das Dreieck.
  *            5. Als binäres STL zurückschreiben.
- * Herkunft:  Renderder: .idea/html5canvasAnimations/cutInHalf.js (JavaScript, hier nach Java übertragen)
+ * Herkunft:  eigenes Projekt (privat): .idea/html5canvasAnimations/cutInHalf.js (JavaScript, hier nach Java übertragen)
  * Braucht:   Java 17+ (records; geprüft mit OpenJDK 21)
  * Starten:   java VertexClustering.java
  * Geprüft:   ja, am 2026-11-15 mit java VertexClustering.java

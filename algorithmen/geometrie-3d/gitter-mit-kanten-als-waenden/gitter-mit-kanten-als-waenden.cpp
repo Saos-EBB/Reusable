@@ -7,7 +7,7 @@
  *            2. Alle Wände liegen in EINEM std::set<Edge>.
  *            3. neighbor(): Nachbarfeld über eine Delta-Tabelle pro Richtung, std::nullopt am Kartenrand.
  *            4. move(): Nachbar holen, Kante nachschlagen, Ergebnis als std::optional (leer = blockiert).
- * Herkunft:  monorepo: games/text-adventure/newPke/logik/map/grid.ts, logik/map/types.ts (TypeScript; dort sind
+ * Herkunft:  eigenes Projekt (privat): games/text-adventure/newPke/logik/map/grid.ts, logik/map/types.ts (TypeScript; dort sind
  *            Felder Strings "x,y" und Kanten sortierte Strings "a|b")
  * Braucht:   C++20 (operator<=> = default; geprüft mit g++ 13)
  * Starten:   g++ -std=c++20 -Wall -Wextra gitter-mit-kanten-als-waenden.cpp -o demo && ./demo

@@ -11,7 +11,7 @@
  *            4. Im Gitter (Zellgröße = Abstand) die 27 Nachbarzellen absuchen: liegt schon ein Punkt
  *               näher als spacing auf derselben Seite der Fläche, wird der Wurf verworfen.
  *            5. Sonst behalten und ins Gitter eintragen. Ende bei Obergrenze der Punkte oder der Würfe.
- * Herkunft:  kev.dev: src/ct/dots.ts (mulberry, scatter), Nutzung src/ct/skull.ts
+ * Herkunft:  eigenes Projekt (privat): src/ct/dots.ts (mulberry, scatter), Nutzung src/ct/skull.ts
  *            (dort TypeScript mit interpolierten Vertex-Normalen; hier genügt die Dreiecks-Normale)
  * Braucht:   nichts (geprüft mit dem JDK der Prüfumgebung, Records ab Java 16)
  * Starten:   javac -d out ScatterDots.java && java -ea -cp out ScatterDots

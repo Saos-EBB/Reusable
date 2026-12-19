@@ -7,7 +7,7 @@
  *            2. Anhängen: neuen Knoten hinter tail hängen, tail weiterrücken.
  *            3. Einfügen/Entfernen in der Mitte: Knoten vom näheren Ende aus suchen, Zeiger umhängen.
  *            4. Ränder gesondert behandeln: leere Liste, Index 0, Index Count, letztes Element.
- * Herkunft:  custom-datastructures: datastructures/MyDoubleLinkedList.java, datastructures/Node.java (Java)
+ * Herkunft:  eigenes Projekt (privat): datastructures/MyDoubleLinkedList.java, datastructures/Node.java (Java)
  * Braucht:   .NET 8 (Top-Level-Statements, nullable aktiviert)
  * Starten:   in einem Konsolenprojekt (dotnet new console) als Program.cs ablegen, dann dotnet run
  * Geprüft:   nein, kein dotnet in der Prüfumgebung

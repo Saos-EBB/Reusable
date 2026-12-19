@@ -7,7 +7,7 @@
  *            2. Alle Wände liegen in EINEM HashSet<Edge>.
  *            3. Neighbor(): Nachbarfeld über eine Delta-Tabelle pro Richtung, null am Kartenrand.
  *            4. Move(): Nachbar holen, Kante nachschlagen, Ergebnis als Moved | Blocked (abstract record).
- * Herkunft:  monorepo: games/text-adventure/newPke/logik/map/grid.ts, logik/map/types.ts (TypeScript; dort sind
+ * Herkunft:  eigenes Projekt (privat): games/text-adventure/newPke/logik/map/grid.ts, logik/map/types.ts (TypeScript; dort sind
  *            Felder Strings "x,y" und Kanten sortierte Strings "a|b")
  * Braucht:   .NET 8 (record struct, Top-Level-Statements, nullable aktiviert)
  * Starten:   in einem Konsolenprojekt (dotnet new console) als Program.cs ablegen, dann dotnet run

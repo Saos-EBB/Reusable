@@ -9,7 +9,7 @@
  *            3. merge_groups: Plan ausführen. Abhängige Dateien (hier: ein Anhang je Datensatz) über übergebene
  *               Funktionen retten, dann den zusammengeführten Datensatz unter dem alten Datum SPEICHERN, erst danach
  *               die alten Stände löschen. Schlägt das Speichern fehl (Exception), ist noch nichts gelöscht.
- * Herkunft:  instantJobbot: lib/duplicates.ts, test/duplicates.test.ts (TypeScript, hier nach C++ übertragen)
+ * Herkunft:  eigenes Projekt (privat): lib/duplicates.ts, test/duplicates.test.ts (TypeScript, hier nach C++ übertragen)
  * Braucht:   C++20 (geprüft mit g++ 13)
  * Starten:   g++ -std=c++20 -Wall -Wextra duplikate-finden-und-mergen.cpp -o demo && ./demo
  * Geprüft:   ja, am 2026-11-15 mit g++ -std=c++20 -Wall -Wextra ... && ./demo; Reihenfolge speichern-dann-löschen

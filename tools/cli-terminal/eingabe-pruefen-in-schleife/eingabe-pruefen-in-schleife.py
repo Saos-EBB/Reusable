@@ -9,7 +9,7 @@ Ablauf:    1. Eine allgemeine Schleife `ask(frage, pruefer)`: Zeile lesen, trimm
            3. ValueError -> Hinweis ausgeben, erneut fragen. Sonst Wert zurückgeben.
            4. Je Eingabeart eine kurze Funktion, die nur ihren Prüfer übergibt.
            5. Eingabeende (EOFError von input()) wird NICHT gefangen: sonst Endlosschleife.
-Herkunft:  pkemn: src/UI/Menu.java; java-learning: ausbildung-uebungen/src/main/java/PM/Main.java
+Herkunft:  eigenes Projekt (privat): src/UI/Menu.java; java-learning: ausbildung-uebungen/src/main/java/PM/Main.java
            (aus Java übertragen)
 Braucht:   Python 3.11+ (geprüft mit 3.13), nur Standardbibliothek
 Starten:   python3 eingabe-pruefen-in-schleife.py               (Selbsttest mit vorgegebenen Eingaben)

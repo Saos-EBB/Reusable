@@ -12,7 +12,7 @@
 #            5. `fire`: Zustandsdateien lesen und löschen, Benachrichtigung, Blitz, Töne; warten, bis
 #               alles fertig ist.
 #            6. `list` / `stop` arbeiten über das Namensmuster der Units.
-# Herkunft:  hyperland-tiles-: bin/timer (Aufbau, Optionen, systemd-run), bin/saos-timer-tile (liest den
+# Herkunft:  eigenes Projekt (privat): bin/timer (Aufbau, Optionen, systemd-run), bin/saos-timer-tile (liest den
 #            Text aus der Datei), bin/pinkflash (der Blitz, hier die Python-Datei daneben)
 # Braucht:   bash >= 4, systemd (User-Instanz), notify-send; optional pw-play (PipeWire) für Töne und
 #            python3 + PySide6 für den Blitz (cli-timer-systemd-user.py im selben Ordner)

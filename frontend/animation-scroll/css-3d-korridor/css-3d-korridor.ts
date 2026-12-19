@@ -10,7 +10,7 @@
  *            2. Bei jedem Scroll-Ereignis nur rechnen: Wo liegt die Bildschirmmitte,
  *               ausgedrückt in Prozent der Sektionshöhe?
  *            3. Diesen Wert als perspective-origin schreiben.
- * Herkunft:  kev.dev: src/about/elevator.ts (trackElevatorPerspective)
+ * Herkunft:  eigenes Projekt (privat): src/about/elevator.ts (trackElevatorPerspective)
  * Braucht:   nichts zur Laufzeit. Im Original liefern lenis das Scroll-Ereignis und
  *            GSAP ScrollTrigger das "refresh"; hier reichen scroll und resize des Fensters.
  * Starten:   npx tsc --target es2022 --module es2022 css-3d-korridor.ts

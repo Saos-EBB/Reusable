@@ -9,7 +9,7 @@
  *            3. Regel anwenden und das Ergebnis in ein NEUES Feld schreiben.
  *            4. Jedes Feld mit seiner Generationsnummer in einer Hash-Tabelle merken.
  *            5. Taucht ein Feld wieder auf, wiederholt sich ab hier alles: abbrechen und die Generation nennen.
- * Herkunft:  -games-: GameOfLife/GameOfLife.java (Java; hier nach C++ übertragen).
+ * Herkunft:  eigenes Projekt (privat): GameOfLife/GameOfLife.java (Java; hier nach C++ übertragen).
  *            Abweichung: unordered_map vom Feld auf die Generation statt Vergleich mit der ganzen Historie;
  *            ein zusammenhängender Puffer statt Feld von Feldern.
  * Braucht:   nichts (C++20). Geprüft mit g++ 13.

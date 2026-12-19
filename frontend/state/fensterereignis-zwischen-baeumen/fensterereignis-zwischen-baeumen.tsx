@@ -6,7 +6,7 @@
  * Ablauf:    1. Der Ereignisname steht in einer eigenen Konstante (im Projekt: eigene Datei), die beide importieren.
  *            2. Sender: dispatchSignal(NAME) im Klick-Handler.
  *            3. Empfänger: useSignalListener(NAME, handler); der Hook hängt im Effekt ein und im Cleanup aus.
- * Herkunft:  monorepo: frontend/b2b-cv/lib/site/crossTreeSignal.ts, lib/site/doomEvent.ts, lib/site/themeEvent.ts,
+ * Herkunft:  eigenes Projekt (privat): frontend/b2b-cv/lib/site/crossTreeSignal.ts, lib/site/doomEvent.ts, lib/site/themeEvent.ts,
  *            lib/site/SiteChrome.tsx (Zeilen 60-82, Sender), lib/site/CodeHero.tsx (Zeilen 20-40, Empfänger)
  * Braucht:   react 19, react-dom 19 (Demo); esbuild zum Bündeln
  * Starten:   npx esbuild fensterereignis-zwischen-baeumen.tsx --bundle --jsx=automatic --outfile=demo.js

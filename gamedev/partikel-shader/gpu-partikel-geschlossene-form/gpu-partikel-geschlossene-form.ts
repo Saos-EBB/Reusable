@@ -9,7 +9,7 @@
  *            4. Mit Boden: Landezeit aus der quadratischen Gleichung y(t) = Boden; ab dann bleibt t stehen, der Tropfen liegt.
  *            5. Noch nicht geborene oder abgelaufene Tropfen werden aus dem sichtbaren Bereich geschoben.
  *            6. Pulse wie ein Herzschlag entstehen allein durch gestaffelte Geburtszeiten.
- * Herkunft:  kev.dev: src/contact/skull/blood.ts, src/contact/skull/skull-scene.ts (nur der Kopfkommentar, Z. 1-40)
+ * Herkunft:  eigenes Projekt (privat): src/contact/skull/blood.ts, src/contact/skull/skull-scene.ts (nur der Kopfkommentar, Z. 1-40)
  * Braucht:   three 0.187 (und @types/three zum Bauen). Geprüft mit TypeScript 6 und Chromium (Playwright, WebGL über SwiftShader).
  * Starten:   npm i three @types/three
  *            tsc --target es2022 --module es2022 --moduleResolution bundler --lib es2022,dom --strict --skipLibCheck gpu-partikel-geschlossene-form.ts

@@ -11,7 +11,7 @@
  *               und wird im `finally` geschlossen.
  *            5. Pro Domain genau eine Prüfung: Map<domain, Promise<Urteil>>.
  *            6. Ergebnis sofort je Datensatz speichern; Abbruch (AbortSignal) lässt Fertiges stehen.
- * Herkunft:  instantJobbot: lib/mail-check.ts (firmenWissen, pruefeMailadressen)
+ * Herkunft:  eigenes Projekt (privat): lib/mail-check.ts (firmenWissen, pruefeMailadressen)
  * Braucht:   nichts. Geprüft mit Node 22.
  * Starten:   node batch-pruefung-mit-pausen-und-memoisierung.ts
  * Geprüft:   ja, am 2026-11-15 mit `node batch-pruefung-mit-pausen-und-memoisierung.ts` und `tsc --noEmit --strict`

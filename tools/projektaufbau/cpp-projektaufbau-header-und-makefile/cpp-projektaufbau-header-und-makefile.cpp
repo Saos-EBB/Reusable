@@ -11,7 +11,7 @@
 //               `std::string& error`. Nur `main` gibt Fehler aus und beendet das Programm.
 //            4. Geteilter Zustand über Threads: im Header `extern` deklariert, in genau einer .cpp definiert.
 //            5. Makefile: alle `src/*.cpp` in einem `g++`-Aufruf.
-// Herkunft:  loadtest: engine/cpp/Makefile, engine/cpp/src/config.hpp, engine/cpp/src/config.cpp,
+// Herkunft:  eigenes Projekt (privat): engine/cpp/Makefile, engine/cpp/src/config.hpp, engine/cpp/src/config.cpp,
 //            engine/cpp/src/summary.hpp, engine/cpp/src/endpoints.hpp;
 //            learn-cpp: 05/player.h, 05/player.cpp, 05/main.cpp (Parameter-Regeln)
 // Braucht:   g++ (C++17 oder neuer), make. Geprüft mit g++ 13.

@@ -14,7 +14,7 @@ Ablauf:    1. Budget = Kontext - Antwort-Tokens - System-Prompt - Frage - Reserv
            6. Kontext als "[n] datei (lines a-b) - Überschrift" + Text; System-Prompt verlangt [n] für jede Aussage.
            7. Zitate aus der Antwort lesen ([1], [2][3], [1, 4]); Nummern außerhalb 1..n sind "ungültig" und
               werden dem Nutzer angezeigt statt still verschluckt.
-Herkunft:  LocalAI: system/notebook.py (context_budget, pack, _context, citations, SYSTEM_PROMPT); die Zahlen
+Herkunft:  eigenes Projekt (privat): system/notebook.py (context_budget, pack, _context, citations, SYSTEM_PROMPT); die Zahlen
            4/8/6 stammen aus einem Parameter-Sweep (llm/benchmarks/suche-messen-statt-raten)
 Braucht:   nichts (Standardbibliothek), geprüft mit Python 3.12
 Starten:   python kontext-packen-und-zitate-pruefen.py

@@ -9,7 +9,7 @@
  *            3. Body nur lesen, wenn res.ok. finalUrl = res.url (die URL NACH allen Weiterleitungen).
  *            4. Jeder Fehler vor der Antwort (Timeout, DNS, Verbindung): { ok: false, status: 0, finalUrl: url }.
  *            5. Timer im finally löschen.
- * Herkunft:  instantJobbot: lib/fetch-page.ts (gleiche Datei in monorepo/tools/scrape-to-mail)
+ * Herkunft:  eigenes Projekt (privat): lib/fetch-page.ts (gleiche Datei in eigenes Projekt (privat)/tools/scrape-to-mail)
  * Braucht:   nichts (Node 18+, eingebautes fetch)
  * Starten:   node fetch-mit-timeout-und-final-url.ts
  * Geprüft:   ja, am 2026-11-15 mit node fetch-mit-timeout-und-final-url.ts (Node 22.23) und tsc --noEmit --strict

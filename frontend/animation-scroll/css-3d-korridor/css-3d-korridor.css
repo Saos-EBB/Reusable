@@ -10,7 +10,7 @@
  *               um die Kante gedreht, die sie mit der Vorderebene teilt (`transform-origin`).
  *               Ihre hintere Kante landet dadurch genau auf der Rückwand.
  *            4. Die Rückwand wird um die Tiefe nach hinten geschoben (`translateZ`).
- * Herkunft:  kev.dev: src/style.css (.elevator, .elevator-wall--*, .elevator-backwall)
+ * Herkunft:  eigenes Projekt (privat): src/style.css (.elevator, .elevator-wall--*, .elevator-backwall)
  * Braucht:   nichts.
  * Starten:   css-3d-korridor.html öffnen (bindet diese Datei ein).
  * Geprüft:   ja, am 2026-11-15 mit Playwright (headless Chromium) über css-3d-korridor.html.

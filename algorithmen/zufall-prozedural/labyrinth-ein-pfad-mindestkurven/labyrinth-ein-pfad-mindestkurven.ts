@@ -13,7 +13,7 @@
  *            5. Gegenstände an Ecken: jeder 3 bis 7 Ecken nach dem vorigen, gedeckelt, damit alle Platz haben.
  *            6. Nischen: an zufälligen Pfadzellen ein Wandstück öffnen, hinter dem eine ungenutzte Zelle liegt.
  *               Die bleibt Wand, also endet die Nische nach einem Feld (keine echte Verzweigung).
- * Herkunft:  kev-legacy: src/games/horror/horror-maze.ts (dort feste Kartengröße, Math.random und eine
+ * Herkunft:  eigenes Projekt (privat): src/games/eigenes Projekt (privat)/horror-maze.ts (dort feste Kartengröße, Math.random und eine
  *            Mischung per sort(() => rnd() - 0.5); hier Parameter, Seed und unverzerrtes Mischen)
  * Braucht:   nichts (Node 22)
  * Starten:   node labyrinth-ein-pfad-mindestkurven.ts

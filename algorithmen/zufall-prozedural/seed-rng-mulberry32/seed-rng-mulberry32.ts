@@ -11,8 +11,8 @@
  *            3. mixSeed(...teile) macht per FNV-1a-Hash aus Text und Zahlen einen neuen Seed.
  *            4. seedFromUrl liest ?seed=<n>; ohne gültigen Wert 0 = "kein fester Seed, selbst würfeln".
  *            5. Der Generator wird an alle Funktionen durchgereicht, die Zufall brauchen.
- * Herkunft:  AoeGrinder: src/mapgen/rng.ts, tests/rng.test.ts; textAdventure: PainInTextForm/test/seed.ts;
- *            kev.dev: src/ct/dots.ts (mulberry)
+ * Herkunft:  AoeGrinder: src/mapgen/rng.ts, tests/rng.test.ts; eigenes Projekt (privat): PainInTextForm/test/seed.ts;
+ *            eigenes Projekt (privat): src/ct/dots.ts (mulberry)
  * Braucht:   nichts (geprüft mit Node 22, tsc 6)
  * Starten:   node seed-rng-mulberry32.ts
  * Geprüft:   ja, am 2026-11-15 mit node seed-rng-mulberry32.ts und tsc --noEmit --strict; Ausgabe

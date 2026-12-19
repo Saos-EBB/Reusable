@@ -15,7 +15,7 @@
  *               ab. Darin wird jedes "<" zu <, damit ein "</script>" im Text den Block nicht beendet.
  *            5. gitLog(): `virtual:git-log` mit den letzten Commits, Zeit in fester Zeitzone formatiert
  *               (die Build-Maschine läuft meist auf UTC), Betreff escaped.
- * Herkunft:  kev-me: vite.config.ts (Plugin journey-tree) und pages/me/journey-tree/data.ts (sanitize);
+ * Herkunft:  eigenes Projekt (privat): vite.config.ts (Plugin journey-tree) und pages/me/journey-tree/data.ts (sanitize);
  *            myWebLib: skeletons/s2-product/web/vite.config.ts + render.ts (Escape, JSON im HTML),
  *            webLab/vite-plugins/git-log.ts
  * Braucht:   vite (geprüft mit 8.x), Node >= 20.11 (import.meta.dirname), git im PATH (sonst leeres Log).

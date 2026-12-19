@@ -20,7 +20,7 @@
  *               aus "chat"), damit kein Modul fremde Ereignisse vortäuscht.
  *            6. stoppen(): alle Verbindungen beenden und den Socket schließen, sonst wartet server.close()
  *               auf die offenen Keep-Alive-Verbindungen.
- * Herkunft:  Saos' eigener Code: myWebLib, packages/kernel/src/echtzeit.ts und echtzeit.test.ts. Hier ohne
+ * Herkunft:  Eigener Code: myWebLib, packages/kernel/src/echtzeit.ts und echtzeit.test.ts. Hier ohne
  *            den Kernel-Host (Router, HttpFehler, Strom) direkt auf node:http umgeschrieben; der Herzschlag
  *            schreibt nicht mehr in bereits beendete Antworten.
  * Braucht:   nur Node 22.18+ bzw. 23.6+ (node:http, fetch, Typen werden beim Start entfernt). Die Dateien

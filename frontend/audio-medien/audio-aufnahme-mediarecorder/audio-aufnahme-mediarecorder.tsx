@@ -9,7 +9,7 @@
  *            2. Bei `maxSeconds` oder `stop()` endet die Aufnahme, die Tracks werden beendet.
  *            3. Der fertige Blob geht an `onDone` (z. B. Upload als FormData).
  *            4. Unmount während der Aufnahme: stoppen, Ergebnis verwerfen.
- * Herkunft:  YourBrand.0.1: frontend/src/lib/recorder.ts, src/pages/profile/AudioRecorder.tsx, src/lib/upload.ts
+ * Herkunft:  eigenes Projekt (privat): frontend/src/lib/recorder.ts, src/pages/profile/AudioRecorder.tsx, src/lib/upload.ts
  * Braucht:   react (geprüft mit 19.2). https oder localhost.
  * Starten:   In ein React-Projekt legen und <Demo /> rendern.
  * Geprüft:   ja, am 2026-11-15: tsc --strict --jsx react-jsx, dann mit esbuild gebündelt und in Chromium

@@ -9,7 +9,7 @@
  *            3. Sonst sofort 200 mit runId antworten; die Arbeit läuft im Hintergrund weiter.
  *            4. finishRun() setzt am Ende Ergebnis oder Fehler.
  *            5. Der Client fragt GET …/status ab, bis der Status nicht mehr "running" ist.
- * Herkunft:  instantJobbot: scripts/routes/run-state.ts, scripts/routes/runnable-route.ts
+ * Herkunft:  eigenes Projekt (privat): scripts/routes/run-state.ts, scripts/routes/runnable-route.ts
  *            (Nutzung in scripts/routes/scrape.ts, filter.ts, anschreiben.ts)
  * Braucht:   nichts (Node 22, nur node:http und node:crypto)
  * Starten:   node lauf-zustand-fire-and-poll.ts

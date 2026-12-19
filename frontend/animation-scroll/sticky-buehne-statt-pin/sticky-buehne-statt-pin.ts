@@ -13,7 +13,7 @@
  *               Rest selbst, etwa im Tempo des Nutzers. Jede Eingabe bricht das ab.
  *            5. Zurückscrollen unter 80 % macht den Selbstlauf wieder scharf. Weil die Szene
  *               eine reine Funktion von progress ist, setzt Zurückscrollen sie von selbst zurück.
- * Herkunft:  kev.dev: src/contact/skull/contact-skull.ts
+ * Herkunft:  eigenes Projekt (privat): src/contact/skull/contact-skull.ts
  * Braucht:   nichts zur Laufzeit. Im Original liefern gsap/lenis Fortschritt und Tempo und
  *            three.js die Szene; hier reichen scroll-Ereignis und eine CSS-Variable.
  * Starten:   npx tsc --target es2022 --module es2022 sticky-buehne-statt-pin.ts

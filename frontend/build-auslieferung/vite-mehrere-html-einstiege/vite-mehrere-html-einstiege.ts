@@ -15,8 +15,8 @@ Ablauf:    1. Eine Tabelle PAGES: URL-Name -> Ordner. Neue Seite = Ordner + eine
            5. pageRoutes bildet dieselben URLs im Dev-Server (Quellordner) und in `vite preview`
               (dist/<name>.html) nach, damit /impressum überall gleich funktioniert.
            6. Optional: Warnungen zu "use client" ausfiltern, Alias für einen Quellordner setzen.
-Herkunft:  kev.dev: vite.config.ts (PAGES, page-urls, site-routes); kevdev-casual: vite.config.ts;
-           kevdev-engineering: vite.config.ts; myWebLib: webLab/vite-plugins/page-urls.ts
+Herkunft:  eigenes Projekt (privat): vite.config.ts (PAGES, page-urls, site-routes); eigenes Projekt (privat): vite.config.ts;
+           eigenes Projekt (privat): vite.config.ts; myWebLib: webLab/vite-plugins/page-urls.ts
 Braucht:   vite 8 (geprüft mit 8.x), Node >= 20.11 (import.meta.dirname).
 Starten:   als `vite.config.ts` in ein Projekt mit pages/home/index.html, pages/legal/impressum/index.html,
            pages/app/index.html und src/shared.ts legen, dann `npx vite build`, `npx vite preview`.

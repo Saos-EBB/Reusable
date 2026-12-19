@@ -13,7 +13,7 @@ Ablauf:    1. Ein Vollbild-Quad, das Foto als Textur, `rect` sagt, wo es in Puff
            5. Leicht zitternde UV (Rauschen) für die unruhige Hand, zerrissener Rand per fbm am Bildrand.
            6. `reveal` 0..1+: ein fbm-Feld entscheidet, welcher Fleck wann erscheint; ein schmaler Saum
               in der Akzentfarbe ist die noch nasse Tusche.
-Herkunft:  kev-adhdlab: pages/labs/tryout/stage.ts (Foto-Teil des Shaders, createStage)
+Herkunft:  eigenes Projekt (privat): pages/labs/tryout/stage.ts (Foto-Teil des Shaders, createStage)
            Weggelassen: der Rauch-Teil desselben Shaders, Looks, Szenenwechsel.
 Braucht:   three (geprüft mit 0.170.0); Bundler wie Vite oder eine Import-Map für "three"
 Starten:   npx tsc --target es2022 --module es2022 --moduleResolution bundler --skipLibCheck foto-zu-tusche-shader.ts

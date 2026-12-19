@@ -8,7 +8,7 @@ Ablauf:    1. Karte: Raster über Polarwinkel θ (NT Zeilen) und Azimut φ (NP S
               füllen, glätten (Hülle nur absenkend).
            3. Nachschlagen bilinear: θ am Pol geklemmt, φ über die Naht.
            4. Einpassen: voll = Wand * Rand / Inhalt; Faktor = min(voll, Median * (voll / Median)^warp).
-Herkunft:  kev-ct: src/ct/brain-build.ts (TypeScript, hier nach Python übertragen; Hüllen-Karte konservativ)
+Herkunft:  eigenes Projekt (privat): src/ct/brain-build.ts (TypeScript, hier nach Python übertragen; Hüllen-Karte konservativ)
 Braucht:   nichts (Python 3.11+)
 Starten:   python3 radiale-richtungskarte-einpassen.py
 Geprüft:   ja, am 2026-12-02 mit python3 radiale-richtungskarte-einpassen.py (Python 3.14); Ausgabe gleich der

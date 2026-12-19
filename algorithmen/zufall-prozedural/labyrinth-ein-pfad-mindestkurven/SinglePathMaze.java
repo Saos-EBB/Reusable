@@ -11,7 +11,7 @@
  *            3. Schrittdeckel je Versuch, dann neuer Versuch; nach allen Versuchen ein klarer Fehler.
  *            4. Pfad ausschneiden, Gegenstände je 3 bis 7 Ecken nach dem vorigen (gedeckelt).
  *            5. Nischen: Wandstück neben einer Pfadzelle öffnen, wenn dahinter eine ungenutzte Zelle liegt.
- * Herkunft:  kev-legacy: src/games/horror/horror-maze.ts (TypeScript, hier nach Java übertragen)
+ * Herkunft:  eigenes Projekt (privat): src/games/eigenes Projekt (privat)/horror-maze.ts (TypeScript, hier nach Java übertragen)
  * Braucht:   Java 17+ (records; geprüft mit OpenJDK 25)
  * Starten:   java SinglePathMaze.java
  * Geprüft:   ja, am 2026-12-02 mit java SinglePathMaze.java (OpenJDK 25); Ausgabe zeichengleich mit der

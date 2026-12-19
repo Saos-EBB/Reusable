@@ -13,7 +13,7 @@
  *               macht daraus Text in der Sprache des Lesers.
  * Herkunft:  YourBrand: frontend/lib/i18n/index.ts, types.ts, de.ts, frontend/lib/store/languageStore.ts,
  *            frontend/lib/notification-resolver.ts, frontend/config/translations.ts (`DeepPartial`);
- *            shop00: frontend/lib/i18n/ (kleine Fassung mit de/en)
+ *            eigenes Projekt (privat): frontend/lib/i18n/ (kleine Fassung mit de/en)
  * Braucht:   react 19, zustand 5; für die Demo react-dom 19 (Server-Rendering in Node).
  * Starten:   npm i react react-dom zustand && node i18n-typisierte-woerterbuecher.react.ts
  * Geprüft:   ja, am 2026-11-15 mit `node i18n-typisierte-woerterbuecher.react.ts` (Node 22.23; der Hook läuft

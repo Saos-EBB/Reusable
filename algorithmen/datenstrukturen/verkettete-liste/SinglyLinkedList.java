@@ -8,7 +8,7 @@
  *            3. Einfügen/Entfernen an idx: bis zum VORGÄNGER (idx - 1) laufen, denn nur er hat den Zeiger,
  *               der umgehängt werden muss.
  *            4. Hinten entfernen: den vorletzten Knoten suchen (current.next.next == null).
- * Herkunft:  firststepsinjava: LinkedList/src/MyLinkedList.java, LinkedList/src/Node.java
+ * Herkunft:  eigenes Projekt (privat): LinkedList/src/MyLinkedList.java, LinkedList/src/Node.java
  * Braucht:   nichts (geprüft mit OpenJDK 21)
  * Starten:   java SinglyLinkedList.java
  * Geprüft:   ja, am 2026-11-15 mit java SinglyLinkedList.java

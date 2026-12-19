@@ -8,8 +8,8 @@
  *               Kleinschreibung, Interpunktion und Leerraum zu EINEM Leerzeichen.
  *            3. Die Felder als JSON-Array serialisieren (eindeutige Feldgrenzen) und mit SHA-256 hashen.
  *            4. Den Hex-Wert auf 16 Zeichen (64 Bit) kürzen.
- * Herkunft:  instantJobbot: lib/hash.ts, test/hash.test.ts; einfachere Vorstufe in
- *            monorepo: tools/scrape-to-mail/lib/hash.ts (nur trim, klein, Leerraum)
+ * Herkunft:  eigenes Projekt (privat): lib/hash.ts, test/hash.test.ts; einfachere Vorstufe in
+ *            eigenes Projekt (privat): tools/scrape-to-mail/lib/hash.ts (nur trim, klein, Leerraum)
  * Braucht:   node:crypto (geprüft mit node v22, tsc 6)
  * Starten:   node stabile-id-per-hash.ts
  * Geprüft:   ja, am 2026-11-15 mit node stabile-id-per-hash.ts und tsc --noEmit --strict; die IDs der Demo

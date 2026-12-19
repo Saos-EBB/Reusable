@@ -9,7 +9,7 @@
  *            3. Klick auf den Hintergrund oder auf `data-close` ruft `dialog.close()`. Esc schließt von selbst.
  *            4. Jeder Weg endet im `close`-Ereignis: dort wird die Scroll-Sperre zurückgenommen.
  * Herkunft:  YourBrand: frontend/components/shop/admin/Sheet.tsx, frontend/components/admin/shared/ModalOverlay.tsx;
- *            YourBrand.0.1: frontend/src/components/Dialog.tsx
+ *            eigenes Projekt (privat): frontend/src/components/Dialog.tsx
  * Braucht:   nichts. Geprüft mit TypeScript 6. Gehört zu sheet-und-dialog-responsiv.html und .css.
  * Starten:   npx tsc --target es2022 --module es2022 sheet-und-dialog-responsiv.ts
  *            dann `python3 -m http.server` und http://localhost:8000/sheet-und-dialog-responsiv.html

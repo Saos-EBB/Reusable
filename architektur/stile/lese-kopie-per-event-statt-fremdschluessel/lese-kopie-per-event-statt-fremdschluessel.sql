@@ -5,7 +5,7 @@
 -- Ablauf:    1. Die Kopien (personen, sperren) liegen im Schema des Moduls, das sie liest.
 --            2. Konto-IDs sind nackte uuid-Spalten: kein FK in das Konto- oder Profil-Schema.
 --            3. Hörer in lese-kopie-per-event-statt-fremdschluessel.ts füllen und leeren die Tabellen.
--- Herkunft:  Saos' eigener Code: myWebLib module/chat/sql/001.sql (personen, sperren, bilder),
+-- Herkunft:  Eigener Code: myWebLib module/chat/sql/001.sql (personen, sperren, bilder),
 --            module/board/sql/002.sql (autoren); Idee aus seinem S4-Skelett (Community-Vorlage "kiez")
 -- Braucht:   PostgreSQL 13+ (gen_random_uuid ohne Extension); geprüft mit 16.16
 -- Starten:   wird von lese-kopie-per-event-statt-fremdschluessel.test.ts in den Schemas demo_lk_board und

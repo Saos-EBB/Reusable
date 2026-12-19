@@ -14,7 +14,7 @@ Ablauf:    1. Ein leeres Element am Listenende (Sentinel) wird per IntersectionO
            5. Bestätigung: vorläufige ID durch die echte ersetzen; Fehler: als `failed` markieren, Klick sendet erneut.
            6. Eingehende Nachrichten: Duplikate über die ID verwerfen; nur mitscrollen, wenn der Nutzer unten war.
            7. Tipp-Signal höchstens alle 2 Sekunden senden.
-Herkunft:  YourBrand: frontend/app/(app)/chat/[id]/page.tsx; YourBrand.0.1: frontend/src/lib/format.ts (beforeId)
+Herkunft:  YourBrand: frontend/app/(app)/chat/[id]/page.tsx; eigenes Projekt (privat): frontend/src/lib/format.ts (beforeId)
 Braucht:   nichts (Browser). Der „Server“ ist hier eine kleine Attrappe im Speicher, es gibt keinen Netzwerkverkehr.
            chat-scroll-und-optimistisches-senden.html und .css im selben Ordner.
 Starten:   npx tsc --target es2022 --module es2022 chat-scroll-und-optimistisches-senden.ts   (erzeugt die .js)
