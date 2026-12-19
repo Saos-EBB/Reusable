@@ -13,6 +13,7 @@
  *               loggt (fail-open): ein ausgefallener Fremddienst darf keine Registrierung blockieren.
  * Herkunft:  eigene Umsetzung nach der API-Doku https://haveibeenpwned.com/API/v3 (Abschnitt Pwned Passwords).
  *            Kein fremder Code. API ohne Schlüssel und ohne Rate-Limit laut Doku (Stand 2026-12-02).
+ *            Vor Einsatz die Nutzungsbedingungen der API lesen und beachten (Attribution, Nutzungsregeln).
  * Datenschutz: Es geht nur ein 5-Zeichen-Hash-Präfix an Dritte (Cloudflare/HIBP), keine personenbezogenen
  *            Daten. Trotzdem in der Datenschutzerklärung den Dienst nennen.
  * Braucht:   nichts (node:crypto, globales fetch; Node 18+).

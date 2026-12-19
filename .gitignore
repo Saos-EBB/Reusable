@@ -8,3 +8,4 @@ __pycache__/
 .idea/
 .vscode/
 stoebern.html
+.claude/
