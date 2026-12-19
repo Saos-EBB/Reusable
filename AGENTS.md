@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Für Agents, die hier Snippets ergänzen oder ändern. Aufbau eines Eintrags: siehe ein bestehendes Snippet (Kopf mit Wozu, Ablauf, Herkunft, Braucht, Starten, Geprüft) und die Liste in `README.md`. Jeder Schritt bekommt einen Eintrag oben in `docs/build-log.md`.
+Für Agents, die hier Snippets ergänzen oder ändern. Aufbau eines Eintrags: siehe ein bestehendes Snippet (Kopf mit Wozu, Ablauf, Herkunft, Braucht, Starten, Geprüft) und die Liste in `docs/index.md`. Jeder Schritt bekommt einen Eintrag oben in `docs/build-log.md`.
 
 ## Lizenzen fremder Quellen
 

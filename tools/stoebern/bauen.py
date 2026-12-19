@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # Baut stoebern.html: eine einzelne, offline lesbare HTML-Seite zum Stöbern durch alle Snippets.
-# Liest die Liste aus README.md (## Bereich, ### Thema, - [Titel](pfad/) `sprachen` – Beschreibung) und bettet
+# Liest die Liste aus docs/index.md (## Bereich, ### Thema, - [Titel](pfad/) `sprachen` – Beschreibung) und bettet
 # alle Textdateien der Snippet-Ordner ein (git ls-files, je Datei höchstens 300 KB). Vorlage: vorlage.html daneben.
 # Aufruf im Repo: python3 tools/stoebern/bauen.py . stoebern.html   (stoebern.html ist in .gitignore)
 import json, os, re, subprocess, sys
 
 repo, aus = sys.argv[1], sys.argv[2]
-readme = open(os.path.join(repo, 'README.md'), encoding='utf-8').read().split('\n')
+readme = open(os.path.join(repo, 'docs', 'index.md'), encoding='utf-8').read().split('\n')
 dateien = subprocess.run(['git', '-C', repo, 'ls-files'], capture_output=True, text=True).stdout.split('\n')
 stand = subprocess.run(['git', '-C', repo, 'log', '-1', '--format=%h %cs'], capture_output=True, text=True).stdout.strip()
 
@@ -21,7 +21,7 @@ for z in readme:
         kat[-1]['subs'].append({'name': m.group(1), 'items': []}); continue
     m = eintrag.match(z)
     if m and kat and kat[-1]['subs']:
-        pfad = m.group(2).strip('/')
+        pfad = m.group(2).removeprefix('../').strip('/')
         kat[-1]['subs'][-1]['items'].append({'t': m.group(1), 'p': pfad, 'l': (m.group(3) or '').replace('`', ' ').split(), 'd': m.group(4)})
 
 TEXT = {'ts','py','java','cpp','sql','cs','html','css','tsx','sh','js','md','yml','yaml','conf','mjs','cjs','json','txt','toml','go','rs','lua','h','hpp','c','kt','xml','gradle','properties','ini','dockerfile','env','example','svg','vue','jsx','scss','mts','nix','qml','gd','csv'}
